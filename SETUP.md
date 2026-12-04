@@ -24,8 +24,13 @@ Tardarás unos 10 minutos. Todo es gratis.
 
 1. **Authentication** → **Users** → **Add user** → **Create new user**.
 2. Escribe el email y una contraseña, marca **Auto Confirm User** y pulsa **Create user**.
-3. Repite para cada persona que quieras dejar entrar. Cada usuario solo ve sus propias tarjetas.
-4. Para quitarle el acceso a alguien: en esa lista, borra su usuario.
+3. Autoriza su email en **SQL Editor**:
+   `insert into public.allowed_users(email) values ('su-email@ejemplo.com');`
+   (doble seguridad: sin estar en esta lista no puede leer ni guardar nada).
+4. Cada usuario solo ve sus propias tarjetas.
+5. Para quitarle el acceso a alguien: borra su usuario en esa lista y su email de `allowed_users`.
+
+> También puedes pedirle a Claude que lo haga por ti.
 
 ## 5. Copia las claves a la app
 
