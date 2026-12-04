@@ -1,0 +1,9 @@
+{
+  "name": "English Gym",
+  "short_name": "English Gym",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2f5bd3",
+  "icons": []
+}

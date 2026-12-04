@@ -1,0 +1,666 @@
+import * as store from "./store.js";
+import { CATEGORIES, EXERCISES, BUILTIN_DECKS, READING_SOURCES, WRITING_PROMPTS } from "./content.js";
+
+// ---------------------------------------------------------------- utilidades
+const $app = document.getElementById("app");
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const today = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD local
+const dayIndex = () => Math.floor(Date.now() / 86400000);
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+export function normalize(s) {
+  return String(s).toLowerCase()
+    .replace(/[’‘`´]/g, "'")
+    .replace(/\bcan't\b/g, "cannot").replace(/\bcan not\b/g, "cannot")
+    .replace(/\bwon't\b/g, "will not").replace(/\bshan't\b/g, "shall not")
+    .replace(/n't\b/g, " not").replace(/'ll\b/g, " will").replace(/'m\b/g, " am")
+    .replace(/'re\b/g, " are").replace(/'ve\b/g, " have")
+    .replace(/[.,!?;:"()]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+// Devuelve "ok" | "almost" | "no"
+export function check(input, answers, { fuzzy = false, optionalTo = false } = {}) {
+  let x = normalize(input);
+  const variants = (a) => { const n = normalize(a); return optionalTo && n.startsWith("to ") ? [n, n.slice(3)] : [n]; };
+  if (optionalTo && x.startsWith("to ")) x = x.slice(3);
+  const all = answers.flatMap(variants);
+  if (all.includes(x)) return "ok";
+  if (fuzzy && x.length > 4 && all.some((a) => lev(a, x) <= 1)) return "almost";
+  return "no";
+}
+
+// ---------------------------------------------------------------- estado
+let cards = [];
+let stats = store.defaultStats();
+let mode = "local";
+
+function recordAnswer(cat, ok, exerciseId) {
+  const a = (stats.answered[cat] ||= { ok: 0, total: 0 });
+  a.total++; if (ok) a.ok++;
+  const d = today();
+  if (!stats.days.includes(d)) stats.days.push(d);
+  if (stats.today.date !== d) stats.today = { date: d, count: 0 };
+  stats.today.count++;
+  if (exerciseId) {
+    const has = stats.mistakes.includes(exerciseId);
+    if (!ok && !has) stats.mistakes.push(exerciseId);
+    if (ok && has) stats.mistakes = stats.mistakes.filter((m) => m !== exerciseId);
+  }
+  store.saveStats(stats);
+}
+function streak() {
+  const set = new Set(stats.days); let n = 0;
+  const d = new Date(); if (!set.has(today())) d.setDate(d.getDate() - 1);
+  while (set.has(d.toLocaleDateString("sv-SE"))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const todayCount = () => (stats.today.date === today() ? stats.today.count : 0);
+const dueCards = () => cards.filter((c) => new Date(c.due) <= new Date());
+const decks = () => [...new Set(cards.map((c) => c.deck))].sort();
+
+// Repetición espaciada (SM-2 simplificado). r: 0 otra vez, 1 difícil, 2 bien, 3 fácil
+function schedule(c, r) {
+  const now = Date.now();
+  if (r === 0) {
+    c.reps = 0; c.interval_days = 0; c.ease = Math.max(1.3, c.ease - 0.2);
+    c.due = new Date(now + 10 * 60000).toISOString();
+  } else {
+    if (r === 1) c.ease = Math.max(1.3, c.ease - 0.15);
+    if (r === 3) c.ease = c.ease + 0.15;
+    const iv = c.reps === 0 ? [0, 1, 1, 3][r] : c.reps === 1 ? [0, 3, 4, 7][r]
+      : Math.round(c.interval_days * (r === 1 ? 1.2 : r === 2 ? c.ease : c.ease * 1.3));
+    c.reps++; c.interval_days = iv;
+    c.due = new Date(now + iv * 86400000).toISOString();
+  }
+  return c;
+}
+
+// ---------------------------------------------------------------- arranque
+async function boot() {
+  $app.innerHTML = `<p class="muted center">Cargando…</p>`;
+  try {
+    const r = await store.init();
+    mode = r.mode;
+    if (mode === "cloud" && !r.user) return renderLogin();
+    await loadData();
+    route();
+  } catch (e) {
+    console.error(e);
+    $app.innerHTML = `<div class="card"><h2>Error al iniciar</h2><p>${esc(e.message)}</p></div>`;
+  }
+}
+async function loadData() {
+  [cards, stats] = await Promise.all([store.listCards(), store.getStats()]);
+  document.getElementById("nav").hidden = false;
+  document.getElementById("mode-badge").textContent = mode === "cloud" ? "☁️ Sincronizado" : "💾 Modo local";
+}
+
+function renderLogin() {
+  document.getElementById("nav").hidden = true;
+  $app.innerHTML = `
+    <div class="card narrow">
+      <h2>Entrar</h2>
+      <p class="muted">Acceso solo para cuentas autorizadas.</p>
+      <form id="login">
+        <label>Email <input name="email" type="email" required autocomplete="username"></label>
+        <label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary" type="submit">Entrar</button>
+        <p id="login-err" class="error"></p>
+      </form>
+    </div>`;
+  document.getElementById("login").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    try {
+      await store.signIn(f.get("email"), f.get("password"));
+      await loadData(); location.hash = "#/hoy"; route();
+    } catch (err) {
+      document.getElementById("login-err").textContent = "No se pudo entrar: " + err.message;
+    }
+  };
+}
+
+const routes = {
+  hoy: renderHome, tarjetas: renderCards, practicar: renderPractice,
+  leer: renderReading, progreso: renderProgress, ajustes: renderSettings,
+};
+function route() {
+  const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
+  (routes[name] || renderHome)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", () => { if (mode === "local" || store.currentUser()) route(); });
+// Si se pulsa un enlace al mismo hash en el que ya estamos, volver a pintar la vista.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(); }
+});
+
+// ---------------------------------------------------------------- HOY
+function renderHome() {
+  const due = dueCards().length;
+  const src = READING_SOURCES[dayIndex() % READING_SOURCES.length];
+  const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
+  const goal = stats.goal || 20, done = todayCount();
+  $app.innerHTML = `
+    <section class="grid3">
+      <div class="stat"><b>${streak()}</b><span>días seguidos 🔥</span></div>
+      <div class="stat"><b>${done}/${goal}</b><span>respuestas hoy</span>
+        <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div></div>
+      <div class="stat"><b>${due}</b><span>tarjetas para repasar</span></div>
+    </section>
+    <h2>¿Qué practicamos hoy?</h2>
+    <div class="tiles">
+      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">🃏<b>Repasar tarjetas</b><span>${due} pendientes</span></a>
+      <a class="tile" href="#/practicar?cat=grammar">📐<b>Gramática</b><span>Condicionales, inversión, modales…</span></a>
+      <a class="tile" href="#/practicar?cat=uoe">🧩<b>Use of English</b><span>Transformaciones, word formation…</span></a>
+      <a class="tile" href="#/practicar?cat=vocab">📚<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
+      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">🔁<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
+      <a class="tile" href="#/leer">📰<b>Leer</b><span>Artículo del día</span></a>
+    </div>
+    <div class="card">
+      <h3>📰 Lectura sugerida: ${esc(src.name)}</h3>
+      <p>${esc(src.tip)}</p>
+      <a class="btn" href="${esc(src.url)}" target="_blank" rel="noopener">Abrir</a>
+      <a class="btn ghost" href="#/leer">Más lecturas</a>
+    </div>
+    <div class="card">
+      <h3>✍️ Reto de escritura</h3>
+      <p>${esc(prompt)}</p>
+      <p class="muted">Escríbelo y llévalo a tu próxima clase para corregirlo con tu profesor.</p>
+    </div>`;
+}
+
+// ---------------------------------------------------------------- TARJETAS
+function renderCards() {
+  const ds = decks();
+  const byDeck = Object.fromEntries(ds.map((d) => [d, cards.filter((c) => c.deck === d)]));
+  $app.innerHTML = `
+    <h2>Mis tarjetas <span class="muted">(${cards.length})</span></h2>
+    <div class="card">
+      <h3>Nueva tarjeta</h3>
+      <form id="add" class="form-grid">
+        <label>Inglés <input name="front" required placeholder="to tackle"></label>
+        <label>Significado <input name="back" required placeholder="abordar, afrontar"></label>
+        <label class="wide">Ejemplo (opcional) <input name="example" placeholder="We need to tackle this issue now."></label>
+        <label>Mazo <input name="deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
+        <datalist id="decklist">${ds.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>
+        <button class="btn primary" type="submit">Añadir</button>
+      </form>
+      <details>
+        <summary>Añadir muchas a la vez</summary>
+        <p class="muted">Una por línea: <code>inglés ; significado ; ejemplo</code> (el ejemplo es opcional). También vale pegar desde Excel con tabuladores.</p>
+        <textarea id="bulk" rows="6" placeholder="to mull over ; reflexionar ; I need to mull it over."></textarea>
+        <label>Mazo <input id="bulk-deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
+        <button class="btn" id="bulk-btn">Añadir todas</button>
+      </details>
+    </div>
+
+    ${ds.length ? "" : `<p class="muted">Aún no tienes tarjetas. Crea alguna o añade uno de los mazos incluidos.</p>`}
+    ${ds.map((d) => `
+      <details class="card deck">
+        <summary><b>${esc(d)}</b> <span class="muted">${byDeck[d].length} tarjetas · ${byDeck[d].filter((c) => new Date(c.due) <= new Date()).length} para repasar</span>
+          <a class="btn small" href="#/practicar?cat=vocab&deck=${encodeURIComponent(d)}">Practicar</a></summary>
+        <table class="cards">
+          ${byDeck[d].map((c) => `<tr data-id="${c.id}">
+            <td><b>${esc(c.front)}</b></td><td>${esc(c.back)}</td><td class="muted">${esc(c.example)}</td>
+            <td class="actions"><button class="icon" data-edit="${c.id}" title="Editar">✏️</button><button class="icon" data-del="${c.id}" title="Borrar">🗑️</button></td></tr>`).join("")}
+        </table>
+      </details>`).join("")}
+
+    <h3>Mazos incluidos</h3>
+    <p class="muted">Añádelos a tus tarjetas para que entren en la repetición espaciada, o practícalos directamente.</p>
+    <div class="tiles">
+      ${Object.entries(BUILTIN_DECKS).map(([name, list]) => `
+        <div class="tile static"><b>${esc(name)}</b><span>${list.length} palabras</span>
+          <div class="row"><button class="btn small" data-import="${esc(name)}">Añadir a mis tarjetas</button>
+          <a class="btn small ghost" href="#/practicar?cat=vocab&deck=${encodeURIComponent("📚 " + name)}">Practicar</a></div></div>`).join("")}
+    </div>`;
+
+  document.getElementById("add").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    const c = store.newCard(f);
+    await persist([c]);
+    toast("Tarjeta añadida");
+    renderCards();
+    document.querySelector("#add [name=front]").focus();
+  };
+  document.getElementById("bulk-btn").onclick = async () => {
+    const deck = document.getElementById("bulk-deck").value || "General";
+    const list = document.getElementById("bulk").value.split("\n").map((l) => l.split(/\t|;/).map((s) => s.trim()))
+      .filter((p) => p[0] && p[1]).map(([front, back, example]) => store.newCard({ deck, front, back, example }));
+    if (!list.length) return toast("No he encontrado líneas válidas");
+    await persist(list); toast(`${list.length} tarjetas añadidas`); renderCards();
+  };
+  $app.querySelectorAll("[data-import]").forEach((b) => (b.onclick = async () => {
+    const name = b.dataset.import;
+    const existing = new Set(cards.filter((c) => c.deck === name).map((c) => c.front));
+    const list = BUILTIN_DECKS[name].filter(([f]) => !existing.has(f)).map(([front, back, example]) => store.newCard({ deck: name, front, back, example }));
+    if (!list.length) return toast("Ya tienes este mazo");
+    await persist(list); toast(`Mazo añadido (${list.length})`); renderCards();
+  }));
+  $app.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async (e) => {
+    e.preventDefault();
+    const id = b.dataset.del;
+    await store.deleteCards([id]); cards = cards.filter((c) => c.id !== id);
+    b.closest("tr").remove(); toast("Tarjeta borrada");
+  }));
+  $app.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = (e) => {
+    e.preventDefault();
+    const c = cards.find((x) => x.id === b.dataset.edit);
+    const tr = b.closest("tr");
+    tr.innerHTML = `<td><input value="${esc(c.front)}" data-f="front"></td><td><input value="${esc(c.back)}" data-f="back"></td>
+      <td><input value="${esc(c.example)}" data-f="example"><input value="${esc(c.deck)}" data-f="deck" title="Mazo"></td>
+      <td class="actions"><button class="icon" data-save>💾</button></td>`;
+    tr.querySelector("[data-save]").onclick = async () => {
+      tr.querySelectorAll("[data-f]").forEach((i) => (c[i.dataset.f] = i.value.trim()));
+      await persist([c]); toast("Guardado"); renderCards();
+    };
+  }));
+}
+
+async function persist(list) {
+  try {
+    await store.saveCards(list);
+    for (const c of list) { const i = cards.findIndex((x) => x.id === c.id); if (i >= 0) cards[i] = c; else cards.push(c); }
+  } catch (e) { toast("Error al guardar: " + e.message); throw e; }
+}
+
+// ---------------------------------------------------------------- PRACTICAR
+function params() { return Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); }
+
+function renderPractice() {
+  const p = params();
+  if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Repasar fallos" });
+  if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es");
+  const cat = p.cat || "vocab";
+  const tabs = Object.entries(CATEGORIES).map(([k, v]) => `<a class="tab ${k === cat ? "active" : ""}" href="#/practicar?cat=${k}">${v}</a>`).join("");
+
+  if (cat === "vocab") {
+    const options = [
+      `<option value="__due">⏰ Tarjetas pendientes de repaso (${dueCards().length})</option>`,
+      `<option value="__all">Todas mis tarjetas (${cards.length})</option>`,
+      ...decks().map((d) => `<option ${p.deck === d ? "selected" : ""}>${esc(d)}</option>`),
+      ...Object.keys(BUILTIN_DECKS).map((d) => `<option ${p.deck === "📚 " + d ? "selected" : ""}>📚 ${esc(d)}</option>`),
+    ].join("");
+    $app.innerHTML = `<div class="tabs">${tabs}</div>
+      <div class="card">
+        <label>Mazo <select id="deck">${options}</select></label>
+        <h3>Elige el juego</h3>
+        <div class="tiles">
+          <button class="tile" data-mode="flip">🃏<b>Flashcards</b><span>Voltea y puntúa. Repetición espaciada.</span></button>
+          <button class="tile" data-mode="type">⌨️<b>Escribe la palabra</b><span>Ves el significado y el ejemplo; escribes en inglés. (Difícil)</span></button>
+          <button class="tile" data-mode="mc">🔘<b>Opción múltiple</b><span>Elige el significado correcto. (Intermedio)</span></button>
+          <button class="tile" data-mode="match">🔗<b>Parejas</b><span>Empareja inglés y español contra reloj.</span></button>
+        </div>
+        <label class="inline"><input type="checkbox" id="rev"> Al revés (español → inglés) en flashcards y opción múltiple</label>
+      </div>`;
+    $app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => {
+      const deck = document.getElementById("deck").value;
+      const dir = document.getElementById("rev").checked ? "es-en" : "en-es";
+      location.hash = `#/practicar?cat=vocab&deck=${encodeURIComponent(deck)}&mode=${b.dataset.mode}&dir=${dir}`;
+    }));
+    return;
+  }
+
+  const pool = EXERCISES.filter((e) => e.cat === cat);
+  const topics = [...new Set(pool.map((e) => e.topic))];
+  $app.innerHTML = `<div class="tabs">${tabs}</div>
+    <div class="card">
+      <div class="form-grid">
+        <label>Nivel <select id="level"><option value="">Todos</option><option value="B2">Intermedio (B2)</option><option value="C1">Difícil (C1)</option></select></label>
+        <label>Tema <select id="topic"><option value="">Todos los temas</option>${topics.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+        <label>Preguntas <select id="n"><option>10</option><option>5</option><option>20</option></select></label>
+      </div>
+      <label class="inline"><input type="checkbox" id="hard"> Modo difícil: sin opciones, todo escribiendo</label>
+      <button class="btn primary" id="go">Empezar</button>
+      <p class="muted">${pool.length} ejercicios disponibles en esta categoría.</p>
+    </div>`;
+  document.getElementById("go").onclick = () => {
+    const lv = document.getElementById("level").value, tp = document.getElementById("topic").value;
+    const n = +document.getElementById("n").value;
+    const list = shuffle(pool.filter((e) => (!lv || e.level === lv) && (!tp || e.topic === tp))).slice(0, n);
+    startExercises(list, { cat, hard: document.getElementById("hard").checked, title: CATEGORIES[cat] });
+  };
+}
+
+// --- sesión genérica de preguntas
+function runSession(title, items, onDone) {
+  let i = 0, ok = 0; const wrong = [];
+  const next = () => {
+    if (i >= items.length) return summary();
+    const it = items[i];
+    $app.innerHTML = `<div class="session">
+      <div class="session-head"><a href="#/practicar" class="muted">✕ Salir</a><span>${esc(title)}</span><span>${i + 1}/${items.length}</span></div>
+      <div class="bar"><i style="width:${(i / items.length) * 100}%"></i></div>
+      <div class="card q">${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ""}<div class="prompt">${it.prompt}</div><div id="ans"></div><div id="fb"></div></div></div>`;
+    const ans = document.getElementById("ans"), fb = document.getElementById("fb");
+    const finish = (result, extra = "") => {
+      const good = result !== "no";
+      if (good) ok++; else wrong.push(it);
+      it.onResult?.(good);
+      fb.innerHTML = `<div class="feedback ${good ? "good" : "bad"}">
+        ${result === "ok" ? "✅ ¡Correcto!" : result === "almost" ? "🟡 Casi: revisa la ortografía." : "❌ No es correcto."}
+        <div>Respuesta: <b>${esc(it.answers[0])}</b></div>${extra}${it.explain ? `<p class="explain">${esc(it.explain)}</p>` : ""}
+        <button class="btn primary" id="next">Siguiente ↵</button></div>`;
+      const nb = document.getElementById("next"); nb.focus();
+      nb.onclick = () => { i++; next(); };
+    };
+    if (it.options) {
+      ans.innerHTML = `<div class="options">${it.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>`;
+      ans.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
+        ans.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (it.answers.includes(x.textContent)) x.classList.add("right"); });
+        const good = it.answers.includes(b.textContent);
+        if (!good) b.classList.add("wrong");
+        finish(good ? "ok" : "no");
+      }));
+    } else {
+      ans.innerHTML = `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta"><button class="btn primary">Comprobar</button></form>`;
+      const f = ans.querySelector("form"), inp = f.querySelector("input"); inp.focus();
+      f.onsubmit = (e) => {
+        e.preventDefault(); if (!inp.value.trim()) return;
+        inp.disabled = true; f.querySelector("button").disabled = true;
+        const r = check(inp.value, it.answers, it.checkOpts);
+        inp.classList.add(r === "no" ? "wrong" : "right");
+        finish(r, r === "no" ? `<div class="muted">Tu respuesta: ${esc(inp.value)}</div>` : "");
+      };
+    }
+  };
+  const summary = () => {
+    onDone?.();
+    const pct = items.length ? Math.round((ok / items.length) * 100) : 0;
+    $app.innerHTML = `<div class="card center">
+      <h2>${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"} ${ok}/${items.length} correctas</h2>
+      <p class="muted">${pct}% de acierto</p>
+      ${wrong.length ? `<h3>Para repasar</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
+      <a class="btn primary" href="#/practicar">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes")) history.replaceState(null, "", "#/practicar");
+  };
+  if (!items.length) {
+    $app.innerHTML = `<div class="card center"><p>No hay nada que practicar aquí ahora mismo.</p><a class="btn" href="#/practicar">Volver</a></div>`;
+    return;
+  }
+  next();
+}
+
+function fmtPrompt(q) { return esc(q).replace(/___/g, '<span class="gap">_____</span>').replace(/\n/g, "<br>"); }
+const TYPE_LABEL = { mc: "Elige la opción", gap: "Completa el hueco", transform: "Transforma usando la palabra clave (2-5 palabras)", wordform: "Forma la palabra correcta", error: "Corrige el error y escribe la frase entera" };
+
+function startExercises(list, { cat, hard, title }) {
+  const items = list.map((e) => ({
+    tag: `${e.topic} · ${e.level} · ${TYPE_LABEL[e.type]}${hard && e.type === "mc" ? " (escríbela)" : ""}`,
+    prompt: fmtPrompt(e.q),
+    options: e.type === "mc" && !hard ? shuffle(e.options) : null,
+    answers: e.answer,
+    explain: e.explain,
+    onResult: (ok) => recordAnswer(e.cat, ok, e.id),
+  }));
+  runSession(title, items);
+}
+
+// --- vocabulario
+function deckCards(deck) {
+  if (deck === "__due") return dueCards();
+  if (deck === "__all") return cards;
+  if (deck.startsWith("📚 ")) {
+    const name = deck.slice(3);
+    return (BUILTIN_DECKS[name] || []).map(([front, back, example], k) => ({ id: "b" + k, deck: name, front, back, example, builtin: true }));
+  }
+  return cards.filter((c) => c.deck === deck);
+}
+function blank(example, front) {
+  if (!example) return "";
+  const word = front.replace(/^to\s+/i, "").split(/\s+/)[0];
+  const stem = word.length > 4 ? word.slice(0, -1) : word;
+  const re = new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\w*`, "gi");
+  return esc(example).replace(re, '<span class="gap">_____</span>');
+}
+
+function startVocab(deck, mode, dir) {
+  let list = deckCards(deck);
+  const label = deck === "__due" ? "Repaso" : deck === "__all" ? "Todas" : deck;
+  if (!list.length) {
+    $app.innerHTML = `<div class="card center"><p>${deck === "__due" ? "¡No tienes tarjetas pendientes! Vuelve mañana o practica otro mazo." : "Este mazo está vacío."}</p><a class="btn" href="#/practicar?cat=vocab">Volver</a></div>`;
+    return;
+  }
+  list = shuffle(list).slice(0, mode === "match" ? 6 : 20);
+  const pool = [...cards, ...Object.values(BUILTIN_DECKS).flat().map(([front, back]) => ({ front, back }))];
+  const rev = dir === "es-en";
+  const upd = (c, r) => { if (!c.builtin) { schedule(c, r); store.saveCards([c]).catch((e) => toast(e.message)); } };
+
+  if (mode === "flip") return flipSession(label, list, rev, upd);
+  if (mode === "match") return matchGame(label, list);
+
+  const items = list.map((c) => {
+    if (mode === "type") {
+      return {
+        tag: "Escribe la palabra en inglés",
+        prompt: `<b>${esc(c.back)}</b>${c.example ? `<p class="example">${blank(c.example, c.front)}</p>` : ""}`,
+        answers: [c.front], checkOpts: { fuzzy: true, optionalTo: true },
+        onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
+      };
+    }
+    const key = rev ? "front" : "back";
+    const distract = shuffle(pool.filter((x) => x[key] !== c[key]).map((x) => x[key]));
+    const opts = shuffle([c[key], ...[...new Set(distract)].slice(0, 3)]);
+    return {
+      tag: rev ? "¿Cómo se dice en inglés?" : "¿Qué significa?",
+      prompt: `<b class="big">${esc(rev ? c.back : c.front)}</b>${!rev && c.example ? `<p class="example">${esc(c.example)}</p>` : ""}`,
+      options: opts, answers: [c[key]],
+      onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
+    };
+  });
+  runSession(label, items);
+}
+
+function flipSession(label, list, rev, upd) {
+  let i = 0, known = 0;
+  const show = () => {
+    if (i >= list.length) {
+      $app.innerHTML = `<div class="card center"><h2>✅ Ronda terminada</h2><p>${known}/${list.length} las sabías.</p>
+        <a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+      history.replaceState(null, "", "#/practicar?cat=vocab");
+      return;
+    }
+    const c = list[i];
+    const front = rev ? c.back : c.front, back = rev ? c.front : c.back;
+    $app.innerHTML = `<div class="session">
+      <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Salir</a><span>${esc(label)}</span><span>${i + 1}/${list.length}</span></div>
+      <div class="bar"><i style="width:${(i / list.length) * 100}%"></i></div>
+      <div class="flip" id="flip"><div class="face"><b class="big">${esc(front)}</b><p class="muted">Piensa la respuesta y pulsa para girar</p></div></div>
+      <div id="rate"></div></div>`;
+    const flip = document.getElementById("flip");
+    const reveal = () => {
+      flip.classList.add("open");
+      flip.innerHTML = `<div class="face"><b class="big">${esc(front)}</b><hr><b>${esc(back)}</b>${c.example ? `<p class="example">${esc(c.example)}</p>` : ""}</div>`;
+      document.getElementById("rate").innerHTML = `<div class="rate">
+        <button class="btn bad" data-r="0">Otra vez<small>1</small></button>
+        <button class="btn" data-r="1">Difícil<small>2</small></button>
+        <button class="btn good" data-r="2">Bien<small>3</small></button>
+        <button class="btn" data-r="3">Fácil<small>4</small></button></div>`;
+      document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
+    };
+    const rate = (r) => { if (r >= 2) known++; recordAnswer("vocab", r > 0); upd(c, r); i++; show(); };
+    flip.onclick = () => { if (!flip.classList.contains("open")) reveal(); };
+    document.onkeydown = (e) => {
+      if (!document.getElementById("flip")) { document.onkeydown = null; return; }
+      if (e.key === " " && !flip.classList.contains("open")) { e.preventDefault(); reveal(); }
+      else if (flip.classList.contains("open") && ["1", "2", "3", "4"].includes(e.key)) rate(+e.key - 1);
+    };
+  };
+  show();
+}
+
+function matchGame(label, list) {
+  const start = Date.now(); let sel = null, done = 0, errors = 0;
+  const left = shuffle(list.map((c, k) => ({ k, t: c.front }))), right = shuffle(list.map((c, k) => ({ k, t: c.back })));
+  $app.innerHTML = `<div class="session">
+    <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Salir</a><span>${esc(label)} · Parejas</span><span id="timer">0s</span></div>
+    <div class="match"><div>${left.map((x) => `<button class="opt" data-k="${x.k}" data-s="l">${esc(x.t)}</button>`).join("")}</div>
+    <div>${right.map((x) => `<button class="opt" data-k="${x.k}" data-s="r">${esc(x.t)}</button>`).join("")}</div></div></div>`;
+  const timer = setInterval(() => { const t = document.getElementById("timer"); if (!t) return clearInterval(timer); t.textContent = Math.round((Date.now() - start) / 1000) + "s"; }, 500);
+  $app.querySelectorAll(".match .opt").forEach((b) => (b.onclick = () => {
+    if (b.disabled) return;
+    if (!sel || sel.dataset.s === b.dataset.s) { sel?.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+    if (sel.dataset.k === b.dataset.k) {
+      [sel, b].forEach((x) => { x.classList.remove("sel"); x.classList.add("right"); x.disabled = true; });
+      done++; recordAnswer("vocab", true);
+      if (done === list.length) {
+        clearInterval(timer);
+        const secs = Math.round((Date.now() - start) / 1000);
+        setTimeout(() => {
+          $app.innerHTML = `<div class="card center"><h2>🔗 ¡Completado en ${secs}s!</h2><p>${errors} errores.</p>
+            <a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+          history.replaceState(null, "", "#/practicar?cat=vocab");
+        }, 400);
+      }
+    } else {
+      errors++; recordAnswer("vocab", false);
+      const a = sel; [a, b].forEach((x) => x.classList.add("wrong"));
+      setTimeout(() => [a, b].forEach((x) => x.classList.remove("wrong", "sel")), 500);
+    }
+    sel = null;
+  }));
+}
+
+// ---------------------------------------------------------------- LEER
+async function renderReading() {
+  const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
+  $app.innerHTML = `
+    <h2>Lecturas</h2>
+    <div class="card" id="wiki"><p class="muted">Buscando el artículo destacado de hoy…</p></div>
+    <div class="card">
+      <h3>➕ Guardar una palabra nueva</h3>
+      <p class="muted">¿Encontraste algo interesante leyendo? Guárdalo en el mazo "Lecturas".</p>
+      <form id="quick" class="form-grid">
+        <label>Inglés <input name="front" required></label>
+        <label>Significado <input name="back" required></label>
+        <label class="wide">Frase donde la viste <input name="example"></label>
+        <button class="btn primary">Guardar</button>
+      </form>
+    </div>
+    <h3>Fuentes recomendadas (B2-C1)</h3>
+    <div class="tiles">${READING_SOURCES.map((s) => `
+      <a class="tile" href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b><span>${esc(s.tip)}</span><small class="muted">${esc(s.level)} · ${s.tags.map(esc).join(", ")}</small></a>`).join("")}</div>
+    <div class="card"><h3>✍️ Después de leer</h3><p>Resume el artículo en 5 frases usando 3 palabras nuevas. O prueba el reto de hoy:</p><p><i>${esc(prompt)}</i></p></div>
+    ${stats.readings.length ? `<div class="card"><h3>Has leído</h3><ul>${stats.readings.slice(-10).reverse().map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="muted">${esc(r.date)}</span></li>`).join("")}</ul></div>` : ""}`;
+
+  document.getElementById("quick").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    await persist([store.newCard({ ...f, deck: "Lecturas" })]);
+    e.target.reset(); toast("Guardada en el mazo Lecturas");
+  };
+
+  const box = document.getElementById("wiki");
+  try {
+    const d = new Date();
+    const url = `https://en.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+    const data = await (await fetch(url)).json();
+    const tfa = data.tfa;
+    const most = (data.mostread?.articles || []).filter((a) => !/^(Main_Page|Special:)/.test(a.title)).slice(0, 5);
+    const art = (a) => ({ title: a.normalizedtitle || a.titles?.normalized || a.title, url: a.content_urls?.desktop?.page });
+    box.innerHTML = `
+      ${tfa ? `<h3>⭐ Artículo destacado de hoy (Wikipedia)</h3>
+        <div class="article">${tfa.thumbnail ? `<img src="${esc(tfa.thumbnail.source)}" alt="">` : ""}
+        <div><b>${esc(art(tfa).title)}</b><p>${esc(tfa.extract)}</p>
+        <a class="btn" href="${esc(art(tfa).url)}" target="_blank" rel="noopener" data-read="0">Leer artículo</a></div></div>` : ""}
+      ${most.length ? `<h4>🔥 Lo más leído hoy</h4><ul>${most.map((a, k) => `<li><a href="${esc(art(a).url)}" target="_blank" rel="noopener" data-read="${k + 1}">${esc(art(a).title)}</a> <span class="muted">${esc(a.description || "")}</span></li>`).join("")}</ul>` : ""}`;
+    const all = [tfa, ...most];
+    box.querySelectorAll("[data-read]").forEach((a) => a.addEventListener("click", () => {
+      const it = art(all[+a.dataset.read]);
+      if (!stats.readings.some((r) => r.url === it.url)) { stats.readings.push({ ...it, date: today() }); store.saveStats(stats); }
+    }));
+  } catch {
+    box.innerHTML = `<p class="muted">No se pudo cargar el artículo del día. Prueba con las fuentes de abajo.</p>`;
+  }
+}
+
+// ---------------------------------------------------------------- PROGRESO
+function renderProgress() {
+  const row = (k, name) => {
+    const a = stats.answered[k] || { ok: 0, total: 0 };
+    const pct = a.total ? Math.round((a.ok / a.total) * 100) : 0;
+    return `<tr><td>${name}</td><td>${a.total}</td><td><div class="bar"><i style="width:${pct}%"></i></div></td><td>${pct}%</td></tr>`;
+  };
+  const mistakes = EXERCISES.filter((e) => stats.mistakes.includes(e.id));
+  const mature = cards.filter((c) => c.interval_days >= 21).length;
+  $app.innerHTML = `
+    <h2>Progreso</h2>
+    <section class="grid3">
+      <div class="stat"><b>${streak()}</b><span>días seguidos</span></div>
+      <div class="stat"><b>${stats.days.length}</b><span>días practicados</span></div>
+      <div class="stat"><b>${cards.length}</b><span>tarjetas (${mature} dominadas)</span></div>
+    </section>
+    <div class="card"><h3>Acierto por categoría</h3>
+      <table class="progress"><tr><th></th><th>Respuestas</th><th></th><th></th></tr>
+      ${row("grammar", "Gramática")}${row("uoe", "Use of English")}${row("vocab", "Vocabulario")}</table></div>
+    <div class="card"><h3>Ejercicios fallados (${mistakes.length})</h3>
+      ${mistakes.length ? `<ul>${mistakes.map((e) => `<li><span class="tag">${esc(e.topic)}</span> ${fmtPrompt(e.q)}</li>`).join("")}</ul>
+      <a class="btn primary" href="#/practicar?cat=mistakes">Repasar fallos</a>` : `<p class="muted">Nada pendiente. Cuando falles un ejercicio aparecerá aquí hasta que lo aciertes.</p>`}</div>
+    <div class="card"><h3>Lecturas (${stats.readings.length})</h3>
+      ${stats.readings.length ? `<ul>${stats.readings.slice(-15).reverse().map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="muted">${esc(r.date)}</span></li>`).join("")}</ul>` : `<p class="muted">Aún no has abierto artículos desde la sección Leer.</p>`}</div>`;
+}
+
+// ---------------------------------------------------------------- AJUSTES
+function renderSettings() {
+  const u = store.currentUser();
+  $app.innerHTML = `
+    <h2>Ajustes</h2>
+    <div class="card">
+      <h3>Cuenta</h3>
+      ${mode === "cloud" ? `<p>Has entrado como <b>${esc(u?.email)}</b>. Tus datos se sincronizan entre dispositivos.</p>
+        <form id="pw" class="row"><input type="password" name="pw" minlength="8" placeholder="Nueva contraseña" required autocomplete="new-password"><button class="btn">Cambiar contraseña</button></form>
+        <button class="btn ghost" id="logout">Cerrar sesión</button>`
+      : `<p>Estás en <b>modo local</b>: los datos se guardan solo en este navegador. Para sincronizar entre dispositivos y proteger el acceso con login, sigue la guía <a href="https://github.com/Soyluisto/aprender-ingles/blob/main/SETUP.md" target="_blank" rel="noopener">SETUP.md</a>.</p>`}
+    </div>
+    <div class="card">
+      <h3>Objetivo diario</h3>
+      <label class="row">Respuestas al día <input type="number" id="goal" min="5" max="200" value="${stats.goal || 20}" style="width:6em"><button class="btn" id="goal-btn">Guardar</button></label>
+    </div>
+    <div class="card">
+      <h3>Copia de seguridad</h3>
+      <button class="btn" id="export">Exportar tarjetas (CSV)</button>
+      <label class="btn ghost">Importar CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
+      <p class="muted">Formato: mazo;inglés;significado;ejemplo</p>
+    </div>`;
+  document.getElementById("goal-btn").onclick = () => { stats.goal = +document.getElementById("goal").value || 20; store.saveStats(stats); toast("Objetivo guardado"); };
+  document.getElementById("export").onclick = () => {
+    const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+    const csv = "deck;front;back;example\n" + cards.map((c) => [c.deck, c.front, c.back, c.example].map(q).join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `tarjetas-${today()}.csv`; a.click();
+  };
+  document.getElementById("import").onchange = async (e) => {
+    const text = await e.target.files[0].text();
+    const rows = text.split(/\r?\n/).slice(1).map((l) => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map((x) => x.replace(/;$/, "").replace(/^"|"$/g, "").replace(/""/g, '"')));
+    const list = rows.filter((r) => r[1] && r[2]).map(([deck, front, back, example]) => store.newCard({ deck: deck || "Importadas", front, back, example }));
+    await persist(list); toast(`${list.length} tarjetas importadas`);
+  };
+  if (mode === "cloud") {
+    document.getElementById("logout").onclick = async () => { await store.signOut(); cards = []; renderLogin(); };
+    document.getElementById("pw").onsubmit = async (e) => {
+      e.preventDefault();
+      try { await store.changePassword(new FormData(e.target).get("pw")); toast("Contraseña cambiada"); e.target.reset(); }
+      catch (err) { toast("Error: " + err.message); }
+    };
+  }
+}
+
+boot();

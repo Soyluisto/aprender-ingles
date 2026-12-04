@@ -1,0 +1,98 @@
+// Capa de datos: Supabase (nube) o localStorage (modo local).
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+
+const LS_CARDS = "ai_cards";
+const LS_STATS = "ai_stats";
+
+export const defaultStats = () => ({
+  days: [],                    // fechas (YYYY-MM-DD) con práctica
+  answered: {},                // { grammar: {ok, total}, uoe: {...}, vocab: {...} }
+  mistakes: [],                // ids de ejercicios fallados
+  readings: [],                // [{title, url, date}]
+  goal: 20,                    // objetivo diario de respuestas
+  today: { date: "", count: 0 },
+});
+
+let sb = null;
+let user = null;
+export const isCloud = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export async function init() {
+  if (!isCloud()) return { mode: "local", user: null };
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user ?? null;
+  return { mode: "cloud", user };
+}
+
+export async function signIn(email, password) {
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  user = data.user;
+  return user;
+}
+export async function signOut() { if (sb) await sb.auth.signOut(); user = null; }
+export async function changePassword(password) {
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) throw error;
+}
+export const currentUser = () => user;
+
+// ---------- Tarjetas ----------
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+
+export function newCard({ deck, front, back, example = "" }) {
+  return { id: uid(), deck: deck.trim() || "General", front: front.trim(), back: back.trim(),
+    example: example.trim(), ease: 2.5, interval_days: 0, reps: 0, due: new Date().toISOString(),
+    created_at: new Date().toISOString() };
+}
+
+export async function listCards() {
+  if (!sb) return lsGet(LS_CARDS, []);
+  const { data, error } = await sb.from("cards").select("*").order("created_at");
+  if (error) throw error;
+  return data;
+}
+
+export async function saveCards(cards) {
+  if (!cards.length) return;
+  if (!sb) {
+    const all = lsGet(LS_CARDS, []);
+    for (const c of cards) {
+      const i = all.findIndex((x) => x.id === c.id);
+      if (i >= 0) all[i] = c; else all.push(c);
+    }
+    lsSet(LS_CARDS, all);
+    return;
+  }
+  const rows = cards.map(({ user_id, updated_at, ...c }) => ({ ...c, updated_at: new Date().toISOString() }));
+  const { error } = await sb.from("cards").upsert(rows);
+  if (error) throw error;
+}
+
+export async function deleteCards(ids) {
+  if (!sb) { lsSet(LS_CARDS, lsGet(LS_CARDS, []).filter((c) => !ids.includes(c.id))); return; }
+  const { error } = await sb.from("cards").delete().in("id", ids);
+  if (error) throw error;
+}
+
+// ---------- Estadísticas ----------
+export async function getStats() {
+  if (!sb) return { ...defaultStats(), ...lsGet(LS_STATS, {}) };
+  const { data, error } = await sb.from("stats").select("data").maybeSingle();
+  if (error) throw error;
+  return { ...defaultStats(), ...(data?.data ?? {}) };
+}
+
+let statsTimer = null;
+export function saveStats(stats) {
+  if (!sb) { lsSet(LS_STATS, stats); return; }
+  clearTimeout(statsTimer);
+  statsTimer = setTimeout(async () => {
+    const { error } = await sb.from("stats").upsert({ user_id: user.id, data: stats, updated_at: new Date().toISOString() });
+    if (error) console.error(error);
+  }, 800);
+}
