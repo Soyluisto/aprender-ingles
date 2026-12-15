@@ -4,6 +4,8 @@
 //       "wordform" (formación de palabras), "error" (corrige el error)
 // answer: lista de respuestas aceptadas (sin distinguir mayúsculas).
 
+import { GRAMMAR_B2 } from "./grammar-b2.js";
+
 export const CATEGORIES = {
   grammar: "Gramática",
   uoe: "Use of English",
@@ -118,6 +120,8 @@ export const EXERCISES = [
   { id: "g32", cat: "grammar", level: "B2", topic: "Causative", type: "gap",
     q: "We're going to ___ the website redesigned by an agency.", answer: ["have", "get"],
     explain: "Causativo: have/get something done." },
+
+  ...GRAMMAR_B2,
 
   // ---------------- USE OF ENGLISH ----------------
   // Key word transformations
