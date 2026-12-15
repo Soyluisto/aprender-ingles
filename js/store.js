@@ -96,3 +96,15 @@ export function saveStats(stats) {
     if (error) console.error(error);
   }, 800);
 }
+
+// ---------- Corrección de frases con IA (Supabase Edge Function) ----------
+export async function correctSentences(items) {
+  if (!sb) throw new Error("La corrección con IA necesita la versión con login (no funciona en modo local).");
+  const { data, error } = await sb.functions.invoke("correct-sentences", { body: { items } });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch { /* sin cuerpo */ }
+    throw new Error(msg);
+  }
+  return data.results;
+}

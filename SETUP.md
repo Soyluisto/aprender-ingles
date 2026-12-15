@@ -54,3 +54,17 @@ Abre https://soyluisto.github.io/aprender-ingles/, entra con tu email y contrase
 Si antes usaste la app en modo local, exporta tus tarjetas desde **Ajustes → Exportar** antes de conectar Supabase e impórtalas después.
 
 > Nota: los proyectos gratuitos de Supabase se pausan tras 7 días sin uso. Si pasa, entra en supabase.com y pulsa **Restore**. Usándola a diario no ocurre.
+
+## 7. Corrección de frases con IA (flashcards)
+
+En las flashcards puedes escribir o dictar una frase con cada palabra; al terminar la ronda, una IA (Claude) las corrige.
+La IA se llama desde una función del servidor de Supabase (`supabase/functions/correct-sentences`), así la clave nunca está en la web.
+
+1. Crea una clave de API en https://platform.claude.com (menú **API Keys** → **Create Key**). Hace falta añadir saldo (con 5 $ tienes para mucho tiempo).
+2. En Supabase: **Edge Functions** → **Secrets** → **Add new secret**:
+   - Name: `ANTHROPIC_API_KEY`
+   - Value: la clave que acabas de crear (empieza por `sk-ant-`).
+3. Guarda. Ya funciona, no hay que volver a desplegar nada.
+
+La función solo responde a usuarios con sesión iniciada cuyo email está en `allowed_users`.
+El dictado por voz usa el reconocimiento del navegador: funciona en Chrome, Edge y Safari (no en Firefox).
