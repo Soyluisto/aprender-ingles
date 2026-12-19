@@ -1,7 +1,9 @@
-// Supabase Edge Function: corrige con IA (Claude) las frases que el usuario escribe
-// en las flashcards. La clave ANTHROPIC_API_KEY vive como "secret" de Supabase,
+// Supabase Edge Function: corrige con IA las frases que el usuario escribe en las flashcards.
+// Usa Gemini (capa gratuita de Google AI Studio) si existe el secret GEMINI_API_KEY;
+// si no, Claude con ANTHROPIC_API_KEY. Las claves viven como "secrets" de Supabase,
 // nunca en la web. Solo responde a usuarios autenticados que estén en allowed_users.
 import Anthropic from "npm:@anthropic-ai/sdk@1.21.0";
+import { GoogleGenAI } from "npm:@google/genai@3.12.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -75,32 +77,59 @@ Deno.serve(async (req) => {
     sentence: String(it?.sentence ?? "").slice(0, MAX_LEN),
   }));
 
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return json({ error: "Falta configurar la clave de la IA (ANTHROPIC_API_KEY) en Supabase" }, 500);
+  const geminiKey = Deno.env.get("GEMINI_API_KEY");
+  const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!geminiKey && !anthropicKey) return json({ error: "Falta configurar la clave de la IA (GEMINI_API_KEY) en Supabase" }, 500);
 
-  // 3) Pedir la corrección a Claude
-  const client = new Anthropic({ apiKey });
   try {
-    const response = await client.beta.messages.create({
-      model: "claude-opus-5-5",
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-      system: SYSTEM,
-      messages: [{ role: "user", content: JSON.stringify(items) }],
-    });
-    if (response.stop_reason === "refusal") return json({ error: "La IA no ha podido corregir estas frases" }, 502);
-    if (response.stop_reason === "max_tokens") return json({ error: "Respuesta demasiado larga; prueba con menos frases" }, 502);
-    const text = response.content.find((b) => b.type === "text");
-    if (!text || text.type !== "text") return json({ error: "Respuesta vacía de la IA" }, 502);
-    const parsed = JSON.parse(text.text);
-    return json({ results: parsed.results });
+    const results = geminiKey ? await withGemini(geminiKey, items) : await withClaude(anthropicKey!, items);
+    return json({ results });
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return json({ error: "Demasiadas peticiones a la IA; espera un momento" }, 429);
-    if (e instanceof Anthropic.AuthenticationError) return json({ error: "La clave de la IA no es válida" }, 500);
-    if (e instanceof Anthropic.APIError) return json({ error: `Error de la IA (${e.status ?? "?"})` }, 502);
+    if (e instanceof AiError) return json({ error: e.message }, e.status);
+    const status = (e as { status?: number })?.status;
+    if (status === 429) return json({ error: "Has llegado al límite gratuito de la IA por ahora; espera un minuto (o hasta mañana)" }, 429);
+    if (status === 401 || status === 403) return json({ error: "La clave de la IA no es válida" }, 500);
+    if (status === 400 && geminiKey) return json({ error: "La IA rechazó la petición (¿clave o modelo no válidos?)" }, 502);
+    if (status) return json({ error: `Error de la IA (${status})` }, 502);
     console.error(e);
     return json({ error: "Error inesperado al corregir" }, 500);
   }
 });
+
+class AiError extends Error {
+  constructor(message: string, public status = 502) { super(message); }
+}
+type Item = { index: number; word: string; meaning: string; sentence: string };
+
+// Gemini (Google AI Studio). Modelo configurable con el secret GEMINI_MODEL.
+async function withGemini(apiKey: string, items: Item[]) {
+  const ai = new GoogleGenAI({ apiKey });
+  const interaction = await ai.interactions.create({
+    model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
+    system_instruction: SYSTEM,
+    input: JSON.stringify(items),
+    response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
+  });
+  const text = interaction.output_text;
+  if (!text) throw new AiError("Respuesta vacía de la IA");
+  return JSON.parse(text).results;
+}
+
+// Claude (Anthropic), de pago.
+async function withClaude(apiKey: string, items: Item[]) {
+  const client = new Anthropic({ apiKey });
+  const response = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
+    system: SYSTEM,
+    messages: [{ role: "user", content: JSON.stringify(items) }],
+  });
+  if (response.stop_reason === "refusal") throw new AiError("La IA no ha podido corregir estas frases");
+  if (response.stop_reason === "max_tokens") throw new AiError("Respuesta demasiado larga; prueba con menos frases");
+  const text = response.content.find((b) => b.type === "text");
+  if (!text || text.type !== "text") throw new AiError("Respuesta vacía de la IA");
+  return JSON.parse(text.text).results;
+}
