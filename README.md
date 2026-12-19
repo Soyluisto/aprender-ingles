@@ -8,6 +8,8 @@ App web para practicar inglés (nivel B2 → C1, orientada a trabajo y fluidez).
 
 - **Tarjetas propias** con mazos, edición, alta masiva (pegar desde Excel) e importar/exportar CSV.
 - **Repetición espaciada**: las tarjetas que fallas vuelven antes; las que dominas, más tarde.
+- **Frases con corrección IA**: en las flashcards escribes o dictas una frase con cada palabra y, al terminar, una IA (Gemini gratis, o Claude) te las corrige y explica los fallos (requiere una clave, ver SETUP.md).
+- **Tutor de conversación** (🗣️ Hablar): role-plays de trabajo (entrevista, cliente, negociación, small talk…) o tema propio, escribiendo o con el micrófono, con respuestas en voz alta. Al terminar: correcciones, resumen y vocabulario que puedes guardar como tarjetas.
 - **Juegos de vocabulario**: flashcards, escribir la palabra (con la frase de ejemplo con hueco), opción múltiple y parejas contra reloj.
 - **Gramática** y **Use of English** por nivel (B2 intermedio / C1 difícil) y por tema: condicionales, inversión, modales, pasiva, key word transformations, word formation, open cloze, collocations, phrasal verbs, corrección de errores… Con explicación en cada respuesta y "modo difícil" (todo escribiendo).
 - **Repasar fallos**: cada ejercicio que fallas queda guardado hasta que lo aciertas.

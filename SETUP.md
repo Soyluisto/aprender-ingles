@@ -54,3 +54,26 @@ Abre https://soyluisto.github.io/aprender-ingles/, entra con tu email y contrase
 Si antes usaste la app en modo local, exporta tus tarjetas desde **Ajustes → Exportar** antes de conectar Supabase e impórtalas después.
 
 > Nota: los proyectos gratuitos de Supabase se pausan tras 7 días sin uso. Si pasa, entra en supabase.com y pulsa **Restore**. Usándola a diario no ocurre.
+
+## 7. Corrección de frases con IA (flashcards)
+
+En las flashcards puedes escribir o dictar una frase con cada palabra; al terminar la ronda, una IA las corrige. En **Hablar** tienes un tutor de conversación.
+La IA se llama desde funciones del servidor de Supabase (`supabase/functions/correct-sentences` y `supabase/functions/tutor`), así la clave nunca está en la web.
+
+Por defecto usa **Gemini de Google, en su capa gratuita** (sin tarjeta):
+
+1. Entra en https://aistudio.google.com con tu cuenta de Google y pulsa **Get API key** → **Create API key**. Copia la clave (empieza por `AIza`).
+2. En Supabase: **Edge Functions** → **Secrets** → **Add new secret**:
+   - Name: `GEMINI_API_KEY`
+   - Value: la clave que acabas de copiar.
+3. Guarda. Ya funciona, no hay que volver a desplegar nada.
+
+Notas:
+- La capa gratuita tiene un límite de peticiones por minuto y por día (de sobra para uso personal: una ronda = una petición). Si se supera, la app avisa y basta con esperar.
+- En la capa gratuita Google puede usar lo que envías para mejorar sus productos. Solo se envían la palabra, su significado y tu frase.
+- Modelos: las correcciones usan `gemini-3.8-flash` y el chat del tutor `gemini-3.5-flash-lite` (más rápido); si uno tarda o está saturado, se usa otro automáticamente. Se pueden cambiar con los secrets `GEMINI_MODEL` y `GEMINI_CHAT_MODEL`.
+- El tutor solo funciona con Gemini (no con la clave de Claude).
+- Alternativa de pago: si en lugar de `GEMINI_API_KEY` pones `ANTHROPIC_API_KEY` (clave de https://platform.claude.com), corrige Claude.
+
+La función solo responde a usuarios con sesión iniciada cuyo email está en `allowed_users`.
+El dictado por voz usa el reconocimiento del navegador: funciona en Chrome, Edge y Safari (no en Firefox).

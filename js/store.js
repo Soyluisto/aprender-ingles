@@ -96,3 +96,18 @@ export function saveStats(stats) {
     if (error) console.error(error);
   }, 800);
 }
+
+// ---------- IA (Supabase Edge Functions) ----------
+async function callFn(name, body) {
+  if (!sb) throw new Error("Las funciones con IA necesitan la versión con login (no funcionan en modo local).");
+  const { data, error } = await sb.functions.invoke(name, { body });
+  if (error) {
+    let msg = error.message;
+    try { const j = await error.context?.json?.(); if (j?.error) msg = j.error; } catch { /* sin cuerpo */ }
+    throw new Error(msg);
+  }
+  return data;
+}
+export const correctSentences = async (items) => (await callFn("correct-sentences", { items })).results;
+// body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
+export const tutor = (body) => callFn("tutor", body);
