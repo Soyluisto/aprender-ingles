@@ -135,10 +135,11 @@ function renderLogin() {
 }
 
 const routes = {
-  hoy: renderHome, tarjetas: renderCards, practicar: renderPractice,
+  hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: renderReading, progreso: renderProgress, ajustes: renderSettings,
 };
 function route() {
+  if (window.speechSynthesis) speechSynthesis.cancel();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
   (routes[name] || renderHome)();
@@ -171,6 +172,7 @@ function renderHome() {
       <a class="tile" href="#/practicar?cat=uoe">🧩<b>Use of English</b><span>Transformaciones, word formation…</span></a>
       <a class="tile" href="#/practicar?cat=vocab">📚<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
       ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">🔁<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
+      <a class="tile" href="#/hablar">🗣️<b>Hablar con el tutor</b><span>Entrevista, reunión, small talk…</span></a>
       <a class="tile" href="#/leer">📰<b>Leer</b><span>Artículo del día</span></a>
     </div>
     <div class="card">
@@ -620,6 +622,173 @@ function matchGame(label, list) {
     }
     sel = null;
   }));
+}
+
+// ---------------------------------------------------------------- HABLAR (tutor IA)
+const SCENARIOS = [
+  { id: "interview", icon: "💼", title: "Entrevista de trabajo", sub: "Te entrevistan para un puesto en una empresa internacional",
+    prompt: "Job interview at an international company for a role in the learner's field. You are the interviewer. Ask about their experience, strengths and weaknesses, a difficult situation they handled, and why they want the job. Ask follow-up questions." },
+  { id: "client", icon: "🤝", title: "Reunión con un cliente", sub: "Un cliente preocupado por los retrasos del proyecto",
+    prompt: "Video call with a client. You are the client, reviewing the progress of a project the learner is responsible for. You are polite but worried about delays and costs, and you want clear answers and next steps." },
+  { id: "negotiate", icon: "📅", title: "Negociar con tu jefe", sub: "Pides más plazo o más recursos",
+    prompt: "One-to-one meeting. You are the learner's manager. The learner needs to negotiate a deadline extension or more resources. Be reasonable but push back a little and ask them to justify their request." },
+  { id: "smalltalk", icon: "☕", title: "Small talk", sub: "Pausa del café con un compañero británico",
+    prompt: "Coffee break small talk with a new British colleague. Chat casually about the weekend, hobbies, travel, food, and work life. Be warm and curious." },
+  { id: "presentation", icon: "📊", title: "Preguntas tras una presentación", sub: "Defiende tu proyecto ante un directivo",
+    prompt: "The learner has just presented a project at work. You are a senior stakeholder asking challenging but fair follow-up questions about goals, risks, budget and results." },
+  { id: "free", icon: "💬", title: "Conversación libre", sub: "Tu día, tus planes, la actualidad",
+    prompt: "Free conversation. Ask the learner about their day, plans, opinions and current topics. Adapt to what they say and keep it interesting." },
+];
+let talk = null; // { scenario, title, level, words, voice, history: [{role, text}], busy }
+
+function speak(text) {
+  if (!window.speechSynthesis || !talk?.voice) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === "en-GB") || voices.find((v) => v.lang?.startsWith("en")) || null;
+  u.lang = u.voice?.lang || "en-GB"; u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+
+function renderTalk() {
+  if (talk?.history.length && !talk.ended) return renderChat();
+  const custom = localStorage.getItem("ai_talk_custom") || "";
+  $app.innerHTML = `
+    <h2>🗣️ Hablar con el tutor</h2>
+    <p class="muted">Conversa en inglés escribiendo o con el micrófono 🎤. El tutor no te corrige durante la charla: al terminar te da tus errores corregidos y vocabulario útil.</p>
+    <div class="card">
+      <div class="form-grid">
+        <label>Nivel <select id="t-level"><option value="B2">Intermedio (B2)</option><option value="C1">Avanzado (C1)</option></select></label>
+      </div>
+      <label class="inline"><input type="checkbox" id="t-voice" ${localStorage.getItem("ai_talk_voice") !== "0" ? "checked" : ""}> 🔊 Leer en voz alta las respuestas del tutor</label>
+      <label class="inline"><input type="checkbox" id="t-words" ${dueCards().length ? "checked" : "disabled"}> 🃏 Intentar que use mis palabras pendientes de repaso (${dueCards().length})</label>
+    </div>
+    <h3>Elige una situación</h3>
+    <div class="tiles">
+      ${SCENARIOS.map((sc) => `<button class="tile" data-sc="${sc.id}">${sc.icon}<b>${esc(sc.title)}</b><span>${esc(sc.sub)}</span></button>`).join("")}
+    </div>
+    <div class="card">
+      <h3>✏️ O inventa tu propia situación</h3>
+      <textarea id="t-custom" rows="2" placeholder="Ej.: Soy jefe de proyecto y llamo a un proveedor porque un pedido llega tarde.">${esc(custom)}</textarea>
+      <button class="btn primary" id="t-custom-go">Empezar</button>
+    </div>
+    ${mode === "local" ? `<p class="error">El tutor necesita la versión con login (no funciona en modo local).</p>` : ""}`;
+  const start = (title, prompt) => {
+    const voice = document.getElementById("t-voice").checked;
+    localStorage.setItem("ai_talk_voice", voice ? "1" : "0");
+    const words = document.getElementById("t-words").checked ? shuffle(dueCards()).slice(0, 8).map((c) => c.front) : [];
+    talk = { title, scenario: prompt, level: document.getElementById("t-level").value, words, voice, history: [], busy: false };
+    renderChat(); tutorTurn();
+  };
+  $app.querySelectorAll("[data-sc]").forEach((b) => (b.onclick = () => {
+    const sc = SCENARIOS.find((x) => x.id === b.dataset.sc); start(`${sc.icon} ${sc.title}`, sc.prompt);
+  }));
+  document.getElementById("t-custom-go").onclick = () => {
+    const txt = document.getElementById("t-custom").value.trim();
+    if (!txt) return toast("Describe la situación");
+    localStorage.setItem("ai_talk_custom", txt);
+    start("✏️ Mi situación", `Role-play this situation described by the learner (it may be in Spanish; you speak English): ${txt}`);
+  };
+}
+
+function renderChat() {
+  $app.innerHTML = `<div class="session chat">
+    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Salir</a><span>${esc(talk.title)}</span><button class="btn small primary" id="t-end">Terminar y corregir</button></div>
+    <div id="msgs" class="msgs"></div>
+    <form id="t-form" class="chat-input">
+      <textarea id="t-in" rows="2" placeholder="Escribe o dicta tu respuesta en inglés… (Enter para enviar)" autocapitalize="sentences"></textarea>
+      <button class="btn mic" id="t-mic" title="Dictar con el micrófono">🎤</button>
+      <button class="btn primary" id="t-send" title="Enviar">➤</button>
+    </form></div>`;
+  drawMsgs();
+  const ta = document.getElementById("t-in");
+  attachMic(document.getElementById("t-mic"), ta);
+  document.getElementById("t-form").onsubmit = (e) => { e.preventDefault(); sendTalk(); };
+  ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendTalk(); } };
+  document.getElementById("t-end").onclick = () => endTalk();
+  document.getElementById("t-quit").onclick = (e) => {
+    if (talk.history.some((t) => t.role === "user") && !confirmQuit()) { e.preventDefault(); return; }
+    talk = null;
+  };
+}
+// Salir sin corregir: segunda pulsación en 3 s para confirmar (sin diálogos del navegador)
+let quitArmed = 0;
+function confirmQuit() {
+  if (Date.now() - quitArmed < 3000) return true;
+  quitArmed = Date.now(); toast("Pulsa otra vez ✕ para salir sin corrección"); return false;
+}
+
+function drawMsgs() {
+  const box = document.getElementById("msgs"); if (!box) return;
+  box.innerHTML = talk.history.map((t, k) => `<div class="msg ${t.role}">${esc(t.text)}${t.role === "tutor" && window.speechSynthesis ? ` <button class="icon say" data-say="${k}" title="Escuchar">🔊</button>` : ""}</div>`).join("")
+    + (talk.busy ? `<div class="msg tutor typing">…</div>` : "")
+    + (talk.error ? `<div class="msg error">${esc(talk.error)} <button class="btn small" id="t-retry">Reintentar</button></div>` : "");
+  box.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => { const v = talk.voice; talk.voice = true; speak(talk.history[+b.dataset.say].text); talk.voice = v; }));
+  document.getElementById("t-retry")?.addEventListener("click", () => tutorTurn());
+  box.scrollTop = box.scrollHeight;
+  window.scrollTo(0, document.body.scrollHeight);
+  const send = document.getElementById("t-send"); if (send) send.disabled = talk.busy;
+}
+
+async function tutorTurn() {
+  const t = talk; t.busy = true; t.error = null; drawMsgs();
+  try {
+    const { reply } = await store.tutor({ action: "reply", scenario: t.scenario, level: t.level, words: t.words, history: t.history });
+    if (talk !== t) return;
+    t.history.push({ role: "tutor", text: reply }); speak(reply);
+  } catch (e) { if (talk === t) t.error = e.message; }
+  if (talk === t) { t.busy = false; drawMsgs(); }
+}
+
+function sendTalk() {
+  const ta = document.getElementById("t-in");
+  const text = ta.value.trim();
+  if (!text || talk.busy) return;
+  stopMic(); if (window.speechSynthesis) speechSynthesis.cancel();
+  talk.history.push({ role: "user", text }); ta.value = "";
+  tutorTurn(); ta.focus();
+}
+
+async function endTalk() {
+  stopMic(); if (window.speechSynthesis) speechSynthesis.cancel();
+  if (!talk.history.some((t) => t.role === "user")) { talk = null; return renderTalk(); }
+  const t = talk; t.ended = true;
+  $app.innerHTML = `<div class="card center"><h3>🤖 Revisando tu conversación…</h3><p class="muted">Tarda unos segundos.</p></div>`;
+  let fb;
+  try { fb = await store.tutor({ action: "feedback", scenario: t.scenario, level: t.level, history: t.history }); }
+  catch (e) {
+    $app.innerHTML = `<div class="card"><h3>No se pudo revisar la conversación</h3><p class="error">${esc(e.message)}</p>
+      <button class="btn primary" id="t-again">Reintentar</button> <button class="btn ghost" id="t-back">Volver a la conversación</button></div>`;
+    document.getElementById("t-again").onclick = () => endTalk();
+    document.getElementById("t-back").onclick = () => { t.ended = false; renderChat(); };
+    return;
+  }
+  const d = today(); if (!stats.days.includes(d)) { stats.days.push(d); store.saveStats(stats); }
+  const said = t.history.filter((x) => x.role === "user").length;
+  $app.innerHTML = `
+    <h2>🗣️ Tu conversación: ${esc(t.title)}</h2>
+    <div class="card"><p>${esc(fb.summary)}</p><p class="muted">${said} intervenci${said === 1 ? "ón tuya" : "ones tuyas"} · ${fb.mistakes.length} cosa${fb.mistakes.length === 1 ? "" : "s"} a mejorar</p></div>
+    ${fb.mistakes.length ? `<h3>✍️ Correcciones</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
+      <p class="said"><s>${esc(m.original)}</s></p><p class="fixed">✔️ ${esc(m.corrected)}</p><p class="explain">${esc(m.explanation)}</p></div>`).join("")}`
+      : `<div class="card corr good"><p>✅ ¡Sin errores destacables! Prueba el nivel C1 o una situación más difícil.</p></div>`}
+    ${fb.vocabulary.length ? `<h3>📚 Vocabulario útil</h3>
+      <div class="card"><table class="cards">${fb.vocabulary.map((v, k) => `<tr><td><b>${esc(v.english)}</b></td><td>${esc(v.spanish)}</td><td class="muted">${esc(v.example)}</td>
+        <td class="actions"><button class="btn small" data-add="${k}">➕ Tarjeta</button></td></tr>`).join("")}</table>
+        <button class="btn" id="t-addall">Añadir todas al mazo "Conversación"</button></div>` : ""}
+    <details class="card"><summary>Ver la conversación completa</summary>
+      <div class="msgs static">${t.history.map((x) => `<div class="msg ${x.role}">${esc(x.text)}</div>`).join("")}</div></details>
+    <div class="center"><a class="btn primary" href="#/hablar">Nueva conversación</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+  talk = null;
+  const addVocab = async (list, btns) => {
+    const existing = new Set(cards.map((c) => c.front.toLowerCase()));
+    const fresh = list.filter((v) => !existing.has(v.english.toLowerCase()));
+    if (fresh.length) await persist(fresh.map((v) => store.newCard({ deck: "Conversación", front: v.english, back: v.spanish, example: v.example })));
+    btns.forEach((b) => { b.disabled = true; b.textContent = "✓ Añadida"; });
+    toast(fresh.length ? `${fresh.length} tarjeta${fresh.length > 1 ? "s" : ""} añadida${fresh.length > 1 ? "s" : ""}` : "Ya las tenías");
+  };
+  $app.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addVocab([fb.vocabulary[+b.dataset.add]], [b])));
+  document.getElementById("t-addall")?.addEventListener("click", (e) => addVocab(fb.vocabulary, [...$app.querySelectorAll("[data-add]"), e.target]));
 }
 
 // ---------------------------------------------------------------- LEER
