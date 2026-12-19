@@ -139,3 +139,6 @@ table.lesson th { background: var(--accent-soft); }
 .chat-input { display: flex; gap: 8px; align-items: stretch; position: sticky; bottom: 8px; background: var(--bg); padding: 6px 0; }
 .chat-input textarea { flex: 1; resize: none; } .chat-input .btn { margin: 0; }
 @media (max-width: 640px) { .chat-input { bottom: 64px; } }
+.btn.mic { min-width: 56px; white-space: nowrap; font-size: 1.1rem; }
+.btn.mic.busy { opacity: .7; cursor: wait; }
+.chat-hint { font-size: .85rem; margin: 0; }
