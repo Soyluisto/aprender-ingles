@@ -142,3 +142,19 @@ table.lesson th { background: var(--accent-soft); }
 .btn.mic { min-width: 56px; white-space: nowrap; font-size: 1.1rem; }
 .btn.mic.busy { opacity: .7; cursor: wait; }
 .chat-hint { font-size: .85rem; margin: 0; }
+/* Modo de conversación (chat / llamada) */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.seg label { cursor: pointer; } .seg input { position: absolute; opacity: 0; }
+.seg span { display: flex; flex-direction: column; gap: 2px; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.seg small { color: var(--muted); font-size: .8rem; }
+.seg input:checked + span { border-color: var(--accent); background: var(--accent-soft); }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); }
+@media (max-width: 480px) { .seg { grid-template-columns: 1fr; } }
+/* Llamada */
+.live-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 0 6px; }
+.live-btn { width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; font-size: 2.6rem; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(47, 91, 211, .35); transition: transform .1s, background .2s; }
+.live-btn:active { transform: scale(.96); } .live-btn:disabled { opacity: .55; cursor: default; }
+.live-btn.on { background: var(--bad); animation: pulse 1.2s infinite; }
+.live-box p { margin: 0; text-align: center; } .inline.small { font-size: .85rem; }
+.msgs.hidden-subs .msg { filter: blur(5px); }

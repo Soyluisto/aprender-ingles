@@ -147,6 +147,7 @@ const routes = {
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
+  stopLive();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
   (routes[name] || renderHome)();
@@ -715,12 +716,16 @@ function speak(text) {
 }
 
 function renderTalk() {
-  if (talk?.history.length && !talk.ended) return renderChat();
+  if (talk?.history.length && !talk.ended && !talk.isLive) return renderChat();
   const custom = localStorage.getItem("ai_talk_custom") || "";
   $app.innerHTML = `
     <h2>🗣️ Hablar con el tutor</h2>
     <p class="muted">Conversa en inglés escribiendo o con el micrófono 🎤. El tutor no te corrige durante la charla: al terminar te da tus errores corregidos y vocabulario útil.</p>
     <div class="card">
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="t-mode" value="chat" ${localStorage.getItem("ai_talk_mode") !== "live" ? "checked" : ""}><span>💬 <b>Chat</b><small>Escribes o grabas, y el tutor responde por escrito y en voz alta.</small></span></label>
+        <label><input type="radio" name="t-mode" value="live" ${localStorage.getItem("ai_talk_mode") === "live" ? "checked" : ""}><span>📞 <b>Llamada</b><small>Conversación hablada en tiempo real, como una videollamada (Gemini Live).</small></span></label>
+      </div>
       <div class="form-grid">
         <label>Nivel <select id="t-level"><option value="B2">Intermedio (B2)</option><option value="C1">Avanzado (C1)</option></select></label>
       </div>
@@ -741,7 +746,10 @@ function renderTalk() {
     const voice = document.getElementById("t-voice").checked;
     localStorage.setItem("ai_talk_voice", voice ? "1" : "0");
     const words = document.getElementById("t-words").checked ? shuffle(dueCards()).slice(0, 8).map((c) => c.front) : [];
-    talk = { title, scenario: prompt, level: document.getElementById("t-level").value, words, voice, history: [], busy: false };
+    const live = document.querySelector("[name=t-mode]:checked").value === "live";
+    localStorage.setItem("ai_talk_mode", live ? "live" : "chat");
+    talk = { title, scenario: prompt, level: document.getElementById("t-level").value, words, voice, history: [], busy: false, isLive: live };
+    if (live) return renderLive();
     renderChat(); tutorTurn();
   };
   $app.querySelectorAll("[data-sc]").forEach((b) => (b.onclick = () => {
@@ -785,7 +793,7 @@ function confirmQuit() {
 
 function drawMsgs() {
   const box = document.getElementById("msgs"); if (!box) return;
-  box.innerHTML = talk.history.map((t, k) => `<div class="msg ${t.role}">${esc(t.text)}${t.role === "tutor" && window.speechSynthesis ? ` <button class="icon say" data-say="${k}" title="Escuchar">🔊</button>` : ""}</div>`).join("")
+  box.innerHTML = talk.history.map((t, k) => `<div class="msg ${t.role}">${esc(t.text)}${t.role === "tutor" && window.speechSynthesis && !talk.isLive ? ` <button class="icon say" data-say="${k}" title="Escuchar">🔊</button>` : ""}</div>`).join("")
     + (talk.busy ? `<div class="msg tutor typing">…</div>` : "")
     + (talk.error ? `<div class="msg error">${esc(talk.error)} <button class="btn small" id="t-retry">Reintentar</button></div>` : "");
   box.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => { const v = talk.voice; talk.voice = true; speak(talk.history[+b.dataset.say].text); talk.voice = v; }));
@@ -814,8 +822,90 @@ function sendTalk() {
   tutorTurn(); ta.focus();
 }
 
+// --- modo Llamada (Gemini Live)
+let liveCall = null;
+function stopLive() { try { liveCall?.hangup(); } catch { /* ya colgada */ } liveCall = null; }
+const LIVE_STATE = {
+  connecting: ["⏳", "Conectando…"], ready: ["🎙️", "Pulsa el botón y habla"], listening: ["🔴", "Te escucho… pulsa otra vez al terminar"],
+  thinking: ["💭", "El tutor está pensando…"], speaking: ["🔊", "El tutor está hablando (pulsa para interrumpir)"],
+};
+function renderLive() {
+  const t = talk;
+  $app.innerHTML = `<div class="session chat live">
+    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Salir</a><span>📞 ${esc(t.title)}</span><button class="btn small primary" id="t-end">Colgar y corregir</button></div>
+    <div class="live-box">
+      <button class="live-btn" id="live-btn" disabled>⏳</button>
+      <p id="live-state" class="muted">Conectando…</p>
+      <label class="inline small"><input type="checkbox" id="live-subs" checked> Mostrar subtítulos</label>
+    </div>
+    <div id="msgs" class="msgs"></div></div>`;
+  drawMsgs();
+  const btn = document.getElementById("live-btn"), stateEl = document.getElementById("live-state");
+  const msgs = document.getElementById("msgs");
+  document.getElementById("live-subs").onchange = (e) => msgs.classList.toggle("hidden-subs", !e.target.checked);
+  document.getElementById("t-end").onclick = () => endTalk();
+  document.getElementById("t-quit").onclick = (e) => {
+    if (t.history.some((x) => x.role === "user") && !confirmQuit()) { e.preventDefault(); return; }
+    stopLive(); talk = null;
+  };
+  const setState = (st) => {
+    if (talk !== t) return;
+    const [icon, txt] = LIVE_STATE[st] || LIVE_STATE.ready;
+    btn.textContent = icon; stateEl.textContent = txt;
+    btn.disabled = st === "connecting"; btn.classList.toggle("on", st === "listening");
+  };
+  // Subtítulos e historial (para la corrección final)
+  let cur = { user: null, tutor: null };
+  const onText = (role, text) => {
+    if (talk !== t || !text) return;
+    if (role === "user") {
+      if (!cur.user) {
+        cur.user = { role: "user", text: "" };
+        const k = cur.tutor ? t.history.indexOf(cur.tutor) : -1;
+        if (k >= 0) t.history.splice(k, 0, cur.user); else t.history.push(cur.user);
+      }
+      cur.user.text += text;
+    } else {
+      if (!cur.tutor) { cur.tutor = { role: "tutor", text: "" }; t.history.push(cur.tutor); }
+      cur.tutor.text += text;
+    }
+    drawMsgs();
+  };
+  btn.onclick = () => {
+    if (!liveCall) return;
+    if (liveCall.isTalking()) liveCall.stopTalking();
+    else { cur = { user: null, tutor: null }; liveCall.startTalking(); }
+  };
+  (async () => {
+    try {
+      const [{ startLive }, { token, model }] = await Promise.all([
+        import("./live.js"),
+        store.tutor({ action: "live_token", scenario: t.scenario, level: t.level, words: t.words }),
+      ]);
+      if (talk !== t) return;
+      liveCall = await startLive({
+        token, model, onState: setState, onText,
+        onTurnEnd: () => { cur.tutor = null; t.history.forEach((h) => (h.text = h.text.replace(/\s+/g, " ").trim())); drawMsgs(); },
+        onClose: (reason) => {
+          liveCall = null;
+          if (talk !== t || t.ended) return;
+          stateEl.textContent = reason ? `La llamada se ha cortado: ${reason}` : "Llamada terminada";
+          btn.disabled = true; btn.textContent = "📴";
+        },
+      });
+      if (talk !== t) return stopLive();
+      liveCall.greet(); setState("thinking");
+    } catch (e) {
+      if (talk !== t) return;
+      stopLive();
+      stateEl.innerHTML = `<span class="error">${esc(e?.name === "NotAllowedError" ? "Permite el micrófono para hacer la llamada" : e.message || String(e))}</span>`;
+      btn.textContent = "📴";
+    }
+  })();
+}
+
 async function endTalk() {
-  stopMic(); if (window.speechSynthesis) speechSynthesis.cancel();
+  stopMic(); stopLive(); if (window.speechSynthesis) speechSynthesis.cancel();
   if (!talk.history.some((t) => t.role === "user")) { talk = null; return renderTalk(); }
   const t = talk; t.ended = true;
   $app.innerHTML = `<div class="card center"><h3>🤖 Revisando tu conversación…</h3><p class="muted">Tarda unos segundos.</p></div>`;

@@ -1,9 +1,10 @@
 // Supabase Edge Function: tutor de conversación en inglés con Gemini (capa gratuita).
 // action "reply": devuelve la siguiente respuesta del tutor.
 // action "feedback": al terminar, corrige la conversación y propone vocabulario.
+// action "live_token": token temporal (1 uso) para el modo llamada con Gemini Live; fija modelo e instrucciones.
 // action "transcribe": pasa a texto lo que el usuario ha dicho por el micrófono (audio en base64).
 // La clave GEMINI_API_KEY es un "secret" de Supabase. Solo usuarios autenticados en allowed_users.
-import { GoogleGenAI } from "npm:@google/genai@3.12.0";
+import { GoogleGenAI, Modality } from "npm:@google/genai@3.12.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
@@ -126,6 +127,31 @@ Deno.serve(async (req) => {
       const text = (r.output_text ?? "").replace(/^\s*Tutor:\s*/i, "").trim();
       if (!text) return json({ error: "Respuesta vacía de la IA" }, 502);
       return json({ reply: text });
+    }
+    if (action === "live_token") {
+      const liveModel = Deno.env.get("GEMINI_LIVE_MODEL") || "gemini-3.8-live";
+      const now = Date.now();
+      const token = await ai.authTokens.create({
+        config: {
+          uses: 1,
+          expireTime: new Date(now + 16 * 60_000).toISOString(),      // las sesiones de audio duran 15 min como máximo
+          newSessionExpireTime: new Date(now + 2 * 60_000).toISOString(),
+          liveConnectConstraints: {
+            model: liveModel,
+            config: {
+              responseModalities: [Modality.AUDIO],
+              systemInstruction: tutorSystem(scenario, level, words) +
+                "\n- This is a live spoken conversation (like a phone or video call). Speak naturally, at a moderate pace, with clear pronunciation.",
+              inputAudioTranscription: {},
+              outputAudioTranscription: {},
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: Deno.env.get("GEMINI_LIVE_VOICE") || "Kore" } } },
+              realtimeInputConfig: { automaticActivityDetection: { disabled: true } }, // turnos manuales: pulsar para hablar
+            },
+          },
+          httpOptions: { apiVersion: "v1alpha" },
+        },
+      });
+      return json({ token: token.name, model: liveModel });
     }
     if (action === "transcribe") {
       const audio = typeof body?.audio === "string" ? body.audio : "";
