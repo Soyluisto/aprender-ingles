@@ -288,7 +288,7 @@ function params() { return Object.fromEntries(new URLSearchParams(location.hash.
 function renderPractice() {
   const p = params();
   if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Repasar fallos" });
-  if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es");
+  if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es", p.sent ? p.sent === "1" : sentencesPref());
   const cat = p.cat || "vocab";
   const tabs = Object.entries(CATEGORIES).map(([k, v]) => `<a class="tab ${k === cat ? "active" : ""}" href="#/practicar?cat=${k}">${v}</a>`).join("");
 
@@ -304,17 +304,20 @@ function renderPractice() {
         <label>Mazo <select id="deck">${options}</select></label>
         <h3>Elige el juego</h3>
         <div class="tiles">
-          <button class="tile" data-mode="flip">🃏<b>Flashcards</b><span>Voltea y puntúa. Repetición espaciada.</span></button>
+          <button class="tile" data-mode="flip">🃏<b>Flashcards</b><span>Voltea, puntúa y escribe una frase. Repetición espaciada.</span></button>
           <button class="tile" data-mode="type">⌨️<b>Escribe la palabra</b><span>Ves el significado y el ejemplo; escribes en inglés. (Difícil)</span></button>
           <button class="tile" data-mode="mc">🔘<b>Opción múltiple</b><span>Elige el significado correcto. (Intermedio)</span></button>
           <button class="tile" data-mode="match">🔗<b>Parejas</b><span>Empareja inglés y español contra reloj.</span></button>
         </div>
         <label class="inline"><input type="checkbox" id="rev"> Al revés (español → inglés) en flashcards y opción múltiple</label>
+        <label class="inline"><input type="checkbox" id="sent" ${sentencesPref() ? "checked" : ""}> ✍️ Flashcards: escribir o dictar una frase con cada palabra (la IA las corrige al final)</label>
       </div>`;
     $app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => {
       const deck = document.getElementById("deck").value;
       const dir = document.getElementById("rev").checked ? "es-en" : "en-es";
-      location.hash = `#/practicar?cat=vocab&deck=${encodeURIComponent(deck)}&mode=${b.dataset.mode}&dir=${dir}`;
+      const sent = document.getElementById("sent").checked ? "1" : "0";
+      localStorage.setItem(SENT_PREF, sent);
+      location.hash = `#/practicar?cat=vocab&deck=${encodeURIComponent(deck)}&mode=${b.dataset.mode}&dir=${dir}&sent=${sent}`;
     }));
     return;
   }
@@ -432,7 +435,7 @@ function blank(example, front) {
   return esc(example).replace(re, '<span class="gap">_____</span>');
 }
 
-function startVocab(deck, mode, dir) {
+function startVocab(deck, mode, dir, sentences = sentencesPref()) {
   let list = deckCards(deck);
   const label = deck === "__due" ? "Repaso" : deck === "__all" ? "Todas" : deck;
   if (!list.length) {
@@ -444,7 +447,7 @@ function startVocab(deck, mode, dir) {
   const rev = dir === "es-en";
   const upd = (c, r) => { if (!c.builtin) { schedule(c, r); store.saveCards([c]).catch((e) => toast(e.message)); } };
 
-  if (mode === "flip") return flipSession(label, list, rev, upd);
+  if (mode === "flip") return flipSession(label, list, rev, upd, sentences);
   if (mode === "match") return matchGame(label, list);
 
   const items = list.map((c) => {
@@ -469,24 +472,58 @@ function startVocab(deck, mode, dir) {
   runSession(label, items);
 }
 
-function flipSession(label, list, rev, upd) {
-  let i = 0, known = 0;
+// --- dictado por voz (Web Speech API; Chrome/Edge/Safari, no Firefox)
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRec = null;
+function stopMic() { try { activeRec?.stop(); } catch { /* ya parado */ } activeRec = null; }
+function attachMic(btn, ta) {
+  if (!SpeechRec) { btn.hidden = true; return; }
+  btn.onclick = (e) => {
+    e.preventDefault();
+    if (activeRec) return stopMic();
+    const rec = new SpeechRec();
+    rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+    const base = ta.value.trim() ? ta.value.trimEnd() + " " : "";
+    rec.onresult = (ev) => { let t = ""; for (const r of ev.results) t += r[0].transcript; ta.value = base + t; };
+    rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Permite el micrófono para dictar"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("Error del micrófono: " + ev.error); };
+    rec.onend = () => { if (activeRec === rec) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
+    activeRec = rec; rec.start();
+    btn.classList.add("rec"); btn.textContent = "⏹️";
+  };
+}
+
+const SENT_PREF = "ai_sentences_pref";
+const sentencesPref = () => localStorage.getItem(SENT_PREF) !== "0";
+
+function flipSession(label, list, rev, upd, withSentences) {
+  let i = 0, known = 0; const written = [];
+  const end = () => {
+    stopMic(); document.onkeydown = null;
+    history.replaceState(null, "", "#/practicar?cat=vocab");
+    $app.innerHTML = `<div class="card center"><h2>✅ Ronda terminada</h2><p>${known}/${list.length} las sabías.</p>
+      ${written.length ? "" : `<a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a>`}</div>
+      ${written.length ? `<div id="corr"></div>` : ""}`;
+    if (written.length) correctionView(document.getElementById("corr"), written);
+  };
   const show = () => {
-    if (i >= list.length) {
-      $app.innerHTML = `<div class="card center"><h2>✅ Ronda terminada</h2><p>${known}/${list.length} las sabías.</p>
-        <a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
-      history.replaceState(null, "", "#/practicar?cat=vocab");
-      return;
-    }
+    stopMic();
+    if (i >= list.length) return end();
     const c = list[i];
     const front = rev ? c.back : c.front, back = rev ? c.front : c.back;
     $app.innerHTML = `<div class="session">
       <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Salir</a><span>${esc(label)}</span><span>${i + 1}/${list.length}</span></div>
       <div class="bar"><i style="width:${(i / list.length) * 100}%"></i></div>
       <div class="flip" id="flip"><div class="face"><b class="big">${esc(front)}</b><p class="muted">Piensa la respuesta y pulsa para girar</p></div></div>
-      <div id="rate"></div></div>`;
+      ${withSentences ? `<div class="sentence">
+        <label for="sent">✍️ Usa <b>${esc(c.front)}</b> en una frase tuya ${rev ? "(primero adivina la palabra)" : ""} <span class="muted">— opcional, la IA la corrige al final</span></label>
+        <div class="sentence-row"><textarea id="sent" rows="2" placeholder="Escribe o dicta tu frase en inglés…" autocapitalize="sentences"></textarea>
+        <button class="btn mic" id="mic" title="Dictar con el micrófono">🎤</button></div></div>` : ""}
+      <div id="rate">${withSentences ? `<button class="btn primary" id="turn">Girar tarjeta</button>` : ""}</div></div>`;
     const flip = document.getElementById("flip");
+    const ta = document.getElementById("sent");
+    if (ta) { attachMic(document.getElementById("mic"), ta); document.getElementById("turn").onclick = () => reveal(); }
     const reveal = () => {
+      if (flip.classList.contains("open")) return;
       flip.classList.add("open");
       flip.innerHTML = `<div class="face"><b class="big">${esc(front)}</b><hr><b>${esc(back)}</b>${c.example ? `<p class="example">${esc(c.example)}</p>` : ""}</div>`;
       document.getElementById("rate").innerHTML = `<div class="rate">
@@ -496,15 +533,61 @@ function flipSession(label, list, rev, upd) {
         <button class="btn" data-r="3">Fácil<small>4</small></button></div>`;
       document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
     };
-    const rate = (r) => { if (r >= 2) known++; recordAnswer("vocab", r > 0); upd(c, r); i++; show(); };
-    flip.onclick = () => { if (!flip.classList.contains("open")) reveal(); };
+    const rate = (r) => {
+      const s = ta?.value.trim();
+      if (s) written.push({ card: c, word: c.front, meaning: c.back, sentence: s });
+      if (r >= 2) known++; recordAnswer("vocab", r > 0); upd(c, r); i++; show();
+    };
+    flip.onclick = () => reveal();
     document.onkeydown = (e) => {
       if (!document.getElementById("flip")) { document.onkeydown = null; return; }
+      const typing = e.target.closest?.("textarea, input");
+      if (typing) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); reveal(); } return; }
       if (e.key === " " && !flip.classList.contains("open")) { e.preventDefault(); reveal(); }
       else if (flip.classList.contains("open") && ["1", "2", "3", "4"].includes(e.key)) rate(+e.key - 1);
     };
   };
   show();
+}
+
+// --- corrección de frases con IA al terminar la ronda
+const VERDICT = { correct: ["✅", "Correcta", "good"], minor: ["🟡", "Casi: pequeños fallos", "warn"], wrong: ["❌", "Hay que corregirla", "bad"] };
+async function correctionView(box, written) {
+  box.innerHTML = `<div class="card center"><h3>🤖 Corrigiendo tus ${written.length} frase${written.length > 1 ? "s" : ""}…</h3><p class="muted">Tarda unos segundos.</p></div>`;
+  let results;
+  try {
+    results = await store.correctSentences(written.map(({ word, meaning, sentence }) => ({ word, meaning, sentence })));
+  } catch (e) {
+    box.innerHTML = `<div class="card"><h3>No se pudieron corregir las frases</h3><p class="error">${esc(e.message)}</p>
+      <ul class="review">${written.map((w) => `<li><b>${esc(w.word)}</b>: ${esc(w.sentence)}</li>`).join("")}</ul>
+      <button class="btn primary" id="retry">Reintentar</button> <a class="btn ghost" href="#/practicar?cat=vocab">Otra ronda</a></div>`;
+    document.getElementById("retry").onclick = () => correctionView(box, written);
+    return;
+  }
+  const byIndex = Object.fromEntries((results || []).map((r) => [r.index, r]));
+  const okCount = written.filter((_, k) => byIndex[k]?.verdict === "correct").length;
+  box.innerHTML = `<h2>🤖 Corrección de tus frases <span class="muted">(${okCount}/${written.length} perfectas)</span></h2>
+    ${written.map((w, k) => {
+      const r = byIndex[k];
+      if (!r) return `<div class="card corr"><b>${esc(w.word)}</b><p>${esc(w.sentence)}</p><p class="muted">Sin corrección.</p></div>`;
+      const [icon, txt, cls] = VERDICT[r.verdict] || VERDICT.minor;
+      const changed = r.corrected && r.corrected.trim() !== w.sentence.trim();
+      return `<div class="card corr ${cls}">
+        <div class="corr-head"><b>${esc(w.word)}</b> <span class="muted">${esc(w.meaning)}</span><span class="verdict">${icon} ${txt}</span></div>
+        <p class="said">${changed ? `<s>${esc(w.sentence)}</s>` : esc(w.sentence)}</p>
+        ${changed ? `<p class="fixed">✔️ ${esc(r.corrected)}</p>` : ""}
+        ${r.meaning_ok ? "" : `<p class="error">⚠️ La palabra no está usada con el significado correcto.</p>`}
+        <p class="explain">${esc(r.explanation)}</p>
+        ${r.better ? `<p class="muted">💡 Más natural: <i>${esc(r.better)}</i></p>` : ""}
+        ${!w.card.builtin && r.meaning_ok ? `<button class="btn small" data-ex="${k}">Guardar como ejemplo de la tarjeta</button>` : ""}
+      </div>`;
+    }).join("")}
+    <div class="center"><a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+  box.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = async () => {
+    const k = +b.dataset.ex, w = written[k], r = byIndex[k];
+    w.card.example = (r.corrected || w.sentence).trim();
+    try { await persist([w.card]); b.textContent = "✓ Guardado"; b.disabled = true; } catch { /* persist ya avisa */ }
+  }));
 }
 
 function matchGame(label, list) {
