@@ -1,0 +1,42 @@
+// Service worker de English Gym: permite instalar la app y abrirla sin conexión.
+// Estrategia "network first": si hay red se usa siempre la última versión publicada
+// (y se guarda en caché); sin red se sirve la copia guardada.
+const CACHE = "english-gym-v1";
+const SHELL = [
+  "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
+  "./js/app.js", "./js/store.js", "./js/content.js", "./js/grammar-b2.js", "./js/config.js", "./js/pwa.js",
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png",
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+  const cdn = url.hostname === "cdn.jsdelivr.net"; // librería de Supabase
+  // Nunca tocar las llamadas a Supabase ni otras APIs: siempre van a la red.
+  if (req.method !== "GET" || !(sameOrigin || cdn)) return;
+
+  e.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+        return res;
+      })
+      .catch(async () =>
+        (await caches.match(req, { ignoreSearch: true })) ||
+        (req.mode === "navigate" ? caches.match("./index.html") : Response.error())
+      )
+  );
+});
