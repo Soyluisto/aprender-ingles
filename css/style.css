@@ -101,16 +101,6 @@ form.type { display: flex; gap: 8px; } form.type .btn { margin: 0; }
 table.progress td, table.progress th { padding: 6px; text-align: left; } table.progress td:nth-child(3) { width: 40%; }
 code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
 .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 10px; z-index: 10; }
-/* Frases en flashcards + corrección IA */
-.sentence { margin: 0 0 14px; } .sentence label { display: block; margin-bottom: 6px; }
-.sentence-row { display: flex; gap: 8px; align-items: stretch; } .sentence-row textarea { flex: 1; resize: vertical; }
-.btn.mic { margin: 0; font-size: 1.3rem; padding: 6px 14px; }
-.btn.mic.rec { background: var(--bad-soft); border-color: var(--bad); animation: pulse 1s infinite; }
-@keyframes pulse { 50% { opacity: .55; } }
-#rate > .btn { width: 100%; }
-.corr { border-left: 5px solid var(--line); } .corr.good { border-left-color: var(--good); } .corr.warn { border-left-color: var(--warn); } .corr.bad { border-left-color: var(--bad); }
-.corr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .corr-head .verdict { margin-left: auto; font-weight: 600; }
-.corr .said { margin: 8px 0 4px; } .corr .said s { color: var(--muted); } .corr .fixed { margin: 0 0 6px; color: var(--good); font-weight: 600; }
 /* Lecciones de gramática */
 .lesson-view { max-width: 760px; margin: auto; }
 .lesson-body h4 { margin: 20px 0 6px; color: var(--accent); }
@@ -124,3 +114,13 @@ table.lesson th { background: var(--accent-soft); }
 .lesson-body .tip { background: var(--good-soft); } .lesson-body .tip::before { content: "💡 "; }
 .lesson-body .warn { background: var(--bad-soft); } .lesson-body .warn::before { content: "⚠️ "; }
 .lesson-body s { color: var(--bad); }
+/* Frases en flashcards + corrección IA */
+.sentence { margin: 0 0 14px; } .sentence label { display: block; margin-bottom: 6px; }
+.sentence-row { display: flex; gap: 8px; align-items: stretch; } .sentence-row textarea { flex: 1; resize: vertical; }
+.btn.mic { margin: 0; font-size: 1.3rem; padding: 6px 14px; }
+.btn.mic.rec { background: var(--bad-soft); border-color: var(--bad); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+#rate > .btn { width: 100%; }
+.corr { border-left: 5px solid var(--line); } .corr.good { border-left-color: var(--good); } .corr.warn { border-left-color: var(--warn); } .corr.bad { border-left-color: var(--bad); }
+.corr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .corr-head .verdict { margin-left: auto; font-weight: 600; }
+.corr .said { margin: 8px 0 4px; } .corr .said s { color: var(--muted); } .corr .fixed { margin: 0 0 6px; color: var(--good); font-weight: 600; }
