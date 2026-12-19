@@ -1,5 +1,6 @@
 import * as store from "./store.js";
 import { CATEGORIES, EXERCISES, BUILTIN_DECKS, READING_SOURCES, WRITING_PROMPTS } from "./content.js";
+import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 
 // ---------------------------------------------------------------- utilidades
 const $app = document.getElementById("app");
@@ -55,6 +56,11 @@ function recordAnswer(cat, ok, exerciseId) {
   if (!stats.days.includes(d)) stats.days.push(d);
   if (stats.today.date !== d) stats.today = { date: d, count: 0 };
   stats.today.count++;
+  const ex = exerciseId && EXERCISES.find((e) => e.id === exerciseId);
+  if (ex) { // acierto por tema, para recomendar lecciones
+    const t = ((stats.topics ||= {})[ex.topic] ||= { ok: 0, total: 0 });
+    t.total++; if (ok) t.ok++;
+  }
   if (exerciseId) {
     const has = stats.mistakes.includes(exerciseId);
     if (!ok && !has) stats.mistakes.push(exerciseId);
@@ -137,6 +143,7 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice,
   leer: renderReading, progreso: renderProgress, ajustes: renderSettings,
+  lecciones: renderLessons,
 };
 function route() {
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
@@ -168,6 +175,7 @@ function renderHome() {
     <div class="tiles">
       <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">🃏<b>Repasar tarjetas</b><span>${due} pendientes</span></a>
       <a class="tile" href="#/practicar?cat=grammar">📐<b>Gramática</b><span>Condicionales, inversión, modales…</span></a>
+      <a class="tile" href="#/lecciones">📖<b>Lecciones de gramática</b><span>${lessonsHint()}</span></a>
       <a class="tile" href="#/practicar?cat=uoe">🧩<b>Use of English</b><span>Transformaciones, word formation…</span></a>
       <a class="tile" href="#/practicar?cat=vocab">📚<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
       ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">🔁<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
@@ -287,6 +295,10 @@ function params() { return Object.fromEntries(new URLSearchParams(location.hash.
 
 function renderPractice() {
   const p = params();
+  if (p.lesson && lessonById(p.lesson)) {
+    const l = lessonById(p.lesson);
+    return startExercises(shuffle(EXERCISES.filter((e) => l.topics.includes(e.topic))).slice(0, 10), { cat: "lesson", hard: false, title: l.title });
+  }
   if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Repasar fallos" });
   if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es", p.sent ? p.sent === "1" : sentencesPref());
   const cat = p.cat || "vocab";
@@ -334,7 +346,8 @@ function renderPractice() {
       <label class="inline"><input type="checkbox" id="hard"> Modo difícil: sin opciones, todo escribiendo</label>
       <button class="btn primary" id="go">Empezar</button>
       <p class="muted">${pool.length} ejercicios disponibles en esta categoría.</p>
-    </div>`;
+    </div>
+    ${cat === "grammar" ? `<div class="card"><h3>📖 ¿No tienes claro un tema?</h3><p>Lee la explicación antes de practicar.</p><a class="btn" href="#/lecciones">Ver lecciones de gramática</a></div>` : ""}`;
   document.getElementById("go").onclick = () => {
     const lv = document.getElementById("level").value, tp = document.getElementById("topic").value;
     const n = +document.getElementById("n").value;
@@ -361,6 +374,7 @@ function runSession(title, items, onDone) {
       fb.innerHTML = `<div class="feedback ${good ? "good" : "bad"}">
         ${result === "ok" ? "✅ ¡Correcto!" : result === "almost" ? "🟡 Casi: revisa la ortografía." : "❌ No es correcto."}
         <div>Respuesta: <b>${esc(it.answers[0])}</b></div>${extra}${it.explain ? `<p class="explain">${esc(it.explain)}</p>` : ""}
+        ${!good && it.lesson ? `<p><a href="#/lecciones?id=${it.lesson.id}" target="_blank" rel="noopener">📖 Lección: ${esc(it.lesson.title)}</a></p>` : ""}
         <button class="btn primary" id="next">Siguiente ↵</button></div>`;
       const nb = document.getElementById("next"); nb.focus();
       nb.onclick = () => { i++; next(); };
@@ -393,7 +407,7 @@ function runSession(title, items, onDone) {
       <p class="muted">${pct}% de acierto</p>
       ${wrong.length ? `<h3>Para repasar</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
       <a class="btn primary" href="#/practicar">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
-    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes")) history.replaceState(null, "", "#/practicar");
+    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
   };
   if (!items.length) {
     $app.innerHTML = `<div class="card center"><p>No hay nada que practicar aquí ahora mismo.</p><a class="btn" href="#/practicar">Volver</a></div>`;
@@ -412,6 +426,7 @@ function startExercises(list, { cat, hard, title }) {
     options: e.type === "mc" && !hard ? shuffle(e.options) : null,
     answers: e.answer,
     explain: e.explain,
+    lesson: LESSONS.find((l) => l.topics[0] === e.topic),
     onResult: (ok) => recordAnswer(e.cat, ok, e.id),
   }));
   runSession(title, items);
@@ -673,6 +688,60 @@ async function renderReading() {
   } catch {
     box.innerHTML = `<p class="muted">No se pudo cargar el artículo del día. Prueba con las fuentes de abajo.</p>`;
   }
+}
+
+// ---------------------------------------------------------------- LECCIONES
+function lessonsHint() {
+  const recs = recommendLessons(EXERCISES, stats.mistakes, stats.topics);
+  return recs.length ? `Te recomiendo: ${recs[0].lesson.title.split(":")[0]}` : "Explicaciones para leer";
+}
+
+function renderLessons() {
+  const p = params();
+  if (p.id && lessonById(p.id)) return renderLesson(lessonById(p.id));
+  const read = stats.lessonsRead || {};
+  const recs = recommendLessons(EXERCISES, stats.mistakes, stats.topics).slice(0, 4);
+  const reason = (r) => {
+    const parts = [];
+    if (r.pending) parts.push(`${r.pending} ${r.pending === 1 ? "fallo pendiente" : "fallos pendientes"}`);
+    if (r.total) parts.push(`${Math.round(((r.total - r.wrong) / r.total) * 100)}% de acierto en ${r.total}`);
+    return parts.join(" · ");
+  };
+  const tile = (l, sub) => `<a class="tile" href="#/lecciones?id=${l.id}">${l.emoji}<b>${esc(l.title)}</b><span>${esc(sub || l.summary)}</span>${read[l.id] ? `<small class="muted">✓ Leída</small>` : ""}</a>`;
+  $app.innerHTML = `
+    <h2>📖 Lecciones de gramática</h2>
+    <div class="card">
+      <h3>🎯 Recomendadas según tus fallos</h3>
+      ${recs.length ? `<div class="tiles">${recs.map((r) => `<a class="tile warn" href="#/lecciones?id=${r.lesson.id}">${r.lesson.emoji}<b>${esc(r.lesson.title)}</b><span>${esc(reason(r))}</span></a>`).join("")}</div>`
+        : `<p class="muted">Todavía no hay fallos registrados. Haz ejercicios de gramática y aquí te diré qué lecciones repasar.</p>
+           <a class="btn" href="#/practicar?cat=grammar">Hacer ejercicios</a>`}
+    </div>
+    <h3>Todas las lecciones</h3>
+    <div class="tiles">${LESSONS.map((l) => tile(l)).join("")}</div>`;
+}
+
+function renderLesson(l) {
+  const byTopic = EXERCISES.filter((e) => l.topics.includes(e.topic));
+  const failed = byTopic.filter((e) => stats.mistakes.includes(e.id));
+  const ts = l.topics.map((t) => ({ t, s: (stats.topics || {})[t] })).filter((x) => x.s?.total);
+  const idx = LESSONS.indexOf(l);
+  const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+  $app.innerHTML = `<article class="lesson-view">
+    <p><a href="#/lecciones" class="muted">← Todas las lecciones</a></p>
+    <h2>${l.emoji} ${esc(l.title)}</h2>
+    <p class="muted">${esc(l.summary)}</p>
+    ${ts.length ? `<p>${ts.map(({ t, s }) => `<span class="tag">${esc(t)}: ${Math.round((s.ok / s.total) * 100)}% de acierto (${s.total})</span>`).join(" ")}</p>` : ""}
+    <div class="card lesson-body">${l.body}</div>
+    ${failed.length ? `<div class="card"><h3>❌ Tus fallos en este tema (${failed.length})</h3>
+      <ul class="review">${failed.map((e) => `<li>${fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b>${e.explain ? `<br><span class="muted">${esc(e.explain)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+    <div class="card center">
+      <p>¿Lo tienes? Ponlo a prueba con ${Math.min(10, byTopic.length)} ejercicios de este tema.</p>
+      ${byTopic.length ? `<a class="btn primary" href="#/practicar?lesson=${l.id}">🎯 Practicar este tema</a>` : ""}
+    </div>
+    <p class="row">${prev ? `<a class="btn ghost" href="#/lecciones?id=${prev.id}">← ${esc(prev.title)}</a>` : ""}
+      ${next ? `<a class="btn ghost" href="#/lecciones?id=${next.id}" style="margin-left:auto">${esc(next.title)} →</a>` : ""}</p>
+  </article>`;
+  if (!(stats.lessonsRead ||= {})[l.id]) { stats.lessonsRead[l.id] = today(); store.saveStats(stats); }
 }
 
 // ---------------------------------------------------------------- PROGRESO

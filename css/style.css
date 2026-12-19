@@ -111,3 +111,16 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
 .corr { border-left: 5px solid var(--line); } .corr.good { border-left-color: var(--good); } .corr.warn { border-left-color: var(--warn); } .corr.bad { border-left-color: var(--bad); }
 .corr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .corr-head .verdict { margin-left: auto; font-weight: 600; }
 .corr .said { margin: 8px 0 4px; } .corr .said s { color: var(--muted); } .corr .fixed { margin: 0 0 6px; color: var(--good); font-weight: 600; }
+/* Lecciones de gramática */
+.lesson-view { max-width: 760px; margin: auto; }
+.lesson-body h4 { margin: 20px 0 6px; color: var(--accent); }
+.lesson-body ul { padding-left: 20px; } .lesson-body li { margin: 4px 0; }
+table.lesson { margin: 10px 0; font-size: .92rem; display: block; overflow-x: auto; }
+table.lesson th, table.lesson td { padding: 7px 8px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.lesson th { background: var(--accent-soft); }
+.lesson-body .ex { border-left: 3px solid var(--accent); background: var(--bg); padding: 6px 10px; margin: 6px 0; border-radius: 0 8px 8px 0; }
+.lesson-body .ex span, table.lesson span { display: block; color: var(--muted); font-size: .85rem; }
+.lesson-body .tip, .lesson-body .warn { padding: 8px 12px; border-radius: 8px; margin: 10px 0; font-size: .95rem; }
+.lesson-body .tip { background: var(--good-soft); } .lesson-body .tip::before { content: "💡 "; }
+.lesson-body .warn { background: var(--bad-soft); } .lesson-body .warn::before { content: "⚠️ "; }
+.lesson-body s { color: var(--bad); }
