@@ -489,23 +489,71 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
   runSession(label, items);
 }
 
-// --- dictado por voz (Web Speech API; Chrome/Edge/Safari, no Firefox)
+// --- micrófono
+// Con login: graba el audio (sin cortes hasta que pulsas ⏹️) y Gemini lo transcribe en el servidor.
+// En modo local: reconocimiento de voz del navegador (Chrome/Edge/Safari).
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-let activeRec = null;
-function stopMic() { try { activeRec?.stop(); } catch { /* ya parado */ } activeRec = null; }
+const canRecord = () => mode === "cloud" && !!navigator.mediaDevices?.getUserMedia && !!window.MediaRecorder;
+const MAX_REC_SECONDS = 120;
+let activeRec = null; // { btn, stop(), cancel() }
+function stopMic() { try { activeRec?.cancel(); } catch { /* ya parado */ } activeRec = null; }
 function attachMic(btn, ta) {
+  if (canRecord()) return attachRecorder(btn, ta);
   if (!SpeechRec) { btn.hidden = true; return; }
   btn.onclick = (e) => {
     e.preventDefault();
-    if (activeRec) return stopMic();
+    if (activeRec?.btn === btn) return stopMic();
+    stopMic();
     const rec = new SpeechRec();
-    rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+    rec.lang = "en-GB"; rec.interimResults = true; rec.continuous = true;
     const base = ta.value.trim() ? ta.value.trimEnd() + " " : "";
     rec.onresult = (ev) => { let t = ""; for (const r of ev.results) t += r[0].transcript; ta.value = base + t; };
     rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Permite el micrófono para dictar"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("Error del micrófono: " + ev.error); };
-    rec.onend = () => { if (activeRec === rec) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
-    activeRec = rec; rec.start();
+    rec.onend = () => { if (activeRec?.btn === btn) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
+    activeRec = { btn, stop: () => rec.stop(), cancel: () => rec.stop() }; rec.start();
     btn.classList.add("rec"); btn.textContent = "⏹️";
+  };
+}
+function attachRecorder(btn, ta) {
+  btn.title = "Grabar (pulsa otra vez para terminar)";
+  const reset = () => { btn.classList.remove("rec", "busy"); btn.textContent = "🎤"; btn.disabled = false; };
+  btn.onclick = async (e) => {
+    e.preventDefault();
+    if (activeRec?.btn === btn) return activeRec.stop();
+    stopMic();
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch { return toast("Permite el micrófono para grabar"); }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported?.(m)) || "";
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+    const chunks = []; let cancelled = false; const t0 = Date.now();
+    rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
+    const timer = setInterval(() => {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      btn.textContent = `⏹️ ${secs}s`;
+      if (secs >= MAX_REC_SECONDS && rec.state !== "inactive") rec.stop();
+    }, 500);
+    rec.onstop = async () => {
+      clearInterval(timer); stream.getTracks().forEach((t) => t.stop());
+      if (activeRec?.btn === btn) activeRec = null;
+      if (cancelled) return reset();
+      btn.classList.remove("rec"); btn.classList.add("busy"); btn.textContent = "⏳"; btn.disabled = true;
+      try {
+        const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+        if (blob.size < 1500) throw new Error("No se ha oído nada; mantén la grabación mientras hablas");
+        const text = await store.transcribe(blob);
+        if (!text) toast("No se ha entendido nada; prueba otra vez");
+        else if (document.body.contains(ta)) { ta.value = (ta.value.trim() ? ta.value.trimEnd() + " " : "") + text; ta.focus(); }
+      } catch (err) { toast(err.message); }
+      if (document.body.contains(btn)) reset();
+    };
+    activeRec = {
+      btn,
+      stop: () => { if (rec.state !== "inactive") rec.stop(); },
+      cancel: () => { cancelled = true; if (rec.state !== "inactive") rec.stop(); },
+    };
+    rec.start(250);
+    btn.classList.add("rec"); btn.textContent = "⏹️ 0s";
   };
 }
 
@@ -715,7 +763,8 @@ function renderChat() {
       <textarea id="t-in" rows="2" placeholder="Escribe o dicta tu respuesta en inglés… (Enter para enviar)" autocapitalize="sentences"></textarea>
       <button class="btn mic" id="t-mic" title="Dictar con el micrófono">🎤</button>
       <button class="btn primary" id="t-send" title="Enviar">➤</button>
-    </form></div>`;
+    </form>
+    <p class="muted chat-hint">🎤 Pulsa para grabar y otra vez para terminar. Revisa el texto y envía.</p></div>`;
   drawMsgs();
   const ta = document.getElementById("t-in");
   attachMic(document.getElementById("t-mic"), ta);

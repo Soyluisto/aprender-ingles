@@ -111,3 +111,13 @@ async function callFn(name, body) {
 export const correctSentences = async (items) => (await callFn("correct-sentences", { items })).results;
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
 export const tutor = (body) => callFn("tutor", body);
+// Transcribe una grabación (Blob) con Gemini en el servidor.
+export async function transcribe(blob) {
+  const audio = await new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = () => reject(new Error("No se pudo leer la grabación"));
+    r.readAsDataURL(blob);
+  });
+  return (await callFn("tutor", { action: "transcribe", audio, mime: blob.type })).text;
+}

@@ -1,6 +1,7 @@
 // Supabase Edge Function: tutor de conversación en inglés con Gemini (capa gratuita).
 // action "reply": devuelve la siguiente respuesta del tutor.
 // action "feedback": al terminar, corrige la conversación y propone vocabulario.
+// action "transcribe": pasa a texto lo que el usuario ha dicho por el micrófono (audio en base64).
 // La clave GEMINI_API_KEY es un "secret" de Supabase. Solo usuarios autenticados en allowed_users.
 import { GoogleGenAI } from "npm:@google/genai@3.12.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -79,6 +80,9 @@ async function gemini(ai: GoogleGenAI, models: string[], params: Record<string, 
   throw last;
 }
 
+const TRANSCRIBE_SYSTEM = `Transcribe the speaker's English exactly as said: verbatim, keeping their grammar mistakes and word choices (they are a Spanish-speaking learner and will be corrected later). Do not correct, translate, summarise or add anything. Add normal punctuation. If a word is in Spanish, write it as said. If there is no speech, return an empty string. Return only the transcription.`;
+const MAX_AUDIO_B64 = 6_000_000; // ~4,5 MB de audio (varios minutos en opus)
+
 const transcript = (history: Turn[]) =>
   history.map((t) => `${t.role === "tutor" ? "Tutor" : "Learner"}: ${t.text}`).join("\n");
 
@@ -122,6 +126,17 @@ Deno.serve(async (req) => {
       const text = (r.output_text ?? "").replace(/^\s*Tutor:\s*/i, "").trim();
       if (!text) return json({ error: "Respuesta vacía de la IA" }, 502);
       return json({ reply: text });
+    }
+    if (action === "transcribe") {
+      const audio = typeof body?.audio === "string" ? body.audio : "";
+      const mime = String(body?.mime ?? "audio/webm").split(";")[0].replace("audio/mp4", "audio/m4a").replace("audio/x-m4a", "audio/m4a");
+      if (!audio) return json({ error: "No se ha recibido audio" }, 400);
+      if (audio.length > MAX_AUDIO_B64) return json({ error: "La grabación es demasiado larga" }, 413);
+      const r = await gemini(ai, chatModels, {
+        system_instruction: TRANSCRIBE_SYSTEM,
+        input: [{ type: "audio", data: audio, mime_type: mime }],
+      }, 30000);
+      return json({ text: (r.output_text ?? "").trim() });
     }
     if (action === "feedback") {
       if (!history.some((t) => t.role === "user")) return json({ error: "No has dicho nada todavía" }, 400);
