@@ -124,3 +124,16 @@ table.lesson th { background: var(--accent-soft); }
 .corr { border-left: 5px solid var(--line); } .corr.good { border-left-color: var(--good); } .corr.warn { border-left-color: var(--warn); } .corr.bad { border-left-color: var(--bad); }
 .corr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; } .corr-head .verdict { margin-left: auto; font-weight: 600; }
 .corr .said { margin: 8px 0 4px; } .corr .said s { color: var(--muted); } .corr .fixed { margin: 0 0 6px; color: var(--good); font-weight: 600; }
+/* Tutor de conversación */
+.chat .session-head .btn { margin: 0; }
+.msgs { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; min-height: 200px; }
+.msgs.static { min-height: 0; margin-top: 12px; }
+.msg { max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); white-space: pre-wrap; }
+.msg.tutor { align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.user { align-self: flex-end; background: var(--accent-soft); border-color: var(--accent-soft); border-bottom-right-radius: 4px; }
+.msg.typing { color: var(--muted); letter-spacing: 3px; animation: pulse 1s infinite; }
+.msg.error { align-self: center; color: var(--bad); background: var(--bad-soft); border-color: var(--bad-soft); }
+.msg .say { font-size: .9rem; padding: 0 2px; }
+.chat-input { display: flex; gap: 8px; align-items: stretch; position: sticky; bottom: 8px; background: var(--bg); padding: 6px 0; }
+.chat-input textarea { flex: 1; resize: none; } .chat-input .btn { margin: 0; }
+@media (max-width: 640px) { .chat-input { bottom: 64px; } }

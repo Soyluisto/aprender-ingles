@@ -89,12 +89,28 @@ Deno.serve(async (req) => {
     const status = (e as { status?: number })?.status;
     if (status === 429) return json({ error: "Has llegado al límite gratuito de la IA por ahora; espera un minuto (o hasta mañana)" }, 429);
     if (status === 401 || status === 403) return json({ error: "La clave de la IA no es válida" }, 500);
+    if (status === 504) return json({ error: "La IA está tardando demasiado; inténtalo otra vez" }, 504);
     if (status === 400 && geminiKey) return json({ error: "La IA rechazó la petición (¿clave o modelo no válidos?)" }, 502);
     if (status) return json({ error: `Error de la IA (${status})` }, 502);
     console.error(e);
     return json({ error: "Error inesperado al corregir" }, 500);
   }
 });
+
+// Llama a Gemini probando varios modelos: si uno tarda demasiado o está saturado, pasa al siguiente.
+async function gemini(ai: GoogleGenAI, models: string[], params: Record<string, unknown>, timeoutMs: number) {
+  let last: unknown;
+  for (const model of models) {
+    try {
+      return await ai.interactions.create({ ...params, model } as any, { timeout_ms: timeoutMs, retries: { strategy: "none" } });
+    } catch (e) {
+      const s = (e as { status?: number })?.status;
+      if (s === 400 || s === 401 || s === 403) throw e;
+      last = s ? e : Object.assign(new Error("timeout"), { status: 504 });
+    }
+  }
+  throw last;
+}
 
 class AiError extends Error {
   constructor(message: string, public status = 502) { super(message); }
@@ -104,12 +120,12 @@ type Item = { index: number; word: string; meaning: string; sentence: string };
 // Gemini (Google AI Studio). Modelo configurable con el secret GEMINI_MODEL.
 async function withGemini(apiKey: string, items: Item[]) {
   const ai = new GoogleGenAI({ apiKey });
-  const interaction = await ai.interactions.create({
-    model: Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash",
+  const models = [Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  const interaction = await gemini(ai, models, {
     system_instruction: SYSTEM,
     input: JSON.stringify(items),
     response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
-  });
+  }, 30000);
   const text = interaction.output_text;
   if (!text) throw new AiError("Respuesta vacía de la IA");
   return JSON.parse(text).results;
