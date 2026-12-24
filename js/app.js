@@ -1,9 +1,12 @@
 import * as store from "./store.js";
-import { CATEGORIES, EXERCISES, BUILTIN_DECKS, READING_SOURCES, WRITING_PROMPTS } from "./content.js";
+import { CATEGORIES, EXERCISES, BUILTIN_DECKS, WRITING_PROMPTS } from "./content.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 import { ensureRpg, levelOf, protectStreak, QUEST_XP, rankOf, xpFor } from "./rpg.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
 import { sprite } from "./scene.js";
+import { EXPLAIN_EN } from "./explain-en.js";
+import { closeWord, installLookup } from "./lookup.js";
+import { renderStories } from "./story.js";
 
 // ---------------------------------------------------------------- utilidades
 const $app = document.getElementById("app");
@@ -19,8 +22,8 @@ function systemNotice(title, text) {
     const n = document.createElement("div");
     n.className = "notice window"; n.setAttribute("role", "status");
     n.innerHTML = `<b class="pix">${esc(title)}</b><span>${esc(text)}</span>`;
-    document.body.appendChild(n);
-    setTimeout(() => { n.remove(); done(); }, 2600);
+    // En mitad de un combate espera a que se vea el golpe.
+    setTimeout(() => { document.body.appendChild(n); setTimeout(() => { n.remove(); done(); }, 2600); }, document.querySelector(".run .stage") ? 1800 : 0);
   }));
 }
 
@@ -82,18 +85,22 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
     if (ok && has) stats.mistakes = stats.mistakes.filter((m) => m !== exerciseId);
   }
   // Toda la práctica, esté o no en una mazmorra, hace subir de nivel al héroe.
-  const before = levelOf(stats.rpg.xp);
-  stats.rpg.xp += xpFor(ex, ok) + extraXp;
-  if (stats.today.count >= (stats.goal || 20) && stats.rpg.quest !== d) {
-    stats.rpg.quest = d; stats.rpg.xp += QUEST_XP;
-    systemNotice("Misión diaria completada", `Recompensa: +${QUEST_XP} XP`);
+  const quest = stats.today.count >= (stats.goal || 20) && stats.rpg.quest !== d;
+  if (quest) {
+    stats.rpg.quest = d;
+    systemNotice("Daily quest complete", `Reward: +${QUEST_XP} XP`);
   }
+  addXp(xpFor(ex, ok) + extraXp + (quest ? QUEST_XP : 0));
+  store.saveStats(stats);
+}
+function addXp(xp) {
+  const before = levelOf(stats.rpg.xp);
+  stats.rpg.xp += xp;
   const level = levelOf(stats.rpg.xp);
   if (level > before) {
     const up = rankOf(level) !== rankOf(before);
-    systemNotice("¡Has subido de nivel!", up ? `Nivel ${level}. Asciendes a rango ${rankOf(level)}.` : `Ahora eres nivel ${level}.`);
+    systemNotice("Level up!", up ? `Level ${level}. You are now rank ${rankOf(level)}.` : `You are now level ${level}.`);
   }
-  store.saveStats(stats);
 }
 const dayKey = (ago) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("sv-SE"); };
 function streak() {
@@ -125,7 +132,7 @@ function schedule(c, r) {
 
 // ---------------------------------------------------------------- arranque
 async function boot() {
-  $app.innerHTML = `<p class="muted center">Cargando…</p>`;
+  $app.innerHTML = `<p class="muted center">Loading…</p>`;
   try {
     const r = await store.init();
     mode = r.mode;
@@ -134,15 +141,15 @@ async function boot() {
     route();
   } catch (e) {
     console.error(e);
-    $app.innerHTML = `<div class="card"><h2>Error al iniciar</h2><p>${esc(e.message)}</p></div>`;
+    $app.innerHTML = `<div class="card"><h2>Could not start</h2><p>${esc(e.message)}</p></div>`;
   }
 }
 async function loadData() {
   [cards, stats] = await Promise.all([store.listCards(), store.getStats()]);
   ensureRpg(stats);
-  if (protectStreak(stats, dayKey)) { store.saveStats(stats); toast("🧿 Tu amuleto ha salvado la racha de ayer"); }
+  if (protectStreak(stats, dayKey)) { store.saveStats(stats); toast("🧿 Your amulet saved yesterday's streak"); }
   document.getElementById("nav").hidden = false;
-  document.getElementById("mode-badge").textContent = mode === "cloud" ? "☁️ Sincronizado" : "💾 Modo local";
+  document.getElementById("mode-badge").textContent = mode === "cloud" ? "☁️ Synced" : "💾 Local mode";
 }
 
 function renderLogin() {
@@ -151,11 +158,11 @@ function renderLogin() {
     <div class="card narrow center login">
       ${sprite("ui_home", 96, "pulse")}
       <h2>Solo English Leveling</h2>
-      <p class="muted">El portal solo se abre para cuentas autorizadas.</p>
+      <p class="muted">The portal only opens for authorised accounts.</p>
       <form id="login">
         <label>Email <input name="email" type="email" required autocomplete="username"></label>
-        <label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label>
-        <button class="btn primary" type="submit">Cruzar el portal</button>
+        <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="btn primary" type="submit">Enter the portal</button>
         <p id="login-err" class="error"></p>
       </form>
     </div>`;
@@ -166,19 +173,19 @@ function renderLogin() {
       await store.signIn(f.get("email"), f.get("password"));
       await loadData(); location.hash = "#/hoy"; route();
     } catch (err) {
-      document.getElementById("login-err").textContent = "No se pudo entrar: " + err.message;
+      document.getElementById("login-err").textContent = "Could not sign in: " + err.message;
     }
   };
 }
 
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
-  leer: renderReading, progreso: renderProgress, ajustes: renderSettings,
+  leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
   lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
-  stopLive();
+  stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
   (routes[name] || renderHome)();
@@ -191,49 +198,70 @@ document.addEventListener("click", (e) => {
   if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(); }
 });
 
-// Lo que el modo aventura necesita de la app.
+// Explicación en inglés, con la española plegada como ayuda.
+function explain(ex) {
+  const en = EXPLAIN_EN[ex.id] || ex.en;
+  return !en ? `<p class="explain">${esc(ex.explain)}</p>` : `<p class="explain">${esc(en)}</p>${ex.explain ? `<details class="es"><summary>🇪🇸 En español</summary><p>${esc(ex.explain)}</p></details>` : ""}`;
+}
+// Palabras para el juego: las tarjetas propias y, si hay pocas, las de los mazos incluidos.
+function gameWords() {
+  const now = new Date(), mine = cards.map((c) => ({ id: c.id, front: c.front, back: c.back, example: c.example || "", due: new Date(c.due) <= now }));
+  if (mine.length >= 12) return mine;
+  const have = new Set(mine.map((c) => c.front.toLowerCase()));
+  return [...mine, ...Object.values(BUILTIN_DECKS).flat().filter(([f]) => !have.has(f.toLowerCase())).map(([front, back, example]) => ({ front, back, example, due: false }))];
+}
+/** Una palabra usada en el juego cuenta como repaso de su tarjeta (r como en schedule). */
+function reviewWord(word, r) {
+  const c = word.id && cards.find((x) => x.id === word.id);
+  if (!c || (r && new Date(c.due) > new Date())) return; // acertarla antes de tiempo no la aleja
+  persist([schedule(c, r)]);
+}
+
+// Lo que el modo aventura y las historias necesitan de la app.
 const adventureCtx = {
   app: $app, esc, check, fmtPrompt, recordAnswer,
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
+  explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
+  reviewWord, addXp,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
+
+// Tocar una palabra desconocida en cualquier texto la busca y permite guardarla.
+installLookup({
+  define: store.defineWords,
+  findCard: (front) => cards.find((c) => c.front.toLowerCase() === front.toLowerCase()),
+  addCard: (f) => persist([store.newCard({ deck: "New words", ...f })]),
+});
 
 // ---------------------------------------------------------------- HOY
 function renderHome() {
   const due = dueCards().length;
-  const src = READING_SOURCES[dayIndex() % READING_SOURCES.length];
   const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
   const goal = stats.goal || 20, done = todayCount();
   $app.innerHTML = `
     ${heroBanner(stats.rpg)}
     <section class="card quest">
-      <h3>Misión diaria${done >= goal ? ` <span class="done">Completada</span>` : ""}</h3>
-      <div class="quest-row"><span>Responde ${goal} preguntas</span><b>${Math.min(done, goal)}/${goal}</b></div>
+      <h3>Daily quest${done >= goal ? ` <span class="done">Complete</span>` : ""}</h3>
+      <div class="quest-row"><span>Answer ${goal} questions</span><b>${Math.min(done, goal)}/${goal}</b></div>
       <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div>
-      <p class="muted">Recompensa: +${QUEST_XP} XP. Llevas ${streak()} ${streak() === 1 ? "día seguido" : "días seguidos"} practicando.</p>
+      <p class="muted">Reward: +${QUEST_XP} XP. Streak: ${streak()} ${streak() === 1 ? "day" : "days"}.</p>
     </section>
-    <h2>Elige un portal</h2>
+    <h2>Choose a portal</h2>
     <div class="tiles">
-      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Repasar tarjetas</b><span>${due} pendientes</span></a>
-      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Gramática</b><span>Condicionales, inversión, modales…</span></a>
-      <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Lecciones de gramática</b><span>${lessonsHint()}</span></a>
-      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>Transformaciones, word formation…</span></a>
-      <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
-      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
-      <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Hablar con el tutor</b><span>Entrevista, reunión, small talk…</span></a>
-      <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Leer</b><span>Artículo del día</span></a>
+      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Review cards</b><span>${due} due</span></a>
+      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Grammar</b><span>Conditionals, inversion, modals…</span></a>
+      <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Grammar lessons</b><span>${lessonsHint()}</span></a>
+      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>Transformations, word formation…</span></a>
+      <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulary</b><span>Type it, multiple choice, pairs</span></a>
+      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
+      <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Talk to the tutor</b><span>Interview, meeting, small talk…</span></a>
+      <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Stories</b><span>Read, choose, survive</span></a>
     </div>
     <div class="card">
-      <h3>Lectura sugerida: ${esc(src.name)}</h3>
-      <p>${esc(src.tip)}</p>
-      <a class="btn" href="${esc(src.url)}" target="_blank" rel="noopener">Abrir</a>
-      <a class="btn ghost" href="#/leer">Más lecturas</a>
-    </div>
-    <div class="card">
-      <h3>Reto de escritura</h3>
+      <h3>Writing challenge</h3>
       <p>${esc(prompt)}</p>
-      <p class="muted">Escríbelo y llévalo a tu próxima clase para corregirlo con tu profesor.</p>
+      <p class="muted">Write it and take it to your next class so your teacher can correct it.</p>
     </div>`;
 }
 
@@ -242,95 +270,119 @@ function renderCards() {
   const ds = decks();
   const byDeck = Object.fromEntries(ds.map((d) => [d, cards.filter((c) => c.deck === d)]));
   $app.innerHTML = `
-    <h2>Mis tarjetas <span class="muted">(${cards.length})</span></h2>
+    <h2>My cards <span class="muted">(${cards.length})</span></h2>
     <div class="card">
-      <h3>Nueva tarjeta</h3>
+      <h3>New card</h3>
       <form id="add" class="form-grid">
-        <label>Inglés <input name="front" required placeholder="to tackle"></label>
-        <label>Significado <input name="back" required placeholder="abordar, afrontar"></label>
-        <label class="wide">Ejemplo (opcional) <input name="example" placeholder="We need to tackle this issue now."></label>
-        <label>Mazo <input name="deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
+        <label>English <input name="front" required placeholder="to tackle"></label>
+        <label>Meaning <input name="back" placeholder="Leave it empty to look it up"></label>
+        <label class="wide">Example (optional) <input name="example" placeholder="We need to tackle this issue now."></label>
+        <label>Deck <input name="deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
         <datalist id="decklist">${ds.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>
-        <button class="btn primary" type="submit">Añadir</button>
+        <button class="btn primary" type="submit">Add</button>
+        <p class="wide muted" id="add-msg" role="status">Don't know what a word means? Leave the meaning empty and the app finds it for you.</p>
       </form>
       <details>
-        <summary>Añadir muchas a la vez</summary>
-        <p class="muted">Una por línea: <code>inglés ; significado ; ejemplo</code> (el ejemplo es opcional). También vale pegar desde Excel con tabuladores.</p>
+        <summary>Add many at once</summary>
+        <p class="muted">One per line: <code>English ; meaning ; example</code> (the example is optional). Lines with only the word are looked up for you, up to 20 at a time. You can also paste tab-separated rows from Excel.</p>
         <textarea id="bulk" rows="6" placeholder="to mull over ; reflexionar ; I need to mull it over."></textarea>
-        <label>Mazo <input id="bulk-deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
-        <button class="btn" id="bulk-btn">Añadir todas</button>
+        <label>Deck <input id="bulk-deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
+        <button class="btn" id="bulk-btn">Add all</button>
       </details>
     </div>
 
-    ${ds.length ? "" : `<p class="muted">Aún no tienes tarjetas. Crea alguna o añade uno de los mazos incluidos.</p>`}
+    ${ds.length ? "" : `<p class="muted">You have no cards yet. Create some, or add one of the decks below.</p>`}
     ${ds.map((d) => `
       <details class="card deck">
-        <summary><b>${esc(d)}</b> <span class="muted">${byDeck[d].length} tarjetas · ${byDeck[d].filter((c) => new Date(c.due) <= new Date()).length} para repasar</span>
-          <a class="btn small" href="#/practicar?cat=vocab&deck=${encodeURIComponent(d)}">Practicar</a></summary>
+        <summary><b>${esc(d)}</b> <span class="muted">${byDeck[d].length} cards · ${byDeck[d].filter((c) => new Date(c.due) <= new Date()).length} due</span>
+          <a class="btn small" href="#/practicar?cat=vocab&deck=${encodeURIComponent(d)}">Practise</a></summary>
         <table class="cards">
           ${byDeck[d].map((c) => `<tr data-id="${c.id}">
             <td><b>${esc(c.front)}</b></td><td>${esc(c.back)}</td><td class="muted">${esc(c.example)}</td>
-            <td class="actions"><button class="icon" data-edit="${c.id}" title="Editar">✏️</button><button class="icon" data-del="${c.id}" title="Borrar">🗑️</button></td></tr>`).join("")}
+            <td class="actions"><button class="icon" data-edit="${c.id}" title="Edit">✏️</button><button class="icon" data-del="${c.id}" title="Delete">🗑️</button></td></tr>`).join("")}
         </table>
       </details>`).join("")}
 
-    <h3>Mazos incluidos</h3>
-    <p class="muted">Añádelos a tus tarjetas para que entren en la repetición espaciada, o practícalos directamente.</p>
+    <h3>Built-in decks</h3>
+    <p class="muted">Add them to your cards so they enter spaced repetition, or practise them directly.</p>
     <div class="tiles">
       ${Object.entries(BUILTIN_DECKS).map(([name, list]) => `
-        <div class="tile static"><b>${esc(name)}</b><span>${list.length} palabras</span>
-          <div class="row"><button class="btn small" data-import="${esc(name)}">Añadir a mis tarjetas</button>
-          <a class="btn small ghost" href="#/practicar?cat=vocab&deck=${encodeURIComponent("📚 " + name)}">Practicar</a></div></div>`).join("")}
+        <div class="tile static"><b>${esc(name)}</b><span>${list.length} words</span>
+          <div class="row"><button class="btn small" data-import="${esc(name)}">Add to my cards</button>
+          <a class="btn small ghost" href="#/practicar?cat=vocab&deck=${encodeURIComponent("📚 " + name)}">Practise</a></div></div>`).join("")}
     </div>`;
 
   document.getElementById("add").onsubmit = async (e) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const c = store.newCard(f);
-    await persist([c]);
-    toast("Tarjeta añadida");
+    let f = Object.fromEntries(new FormData(e.target));
+    const btn = e.target.querySelector("[type=submit]"), typed = f.front.trim();
+    if (!f.back.trim()) {
+      btn.disabled = true; btn.textContent = "Looking it up…";
+      try { [f] = await withMeanings([f]); } catch (err) {
+        btn.disabled = false; btn.textContent = "Add";
+        document.getElementById("add-msg").textContent = `Couldn't look it up: ${err.message}. You can write the meaning yourself.`;
+        return;
+      }
+    }
+    await persist([store.newCard(f)]);
+    if (!btn.isConnected) return toast("Card added");
     renderCards();
+    document.getElementById("add-msg").innerHTML = `✅ Added <b>${esc(f.front)}</b>: ${esc(f.back)}${f.front !== typed ? ` <span class="muted">(you wrote “${esc(typed)}”)</span>` : ""}`;
     document.querySelector("#add [name=front]").focus();
   };
-  document.getElementById("bulk-btn").onclick = async () => {
-    const deck = document.getElementById("bulk-deck").value || "General";
-    const list = document.getElementById("bulk").value.split("\n").map((l) => l.split(/\t|;/).map((s) => s.trim()))
-      .filter((p) => p[0] && p[1]).map(([front, back, example]) => store.newCard({ deck, front, back, example }));
-    if (!list.length) return toast("No he encontrado líneas válidas");
-    await persist(list); toast(`${list.length} tarjetas añadidas`); renderCards();
+  document.getElementById("bulk-btn").onclick = async (e) => {
+    const deck = document.getElementById("bulk-deck").value || "General", btn = e.target;
+    let list = document.getElementById("bulk").value.split("\n").map((l) => l.split(/\t|;/).map((s) => s.trim()))
+      .filter((p) => p[0]).map(([front, back = "", example = ""]) => ({ deck, front, back, example }));
+    if (!list.length) return toast("No valid lines found");
+    if (list.filter((f) => !f.back).length > 20) return toast("Up to 20 words without a meaning at a time");
+    btn.disabled = true; btn.textContent = "Adding…";
+    try { list = await withMeanings(list); } catch (err) { btn.disabled = false; btn.textContent = "Add all"; return toast(`Couldn't look them up: ${err.message}`); }
+    await persist(list.map(store.newCard)); toast(`${list.length} cards added`);
+    if (btn.isConnected) renderCards();
   };
   $app.querySelectorAll("[data-import]").forEach((b) => (b.onclick = async () => {
     const name = b.dataset.import;
     const existing = new Set(cards.filter((c) => c.deck === name).map((c) => c.front));
     const list = BUILTIN_DECKS[name].filter(([f]) => !existing.has(f)).map(([front, back, example]) => store.newCard({ deck: name, front, back, example }));
-    if (!list.length) return toast("Ya tienes este mazo");
-    await persist(list); toast(`Mazo añadido (${list.length})`); renderCards();
+    if (!list.length) return toast("You already have this deck");
+    await persist(list); toast(`Deck added (${list.length})`); renderCards();
   }));
   $app.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async (e) => {
     e.preventDefault();
     const id = b.dataset.del;
     await store.deleteCards([id]); cards = cards.filter((c) => c.id !== id);
-    b.closest("tr").remove(); toast("Tarjeta borrada");
+    b.closest("tr").remove(); toast("Card deleted");
   }));
   $app.querySelectorAll("[data-edit]").forEach((b) => (b.onclick = (e) => {
     e.preventDefault();
     const c = cards.find((x) => x.id === b.dataset.edit);
     const tr = b.closest("tr");
     tr.innerHTML = `<td><input value="${esc(c.front)}" data-f="front"></td><td><input value="${esc(c.back)}" data-f="back"></td>
-      <td><input value="${esc(c.example)}" data-f="example"><input value="${esc(c.deck)}" data-f="deck" title="Mazo"></td>
+      <td><input value="${esc(c.example)}" data-f="example"><input value="${esc(c.deck)}" data-f="deck" title="Deck"></td>
       <td class="actions"><button class="icon" data-save>💾</button></td>`;
     tr.querySelector("[data-save]").onclick = async () => {
       tr.querySelectorAll("[data-f]").forEach((i) => (c[i.dataset.f] = i.value.trim()));
-      await persist([c]); toast("Guardado"); renderCards();
+      await persist([c]); toast("Saved"); renderCards();
     };
   }));
+}
+
+/** Rellena con la IA las tarjetas sin significado. Si no encuentra alguna, no se guarda ninguna. */
+async function withMeanings(list) {
+  const empty = list.filter((f) => !f.back.trim());
+  if (!empty.length) return list;
+  const found = await store.defineWords(empty.map((f) => ({ word: f.front, sentence: f.example })));
+  const bad = empty.filter((_, i) => !found[i].es).map((f) => f.front);
+  if (bad.length) throw new Error(`no meaning found for “${bad.join("”, “")}”`);
+  return list.map((f) => { const r = found[empty.indexOf(f)]; return r ? { ...f, front: r.base || f.front, back: r.es, example: f.example || r.example } : f; });
 }
 
 async function persist(list) {
   try {
     await store.saveCards(list);
     for (const c of list) { const i = cards.findIndex((x) => x.id === c.id); if (i >= 0) cards[i] = c; else cards.push(c); }
-  } catch (e) { toast("Error al guardar: " + e.message); throw e; }
+  } catch (e) { toast("Could not save: " + e.message); throw e; }
 }
 
 // ---------------------------------------------------------------- PRACTICAR
@@ -342,30 +394,30 @@ function renderPractice() {
     const l = lessonById(p.lesson);
     return startExercises(shuffle(EXERCISES.filter((e) => l.topics.includes(e.topic))).slice(0, 10), { cat: "lesson", hard: false, title: l.title });
   }
-  if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Repasar fallos" });
+  if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Fix my mistakes" });
   if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es", p.sent ? p.sent === "1" : sentencesPref());
   const cat = p.cat || "vocab";
   const tabs = Object.entries(CATEGORIES).map(([k, v]) => `<a class="tab ${k === cat ? "active" : ""}" href="#/practicar?cat=${k}">${v}</a>`).join("");
 
   if (cat === "vocab") {
     const options = [
-      `<option value="__due">⏰ Tarjetas pendientes de repaso (${dueCards().length})</option>`,
-      `<option value="__all">Todas mis tarjetas (${cards.length})</option>`,
+      `<option value="__due">⏰ Cards due for review (${dueCards().length})</option>`,
+      `<option value="__all">All my cards (${cards.length})</option>`,
       ...decks().map((d) => `<option ${p.deck === d ? "selected" : ""}>${esc(d)}</option>`),
       ...Object.keys(BUILTIN_DECKS).map((d) => `<option ${p.deck === "📚 " + d ? "selected" : ""}>📚 ${esc(d)}</option>`),
     ].join("");
     $app.innerHTML = `<div class="tabs">${tabs}</div>
       <div class="card">
-        <label>Mazo <select id="deck">${options}</select></label>
-        <h3>Elige el juego</h3>
+        <label>Deck <select id="deck">${options}</select></label>
+        <h3>Choose a game</h3>
         <div class="tiles">
-          <button class="tile" data-mode="flip">${sprite("ui_cards", 64)}<b>Flashcards</b><span>Voltea, puntúa y escribe una frase. Repetición espaciada.</span></button>
-          <button class="tile" data-mode="type">${sprite("ui_type", 64)}<b>Escribe la palabra</b><span>Ves el significado y el ejemplo; escribes en inglés. (Difícil)</span></button>
-          <button class="tile" data-mode="mc">${sprite("ui_vocab", 64)}<b>Opción múltiple</b><span>Elige el significado correcto. (Intermedio)</span></button>
-          <button class="tile" data-mode="match">${sprite("ui_match", 64)}<b>Parejas</b><span>Empareja inglés y español contra reloj.</span></button>
+          <button class="tile" data-mode="flip">${sprite("ui_cards", 64)}<b>Flashcards</b><span>Flip, rate and write a sentence. Spaced repetition.</span></button>
+          <button class="tile" data-mode="type">${sprite("ui_type", 64)}<b>Type the word</b><span>You see the meaning and an example; you type the English. (Hard)</span></button>
+          <button class="tile" data-mode="mc">${sprite("ui_vocab", 64)}<b>Multiple choice</b><span>Choose the right meaning. (Medium)</span></button>
+          <button class="tile" data-mode="match">${sprite("ui_match", 64)}<b>Pairs</b><span>Match English and Spanish against the clock.</span></button>
         </div>
-        <label class="inline"><input type="checkbox" id="rev"> Al revés (español → inglés) en flashcards y opción múltiple</label>
-        <label class="inline"><input type="checkbox" id="sent" ${sentencesPref() ? "checked" : ""}> ✍️ Flashcards: escribir o dictar una frase con cada palabra (la IA las corrige al final)</label>
+        <label class="inline"><input type="checkbox" id="rev"> Reverse (Spanish → English) in flashcards and multiple choice</label>
+        <label class="inline"><input type="checkbox" id="sent" ${sentencesPref() ? "checked" : ""}> ✍️ Flashcards: write or dictate a sentence with each word (the AI corrects them at the end)</label>
       </div>`;
     $app.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = () => {
       const deck = document.getElementById("deck").value;
@@ -382,15 +434,15 @@ function renderPractice() {
   $app.innerHTML = `<div class="tabs">${tabs}</div>
     <div class="card">
       <div class="form-grid">
-        <label>Nivel <select id="level"><option value="">Todos</option><option value="B2">Intermedio (B2)</option><option value="C1">Difícil (C1)</option></select></label>
-        <label>Tema <select id="topic"><option value="">Todos los temas</option>${topics.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
-        <label>Preguntas <select id="n"><option>10</option><option>5</option><option>20</option></select></label>
+        <label>Level <select id="level"><option value="">All</option><option value="B2">Upper-intermediate (B2)</option><option value="C1">Advanced (C1)</option></select></label>
+        <label>Topic <select id="topic"><option value="">All topics</option>${topics.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+        <label>Questions <select id="n"><option>10</option><option>5</option><option>20</option></select></label>
       </div>
-      <label class="inline"><input type="checkbox" id="hard"> Modo difícil: sin opciones, todo escribiendo</label>
-      <button class="btn primary" id="go">Empezar</button>
-      <p class="muted">${pool.length} ejercicios disponibles en esta categoría.</p>
+      <label class="inline"><input type="checkbox" id="hard"> Hard mode: no options, type everything</label>
+      <button class="btn primary" id="go">Start</button>
+      <p class="muted">${pool.length} exercises available in this category.</p>
     </div>
-    ${cat === "grammar" ? `<div class="card"><h3>¿No tienes claro un tema?</h3><p>Lee la explicación antes de practicar.</p><a class="btn" href="#/lecciones">Ver lecciones de gramática</a></div>` : ""}`;
+    ${cat === "grammar" ? `<div class="card"><h3>Not sure about a topic?</h3><p>Read the explanation before you practise.</p><a class="btn" href="#/lecciones">See grammar lessons</a></div>` : ""}`;
   document.getElementById("go").onclick = () => {
     const lv = document.getElementById("level").value, tp = document.getElementById("topic").value;
     const n = +document.getElementById("n").value;
@@ -406,7 +458,7 @@ function runSession(title, items, onDone) {
     if (i >= items.length) return summary();
     const it = items[i];
     $app.innerHTML = `<div class="session">
-      <div class="session-head"><a href="#/practicar" class="muted">✕ Salir</a><span>${esc(title)}</span><span>${i + 1}/${items.length}</span></div>
+      <div class="session-head"><a href="#/practicar" class="muted">✕ Exit</a><span>${esc(title)}</span><span>${i + 1}/${items.length}</span></div>
       <div class="bar"><i style="width:${(i / items.length) * 100}%"></i></div>
       <div class="card q">${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ""}<div class="prompt">${it.prompt}</div><div id="ans"></div><div id="fb"></div></div></div>`;
     const ans = document.getElementById("ans"), fb = document.getElementById("fb");
@@ -415,10 +467,10 @@ function runSession(title, items, onDone) {
       if (good) ok++; else wrong.push(it);
       it.onResult?.(good);
       fb.innerHTML = `<div class="feedback ${good ? "good" : "bad"}">
-        ${result === "ok" ? "✅ ¡Correcto!" : result === "almost" ? "🟡 Casi: revisa la ortografía." : "❌ No es correcto."} <span class="xp-gain">+${xpFor(it.ex, good)} XP</span>
-        <div>Respuesta: <b>${esc(it.answers[0])}</b></div>${extra}${it.explain ? `<p class="explain">${esc(it.explain)}</p>` : ""}
-        ${!good && it.lesson ? `<p><a href="#/lecciones?id=${it.lesson.id}" target="_blank" rel="noopener">📖 Lección: ${esc(it.lesson.title)}</a></p>` : ""}
-        <button class="btn primary" id="next">Siguiente ↵</button></div>`;
+        ${result === "ok" ? "✅ Correct!" : result === "almost" ? "🟡 Almost: check the spelling." : "❌ Not quite."} <span class="xp-gain">+${xpFor(it.ex, good)} XP</span>
+        <div>Answer: <b>${esc(it.answers[0])}</b></div>${extra}${it.ex ? explain(it.ex) : ""}
+        ${!good && it.lesson ? `<p><a href="#/lecciones?id=${it.lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(it.lesson.title)}</a></p>` : ""}
+        <button class="btn primary" id="next">Next ↵</button></div>`;
       const nb = document.getElementById("next"); nb.focus();
       nb.onclick = () => { i++; next(); };
     };
@@ -431,14 +483,14 @@ function runSession(title, items, onDone) {
         finish(good ? "ok" : "no");
       }));
     } else {
-      ans.innerHTML = `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Escribe tu respuesta"><button class="btn primary">Comprobar</button></form>`;
+      ans.innerHTML = `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><button class="btn primary">Check</button></form>`;
       const f = ans.querySelector("form"), inp = f.querySelector("input"); inp.focus();
       f.onsubmit = (e) => {
         e.preventDefault(); if (!inp.value.trim()) return;
         inp.disabled = true; f.querySelector("button").disabled = true;
         const r = check(inp.value, it.answers, it.checkOpts);
         inp.classList.add(r === "no" ? "wrong" : "right");
-        finish(r, r === "no" ? `<div class="muted">Tu respuesta: ${esc(inp.value)}</div>` : "");
+        finish(r, r === "no" ? `<div class="muted">Your answer: ${esc(inp.value)}</div>` : "");
       };
     }
   };
@@ -446,29 +498,29 @@ function runSession(title, items, onDone) {
     onDone?.();
     const pct = items.length ? Math.round((ok / items.length) * 100) : 0;
     $app.innerHTML = `<div class="card center">
-      <h2>${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"} ${ok}/${items.length} correctas</h2>
-      <p class="muted">${pct}% de acierto</p>
-      ${wrong.length ? `<h3>Para repasar</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
-      <a class="btn primary" href="#/practicar">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+      <h2>${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"} ${ok}/${items.length} correct</h2>
+      <p class="muted">${pct}% accuracy</p>
+      ${wrong.length ? `<h3>To review</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
+      <a class="btn primary" href="#/practicar">Another round</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
     if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
   };
   if (!items.length) {
-    $app.innerHTML = `<div class="card center"><p>No hay nada que practicar aquí ahora mismo.</p><a class="btn" href="#/practicar">Volver</a></div>`;
+    $app.innerHTML = `<div class="card center"><p>There is nothing to practise here right now.</p><a class="btn" href="#/practicar">Back</a></div>`;
     return;
   }
   next();
 }
 
 function fmtPrompt(q) { return esc(q).replace(/___/g, '<span class="gap">_____</span>').replace(/\n/g, "<br>"); }
-const TYPE_LABEL = { mc: "Elige la opción", gap: "Completa el hueco", transform: "Transforma usando la palabra clave (2-5 palabras)", wordform: "Forma la palabra correcta", error: "Corrige el error y escribe la frase entera" };
+const TYPE_LABEL = { mc: "Choose the option", gap: "Fill in the gap", transform: "Rewrite using the key word (2-5 words)", wordform: "Form the right word", error: "Fix the mistake and write the whole sentence" };
 
 function startExercises(list, { cat, hard, title }) {
   const items = list.map((e) => ({
-    tag: `${e.topic} · ${e.level} · ${TYPE_LABEL[e.type]}${hard && e.type === "mc" ? " (escríbela)" : ""}`,
+    tag: `${e.topic} · ${e.level} · ${TYPE_LABEL[e.type]}${hard && e.type === "mc" ? " (type it)" : ""}`,
     prompt: fmtPrompt(e.q),
     options: e.type === "mc" && !hard ? shuffle(e.options) : null,
     answers: e.answer,
-    explain: e.explain,
+    ex: e,
     lesson: LESSONS.find((l) => l.topics[0] === e.topic),
     ex: e,
     onResult: (ok) => recordAnswer(e.cat, ok, e.id),
@@ -496,9 +548,9 @@ function blank(example, front) {
 
 function startVocab(deck, mode, dir, sentences = sentencesPref()) {
   let list = deckCards(deck);
-  const label = deck === "__due" ? "Repaso" : deck === "__all" ? "Todas" : deck;
+  const label = deck === "__due" ? "Review" : deck === "__all" ? "All cards" : deck;
   if (!list.length) {
-    $app.innerHTML = `<div class="card center"><p>${deck === "__due" ? "¡No tienes tarjetas pendientes! Vuelve mañana o practica otro mazo." : "Este mazo está vacío."}</p><a class="btn" href="#/practicar?cat=vocab">Volver</a></div>`;
+    $app.innerHTML = `<div class="card center"><p>${deck === "__due" ? "No cards due! Come back tomorrow or practise another deck." : "This deck is empty."}</p><a class="btn" href="#/practicar?cat=vocab">Back</a></div>`;
     return;
   }
   list = shuffle(list).slice(0, mode === "match" ? 6 : 20);
@@ -512,7 +564,7 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
   const items = list.map((c) => {
     if (mode === "type") {
       return {
-        tag: "Escribe la palabra en inglés",
+        tag: "Type the word in English",
         prompt: `<b>${esc(c.back)}</b>${c.example ? `<p class="example">${blank(c.example, c.front)}</p>` : ""}`,
         answers: [c.front], checkOpts: { fuzzy: true, optionalTo: true },
         onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
@@ -522,7 +574,7 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
     const distract = shuffle(pool.filter((x) => x[key] !== c[key]).map((x) => x[key]));
     const opts = shuffle([c[key], ...[...new Set(distract)].slice(0, 3)]);
     return {
-      tag: rev ? "¿Cómo se dice en inglés?" : "¿Qué significa?",
+      tag: rev ? "How do you say it in English?" : "What does it mean?",
       prompt: `<b class="big">${esc(rev ? c.back : c.front)}</b>${!rev && c.example ? `<p class="example">${esc(c.example)}</p>` : ""}`,
       options: opts, answers: [c[key]],
       onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
@@ -550,14 +602,14 @@ function attachMic(btn, ta) {
     rec.lang = "en-GB"; rec.interimResults = true; rec.continuous = true;
     const base = ta.value.trim() ? ta.value.trimEnd() + " " : "";
     rec.onresult = (ev) => { let t = ""; for (const r of ev.results) t += r[0].transcript; ta.value = base + t; };
-    rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Permite el micrófono para dictar"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("Error del micrófono: " + ev.error); };
+    rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Allow the microphone to dictate"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("Microphone error: " + ev.error); };
     rec.onend = () => { if (activeRec?.btn === btn) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
     activeRec = { btn, stop: () => rec.stop(), cancel: () => rec.stop() }; rec.start();
     btn.classList.add("rec"); btn.textContent = "⏹️";
   };
 }
 function attachRecorder(btn, ta) {
-  btn.title = "Grabar (pulsa otra vez para terminar)";
+  btn.title = "Record (press again to stop)";
   const reset = () => { btn.classList.remove("rec", "busy"); btn.textContent = "🎤"; btn.disabled = false; };
   btn.onclick = async (e) => {
     e.preventDefault();
@@ -565,7 +617,7 @@ function attachRecorder(btn, ta) {
     stopMic();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch { return toast("Permite el micrófono para grabar"); }
+    catch { return toast("Allow the microphone to record"); }
     const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported?.(m)) || "";
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
     const chunks = []; let cancelled = false; const t0 = Date.now();
@@ -582,9 +634,9 @@ function attachRecorder(btn, ta) {
       btn.classList.remove("rec"); btn.classList.add("busy"); btn.textContent = "⏳"; btn.disabled = true;
       try {
         const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
-        if (blob.size < 1500) throw new Error("No se ha oído nada; mantén la grabación mientras hablas");
+        if (blob.size < 1500) throw new Error("Nothing was heard; keep recording while you speak");
         const text = await store.transcribe(blob);
-        if (!text) toast("No se ha entendido nada; prueba otra vez");
+        if (!text) toast("Nothing was understood; try again");
         else if (document.body.contains(ta)) { ta.value = (ta.value.trim() ? ta.value.trimEnd() + " " : "") + text; ta.focus(); }
       } catch (err) { toast(err.message); }
       if (document.body.contains(btn)) reset();
@@ -607,8 +659,8 @@ function flipSession(label, list, rev, upd, withSentences) {
   const end = () => {
     stopMic(); document.onkeydown = null;
     history.replaceState(null, "", "#/practicar?cat=vocab");
-    $app.innerHTML = `<div class="card center"><h2>✅ Ronda terminada</h2><p>${known}/${list.length} las sabías.</p>
-      ${written.length ? "" : `<a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a>`}</div>
+    $app.innerHTML = `<div class="card center"><h2>✅ Round complete</h2><p>You knew ${known} of ${list.length}.</p>
+      ${written.length ? "" : `<a class="btn primary" href="#/practicar?cat=vocab">Another round</a> <a class="btn ghost" href="#/hoy">Home</a>`}</div>
       ${written.length ? `<div id="corr"></div>` : ""}`;
     if (written.length) correctionView(document.getElementById("corr"), written);
   };
@@ -618,14 +670,14 @@ function flipSession(label, list, rev, upd, withSentences) {
     const c = list[i];
     const front = rev ? c.back : c.front, back = rev ? c.front : c.back;
     $app.innerHTML = `<div class="session">
-      <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Salir</a><span>${esc(label)}</span><span>${i + 1}/${list.length}</span></div>
+      <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Exit</a><span>${esc(label)}</span><span>${i + 1}/${list.length}</span></div>
       <div class="bar"><i style="width:${(i / list.length) * 100}%"></i></div>
-      <div class="flip" id="flip"><div class="face"><b class="big">${esc(front)}</b><p class="muted">Piensa la respuesta y pulsa para girar</p></div></div>
+      <div class="flip" id="flip"><div class="face"><b class="big">${esc(front)}</b><p class="muted">Think of the answer, then tap to flip</p></div></div>
       ${withSentences ? `<div class="sentence">
-        <label for="sent">✍️ Usa <b>${esc(c.front)}</b> en una frase tuya ${rev ? "(primero adivina la palabra)" : ""} <span class="muted">— opcional, la IA la corrige al final</span></label>
-        <div class="sentence-row"><textarea id="sent" rows="2" placeholder="Escribe o dicta tu frase en inglés…" autocapitalize="sentences"></textarea>
-        <button class="btn mic" id="mic" title="Dictar con el micrófono">🎤</button></div></div>` : ""}
-      <div id="rate">${withSentences ? `<button class="btn primary" id="turn">Girar tarjeta</button>` : ""}</div></div>`;
+        <label for="sent">✍️ Use <b>${esc(c.front)}</b> in a sentence of your own ${rev ? "(guess the word first)" : ""} <span class="muted">(optional, the AI corrects it at the end)</span></label>
+        <div class="sentence-row"><textarea id="sent" rows="2" placeholder="Write or dictate your sentence…" autocapitalize="sentences"></textarea>
+        <button class="btn mic" id="mic" title="Dictate with the microphone">🎤</button></div></div>` : ""}
+      <div id="rate">${withSentences ? `<button class="btn primary" id="turn">Flip card</button>` : ""}</div></div>`;
     const flip = document.getElementById("flip");
     const ta = document.getElementById("sent");
     if (ta) { attachMic(document.getElementById("mic"), ta); document.getElementById("turn").onclick = () => reveal(); }
@@ -634,10 +686,10 @@ function flipSession(label, list, rev, upd, withSentences) {
       flip.classList.add("open");
       flip.innerHTML = `<div class="face"><b class="big">${esc(front)}</b><hr><b>${esc(back)}</b>${c.example ? `<p class="example">${esc(c.example)}</p>` : ""}</div>`;
       document.getElementById("rate").innerHTML = `<div class="rate">
-        <button class="btn bad" data-r="0">Otra vez<small>1</small></button>
-        <button class="btn" data-r="1">Difícil<small>2</small></button>
-        <button class="btn good" data-r="2">Bien<small>3</small></button>
-        <button class="btn" data-r="3">Fácil<small>4</small></button></div>`;
+        <button class="btn bad" data-r="0">Again<small>1</small></button>
+        <button class="btn" data-r="1">Hard<small>2</small></button>
+        <button class="btn good" data-r="2">Good<small>3</small></button>
+        <button class="btn" data-r="3">Easy<small>4</small></button></div>`;
       document.querySelectorAll("[data-r]").forEach((b) => (b.onclick = () => rate(+b.dataset.r)));
     };
     const rate = (r) => {
@@ -658,42 +710,42 @@ function flipSession(label, list, rev, upd, withSentences) {
 }
 
 // --- corrección de frases con IA al terminar la ronda
-const VERDICT = { correct: ["✅", "Correcta", "good"], minor: ["🟡", "Casi: pequeños fallos", "warn"], wrong: ["❌", "Hay que corregirla", "bad"] };
+const VERDICT = { correct: ["✅", "Perfect", "good"], minor: ["🟡", "Almost: small slips", "warn"], wrong: ["❌", "Needs fixing", "bad"] };
 async function correctionView(box, written) {
-  box.innerHTML = `<div class="card center"><h3>🤖 Corrigiendo tus ${written.length} frase${written.length > 1 ? "s" : ""}…</h3><p class="muted">Tarda unos segundos.</p></div>`;
+  box.innerHTML = `<div class="card center"><h3>🤖 Checking your ${written.length} sentence${written.length > 1 ? "s" : ""}…</h3><p class="muted">This takes a few seconds.</p></div>`;
   let results;
   try {
     results = await store.correctSentences(written.map(({ word, meaning, sentence }) => ({ word, meaning, sentence })));
   } catch (e) {
-    box.innerHTML = `<div class="card"><h3>No se pudieron corregir las frases</h3><p class="error">${esc(e.message)}</p>
+    box.innerHTML = `<div class="card"><h3>The sentences could not be checked</h3><p class="error">${esc(e.message)}</p>
       <ul class="review">${written.map((w) => `<li><b>${esc(w.word)}</b>: ${esc(w.sentence)}</li>`).join("")}</ul>
-      <button class="btn primary" id="retry">Reintentar</button> <a class="btn ghost" href="#/practicar?cat=vocab">Otra ronda</a></div>`;
+      <button class="btn primary" id="retry">Try again</button> <a class="btn ghost" href="#/practicar?cat=vocab">Another round</a></div>`;
     document.getElementById("retry").onclick = () => correctionView(box, written);
     return;
   }
   const byIndex = Object.fromEntries((results || []).map((r) => [r.index, r]));
   const okCount = written.filter((_, k) => byIndex[k]?.verdict === "correct").length;
-  box.innerHTML = `<h2>🤖 Corrección de tus frases <span class="muted">(${okCount}/${written.length} perfectas)</span></h2>
+  box.innerHTML = `<h2>🤖 Your sentences, corrected <span class="muted">(${okCount}/${written.length} perfect)</span></h2>
     ${written.map((w, k) => {
       const r = byIndex[k];
-      if (!r) return `<div class="card corr"><b>${esc(w.word)}</b><p>${esc(w.sentence)}</p><p class="muted">Sin corrección.</p></div>`;
+      if (!r) return `<div class="card corr"><b>${esc(w.word)}</b><p>${esc(w.sentence)}</p><p class="muted">No correction.</p></div>`;
       const [icon, txt, cls] = VERDICT[r.verdict] || VERDICT.minor;
       const changed = r.corrected && r.corrected.trim() !== w.sentence.trim();
       return `<div class="card corr ${cls}">
         <div class="corr-head"><b>${esc(w.word)}</b> <span class="muted">${esc(w.meaning)}</span><span class="verdict">${icon} ${txt}</span></div>
         <p class="said">${changed ? `<s>${esc(w.sentence)}</s>` : esc(w.sentence)}</p>
         ${changed ? `<p class="fixed">✔️ ${esc(r.corrected)}</p>` : ""}
-        ${r.meaning_ok ? "" : `<p class="error">⚠️ La palabra no está usada con el significado correcto.</p>`}
+        ${r.meaning_ok ? "" : `<p class="error">⚠️ The word is not used with the right meaning.</p>`}
         <p class="explain">${esc(r.explanation)}</p>
-        ${r.better ? `<p class="muted">💡 Más natural: <i>${esc(r.better)}</i></p>` : ""}
-        ${!w.card.builtin && r.meaning_ok ? `<button class="btn small" data-ex="${k}">Guardar como ejemplo de la tarjeta</button>` : ""}
+        ${r.better ? `<p class="muted">💡 More natural: <i>${esc(r.better)}</i></p>` : ""}
+        ${!w.card.builtin && r.meaning_ok ? `<button class="btn small" data-ex="${k}">Save as the card's example</button>` : ""}
       </div>`;
     }).join("")}
-    <div class="center"><a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+    <div class="center"><a class="btn primary" href="#/practicar?cat=vocab">Another round</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
   box.querySelectorAll("[data-ex]").forEach((b) => (b.onclick = async () => {
     const k = +b.dataset.ex, w = written[k], r = byIndex[k];
     w.card.example = (r.corrected || w.sentence).trim();
-    try { await persist([w.card]); b.textContent = "✓ Guardado"; b.disabled = true; } catch { /* persist ya avisa */ }
+    try { await persist([w.card]); b.textContent = "✓ Saved"; b.disabled = true; } catch { /* persist ya avisa */ }
   }));
 }
 
@@ -701,7 +753,7 @@ function matchGame(label, list) {
   const start = Date.now(); let sel = null, done = 0, errors = 0;
   const left = shuffle(list.map((c, k) => ({ k, t: c.front }))), right = shuffle(list.map((c, k) => ({ k, t: c.back })));
   $app.innerHTML = `<div class="session">
-    <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Salir</a><span>${esc(label)} · Parejas</span><span id="timer">0s</span></div>
+    <div class="session-head"><a href="#/practicar?cat=vocab" class="muted">✕ Exit</a><span>${esc(label)} · Pairs</span><span id="timer">0s</span></div>
     <div class="match"><div>${left.map((x) => `<button class="opt" data-k="${x.k}" data-s="l">${esc(x.t)}</button>`).join("")}</div>
     <div>${right.map((x) => `<button class="opt" data-k="${x.k}" data-s="r">${esc(x.t)}</button>`).join("")}</div></div></div>`;
   const timer = setInterval(() => { const t = document.getElementById("timer"); if (!t) return clearInterval(timer); t.textContent = Math.round((Date.now() - start) / 1000) + "s"; }, 500);
@@ -715,8 +767,8 @@ function matchGame(label, list) {
         clearInterval(timer);
         const secs = Math.round((Date.now() - start) / 1000);
         setTimeout(() => {
-          $app.innerHTML = `<div class="card center"><h2>🔗 ¡Completado en ${secs}s!</h2><p>${errors} errores.</p>
-            <a class="btn primary" href="#/practicar?cat=vocab">Otra ronda</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+          $app.innerHTML = `<div class="card center"><h2>🔗 Done in ${secs}s!</h2><p>${errors} mistakes.</p>
+            <a class="btn primary" href="#/practicar?cat=vocab">Another round</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
           history.replaceState(null, "", "#/practicar?cat=vocab");
         }, 400);
       }
@@ -731,17 +783,17 @@ function matchGame(label, list) {
 
 // ---------------------------------------------------------------- HABLAR (tutor IA)
 const SCENARIOS = [
-  { id: "interview", icon: "💼", title: "Entrevista de trabajo", sub: "Te entrevistan para un puesto en una empresa internacional",
+  { id: "interview", icon: "💼", title: "Job interview", sub: "You are interviewed for a role at an international company",
     prompt: "Job interview at an international company for a role in the learner's field. You are the interviewer. Ask about their experience, strengths and weaknesses, a difficult situation they handled, and why they want the job. Ask follow-up questions." },
-  { id: "client", icon: "🤝", title: "Reunión con un cliente", sub: "Un cliente preocupado por los retrasos del proyecto",
+  { id: "client", icon: "🤝", title: "Client meeting", sub: "A client worried about project delays",
     prompt: "Video call with a client. You are the client, reviewing the progress of a project the learner is responsible for. You are polite but worried about delays and costs, and you want clear answers and next steps." },
-  { id: "negotiate", icon: "📅", title: "Negociar con tu jefe", sub: "Pides más plazo o más recursos",
+  { id: "negotiate", icon: "📅", title: "Negotiate with your boss", sub: "You need more time or more resources",
     prompt: "One-to-one meeting. You are the learner's manager. The learner needs to negotiate a deadline extension or more resources. Be reasonable but push back a little and ask them to justify their request." },
-  { id: "smalltalk", icon: "☕", title: "Small talk", sub: "Pausa del café con un compañero británico",
+  { id: "smalltalk", icon: "☕", title: "Small talk", sub: "Coffee break with a British colleague",
     prompt: "Coffee break small talk with a new British colleague. Chat casually about the weekend, hobbies, travel, food, and work life. Be warm and curious." },
-  { id: "presentation", icon: "📊", title: "Preguntas tras una presentación", sub: "Defiende tu proyecto ante un directivo",
+  { id: "presentation", icon: "📊", title: "Questions after a presentation", sub: "Defend your project in front of an executive",
     prompt: "The learner has just presented a project at work. You are a senior stakeholder asking challenging but fair follow-up questions about goals, risks, budget and results." },
-  { id: "free", icon: "💬", title: "Conversación libre", sub: "Tu día, tus planes, la actualidad",
+  { id: "free", icon: "💬", title: "Free conversation", sub: "Your day, your plans, the news",
     prompt: "Free conversation. Ask the learner about their day, plans, opinions and current topics. Adapt to what they say and keep it interesting." },
 ];
 let talk = null; // { scenario, title, level, words, voice, history: [{role, text}], busy }
@@ -760,29 +812,29 @@ function renderTalk() {
   if (talk?.history.length && !talk.ended && !talk.isLive) return renderChat();
   const custom = localStorage.getItem("ai_talk_custom") || "";
   $app.innerHTML = `
-    <h2>Hablar con el tutor</h2>
-    <p class="muted">Conversa en inglés escribiendo o con el micrófono 🎤. El tutor no te corrige durante la charla: al terminar te da tus errores corregidos y vocabulario útil.</p>
+    <h2>Talk to the tutor</h2>
+    <p class="muted">Chat in English by typing or with the microphone 🎤. The tutor does not correct you during the conversation: at the end you get your mistakes corrected and useful vocabulary.</p>
     <div class="card">
       <div class="seg" role="radiogroup">
-        <label><input type="radio" name="t-mode" value="chat" ${localStorage.getItem("ai_talk_mode") !== "live" ? "checked" : ""}><span>💬 <b>Chat</b><small>Escribes o grabas, y el tutor responde por escrito y en voz alta.</small></span></label>
-        <label><input type="radio" name="t-mode" value="live" ${localStorage.getItem("ai_talk_mode") === "live" ? "checked" : ""}><span>📞 <b>Llamada</b><small>Conversación hablada en tiempo real, como una videollamada (Gemini Live).</small></span></label>
+        <label><input type="radio" name="t-mode" value="chat" ${localStorage.getItem("ai_talk_mode") !== "live" ? "checked" : ""}><span>💬 <b>Chat</b><small>You type or record, and the tutor answers in writing and out loud.</small></span></label>
+        <label><input type="radio" name="t-mode" value="live" ${localStorage.getItem("ai_talk_mode") === "live" ? "checked" : ""}><span>📞 <b>Call</b><small>A spoken conversation in real time, like a phone call (Gemini Live).</small></span></label>
       </div>
       <div class="form-grid">
-        <label>Nivel <select id="t-level"><option value="B2">Intermedio (B2)</option><option value="C1">Avanzado (C1)</option></select></label>
+        <label>Level <select id="t-level"><option value="B2">Upper-intermediate (B2)</option><option value="C1">Advanced (C1)</option></select></label>
       </div>
-      <label class="inline"><input type="checkbox" id="t-voice" ${localStorage.getItem("ai_talk_voice") !== "0" ? "checked" : ""}> 🔊 Leer en voz alta las respuestas del tutor</label>
-      <label class="inline"><input type="checkbox" id="t-words" ${dueCards().length ? "checked" : "disabled"}> 🃏 Intentar que use mis palabras pendientes de repaso (${dueCards().length})</label>
+      <label class="inline"><input type="checkbox" id="t-voice" ${localStorage.getItem("ai_talk_voice") !== "0" ? "checked" : ""}> 🔊 Read the tutor's answers aloud</label>
+      <label class="inline"><input type="checkbox" id="t-words" ${dueCards().length ? "checked" : "disabled"}> 🃏 Try to make me use my words due for review (${dueCards().length})</label>
     </div>
-    <h3>Elige una situación</h3>
+    <h3>Choose a situation</h3>
     <div class="tiles">
       ${SCENARIOS.map((sc) => `<button class="tile" data-sc="${sc.id}">${sc.icon}<b>${esc(sc.title)}</b><span>${esc(sc.sub)}</span></button>`).join("")}
     </div>
     <div class="card">
-      <h3>O inventa tu propia situación</h3>
-      <textarea id="t-custom" rows="2" placeholder="Ej.: Soy jefe de proyecto y llamo a un proveedor porque un pedido llega tarde.">${esc(custom)}</textarea>
-      <button class="btn primary" id="t-custom-go">Empezar</button>
+      <h3>Or make up your own situation</h3>
+      <textarea id="t-custom" rows="2" placeholder="E.g. I'm a project manager and I'm calling a supplier because an order is late.">${esc(custom)}</textarea>
+      <button class="btn primary" id="t-custom-go">Start</button>
     </div>
-    ${mode === "local" ? `<p class="error">El tutor necesita la versión con login (no funciona en modo local).</p>` : ""}`;
+    ${mode === "local" ? `<p class="error">The tutor needs the signed-in version (it does not work in local mode).</p>` : ""}`;
   const start = (title, prompt) => {
     const voice = document.getElementById("t-voice").checked;
     localStorage.setItem("ai_talk_voice", voice ? "1" : "0");
@@ -798,22 +850,22 @@ function renderTalk() {
   }));
   document.getElementById("t-custom-go").onclick = () => {
     const txt = document.getElementById("t-custom").value.trim();
-    if (!txt) return toast("Describe la situación");
+    if (!txt) return toast("Describe the situation");
     localStorage.setItem("ai_talk_custom", txt);
-    start("✏️ Mi situación", `Role-play this situation described by the learner (it may be in Spanish; you speak English): ${txt}`);
+    start("✏️ My situation", `Role-play this situation described by the learner (it may be in Spanish; you speak English): ${txt}`);
   };
 }
 
 function renderChat() {
   $app.innerHTML = `<div class="session chat">
-    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Salir</a><span>${esc(talk.title)}</span><button class="btn small primary" id="t-end">Terminar y corregir</button></div>
+    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Exit</a><span>${esc(talk.title)}</span><button class="btn small primary" id="t-end">Finish and correct</button></div>
     <div id="msgs" class="msgs"></div>
     <form id="t-form" class="chat-input">
-      <textarea id="t-in" rows="2" placeholder="Escribe o dicta tu respuesta en inglés… (Enter para enviar)" autocapitalize="sentences"></textarea>
-      <button class="btn mic" id="t-mic" title="Dictar con el micrófono">🎤</button>
-      <button class="btn primary" id="t-send" title="Enviar">➤</button>
+      <textarea id="t-in" rows="2" placeholder="Write or dictate your answer… (Enter to send)" autocapitalize="sentences"></textarea>
+      <button class="btn mic" id="t-mic" title="Dictate with the microphone">🎤</button>
+      <button class="btn primary" id="t-send" title="Send">➤</button>
     </form>
-    <p class="muted chat-hint">🎤 Pulsa para grabar y otra vez para terminar. Revisa el texto y envía.</p></div>`;
+    <p class="muted chat-hint">🎤 Press to record and press again to stop. Check the text and send it.</p></div>`;
   drawMsgs();
   const ta = document.getElementById("t-in");
   attachMic(document.getElementById("t-mic"), ta);
@@ -829,14 +881,14 @@ function renderChat() {
 let quitArmed = 0;
 function confirmQuit() {
   if (Date.now() - quitArmed < 3000) return true;
-  quitArmed = Date.now(); toast("Pulsa otra vez ✕ para salir sin corrección"); return false;
+  quitArmed = Date.now(); toast("Press ✕ again to leave without corrections"); return false;
 }
 
 function drawMsgs() {
   const box = document.getElementById("msgs"); if (!box) return;
-  box.innerHTML = talk.history.map((t, k) => `<div class="msg ${t.role}">${esc(t.text)}${t.role === "tutor" && window.speechSynthesis && !talk.isLive ? ` <button class="icon say" data-say="${k}" title="Escuchar">🔊</button>` : ""}</div>`).join("")
+  box.innerHTML = talk.history.map((t, k) => `<div class="msg ${t.role}">${esc(t.text)}${t.role === "tutor" && window.speechSynthesis && !talk.isLive ? ` <button class="icon say" data-say="${k}" title="Listen">🔊</button>` : ""}</div>`).join("")
     + (talk.busy ? `<div class="msg tutor typing">…</div>` : "")
-    + (talk.error ? `<div class="msg error">${esc(talk.error)} <button class="btn small" id="t-retry">Reintentar</button></div>` : "");
+    + (talk.error ? `<div class="msg error">${esc(talk.error)} <button class="btn small" id="t-retry">Try again</button></div>` : "");
   box.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => { const v = talk.voice; talk.voice = true; speak(talk.history[+b.dataset.say].text); talk.voice = v; }));
   document.getElementById("t-retry")?.addEventListener("click", () => tutorTurn());
   box.scrollTop = box.scrollHeight;
@@ -867,17 +919,17 @@ function sendTalk() {
 let liveCall = null;
 function stopLive() { try { liveCall?.hangup(); } catch { /* ya colgada */ } liveCall = null; }
 const LIVE_STATE = {
-  connecting: ["⏳", "Conectando…"], ready: ["🎙️", "Pulsa el botón y habla"], listening: ["🔴", "Te escucho… pulsa otra vez al terminar"],
-  thinking: ["💭", "El tutor está pensando…"], speaking: ["🔊", "El tutor está hablando (pulsa para interrumpir)"],
+  connecting: ["⏳", "Connecting…"], ready: ["🎙️", "Press the button and speak"], listening: ["🔴", "Listening… press again when you finish"],
+  thinking: ["💭", "The tutor is thinking…"], speaking: ["🔊", "The tutor is speaking (press to interrupt)"],
 };
 function renderLive() {
   const t = talk;
   $app.innerHTML = `<div class="session chat live">
-    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Salir</a><span>📞 ${esc(t.title)}</span><button class="btn small primary" id="t-end">Colgar y corregir</button></div>
+    <div class="session-head"><a href="#/hablar" id="t-quit" class="muted">✕ Exit</a><span>📞 ${esc(t.title)}</span><button class="btn small primary" id="t-end">Hang up and correct</button></div>
     <div class="live-box">
       <button class="live-btn" id="live-btn" disabled>⏳</button>
-      <p id="live-state" class="muted">Conectando…</p>
-      <label class="inline small"><input type="checkbox" id="live-subs" checked> Mostrar subtítulos</label>
+      <p id="live-state" class="muted">Connecting…</p>
+      <label class="inline small"><input type="checkbox" id="live-subs" checked> Show subtitles</label>
     </div>
     <div id="msgs" class="msgs"></div></div>`;
   drawMsgs();
@@ -930,7 +982,7 @@ function renderLive() {
         onClose: (reason) => {
           liveCall = null;
           if (talk !== t || t.ended) return;
-          stateEl.textContent = reason ? `La llamada se ha cortado: ${reason}` : "Llamada terminada";
+          stateEl.textContent = reason ? `The call was cut off: ${reason}` : "Call ended";
           btn.disabled = true; btn.textContent = "📴";
         },
       });
@@ -939,7 +991,7 @@ function renderLive() {
     } catch (e) {
       if (talk !== t) return;
       stopLive();
-      stateEl.innerHTML = `<span class="error">${esc(e?.name === "NotAllowedError" ? "Permite el micrófono para hacer la llamada" : e.message || String(e))}</span>`;
+      stateEl.innerHTML = `<span class="error">${esc(e?.name === "NotAllowedError" ? "Allow the microphone to make the call" : e.message || String(e))}</span>`;
       btn.textContent = "📴";
     }
   })();
@@ -949,12 +1001,12 @@ async function endTalk() {
   stopMic(); stopLive(); if (window.speechSynthesis) speechSynthesis.cancel();
   if (!talk.history.some((t) => t.role === "user")) { talk = null; return renderTalk(); }
   const t = talk; t.ended = true;
-  $app.innerHTML = `<div class="card center"><h3>🤖 Revisando tu conversación…</h3><p class="muted">Tarda unos segundos.</p></div>`;
+  $app.innerHTML = `<div class="card center"><h3>🤖 Reviewing your conversation…</h3><p class="muted">This takes a few seconds.</p></div>`;
   let fb;
   try { fb = await store.tutor({ action: "feedback", scenario: t.scenario, level: t.level, history: t.history }); }
   catch (e) {
-    $app.innerHTML = `<div class="card"><h3>No se pudo revisar la conversación</h3><p class="error">${esc(e.message)}</p>
-      <button class="btn primary" id="t-again">Reintentar</button> <button class="btn ghost" id="t-back">Volver a la conversación</button></div>`;
+    $app.innerHTML = `<div class="card"><h3>The conversation could not be reviewed</h3><p class="error">${esc(e.message)}</p>
+      <button class="btn primary" id="t-again">Try again</button> <button class="btn ghost" id="t-back">Back to the conversation</button></div>`;
     document.getElementById("t-again").onclick = () => endTalk();
     document.getElementById("t-back").onclick = () => { t.ended = false; renderChat(); };
     return;
@@ -962,87 +1014,34 @@ async function endTalk() {
   const d = today(); if (!stats.days.includes(d)) { stats.days.push(d); store.saveStats(stats); }
   const said = t.history.filter((x) => x.role === "user").length;
   $app.innerHTML = `
-    <h2>Tu conversación: ${esc(t.title)}</h2>
-    <div class="card"><p>${esc(fb.summary)}</p><p class="muted">${said} intervenci${said === 1 ? "ón tuya" : "ones tuyas"} · ${fb.mistakes.length} cosa${fb.mistakes.length === 1 ? "" : "s"} a mejorar</p></div>
-    ${fb.mistakes.length ? `<h3>Correcciones</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
+    <h2>Your conversation: ${esc(t.title)}</h2>
+    <div class="card"><p>${esc(fb.summary)}</p><p class="muted">You spoke ${said} time${said === 1 ? "" : "s"} · ${fb.mistakes.length} thing${fb.mistakes.length === 1 ? "" : "s"} to improve</p></div>
+    ${fb.mistakes.length ? `<h3>Corrections</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
       <p class="said"><s>${esc(m.original)}</s></p><p class="fixed">✔️ ${esc(m.corrected)}</p><p class="explain">${esc(m.explanation)}</p></div>`).join("")}`
-      : `<div class="card corr good"><p>✅ ¡Sin errores destacables! Prueba el nivel C1 o una situación más difícil.</p></div>`}
-    ${fb.vocabulary.length ? `<h3>📚 Vocabulario útil</h3>
+      : `<div class="card corr good"><p>✅ No notable mistakes! Try level C1 or a harder situation.</p></div>`}
+    ${fb.vocabulary.length ? `<h3>📚 Useful vocabulary</h3>
       <div class="card"><table class="cards">${fb.vocabulary.map((v, k) => `<tr><td><b>${esc(v.english)}</b></td><td>${esc(v.spanish)}</td><td class="muted">${esc(v.example)}</td>
-        <td class="actions"><button class="btn small" data-add="${k}">➕ Tarjeta</button></td></tr>`).join("")}</table>
-        <button class="btn" id="t-addall">Añadir todas al mazo "Conversación"</button></div>` : ""}
-    <details class="card"><summary>Ver la conversación completa</summary>
+        <td class="actions"><button class="btn small" data-add="${k}">➕ Card</button></td></tr>`).join("")}</table>
+        <button class="btn" id="t-addall">Add all to the "Conversation" deck</button></div>` : ""}
+    <details class="card"><summary>See the full conversation</summary>
       <div class="msgs static">${t.history.map((x) => `<div class="msg ${x.role}">${esc(x.text)}</div>`).join("")}</div></details>
-    <div class="center"><a class="btn primary" href="#/hablar">Nueva conversación</a> <a class="btn ghost" href="#/hoy">Inicio</a></div>`;
+    <div class="center"><a class="btn primary" href="#/hablar">New conversation</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
   talk = null;
   const addVocab = async (list, btns) => {
     const existing = new Set(cards.map((c) => c.front.toLowerCase()));
     const fresh = list.filter((v) => !existing.has(v.english.toLowerCase()));
-    if (fresh.length) await persist(fresh.map((v) => store.newCard({ deck: "Conversación", front: v.english, back: v.spanish, example: v.example })));
-    btns.forEach((b) => { b.disabled = true; b.textContent = "✓ Añadida"; });
-    toast(fresh.length ? `${fresh.length} tarjeta${fresh.length > 1 ? "s" : ""} añadida${fresh.length > 1 ? "s" : ""}` : "Ya las tenías");
+    if (fresh.length) await persist(fresh.map((v) => store.newCard({ deck: "Conversation", front: v.english, back: v.spanish, example: v.example })));
+    btns.forEach((b) => { b.disabled = true; b.textContent = "✓ Added"; });
+    toast(fresh.length ? `${fresh.length} card${fresh.length > 1 ? "s" : ""} added` : "You already had them");
   };
   $app.querySelectorAll("[data-add]").forEach((b) => (b.onclick = () => addVocab([fb.vocabulary[+b.dataset.add]], [b])));
   document.getElementById("t-addall")?.addEventListener("click", (e) => addVocab(fb.vocabulary, [...$app.querySelectorAll("[data-add]"), e.target]));
 }
 
-// ---------------------------------------------------------------- LEER
-async function renderReading() {
-  const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
-  $app.innerHTML = `
-    <h2>Lecturas</h2>
-    <div class="card" id="wiki"><p class="muted">Buscando el artículo destacado de hoy…</p></div>
-    <div class="card">
-      <h3>➕ Guardar una palabra nueva</h3>
-      <p class="muted">¿Encontraste algo interesante leyendo? Guárdalo en el mazo "Lecturas".</p>
-      <form id="quick" class="form-grid">
-        <label>Inglés <input name="front" required></label>
-        <label>Significado <input name="back" required></label>
-        <label class="wide">Frase donde la viste <input name="example"></label>
-        <button class="btn primary">Guardar</button>
-      </form>
-    </div>
-    <h3>Fuentes recomendadas (B2-C1)</h3>
-    <div class="tiles">${READING_SOURCES.map((s) => `
-      <a class="tile" href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b><span>${esc(s.tip)}</span><small class="muted">${esc(s.level)} · ${s.tags.map(esc).join(", ")}</small></a>`).join("")}</div>
-    <div class="card"><h3>Después de leer</h3><p>Resume el artículo en 5 frases usando 3 palabras nuevas. O prueba el reto de hoy:</p><p><i>${esc(prompt)}</i></p></div>
-    ${stats.readings.length ? `<div class="card"><h3>Has leído</h3><ul>${stats.readings.slice(-10).reverse().map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="muted">${esc(r.date)}</span></li>`).join("")}</ul></div>` : ""}`;
-
-  document.getElementById("quick").onsubmit = async (e) => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    await persist([store.newCard({ ...f, deck: "Lecturas" })]);
-    e.target.reset(); toast("Guardada en el mazo Lecturas");
-  };
-
-  const box = document.getElementById("wiki");
-  try {
-    const d = new Date();
-    const url = `https://en.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
-    const data = await (await fetch(url)).json();
-    const tfa = data.tfa;
-    const most = (data.mostread?.articles || []).filter((a) => !/^(Main_Page|Special:)/.test(a.title)).slice(0, 5);
-    const art = (a) => ({ title: a.normalizedtitle || a.titles?.normalized || a.title, url: a.content_urls?.desktop?.page });
-    box.innerHTML = `
-      ${tfa ? `<h3>⭐ Artículo destacado de hoy (Wikipedia)</h3>
-        <div class="article">${tfa.thumbnail ? `<img src="${esc(tfa.thumbnail.source)}" alt="">` : ""}
-        <div><b>${esc(art(tfa).title)}</b><p>${esc(tfa.extract)}</p>
-        <a class="btn" href="${esc(art(tfa).url)}" target="_blank" rel="noopener" data-read="0">Leer artículo</a></div></div>` : ""}
-      ${most.length ? `<h4>🔥 Lo más leído hoy</h4><ul>${most.map((a, k) => `<li><a href="${esc(art(a).url)}" target="_blank" rel="noopener" data-read="${k + 1}">${esc(art(a).title)}</a> <span class="muted">${esc(a.description || "")}</span></li>`).join("")}</ul>` : ""}`;
-    const all = [tfa, ...most];
-    box.querySelectorAll("[data-read]").forEach((a) => a.addEventListener("click", () => {
-      const it = art(all[+a.dataset.read]);
-      if (!stats.readings.some((r) => r.url === it.url)) { stats.readings.push({ ...it, date: today() }); store.saveStats(stats); }
-    }));
-  } catch {
-    box.innerHTML = `<p class="muted">No se pudo cargar el artículo del día. Prueba con las fuentes de abajo.</p>`;
-  }
-}
-
 // ---------------------------------------------------------------- LECCIONES
 function lessonsHint() {
   const recs = recommendLessons(EXERCISES, stats.mistakes, stats.topics);
-  return recs.length ? `Te recomiendo: ${recs[0].lesson.title.split(":")[0]}` : "Explicaciones para leer";
+  return recs.length ? `Recommended: ${recs[0].lesson.title.split(":")[0]}` : "Explanations to read";
 }
 
 function renderLessons() {
@@ -1052,20 +1051,20 @@ function renderLessons() {
   const recs = recommendLessons(EXERCISES, stats.mistakes, stats.topics).slice(0, 4);
   const reason = (r) => {
     const parts = [];
-    if (r.pending) parts.push(`${r.pending} ${r.pending === 1 ? "fallo pendiente" : "fallos pendientes"}`);
-    if (r.total) parts.push(`${Math.round(((r.total - r.wrong) / r.total) * 100)}% de acierto en ${r.total}`);
+    if (r.pending) parts.push(`${r.pending} ${r.pending === 1 ? "mistake to fix" : "mistakes to fix"}`);
+    if (r.total) parts.push(`${Math.round(((r.total - r.wrong) / r.total) * 100)}% accuracy over ${r.total}`);
     return parts.join(" · ");
   };
-  const tile = (l, sub) => `<a class="tile" href="#/lecciones?id=${l.id}">${l.emoji}<b>${esc(l.title)}</b><span>${esc(sub || l.summary)}</span>${read[l.id] ? `<small class="muted">✓ Leída</small>` : ""}</a>`;
+  const tile = (l, sub) => `<a class="tile" href="#/lecciones?id=${l.id}">${l.emoji}<b>${esc(l.title)}</b><span>${esc(sub || l.summary)}</span>${read[l.id] ? `<small class="muted">✓ Read</small>` : ""}</a>`;
   $app.innerHTML = `
-    <h2>Lecciones de gramática</h2>
+    <h2>Grammar lessons</h2><p class="muted">The explanations are in Spanish, so the tricky points are clear. The examples are in English.</p>
     <div class="card">
-      <h3>Recomendadas según tus fallos</h3>
+      <h3>Recommended from your mistakes</h3>
       ${recs.length ? `<div class="tiles">${recs.map((r) => `<a class="tile warn" href="#/lecciones?id=${r.lesson.id}">${r.lesson.emoji}<b>${esc(r.lesson.title)}</b><span>${esc(reason(r))}</span></a>`).join("")}</div>`
-        : `<p class="muted">Todavía no hay fallos registrados. Haz ejercicios de gramática y aquí te diré qué lecciones repasar.</p>
-           <a class="btn" href="#/practicar?cat=grammar">Hacer ejercicios</a>`}
+        : `<p class="muted">No mistakes recorded yet. Do some grammar exercises and I will suggest lessons here.</p>
+           <a class="btn" href="#/practicar?cat=grammar">Do exercises</a>`}
     </div>
-    <h3>Todas las lecciones</h3>
+    <h3>All lessons</h3>
     <div class="tiles">${LESSONS.map((l) => tile(l)).join("")}</div>`;
 }
 
@@ -1076,16 +1075,16 @@ function renderLesson(l) {
   const idx = LESSONS.indexOf(l);
   const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
   $app.innerHTML = `<article class="lesson-view">
-    <p><a href="#/lecciones" class="muted">← Todas las lecciones</a></p>
+    <p><a href="#/lecciones" class="muted">← All lessons</a></p>
     <h2>${l.emoji} ${esc(l.title)}</h2>
     <p class="muted">${esc(l.summary)}</p>
-    ${ts.length ? `<p>${ts.map(({ t, s }) => `<span class="tag">${esc(t)}: ${Math.round((s.ok / s.total) * 100)}% de acierto (${s.total})</span>`).join(" ")}</p>` : ""}
+    ${ts.length ? `<p>${ts.map(({ t, s }) => `<span class="tag">${esc(t)}: ${Math.round((s.ok / s.total) * 100)}% accuracy (${s.total})</span>`).join(" ")}</p>` : ""}
     <div class="card lesson-body">${l.body}</div>
-    ${failed.length ? `<div class="card"><h3>❌ Tus fallos en este tema (${failed.length})</h3>
-      <ul class="review">${failed.map((e) => `<li>${fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b>${e.explain ? `<br><span class="muted">${esc(e.explain)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
+    ${failed.length ? `<div class="card"><h3>❌ Your mistakes in this topic (${failed.length})</h3>
+      <ul class="review">${failed.map((e) => `<li>${fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b>${explain(e)}</li>`).join("")}</ul></div>` : ""}
     <div class="card center">
-      <p>¿Lo tienes? Ponlo a prueba con ${Math.min(10, byTopic.length)} ejercicios de este tema.</p>
-      ${byTopic.length ? `<a class="btn primary" href="#/practicar?lesson=${l.id}">🎯 Practicar este tema</a>` : ""}
+      <p>Got it? Test yourself with ${Math.min(10, byTopic.length)} exercises on this topic.</p>
+      ${byTopic.length ? `<a class="btn primary" href="#/practicar?lesson=${l.id}">🎯 Practise this topic</a>` : ""}
     </div>
     <p class="row">${prev ? `<a class="btn ghost" href="#/lecciones?id=${prev.id}">← ${esc(prev.title)}</a>` : ""}
       ${next ? `<a class="btn ghost" href="#/lecciones?id=${next.id}" style="margin-left:auto">${esc(next.title)} →</a>` : ""}</p>
@@ -1103,62 +1102,63 @@ function renderProgress() {
   const mistakes = EXERCISES.filter((e) => stats.mistakes.includes(e.id));
   const mature = cards.filter((c) => c.interval_days >= 21).length;
   $app.innerHTML = `
-    <h2>Progreso</h2>
+    <h2>Progress</h2>
     <section class="grid3">
-      <div class="stat"><b>${streak()}</b><span>días seguidos</span></div>
-      <div class="stat"><b>${stats.days.length}</b><span>días practicados</span></div>
-      <div class="stat"><b>${cards.length}</b><span>tarjetas (${mature} dominadas)</span></div>
+      <div class="stat"><b>${streak()}</b><span>day streak</span></div>
+      <div class="stat"><b>${stats.days.length}</b><span>days practised</span></div>
+      <div class="stat"><b>${cards.length}</b><span>cards (${mature} mastered)</span></div>
     </section>
-    <div class="card"><h3>Acierto por categoría</h3>
-      <table class="progress"><tr><th></th><th>Respuestas</th><th></th><th></th></tr>
-      ${row("grammar", "Gramática")}${row("uoe", "Use of English")}${row("vocab", "Vocabulario")}</table></div>
-    <div class="card"><h3>Ejercicios fallados (${mistakes.length})</h3>
+    <div class="card"><h3>Accuracy by category</h3>
+      <table class="progress"><tr><th></th><th>Answers</th><th></th><th></th></tr>
+      ${row("grammar", "Grammar")}${row("uoe", "Use of English")}${row("vocab", "Vocabulary")} ${row("reading", "Reading")}</table></div>
+    <div class="card"><h3>Exercises to fix (${mistakes.length})</h3>
       ${mistakes.length ? `<ul>${mistakes.map((e) => `<li><span class="tag">${esc(e.topic)}</span> ${fmtPrompt(e.q)}</li>`).join("")}</ul>
-      <a class="btn primary" href="#/practicar?cat=mistakes">Repasar fallos</a>` : `<p class="muted">Nada pendiente. Cuando falles un ejercicio aparecerá aquí hasta que lo aciertes.</p>`}</div>
-    <div class="card"><h3>Lecturas (${stats.readings.length})</h3>
-      ${stats.readings.length ? `<ul>${stats.readings.slice(-15).reverse().map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="muted">${esc(r.date)}</span></li>`).join("")}</ul>` : `<p class="muted">Aún no has abierto artículos desde la sección Leer.</p>`}</div>`;
+      <a class="btn primary" href="#/practicar?cat=mistakes">Fix my mistakes</a>` : `<p class="muted">Nothing pending. When you miss an exercise it stays here until you get it right.</p>`}</div>
+    <div class="card"><h3>Stories</h3>
+      <p>${Object.keys(stats.rpg.stories.done).length} chapters and ${stats.rpg.stories.quests || 0} side quests finished.</p>
+      <a class="btn" href="#/leer">Go to Stories</a></div>`;
 }
 
 // ---------------------------------------------------------------- AJUSTES
 function renderSettings() {
   const u = store.currentUser();
   $app.innerHTML = `
-    <h2>Ajustes</h2>
+    <h2>Settings</h2>
     <div class="card">
-      <h3>Cuenta</h3>
-      ${mode === "cloud" ? `<p>Has entrado como <b>${esc(u?.email)}</b>. Tus datos se sincronizan entre dispositivos.</p>
-        <form id="pw" class="row"><input type="password" name="pw" minlength="8" placeholder="Nueva contraseña" required autocomplete="new-password"><button class="btn">Cambiar contraseña</button></form>
-        <button class="btn ghost" id="logout">Cerrar sesión</button>`
-      : `<p>Estás en <b>modo local</b>: los datos se guardan solo en este navegador. Para sincronizar entre dispositivos y proteger el acceso con login, sigue la guía <a href="https://github.com/Soyluisto/aprender-ingles/blob/main/SETUP.md" target="_blank" rel="noopener">SETUP.md</a>.</p>`}
+      <h3>Account</h3>
+      ${mode === "cloud" ? `<p>Signed in as <b>${esc(u?.email)}</b>. Your data syncs across devices.</p>
+        <form id="pw" class="row"><input type="password" name="pw" minlength="8" placeholder="New password" required autocomplete="new-password"><button class="btn">Change password</button></form>
+        <button class="btn ghost" id="logout">Sign out</button>`
+      : `<p>You are in <b>local mode</b>: data is stored only in this browser. To sync across devices and protect access with a login, follow the guide <a href="https://github.com/Soyluisto/aprender-ingles/blob/main/SETUP.md" target="_blank" rel="noopener">SETUP.md</a>.</p>`}
     </div>
     <div class="card">
-      <h3>Objetivo diario</h3>
-      <label class="row">Respuestas al día <input type="number" id="goal" min="5" max="200" value="${stats.goal || 20}" style="width:6em"><button class="btn" id="goal-btn">Guardar</button></label>
+      <h3>Daily goal</h3>
+      <label class="row">Answers per day <input type="number" id="goal" min="5" max="200" value="${stats.goal || 20}" style="width:6em"><button class="btn" id="goal-btn">Save</button></label>
     </div>
     <div class="card">
-      <h3>Copia de seguridad</h3>
-      <button class="btn" id="export">Exportar tarjetas (CSV)</button>
-      <label class="btn ghost">Importar CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
-      <p class="muted">Formato: mazo;inglés;significado;ejemplo</p>
+      <h3>Backup</h3>
+      <button class="btn" id="export">Export cards (CSV)</button>
+      <label class="btn ghost">Import CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
+      <p class="muted">Format: deck;English;meaning;example</p>
     </div>`;
-  document.getElementById("goal-btn").onclick = () => { stats.goal = +document.getElementById("goal").value || 20; store.saveStats(stats); toast("Objetivo guardado"); };
+  document.getElementById("goal-btn").onclick = () => { stats.goal = +document.getElementById("goal").value || 20; store.saveStats(stats); toast("Goal saved"); };
   document.getElementById("export").onclick = () => {
     const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
     const csv = "deck;front;back;example\n" + cards.map((c) => [c.deck, c.front, c.back, c.example].map(q).join(";")).join("\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `tarjetas-${today()}.csv`; a.click();
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `cards-${today()}.csv`; a.click();
   };
   document.getElementById("import").onchange = async (e) => {
     const text = await e.target.files[0].text();
     const rows = text.split(/\r?\n/).slice(1).map((l) => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map((x) => x.replace(/;$/, "").replace(/^"|"$/g, "").replace(/""/g, '"')));
-    const list = rows.filter((r) => r[1] && r[2]).map(([deck, front, back, example]) => store.newCard({ deck: deck || "Importadas", front, back, example }));
-    await persist(list); toast(`${list.length} tarjetas importadas`);
+    const list = rows.filter((r) => r[1] && r[2]).map(([deck, front, back, example]) => store.newCard({ deck: deck || "Imported", front, back, example }));
+    await persist(list); toast(`${list.length} cards imported`);
   };
   if (mode === "cloud") {
     document.getElementById("logout").onclick = async () => { await store.signOut(); cards = []; renderLogin(); };
     document.getElementById("pw").onsubmit = async (e) => {
       e.preventDefault();
-      try { await store.changePassword(new FormData(e.target).get("pw")); toast("Contraseña cambiada"); e.target.reset(); }
+      try { await store.changePassword(new FormData(e.target).get("pw")); toast("Password changed"); e.target.reset(); }
       catch (err) { toast("Error: " + err.message); }
     };
   }

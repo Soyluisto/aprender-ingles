@@ -5,11 +5,12 @@
 // answer: lista de respuestas aceptadas (sin distinguir mayúsculas).
 
 import { GRAMMAR_B2 } from "./grammar-b2.js";
+import { GRAMMAR_C1 } from "./grammar-c1.js";
 
 export const CATEGORIES = {
-  grammar: "Gramática",
+  grammar: "Grammar",
   uoe: "Use of English",
-  vocab: "Vocabulario",
+  vocab: "Vocabulary",
 };
 
 export const EXERCISES = [
@@ -58,7 +59,7 @@ export const EXERCISES = [
     options: ["should", "must", "can", "would"], answer: ["should"],
     explain: "Should have + participio: reproche o arrepentimiento sobre el pasado." },
   { id: "g14", cat: "grammar", level: "C1", topic: "Modals of deduction", type: "gap",
-    q: "The lights are off. They ___ (go) home already. (deducción, casi seguro)", answer: ["must have gone"],
+    q: "The lights are off. They ___ (go) home already. (deduction, almost certain)", answer: ["must have gone"],
     explain: "Must have + participio: deducción lógica sobre el pasado." },
   { id: "g15", cat: "grammar", level: "C1", topic: "Modals of deduction", type: "mc",
     q: "She ___ have seen the email; she was on holiday all week.",
@@ -121,7 +122,7 @@ export const EXERCISES = [
     q: "We're going to ___ the website redesigned by an agency.", answer: ["have", "get"],
     explain: "Causativo: have/get something done." },
 
-  ...GRAMMAR_B2,
+  ...GRAMMAR_B2, ...GRAMMAR_C1,
 
   // ---------------- USE OF ENGLISH ----------------
   // Key word transformations
@@ -166,7 +167,7 @@ export const EXERCISES = [
     q: "The results were ___ disappointing. (DEEP)", answer: ["deeply"],
     explain: "Adverbio de intensidad: deeply disappointing." },
   { id: "u14", cat: "uoe", level: "C1", topic: "Word formation", type: "wordform",
-    q: "The project was ___ by a lack of funding. (HINDER)\n(Pista: verbo en pasiva, distinto del original)", answer: ["hindered"],
+    q: "The project was ___ by a lack of funding. (HINDER)\n(Hint: passive verb)", answer: ["hindered"],
     explain: "Participio: was hindered." },
   { id: "u15", cat: "uoe", level: "C1", topic: "Word formation", type: "wordform",
     q: "The report highlighted several ___ in the data. (CONSISTENT)", answer: ["inconsistencies"],
@@ -291,30 +292,12 @@ export const BUILTIN_DECKS = {
 };
 
 // Fuentes de lectura recomendadas (nivel B2-C1, foco en trabajo y actualidad).
-export const READING_SOURCES = [
-  { name: "BBC Future / Worklife", url: "https://www.bbc.com/worklife", tags: ["trabajo", "sociedad"], level: "B2-C1",
-    tip: "Artículos sobre trabajo, carrera y psicología. Ideal para vocabulario profesional." },
-  { name: "The Guardian – The long read", url: "https://www.theguardian.com/news/series/the-long-read", tags: ["actualidad"], level: "C1",
-    tip: "Reportajes largos. Lee 10 minutos al día y apunta 5 palabras nuevas." },
-  { name: "Harvard Business Review", url: "https://hbr.org/the-latest", tags: ["trabajo", "negocios"], level: "C1",
-    tip: "Gestión, liderazgo y productividad. Vocabulario muy útil para reuniones." },
-  { name: "BBC Learning English – News Review", url: "https://www.bbc.co.uk/learningenglish/english/features/news-review", tags: ["actualidad"], level: "B2",
-    tip: "Noticias explicadas con el vocabulario clave." },
-  { name: "Aeon Essays", url: "https://aeon.co/essays", tags: ["ideas", "ciencia"], level: "C1",
-    tip: "Ensayos de filosofía y ciencia. Muy buen inglés escrito." },
-  { name: "The Conversation", url: "https://theconversation.com/global", tags: ["ciencia", "actualidad"], level: "B2-C1",
-    tip: "Artículos de académicos escritos para el público general." },
-  { name: "Hacker News (tecnología)", url: "https://news.ycombinator.com/", tags: ["tecnología"], level: "B2-C1",
-    tip: "Si trabajas en tecnología, lee un artículo y sus comentarios." },
-  { name: "NPR", url: "https://www.npr.org/sections/news/", tags: ["actualidad"], level: "B2",
-    tip: "Noticias de EE. UU. con un inglés claro." },
-];
 
 // Ideas de práctica diaria (para escribir o hablar con tu profesor).
 export const WRITING_PROMPTS = [
   "Write an email to your manager asking to postpone a deadline. Explain why and propose a new date.",
   "Describe a problem you solved at work recently: the situation, what you did and the result (STAR method).",
-  "Summarise the last article you read in 5 sentences, using at least 3 new words.",
+  "Summarise the last story you read in 5 sentences, using at least 3 new words.",
   "Write a short LinkedIn post about something you learned this month.",
   "Give your opinion: should companies allow 100% remote work? Give two arguments for and two against.",
   "Explain your job to someone who knows nothing about your industry.",

@@ -1,35 +1,41 @@
-// Vistas del modo aventura (#/aventura): campamento, mazmorra, combates, cofres y boss.
+// Vistas del modo aventura (#/aventura): campamento, mazmorras, combates, salas especiales y boss.
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
+import { closeWord } from "./lookup.js";
 import { createScene, heroLayers, sprite } from "./scene.js";
 
 const rnd = Math.random;
 const byId = (id) => EXERCISES.find((e) => e.id === id);
 const itemInfo = (id) => R.ITEMS[id] || R.GEAR[id];
-const bonus = (g) => (g.atk ? `+${g.atk} ataque` : g.hp ? `+${g.hp} vida` : "Equipo inicial");
+const bonus = (g) => [g.atk && `+${g.atk} attack`, g.hp && `+${g.hp} health`, g.note].filter(Boolean).join(", ") || "Starting gear";
 const rarityTag = (g) => `<span class="rarity ${g.rarity}">${R.RARITY[g.rarity]}</span>`;
+const today = () => new Date().toLocaleDateString("sv-SE");
 
 let ctx, $app, esc; // utilidades que presta app.js
 
-/** ctx = { app, esc, check, fmtPrompt, typeLabel, recordAnswer, getStats, save, lessonFor } */
+/** ctx = { app, esc, check, blank, fmtPrompt, typeLabel, explain, recordAnswer, getStats, save, lessonFor, words, reviewWord, attachMic, stopMic, judge } */
 export function renderAdventure(context) {
   ctx = context; $app = ctx.app; esc = ctx.esc;
+  clearInterval(timer);
   const rpg = ctx.getStats().rpg;
   if (!rpg.hero) return renderHeroPicker();
   if (rpg.run && location.hash.includes("sala=1")) return renderRun();
   renderCamp();
 }
-const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, rnd });
+const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, topicStats: ctx.getStats().topics, words: ctx.words(), rnd });
 const enterRun = () => { location.hash = "#/aventura?sala=1"; };
+/** Objeto o pieza de equipo como casilla. */
+export const itemSlot = (id) => { const it = itemInfo(id); return `<div class="slot">${itemBody(id, it)}</div>`; };
+const itemBody = (id, it = itemInfo(id)) => `${sprite(id, 48)}<b>${it.name}</b>${it.slot ? `${rarityTag(it)}<small>${bonus(it)}</small>` : `<small>${it.desc}</small>`}`;
 
 /** Resumen para la portada. */
 export function heroBanner(rpg) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
-  const label = !rpg.hero ? "Crea tu héroe" : run ? "Continuar la expedición" : "Entrar en la mazmorra";
+  const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : "Enter a dungeon";
   return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
     ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("golden", 64)}
-    <span class="rank" title="Rango de cazador">${R.rankOf(level)}</span>
-    <span class="grow"><b class="pix">${rpg.hero ? `${R.HEROES[rpg.hero].name} · Nivel ${level}` : "Tu aventura empieza aquí"}</b>
+    <span class="rank" title="Hunter rank">${R.rankOf(level)}</span>
+    <span class="grow"><b class="pix">${rpg.hero ? `${R.HEROES[rpg.hero].name} · Level ${level}` : "Your adventure starts here"}</b>
       <span class="meter xp"><i style="width:${(into / need) * 100}%"></i></span><small>${into}/${need} XP</small></span>
     <span class="btn primary">⚔️ ${label}</span></a>`;
 }
@@ -38,179 +44,335 @@ export function heroBanner(rpg) {
 function renderHeroPicker() {
   const rpg = ctx.getStats().rpg, preview = (hero) => sprite(heroLayers({ ...rpg, hero }), 64);
   $app.innerHTML = `<div class="rpg panel">
-    <h2 class="pix">Elige tu héroe</h2>
-    <p>Todos luchan igual: lo que cuenta es tu inglés. Puedes cambiarlo cuando quieras.</p>
+    <h2 class="pix">Choose your hero</h2>
+    <p>They all fight the same way: what counts is your English. You can change whenever you like.</p>
     <div class="heroes">${Object.entries(R.HEROES).map(([id, h]) => `<button class="slot" data-hero="${id}">${preview(id)}<b>${h.name}</b></button>`).join("")}</div></div>`;
   $app.querySelectorAll("[data-hero]").forEach((b) => (b.onclick = () => { rpg.hero = b.dataset.hero; ctx.save(); renderCamp(); window.scrollTo(0, 0); }));
 }
 
 // ---------------------------------------------------------------- campamento
 function renderCamp() {
-  const rpg = ctx.getStats().rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp);
+  const rpg = ctx.getStats().rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
   const gear = (slot) => rpg.gear.filter((g) => R.GEAR[g].slot === slot).map((g) => {
     const it = R.GEAR[g], on = rpg[slot] === g;
-    return `<button class="slot ${on ? "on" : ""}" data-gear="${g}" aria-pressed="${on}">${sprite(g, 48)}<b>${esc(it.name)}</b>${rarityTag(it)}<small>${bonus(it)}${on ? " · puesta" : ""}</small></button>`;
+    return `<button class="slot ${on ? "on" : ""}" data-gear="${g}" aria-pressed="${on}">${itemBody(g)}${on ? `<small class="worn">Equipped</small>` : ""}</button>`;
   }).join("");
+  const gate = (id, d) => {
+    const locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
+    return `<div class="rpg panel gate-card ${locked ? "locked" : ""}">${sprite(d.gate, 64)}
+      <div class="grow"><h3 class="pix">${esc(d.name)} <span class="rank small" title="Suggested rank">${R.rankOf(d.level)}</span></h3>
+        <p>${esc(d.intro)}</p><p><small>Trains ${esc(d.trains)}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
+        ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run ? "" : `<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
+  };
   $app.innerHTML = `
     <div class="rpg panel hero-card">
       ${sprite(heroLayers(rpg), 96)}
       <div class="grow">
-        <h2 class="pix"><span class="rank" title="Rango de cazador">${R.rankOf(h.level)}</span> ${R.HEROES[rpg.hero].name} · Nivel ${h.level}</h2>
+        <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(h.level)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
-        <small>${xp.into}/${xp.need} XP para el nivel ${h.level + 1}. Todo lo que practicas en la app suma.</small>
-        <p class="stats"><span>❤️ ${h.maxHp} vida</span><span>⚔️ ${Math.round(h.atk)} ataque</span></p>
-        <button class="btn small" id="change-hero">Cambiar de héroe</button>
+        <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. Everything you practise in the app counts.</small>
+        <p class="stats"><span>❤️ ${h.maxHp} health</span><span>⚔️ ${Math.round(h.atk)} attack</span></p>
+        <button class="btn small" id="change-hero">Change hero</button>
       </div>
     </div>
-    ${Object.entries(R.DUNGEONS).map(([id, d]) => {
-      const active = rpg.run?.dungeon === id, wins = rpg.cleared[id] || 0;
-      return `<div class="rpg panel dungeon-card">
-        <div class="gate">${sprite("gate", 96)}</div>
-        <div class="grow"><h2 class="pix">${esc(d.name)}</h2><p>${esc(d.intro)}</p>
-          <p><small>Entrena: condicionales, condicionales mixtos, wish e inversión. Unas 15-20 preguntas.${wins ? ` Boss derrotado ${wins} ${wins === 1 ? "vez" : "veces"}.` : ""}</small></p>
-          ${active ? `<button class="btn primary" id="resume">⚔️ Continuar (sala ${rpg.run.step + 1} de ${d.steps.length})</button> <button class="btn" id="quit">Abandonar</button>`
-            : `<button class="btn primary" data-enter="${id}">⚔️ Entrar</button>`}</div></div>`;
-    }).join("")}
-    <div class="rpg panel"><h3 class="pix">Mochila</h3>
+    ${run ? `<div class="rpg panel gate-card active">${sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(R.dungeonOf(run.dungeon).name)}</h3>
+      <p>Room ${run.step + 1} of ${run.steps.length}, ${run.hp} health left.</p>
+      <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
+    ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
+    <h2>Gates</h2>
+    <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
+    <div class="gates">${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
+    <div class="rpg panel"><h3 class="pix">Backpack</h3>
       <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}</b><small>${it.desc}</small></div></div>`).join("")}</div>
-      <h3 class="pix">Armas</h3><div class="slots">${gear("weapon")}</div>
-      <h3 class="pix">Armaduras</h3><div class="slots">${gear("armor")}</div></div>`;
+      <h3 class="pix">Weapons</h3><div class="slots">${gear("weapon")}</div>
+      <h3 class="pix">Armour</h3><div class="slots">${gear("armor")}</div></div>`;
   $app.querySelectorAll("[data-gear]").forEach((b) => (b.onclick = () => { R.equip(rpg, b.dataset.gear); ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); }));
   $app.querySelectorAll("[data-enter]").forEach((b) => (b.onclick = () => { R.startRun(rpg, b.dataset.enter, env()); ctx.save(); enterRun(); }));
   document.getElementById("change-hero").onclick = renderHeroPicker;
-  if (rpg.run) {
+  if (run) {
     document.getElementById("resume").onclick = enterRun;
     const quit = document.getElementById("quit");
     quit.onclick = () => { // dos toques, para no perder la expedición sin querer
-      if (!quit.dataset.sure) { quit.dataset.sure = 1; quit.textContent = "¿Seguro? Conservas XP y objetos"; return; }
+      if (!quit.dataset.sure) { quit.dataset.sure = 1; quit.textContent = "Sure? You keep XP and items"; return; }
       rpg.run = null; ctx.save(); renderCamp();
     };
   }
 }
 
 // ---------------------------------------------------------------- expedición
-let scene;
+let scene, timer;
 function renderRun() {
-  const rpg = ctx.getStats().rpg, d = R.DUNGEONS[rpg.run.dungeon];
+  const { run } = ctx.getStats().rpg, omen = R.OMENS[run.omen];
   $app.innerHTML = `<div class="rpg run">
-    <div class="session-head"><a href="#/aventura">✕ Salir</a><span class="pix">${esc(d.name)}</span><span id="room"></span></div>
-    <div class="stage"><canvas id="scene" role="img" aria-label="Escena de la mazmorra"></canvas>
+    <div class="session-head"><a href="#/aventura">✕ Exit</a><span class="pix">${esc(R.dungeonOf(run.dungeon).name)}</span><span id="room"></span></div>
+    <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
+    <p class="omen" id="omen"><b>${omen.name}.</b> ${omen.desc}<span id="runes"></span></p>
     <div id="bag" class="quick"></div><div id="panel" class="panel"></div></div>`;
   scene = createScene(document.getElementById("scene"));
   drawRoom();
 }
 
 function drawHud() {
-  const rpg = ctx.getStats().rpg, run = rpg.run, d = R.DUNGEONS[run.dungeon], st = R.stepOf(run), max = R.heroStats(rpg).maxHp;
-  document.getElementById("room").textContent = `Sala ${run.step + 1}/${d.steps.length}`;
-  const bar = (v, m, cls) => `<span class="meter ${cls}" role="img" aria-label="${v} de ${m} de vida"><i style="width:${(v / m) * 100}%"></i><em>${v}/${m}</em></span>`;
-  document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}` : "";
-  document.getElementById("me-hud").innerHTML = `${bar(run.hp, max, "hp")}${run.combo > 1 ? `<b class="pix combo">Racha ×${run.combo}</b>` : ""}`;
-  const ex = byId(run.q), bag = document.getElementById("bag");
+  const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run), max = R.heroStats(rpg).maxHp, trait = run.foe && R.TRAITS[st.trait];
+  document.getElementById("room").textContent = `Room ${run.step + 1}/${run.steps.length}`;
+  document.getElementById("omen").hidden = run.step > 0 && !run.boons.length;
+  document.getElementById("runes").textContent = run.boons.length ? ` Runes: ${run.boons.map((b) => R.BOONS[b].name.replace("Rune of ", "")).join(", ")}.` : "";
+  const bar = (v, m, cls) => `<span class="meter ${cls}" role="img" aria-label="${v} of ${m} health"><i style="width:${(v / m) * 100}%"></i><em>${v}/${m}</em></span>`;
+  document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}${trait ? `<small title="${trait.desc}">${trait.name}: ${trait.desc.toLowerCase()}</small>` : ""}` : "";
+  document.getElementById("me-hud").innerHTML = `${bar(run.hp, max, "hp")}${run.combo > 1 ? `<b class="pix combo">Combo ×${run.combo}</b>` : ""}`;
+  const ex = byId(run.q?.id), bag = document.getElementById("bag");
   bag.innerHTML = run.foe ? ["potion", "scroll", "aegis"].map((id) =>
-    `<button class="slot" data-use="${id}" title="${R.ITEMS[id].desc}" ${R.canUse(rpg, id, ex) ? "" : "disabled"}>${sprite(id, 32)}<span>${{ potion: "Poción", scroll: "Pista", aegis: "Escudo" }[id]} ×${rpg.items[id]}</span></button>`).join("") : "";
+    `<button class="slot" data-use="${id}" title="${R.ITEMS[id].desc}" ${R.canUse(rpg, id, ex) ? "" : "disabled"}>${sprite(id, 32)}<span>${{ potion: "Potion", scroll: "Hint", aegis: "Shield" }[id]} ×${rpg.items[id]}</span></button>`).join("") : "";
   bag.querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => {
-    const before = run.hp, typed = document.querySelector("#panel input")?.value;
+    const field = () => document.querySelector("#panel input, #panel textarea"), before = run.hp, typed = field()?.value;
     if (!R.useItem(rpg, b.dataset.use, ex, rnd)) return;
     if (run.hp > before) scene.heal(run.hp - before);
     ctx.save(); drawRoom();
-    const inp = document.querySelector("#panel input"); if (inp && typed) inp.value = typed;
+    if (field() && typed) field().value = typed;
   }));
 }
 
+const PROPS = { chest: "gold", camp: "camp", shrine: "shrine", trap: "trap" };
 function drawRoom() {
-  const rpg = ctx.getStats().rpg, run = rpg.run, st = R.stepOf(run);
+  clearInterval(timer); ctx.stopMic(); closeWord();
+  const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run);
   scene.set({
-    hero: heroLayers(rpg, run.shield), foe: st.sprite || null, rage: !!run.foe && run.foe.hp > 0 && R.enraged(run),
-    prop: st.type === "chest" ? "gold" : st.type === "camp" ? "camp" : null,
-    dead: run.phase === "slain", down: run.phase === "lost",
+    hero: heroLayers(rpg, run.shield), foe: st.sprite || null, theme: run.theme, prop: PROPS[st.type] || null,
+    rage: !!run.foe && run.foe.hp > 0 && R.enraged(run), dead: run.phase === "slain", down: run.phase === "lost",
   });
-  if (run.phase === "ask" && !byId(run.q)) R.nextQuestion(rpg, env()); // el ejercicio ya no existe
+  if (run.phase === "ask" && run.q.id && !byId(run.q.id)) R.nextQuestion(rpg, env()); // el ejercicio ya no existe
   drawHud();
-  ({ ask: drawQuestion, answered: drawFeedback, slain: st.boss ? drawVictory : drawFeedback, lost: drawDefeat, chest: drawChest, camp: drawCampfire })[run.phase]();
+  ({
+    ask: drawQuestion, answered: drawFeedback, slain: st.boss ? drawVictory : drawFeedback, lost: drawDefeat,
+    chest: drawChest, shrine: drawShrine, camp: drawCampfire, cast: drawCast, castdone: drawVerdict,
+  })[run.phase]();
 }
 const panel = (html) => { const p = document.getElementById("panel"); p.innerHTML = html; return p; };
 const go = (id, fn) => { const b = document.getElementById(id); b.onclick = fn; b.focus({ preventScroll: true }); };
-const nextRoom = () => { const rpg = ctx.getStats().rpg; R.advance(rpg, env()); ctx.save(); scene.clear(); drawRoom(); };
+const nextRoom = () => { const { rpg } = ctx.getStats(); R.advance(rpg, env()); ctx.save(); scene.clear(); drawRoom(); };
+const nextTurn = () => { R.nextTurn(ctx.getStats().rpg, env()); ctx.save(); drawRoom(); };
+const fine = () => matchMedia("(pointer: fine)").matches;
+
+// ---------------------------------------------------------------- preguntas
+function questionHead(q, ex) {
+  const label = q.kind === "bank" ? ctx.typeLabel[ex.type] : { scramble: "Put the sentence back together", judge: "Is this sentence correct?", recall: "Remember your flashcard" }[q.kind];
+  return `<span class="tag">${ex ? `${esc(ex.topic)} · ${ex.level} · ` : ""}${label}</span>${q.undead ? ` <span class="tag undead">💀 An old mistake returns</span>` : ""}`;
+}
+const typeForm = (label) => `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"><button class="btn primary">${label}</button></form>`;
+function wireForm(p, onAnswer) {
+  const inp = p.querySelector("input");
+  if (fine()) inp.focus({ preventScroll: true });
+  p.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (inp.value.trim()) onAnswer(inp.value); };
+}
+/** Pregunta del banco, igual en el turno normal y en el plan B del golpe final. */
+function bankBody(p, ex, q, onAnswer, label = "Attack") {
+  p.insertAdjacentHTML("beforeend", `<div class="prompt">${ctx.fmtPrompt(ex.q)}</div>${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}
+    ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : `${typeForm(label)}<small>Typed answers hit harder.</small>`}`);
+  if (q.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => onAnswer(ex.answer.includes(b.textContent), b.textContent)));
+  else wireForm(p, (v) => onAnswer(ctx.check(v, ex.answer) !== "no", v));
+}
 
 function drawQuestion() {
-  const run = ctx.getStats().rpg.run, ex = byId(run.q);
-  const p = panel(`<span class="tag">${esc(ex.topic)} · ${ex.level} · ${ctx.typeLabel[ex.type]}</span>${run.undead ? ` <span class="tag undead">💀 Un fallo que vuelve</span>` : ""}
-    <div class="prompt">${ctx.fmtPrompt(ex.q)}</div>${run.hint ? `<p class="hint">📜 Empieza por: <b>${esc(run.hint)}</b></p>` : ""}
-    ${run.options ? `<div class="options">${run.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>`
-      : `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Tu respuesta" placeholder="Escribe tu respuesta"><button class="btn primary">Atacar</button></form>
-         <small>Escribir la respuesta golpea más fuerte.</small>`}`);
-  if (run.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(ex, ex.answer.includes(b.textContent), b.textContent)));
-  else {
-    const inp = p.querySelector("input");
-    if (matchMedia("(pointer: fine)").matches) inp.focus({ preventScroll: true });
-    p.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (inp.value.trim()) answer(ex, ctx.check(inp.value, ex.answer) !== "no", inp.value); };
+  const { run } = ctx.getStats().rpg, { q } = run, ex = byId(q.id), p = panel("");
+  if (run.trap) p.insertAdjacentHTML("beforeend", `<h3 class="pix">Spear trap ${run.trap.n + 1}/${run.trap.of}</h3><p>Decide before the spears come out.</p><span class="meter timer"><i id="timer" style="width:100%"></i></span>`);
+  p.insertAdjacentHTML("beforeend", questionHead(q, ex));
+  if (q.kind === "bank") bankBody(p, ex, q, answer);
+  if (q.kind === "judge") {
+    p.insertAdjacentHTML("beforeend", `<div class="prompt">${esc(q.shown)}</div><div class="options two"><button class="opt" data-v="1">✔️ Correct</button><button class="opt" data-v="">❌ Wrong</button></div>`);
+    p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(!!b.dataset.v === q.right, b.dataset.v ? "Correct" : "Wrong")));
+    if (run.trap) startTimer();
+  }
+  if (q.kind === "recall") {
+    const w = q.word, hidden = ctx.blank(w.example, w.front), gap = hidden.includes("gap") ? hidden : ""; // sin hueco, el ejemplo daría la respuesta
+    p.insertAdjacentHTML("beforeend", `<div class="prompt"><b>${esc(w.back)}</b>${gap ? `<br><span class="muted">${gap}</span>` : ""}</div>
+      ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}${typeForm("Attack")}`);
+    wireForm(p, (v) => answer(ctx.check(v, [w.front], { fuzzy: true, optionalTo: true }) !== "no", v));
+  }
+  if (q.kind === "scramble") {
+    const chosen = [];
+    p.insertAdjacentHTML("beforeend", `<div class="prompt built" id="built" aria-live="polite"></div><div class="chunks">${q.chunks.map((c, i) => `<button class="opt" data-i="${i}">${esc(c)}</button>`).join("")}</div>
+      <button class="btn small" id="undo">↩ Undo</button>`);
+    const paint = () => {
+      document.getElementById("built").innerHTML = [q.first, ...chosen.map((i) => q.chunks[i])].map((c) => `<span>${esc(c)}</span>`).join(" ");
+      p.querySelectorAll("[data-i]").forEach((b) => (b.disabled = chosen.includes(+b.dataset.i)));
+      document.getElementById("undo").disabled = !chosen.length;
+    };
+    p.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => {
+      chosen.push(+b.dataset.i); paint();
+      if (chosen.length === q.chunks.length) { const s = [q.first, ...chosen.map((i) => q.chunks[i])].join(" "); answer(s === q.sentence, s); }
+    }));
+    document.getElementById("undo").onclick = () => { chosen.pop(); paint(); };
+    paint();
   }
 }
+function startTimer() {
+  const end = Date.now() + R.TRAP_SECONDS * 1000, bar = document.getElementById("timer");
+  timer = setInterval(() => {
+    if (!bar.isConnected) return clearInterval(timer); // se cambió de pantalla
+    const left = Math.max(0, end - Date.now());
+    bar.style.width = `${left / R.TRAP_SECONDS / 10}%`;
+    if (!left) answer(false, "Too slow");
+  }, 100);
+}
 
-function answer(ex, ok, input) {
-  const rpg = ctx.getStats().rpg;
-  if (rpg.run.phase !== "ask") return;
+function answer(ok, input) {
+  const { rpg } = ctx.getStats(), { run } = rpg, { q } = run, ex = byId(q.id);
+  if (run.phase !== "ask") return;
   const last = R.resolveAnswer(rpg, ex, ok, input, rnd);
-  ctx.recordAnswer(ex.cat, ok, ex.id, last.xp); // también da la XP y guarda
-  drawRoom();
-  const top = document.querySelector(".run").getBoundingClientRect().top;
-  if (top < 0) scrollBy({ top, behavior: "smooth" }); // en el móvil, que se vea el golpe
-  if (ok) scene.heroHits(last.dmg, last.crit, rpg.run.phase === "slain");
-  else scene.foeHits(last.dmg, last.blocked);
+  settle(last, () => {
+    if (q.word) { ctx.recordAnswer("vocab", ok, null, last.xp); ctx.reviewWord(q.word, ok ? 2 : 0); }
+    // Acertar un verdadero o falso puede ser suerte: no borra el fallo pendiente.
+    else ctx.recordAnswer(ex.cat, ok, ok && q.kind === "judge" ? null : ex.id, last.xp);
+  });
+  if (!run.foe) return ok ? null : scene.foeHits(last.dmg, last.blocked);
+  if (ok) scene.heroHits(last.dmg, last.crit, run.phase === "slain"); else scene.foeHits(last.dmg, last.blocked);
+}
+/** Guarda, repinta y sube la vista para que se vea el golpe. */
+function settle(last, record) {
+  const { rpg } = ctx.getStats(), { run } = rpg;
+  if (run.phase === "slain" && R.stepOf(run).boss && run.dungeon === "red" && rpg.redDay !== today()) { rpg.redDay = today(); last.xp += 100; last.daily = true; }
+  record();
+  ctx.save(); drawRoom();
+  const { top } = document.querySelector(".run").getBoundingClientRect();
+  if (top < 0) scrollBy({ top, behavior: "smooth" });
 }
 
-const lootList = (ids) => `<div class="loot">${ids.map((id) => { const it = itemInfo(id); return `<div class="slot">${sprite(id, 48)}<b>${esc(it.name)}</b>${it.slot ? `${rarityTag(it)}<small>${bonus(it)}</small>` : `<small>${it.desc}</small>`}</div>`; }).join("")}</div>`;
+const lootList = (ids) => `<div class="loot">${ids.map(itemSlot).join("")}</div>`;
 
+function solution(q, ex, l) {
+  if (q.kind === "recall") return `<div><b>${esc(q.word.front)}</b>: ${esc(q.word.back)}</div>${q.word.example ? `<p class="explain"><i>${esc(q.word.example)}</i></p>` : ""}`;
+  if (q.kind === "judge") return `<div>${q.right ? "The sentence was correct" : "The right version"}: <b>${esc(q.fixed)}</b></div>${ctx.explain(ex)}`;
+  return `<div>Answer: <b>${esc(q.kind === "scramble" ? q.sentence : ex.answer[0])}</b></div>${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}`;
+}
 function drawFeedback() {
-  const rpg = ctx.getStats().rpg, run = rpg.run, ex = byId(run.q), l = run.last, slain = run.phase === "slain", lesson = !l.ok && ctx.lessonFor(ex);
-  const headline = l.ok ? `✅ ¡Correcto! ${l.crit ? "Golpe crítico de" : "Haces"} ${l.dmg} de daño.` : l.blocked ? "🛡️ Has fallado, pero el escudo para el golpe." : `❌ Has fallado y pierdes ${l.dmg} de vida.`;
-  panel(`<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>
-    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}</b>
-      <div>Respuesta: <b>${esc(ex.answer[0])}</b></div>${l.ok ? "" : `<div>Tu respuesta: ${esc(l.input)}</div>`}
-      <p class="explain">${esc(ex.explain)}</p>
-      ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lección: ${esc(lesson.title)}</a></p>` : ""}</div>
-    ${l.rage ? `<p class="rage pix">${esc(R.stepOf(run).rage.text)}</p>` : ""}
-    ${slain ? `<h3 class="pix">¡${esc(R.stepOf(run).name)} derrotado! +${l.xp} XP</h3>${l.loot.length ? lootList(l.loot) : ""}` : ""}
-    <button class="btn primary" id="next">${slain ? "Avanzar a la siguiente sala" : "Siguiente"} ↵</button>`);
-  go("next", slain ? nextRoom : () => { R.nextQuestion(rpg, env()); ctx.save(); drawRoom(); });
+  const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
+  const headline = run.trap ? (l.ok ? "✅ You dodge the spears." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
+    : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
+  const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain || run.trap?.done ? "To the next room" : "Next";
+  panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
+    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}</b>
+      ${solution(q, ex, l)}
+      ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}</div>
+    ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
+    ${slain ? `<h3 class="pix">${esc(st.name)} defeated! +${l.xp} XP</h3>${l.loot.length ? lootList(l.loot) : ""}` : ""}
+    <button class="btn primary" id="next">${more} ↵</button>`);
+  go("next", slain || run.trap?.done ? nextRoom : nextTurn);
 }
 
+// ---------------------------------------------------------------- golpe con frase propia
+function drawCast() {
+  const { rpg } = ctx.getStats(), { run } = rpg, { cast } = run, w = cast.word, st = R.stepOf(run);
+  if (cast.ex) { // plan B: un ejercicio escrito
+    const ex = byId(cast.ex), p = panel(`<h3 class="pix ${cast.finisher ? "gold" : ""}">${cast.finisher ? "Final blow" : "Power strike"}</h3>${questionHead({ kind: "bank" }, ex)}`);
+    return bankBody(p, ex, { kind: "bank" }, (ok, input) => {
+      if (run.phase !== "cast") return;
+      const last = R.resolveCast(rpg, ok ? "minor" : "wrong", input, rnd);
+      settle(last, () => ctx.recordAnswer(ex.cat, ok, ex.id, last.xp)); castFx(last);
+    }, "Strike");
+  }
+  const p = panel(`<h3 class="pix ${cast.finisher ? "gold" : ""}">${cast.finisher ? `Final blow: finish ${esc(st.name)}` : `${esc(st.name)} is stunned. Strike with your own words!`}</h3>
+    <p>Write a sentence of your own with <b class="word">${esc(w.front)}</b> <span class="muted">(${esc(w.back)})</span>.</p>
+    ${cast.finisher ? `<p class="needs">It must also use <b>${esc(cast.needs)}</b>.${run.tries ? " Small mistakes are allowed this time." : " Only a perfect sentence is a fatality."}</p>`
+      : `<p class="muted">Perfect: critical hit. Small mistakes: normal hit. Wrong use: ${esc(st.name)} strikes back.</p>`}
+    <div class="sentence-row"><textarea id="cast" rows="3" maxlength="300" placeholder="Write or dictate your sentence…" autocapitalize="sentences"></textarea><button class="btn mic" id="cast-mic" type="button" title="Dictate with the microphone">🎤</button></div>
+    <p class="error" id="cast-err" role="alert"></p>
+    <button class="btn primary" id="strike">⚔️ Strike</button> <button class="btn ghost" id="swap">Give me an exercise instead</button>`);
+  const ta = p.querySelector("#cast"), err = p.querySelector("#cast-err"), btn = p.querySelector("#strike");
+  ctx.attachMic(p.querySelector("#cast-mic"), ta);
+  if (fine()) ta.focus({ preventScroll: true });
+  const swap = () => { R.castFallback(rpg, env()); ctx.save(); drawRoom(); };
+  p.querySelector("#swap").onclick = swap;
+  btn.onclick = async () => {
+    const text = ta.value.trim(), plain = (s) => s.toLowerCase().replace(/[^a-z ]/g, "").trim();
+    err.textContent = "";
+    if (text.split(/\s+/).length < 4) { err.textContent = "Write a full sentence, at least four words."; return; }
+    if (w.example && plain(text) === plain(w.example)) { err.textContent = "That's the example on your card. Write one of your own."; return; }
+    btn.disabled = ta.disabled = true; btn.textContent = "The rune is judging your sentence…";
+    let r;
+    try { r = await ctx.judge({ word: w.front, meaning: w.back, sentence: text, needs: cast.needs || "" }); } catch (e) {
+      if (!btn.isConnected) return;
+      btn.disabled = ta.disabled = false; btn.textContent = "⚔️ Try again";
+      err.textContent = `The rune is silent: ${e.message}`; return;
+    }
+    if (rpg !== ctx.getStats().rpg || rpg.run !== run || run.cast !== cast || run.phase !== "cast") return; // se abandonó mientras tanto
+    const verdict = r.verdict === "correct" && cast.needs && !r.structure_ok ? "minor" : r.verdict;
+    const last = R.resolveCast(rpg, verdict, text, rnd);
+    last.judge = r;
+    if (!btn.isConnected) { ctx.recordAnswer("vocab", last.ok, null, last.xp); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); return ctx.save(); }
+    settle(last, () => { ctx.recordAnswer("vocab", last.ok, null, last.xp); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); });
+    castFx(last);
+  };
+}
+function castFx(l) {
+  if (l.fatality) scene.fatality();
+  else if (l.held) scene.miss();
+  else if (l.ok) scene.heroHits(l.dmg, l.crit || l.kill, l.kill);
+  else scene.foeHits(l.dmg, l.blocked);
+}
+/** Lo que dice la IA de la frase, con la corrección siempre a la vista. */
+function verdictBox(l, cast) {
+  const r = l.judge, ex = cast.ex && byId(cast.ex);
+  if (ex) return `<div class="feedback ${l.ok ? "good" : "bad"}"><div>Answer: <b>${esc(ex.answer[0])}</b></div>${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}</div>`;
+  return `<div class="feedback ${l.verdict === "correct" ? "good" : l.ok ? "soft" : "bad"}">
+    <div>${l.verdict === "correct" ? "" : `<s>${esc(l.input)}</s><br>`}<b>${esc(r.corrected || l.input)}</b></div>
+    <p class="explain">${esc(r.explanation)}</p>${cast.needs && !r.structure_ok ? `<p class="explain">Missing: ${esc(cast.needs)}.</p>` : ""}
+    ${r.explanation_es ? `<details class="es"><summary>🇪🇸 En español</summary><p>${esc(r.explanation_es)}</p></details>` : ""}
+    ${r.better ? `<p class="explain">💡 More advanced: <i>${esc(r.better)}</i></p>` : ""}</div>`;
+}
+function drawVerdict() {
+  const { run } = ctx.getStats().rpg, l = run.last, st = R.stepOf(run);
+  const title = l.held ? `Good, but not perfect. ${st.name} holds on.` : !l.ok ? (l.blocked ? "The strike fails, but your shield holds." : `The strike fails. ${st.name} hits back for ${l.dmg}.`)
+    : l.crit ? `Perfect sentence! Critical hit for ${l.dmg}.` : `Hit for ${l.dmg}.`;
+  panel(`<h3 class="pix ${l.crit ? "gold" : ""}">${esc(title)}</h3>${verdictBox(l, run.cast)}
+    ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
+    <button class="btn primary" id="next">${l.staggered ? "⚔️ Prepare the final blow" : "Next"} ↵</button>`);
+  go("next", nextTurn);
+}
+
+// ---------------------------------------------------------------- salas especiales
 function drawChest() {
-  const rpg = ctx.getStats().rpg;
-  const p = panel(`<h3 class="pix">Un tesoro sin dueño</h3><p>Solo puedes llevarte una cosa.</p>
-    <div class="slots">${rpg.run.choices.map((id) => { const it = itemInfo(id); return `<button class="slot" data-pick="${id}">${sprite(id, 48)}<b>${esc(it.name)}</b>${it.slot ? `${rarityTag(it)}<small>${bonus(it)}</small>` : `<small>${it.desc}</small>`}</button>`; }).join("")}</div>`);
+  const { rpg } = ctx.getStats();
+  const p = panel(`<h3 class="pix">A treasure with no owner</h3><p>You can only take one thing.</p>
+    <div class="slots">${rpg.run.choices.map((id) => `<button class="slot" data-pick="${id}">${itemBody(id)}</button>`).join("")}</div>`);
   p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
     if (rpg.run.phase !== "chest") return;
     R.gain(rpg, b.dataset.pick); nextRoom();
   }));
 }
-
+function drawShrine() {
+  const { run } = ctx.getStats().rpg;
+  const p = panel(`<h3 class="pix">A silent shrine</h3><p>Choose one rune. It lasts until you leave the dungeon.</p>
+    <div class="slots">${run.choices.map((id) => `<button class="slot" data-pick="${id}"><b>${R.BOONS[id].name}</b><small>${R.BOONS[id].desc}</small></button>`).join("")}</div>`);
+  p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
+    if (run.phase !== "shrine") return;
+    R.takeBoon(run, b.dataset.pick); nextRoom();
+  }));
+}
 function drawCampfire() {
-  const rpg = ctx.getStats().rpg;
-  panel(`<h3 class="pix">Una hoguera antes del final</h3><p>Descansas y recuperas la mitad de la vida. Detrás de la puerta se oye: «Had I known you were coming…»</p>
-    <button class="btn primary" id="rest">🔥 Descansar e ir a por el boss</button>`);
-  go("rest", () => { const hp = rpg.run.hp; R.rest(rpg); nextRoom(); if (rpg.run.hp > hp) scene.heal(rpg.run.hp - hp); });
+  const { rpg } = ctx.getStats(), boss = rpg.run.steps[rpg.run.step + 1];
+  panel(`<h3 class="pix">A campfire before the end</h3><p>You rest and recover half your health. Behind the door you hear: “${esc(boss.door)}”</p>
+    <button class="btn primary" id="rest">🔥 Rest and face the boss</button>`);
+  go("rest", () => { const { hp } = rpg.run; R.rest(rpg); const healed = rpg.run.hp - hp; nextRoom(); if (healed) scene.heal(healed); });
 }
 
 function summary(run) {
   const review = run.failed.map(byId).filter(Boolean);
-  return `<p>${run.ok} de ${run.total} respuestas correctas.</p>
-    ${review.length ? `<h3 class="pix">Para repasar</h3><ul class="review">${review.map((e) => `<li>${ctx.fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b></li>`).join("")}</ul>` : ""}`;
+  return `<p>${run.ok} right out of ${run.total}.</p>
+    ${review.length ? `<h3 class="pix">To review</h3><ul class="review">${review.map((e) => `<li>${ctx.fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b></li>`).join("")}</ul>` : ""}`;
 }
 const leave = () => { ctx.getStats().rpg.run = null; ctx.save(); location.hash = "#/aventura"; };
 
 function drawVictory() {
-  const run = ctx.getStats().rpg.run, st = R.stepOf(run);
-  panel(`<div class="center"><h2 class="pix gold">¡Victoria!</h2><p>${esc(st.name)} ha caído. +${run.last.xp} XP</p></div>
-    ${lootList(run.last.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">Volver al campamento con el botín</button></div>`);
+  const { run } = ctx.getStats().rpg, st = R.stepOf(run), l = run.last;
+  panel(`<div class="center"><h2 class="pix gold">${l.fatality ? "Fatality" : "Victory!"}</h2><p>${esc(st.name)} has fallen. +${l.xp} XP${l.daily ? ", with the Red Gate bonus of the day" : ""}</p></div>
+    ${verdictBox(l, run.cast)}${lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">Back to camp with the loot</button></div>`);
   go("leave", leave);
 }
 function drawDefeat() {
-  const run = ctx.getStats().rpg.run, ex = byId(run.q);
-  panel(`<div class="center"><h2 class="pix">Has caído</h2><p>Conservas la XP y los objetos. Lo que has fallado volverá a buscarte.</p></div>
-    ${ex ? `<p class="explain">${esc(ex.explain)}</p>` : ""}${summary(run)}
-    <div class="center"><button class="btn primary" id="leave">Volver al campamento</button></div>`);
+  const { run } = ctx.getStats().rpg, l = run.last;
+  panel(`<div class="center"><h2 class="pix">You have fallen</h2><p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
+    ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}</div>`}${summary(run)}
+    <div class="center"><button class="btn primary" id="leave">Back to camp</button></div>`);
   go("leave", leave);
 }

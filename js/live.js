@@ -108,8 +108,8 @@ export async function startLive({ token, model, onState, onText, onTurnEnd, onCl
         if (sc.modelTurn?.parts) { modelDone = false; for (const p of sc.modelTurn.parts) if (p.inlineData?.data) play(p.inlineData.data); }
         if (sc.turnComplete) { modelDone = true; onTurnEnd(); if (!sources.size && !talking) onState("ready"); }
       },
-      onerror: (e) => { if (!closed) { cleanup(); onClose(e?.message || "Error de conexión"); } },
-      onclose: (e) => { if (!closed) { cleanup(); onClose(e?.code === 1000 ? null : (e?.reason || "Se cortó la llamada")); } },
+      onerror: (e) => { if (!closed) { cleanup(); onClose(e?.message || "Connection error"); } },
+      onclose: (e) => { if (!closed) { cleanup(); onClose(e?.code === 1000 ? null : (e?.reason || "The call was cut off")); } },
     },
   });
   if (outCtx.state === "suspended") outCtx.resume().catch(() => {});
