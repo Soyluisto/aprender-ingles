@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Genera img/atlas.png y js/atlas.js a partir de los tiles de Dungeon Crawl Stone Soup.
+"""Genera img/atlas.png, js/atlas.js y los iconos de la app a partir de los tiles de Dungeon Crawl Stone Soup.
 
 Uso: python3 tools/build_atlas.py RUTA/source/rltiles   (necesita Pillow)
 Para añadir un sprite: una línea más en TILES y volver a ejecutarlo.
 """
 import json, sys
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 SRC, ROOT, COLS, T = Path(sys.argv[1]), Path(__file__).resolve().parent.parent, 12, 32
 TILES = {
@@ -28,7 +28,12 @@ TILES = {
     # escenario
     **{f"wall{i}": f"dngn/wall/catacombs{i}" for i in range(4)}, "wall_torch": "dngn/wall/crypt3", "wall_skull": "dngn/wall/catacombs15",
     **{f"floor{i}": f"dngn/floor/cobble_blood{i + 1}" for i in range(4)}, "gate": "dngn/gateways/enter_crypt",
-    **{f"fire{i}": f"effect/cloud_fire{i}" for i in range(2)}, "gold": "item/gold/25",
+    **{f"fire{i}": f"dngn/altars/makhleb_flame{i + 1}" for i in range(4)}, "gold": "item/gold/25",
+    # iconos de la interfaz
+    "ui_home": "dngn/gateways/portal", "ui_train": "mon/statues/training_dummy", "ui_talk": "item/misc/misc_horn", "ui_cards": "dngn/altars/nemelex1",
+    "ui_read": "item/book/light_brown", "ui_progress": "gui/startup/high_scores", "ui_settings": "gui/startup/tutorial",
+    "ui_grammar": "dngn/altars/sif_muna1", "ui_lessons": "item/book/metal_blue", "ui_uoe": "dngn/altars/pakellas2", "ui_vocab": "item/misc/misc_crystal",
+    "ui_mistakes": "mon/undead/curse_skull", "ui_type": "item/rod/rod05", "ui_match": "item/misc/misc_orb2",
 }
 
 pos, cell, imgs = {}, 0, {}
@@ -46,6 +51,20 @@ def put(name, x, y, h):
     pos[name] = [x, y] if h == T else [x, y, 2]
 for i, n in enumerate(short): put(n, i % COLS, i // COLS, T)
 for i, n in enumerate(tall): put(n, i, rows, 2 * T)
+
+def icon(size, tile, radius):
+    """Icono de la app: la espada delante del portal, a escala entera para que el píxel quede limpio."""
+    im = Image.new("RGBA", (size, size), (7, 11, 26, 255))
+    for name, k in (("ui_home", 1), ("golden", 1)):
+        t = imgs[name].resize((tile * k,) * 2, Image.NEAREST)
+        im.alpha_composite(t, ((size - t.width) // 2, (size - t.height) // 2))
+    if radius:
+        mask = Image.new("L", (size * 4,) * 2, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, size * 4 - 1, size * 4 - 1), radius * 4, fill=255)
+        im.putalpha(mask.resize((size, size)))
+    return im
+for file, args in {"icon-512": (512, 448, 96), "icon-192": (192, 160, 36), "icon-maskable-512": (512, 320, 0), "apple-touch-icon": (180, 160, 0), "favicon-64": (64, 64, 12)}.items():
+    icon(*args).save(ROOT / f"icons/{file}.png", optimize=True)
 
 (ROOT / "img").mkdir(exist_ok=True)
 atlas.save(ROOT / "img/atlas.png", optimize=True)

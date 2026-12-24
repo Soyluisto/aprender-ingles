@@ -1,4 +1,4 @@
-# 🇬🇧 English Gym
+# Solo English Leveling
 
 App web para practicar inglés (nivel B2 → C1, orientada a trabajo y fluidez).
 
@@ -16,7 +16,7 @@ App web para practicar inglés (nivel B2 → C1, orientada a trabajo y fluidez).
 - **Leer**: artículo destacado y lo más leído hoy en Wikipedia, fuentes recomendadas (BBC Worklife, HBR, The Guardian…) y un botón para guardar palabras nuevas al vuelo.
 - **Retos de escritura** diarios para llevar a clase.
 - **Aventura** (⚔️): modo RPG. Toda la práctica da XP y sube de nivel a tu héroe; en las mazmorras cada combate son ejercicios de inglés, con objetos, equipo y boss final. Reglas y mazmorras en [`js/rpg.js`](js/rpg.js); gráficos en [CREDITS.md](CREDITS.md).
-- **Progreso**: racha, objetivo diario, % de acierto por categoría.
+- **Progreso**: rango de cazador (E a S), misión diaria con recompensa, racha, % de acierto por categoría.
 
 ## Acceso y sincronización
 

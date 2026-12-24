@@ -87,9 +87,9 @@ export function createScene(canvas) {
     const flash = (who) => { const t = p("flash", who); return t === null ? 0 : 0.85 * (1 - t); };
 
     if (state.prop === "camp") {
-      const f = still ? 1 : Math.floor(now / 180) % 2;
+      const f = still ? 0 : Math.floor(now / 130) % 4;
       glow(FOE_X - 20, 96, 64, "#ff8a2a", flick + 0.15);
-      tile(g, `fire${f}`, FOE_X - 52, 52, 2);
+      tile(g, `fire${f}`, FOE_X - 52, FLOOR_Y - 62, 2);
     } else if (state.prop) tile(g, state.prop, FOE_X - 32, FLOOR_Y - 60, 2);
 
     if (state.foe) {

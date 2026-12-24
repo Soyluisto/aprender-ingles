@@ -12,6 +12,11 @@ export function levelInfo(xp) {
   return { level, into: xp - from, need: to - from };
 }
 
+// Rango de cazador según el nivel, de E a S.
+const RANKS = [[30, "S"], [20, "A"], [13, "B"], [8, "C"], [4, "D"], [1, "E"]];
+export const rankOf = (level) => RANKS.find(([min]) => level >= min)[1];
+export const QUEST_XP = 50; // premio por cumplir el objetivo diario
+
 // ---------------------------------------------------------------- objetos y equipo
 export const ITEMS = {
   potion: { name: "Poción de vida", desc: "Recupera el 40 % de la vida." },
