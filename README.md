@@ -7,6 +7,7 @@ App web para practicar inglés (nivel B2 → C1, orientada a trabajo y fluidez).
 ## Qué incluye
 
 - **Tarjetas propias** con mazos, edición, alta masiva (pegar desde Excel) e importar/exportar CSV.
+- **Buscar palabras**: tocas una palabra en una historia, un combate, un ejercicio o el tutor, ves su significado y la guardas. Si creas una tarjeta sin significado, la IA lo busca.
 - **Repetición espaciada**: las tarjetas que fallas vuelven antes; las que dominas, más tarde.
 - **Frases con corrección IA**: en las flashcards escribes o dictas una frase con cada palabra y, al terminar, una IA (Gemini gratis, o Claude) te las corrige y explica los fallos (requiere una clave, ver SETUP.md).
 - **Tutor de conversación** (🗣️ Talk): role-plays de trabajo (entrevista, cliente, negociación, small talk…) o tema propio. Modo chat (escribes o grabas) o modo **llamada** en tiempo real con Gemini Live. Al terminar: correcciones, resumen y vocabulario que puedes guardar como tarjetas.

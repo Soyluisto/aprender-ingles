@@ -5,7 +5,7 @@ const CACHE = "solo-english-leveling-v2";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/store.js", "./js/content.js", "./js/grammar-b2.js", "./js/config.js", "./js/pwa.js", "./js/lessons.js",
-  "./js/rpg.js", "./js/scene.js", "./js/atlas.js", "./js/adventure.js", "./js/quiz.js", "./js/story.js", "./js/stories.js", "./js/explain-en.js", "./js/grammar-c1.js",
+  "./js/rpg.js", "./js/scene.js", "./js/atlas.js", "./js/adventure.js", "./js/quiz.js", "./js/story.js", "./js/lookup.js", "./js/stories.js", "./js/explain-en.js", "./js/grammar-c1.js",
   "./img/atlas.png", "./fonts/jersey-15.woff2",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png",
 ];

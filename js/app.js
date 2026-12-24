@@ -5,6 +5,7 @@ import { ensureRpg, levelOf, protectStreak, QUEST_XP, rankOf, xpFor } from "./rp
 import { heroBanner, renderAdventure } from "./adventure.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
+import { closeWord, installLookup } from "./lookup.js";
 import { renderStories } from "./story.js";
 
 // ---------------------------------------------------------------- utilidades
@@ -184,7 +185,7 @@ const routes = {
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
-  stopLive();
+  stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
   (routes[name] || renderHome)();
@@ -222,10 +223,16 @@ const adventureCtx = {
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
   explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
-  reviewWord, hasCard: (front) => cards.some((c) => c.front.toLowerCase() === front.toLowerCase()),
-  addXp, addCard: (f) => persist([store.newCard({ deck: "Stories", ...f })]),
+  reviewWord, addXp,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
+
+// Tocar una palabra desconocida en cualquier texto la busca y permite guardarla.
+installLookup({
+  define: store.defineWords,
+  findCard: (front) => cards.find((c) => c.front.toLowerCase() === front.toLowerCase()),
+  addCard: (f) => persist([store.newCard({ deck: "New words", ...f })]),
+});
 
 // ---------------------------------------------------------------- HOY
 function renderHome() {
@@ -268,15 +275,16 @@ function renderCards() {
       <h3>New card</h3>
       <form id="add" class="form-grid">
         <label>English <input name="front" required placeholder="to tackle"></label>
-        <label>Meaning <input name="back" required placeholder="abordar, afrontar"></label>
+        <label>Meaning <input name="back" placeholder="Leave it empty to look it up"></label>
         <label class="wide">Example (optional) <input name="example" placeholder="We need to tackle this issue now."></label>
         <label>Deck <input name="deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
         <datalist id="decklist">${ds.map((d) => `<option value="${esc(d)}">`).join("")}</datalist>
         <button class="btn primary" type="submit">Add</button>
+        <p class="wide muted" id="add-msg" role="status">Don't know what a word means? Leave the meaning empty and the app finds it for you.</p>
       </form>
       <details>
         <summary>Add many at once</summary>
-        <p class="muted">One per line: <code>English ; meaning ; example</code> (the example is optional). You can also paste tab-separated rows from Excel.</p>
+        <p class="muted">One per line: <code>English ; meaning ; example</code> (the example is optional). Lines with only the word are looked up for you, up to 20 at a time. You can also paste tab-separated rows from Excel.</p>
         <textarea id="bulk" rows="6" placeholder="to mull over ; reflexionar ; I need to mull it over."></textarea>
         <label>Deck <input id="bulk-deck" list="decklist" value="${esc(ds[0] || "General")}"></label>
         <button class="btn" id="bulk-btn">Add all</button>
@@ -306,19 +314,32 @@ function renderCards() {
 
   document.getElementById("add").onsubmit = async (e) => {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    const c = store.newCard(f);
-    await persist([c]);
-    toast("Card added");
+    let f = Object.fromEntries(new FormData(e.target));
+    const btn = e.target.querySelector("[type=submit]"), typed = f.front.trim();
+    if (!f.back.trim()) {
+      btn.disabled = true; btn.textContent = "Looking it up…";
+      try { [f] = await withMeanings([f]); } catch (err) {
+        btn.disabled = false; btn.textContent = "Add";
+        document.getElementById("add-msg").textContent = `Couldn't look it up: ${err.message}. You can write the meaning yourself.`;
+        return;
+      }
+    }
+    await persist([store.newCard(f)]);
+    if (!btn.isConnected) return toast("Card added");
     renderCards();
+    document.getElementById("add-msg").innerHTML = `✅ Added <b>${esc(f.front)}</b>: ${esc(f.back)}${f.front !== typed ? ` <span class="muted">(you wrote “${esc(typed)}”)</span>` : ""}`;
     document.querySelector("#add [name=front]").focus();
   };
-  document.getElementById("bulk-btn").onclick = async () => {
-    const deck = document.getElementById("bulk-deck").value || "General";
-    const list = document.getElementById("bulk").value.split("\n").map((l) => l.split(/\t|;/).map((s) => s.trim()))
-      .filter((p) => p[0] && p[1]).map(([front, back, example]) => store.newCard({ deck, front, back, example }));
+  document.getElementById("bulk-btn").onclick = async (e) => {
+    const deck = document.getElementById("bulk-deck").value || "General", btn = e.target;
+    let list = document.getElementById("bulk").value.split("\n").map((l) => l.split(/\t|;/).map((s) => s.trim()))
+      .filter((p) => p[0]).map(([front, back = "", example = ""]) => ({ deck, front, back, example }));
     if (!list.length) return toast("No valid lines found");
-    await persist(list); toast(`${list.length} cards added`); renderCards();
+    if (list.filter((f) => !f.back).length > 20) return toast("Up to 20 words without a meaning at a time");
+    btn.disabled = true; btn.textContent = "Adding…";
+    try { list = await withMeanings(list); } catch (err) { btn.disabled = false; btn.textContent = "Add all"; return toast(`Couldn't look them up: ${err.message}`); }
+    await persist(list.map(store.newCard)); toast(`${list.length} cards added`);
+    if (btn.isConnected) renderCards();
   };
   $app.querySelectorAll("[data-import]").forEach((b) => (b.onclick = async () => {
     const name = b.dataset.import;
@@ -345,6 +366,16 @@ function renderCards() {
       await persist([c]); toast("Saved"); renderCards();
     };
   }));
+}
+
+/** Rellena con la IA las tarjetas sin significado. Si no encuentra alguna, no se guarda ninguna. */
+async function withMeanings(list) {
+  const empty = list.filter((f) => !f.back.trim());
+  if (!empty.length) return list;
+  const found = await store.defineWords(empty.map((f) => ({ word: f.front, sentence: f.example })));
+  const bad = empty.filter((_, i) => !found[i].es).map((f) => f.front);
+  if (bad.length) throw new Error(`no meaning found for “${bad.join("”, “")}”`);
+  return list.map((f) => { const r = found[empty.indexOf(f)]; return r ? { ...f, front: r.base || f.front, back: r.es, example: f.example || r.example } : f; });
 }
 
 async function persist(list) {

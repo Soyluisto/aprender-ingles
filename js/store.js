@@ -111,7 +111,13 @@ async function callFn(name, body) {
 export const correctSentences = async (items) => (await callFn("correct-sentences", { items })).results;
 // Juez del golpe final: { word, meaning, sentence, needs } → { verdict, structure_ok, corrected, explanation, … }
 export const judgeSentence = (body) => callFn("game", { action: "judge", ...body });
-// Historias: { action: "quest" | "mission" | "define", … }
+/** Busca palabras: [{ word, sentence? }] → [{ base, es, en, example }] en el mismo orden. */
+export async function defineWords(items) {
+  const { items: found } = await callFn("game", { action: "define", items });
+  if (found?.length !== items.length) throw new Error("the AI sent an incomplete answer");
+  return found;
+}
+// Historias: { action: "quest" | "mission", … }
 export const storyAI = (body) => callFn("game", body);
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
 export const tutor = (body) => callFn("tutor", body);

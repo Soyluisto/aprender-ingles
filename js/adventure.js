@@ -1,6 +1,7 @@
 // Vistas del modo aventura (#/aventura): campamento, mazmorras, combates, salas especiales y boss.
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
+import { closeWord } from "./lookup.js";
 import { createScene, heroLayers, sprite } from "./scene.js";
 
 const rnd = Math.random;
@@ -134,7 +135,7 @@ function drawHud() {
 
 const PROPS = { chest: "gold", camp: "camp", shrine: "shrine", trap: "trap" };
 function drawRoom() {
-  clearInterval(timer); ctx.stopMic();
+  clearInterval(timer); ctx.stopMic(); closeWord();
   const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run);
   scene.set({
     hero: heroLayers(rpg, run.shield), foe: st.sprite || null, theme: run.theme, prop: PROPS[st.type] || null,

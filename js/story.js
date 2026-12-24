@@ -3,6 +3,7 @@
 import { CHAPTERS, NPCS, SEEDS, THEMES } from "./stories.js";
 import { BOONS, gain } from "./rpg.js";
 import { itemSlot } from "./adventure.js";
+import { closeWord, readable } from "./lookup.js";
 import { createScene, heroLayers, sprite } from "./scene.js";
 
 const LIGHTS = 3, MAX_TEXT = 6000;
@@ -23,7 +24,7 @@ function renderShelf() {
   const { rpg } = ctx.getStats(), { stories } = rpg, { run } = stories, current = run && storyOf(run);
   $app.innerHTML = `<div class="rpg">
     <h2>Stories</h2>
-    <p class="muted">You are the hunter. Read each scene and decide what to do. Every time you misread a clue your lantern loses a light, and the lights you keep become runes and items for your dungeons. Tap any word to see what it means and save it as a card.</p>
+    <p class="muted">You are the hunter. Read each scene and decide what to do. Every time you misread a clue your lantern loses a light, and the lights you keep become runes and items for your dungeons. Tap any word you don't know to see what it means and save it as a card.</p>
     ${current ? `<div class="panel gate-card active">${sprite("lantern", 64)}<div class="grow"><h3 class="pix">${esc(current.title)}</h3><p>Story in progress, ${run.lights} of ${LIGHTS} lights left.</p><a class="btn primary" href="#/leer?leyendo=1">Continue reading</a></div></div>` : ""}
     ${CHAPTERS.map((c, i) => { const d = stories.done[c.id]; return `<div class="panel gate-card">${sprite("ui_read", 64)}<div class="grow"><h3 class="pix">Chapter ${i + 1}: ${esc(c.title)}</h3>
       <p>${esc(c.intro)}</p><p><small>Level ${c.level}, about 10 minutes.${d ? ` Finished with ${d.lights} of ${LIGHTS} lights.` : ""}</small></p>
@@ -105,15 +106,13 @@ function drawNode() {
   const verdict = chosen && chosen.ok !== undefined ? `<b>${chosen.ok ? "✅ You read it well." : "❌ You misread it, and a light goes out."}</b>` : "";
   box.innerHTML = `<div class="panel scroll-text" id="text">${readable(node.text, story.glossary)}</div>
     ${node.end ? ending(rpg, story, node) : chosen
-      ? `<div class="panel">${node.question ? `<p class="muted">${esc(node.question)}</p>` : ""}<p>➤ ${esc(chosen.text)}</p>
+      ? `<div class="panel lookup">${node.question ? `<p class="muted">${esc(node.question)}</p>` : ""}<p>➤ ${esc(chosen.text)}</p>
           <div class="feedback ${chosen.ok === false ? "bad" : chosen.ok ? "good" : "soft"}">${verdict}<p>${esc(chosen.result)}</p></div>
           ${chosen.item ? `<div class="loot">${itemSlot(chosen.item)}</div>` : ""}<button class="btn primary" id="on">Read on ↵</button></div>`
-      : `<div class="panel"><p class="ask"><b>${esc(node.question || "What do you do?")}</b></p><div class="options">${node.choices.map((c, i) => `<button class="opt" data-c="${i}">${esc(c.text)}</button>`).join("")}</div></div>`}`;
+      : `<div class="panel lookup"><p class="ask"><b>${esc(node.question || "What do you do?")}</b></p><div class="options">${node.choices.map((c, i) => `<button class="opt" data-c="${i}">${esc(c.text)}</button>`).join("")}</div></div>`}`;
   box.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => choose(+b.dataset.c)));
   const on = document.getElementById("on");
   if (on) { on.onclick = () => moveTo(chosen.to); on.focus({ preventScroll: true }); }
-  document.getElementById("text").onclick = (e) => { const w = e.target.closest("[data-w]"); if (w) openWord(w); };
-  document.getElementById("text").onkeydown = (e) => { if (e.key === "Enter" && e.target.dataset.w) openWord(e.target); };
   const finish = document.getElementById("finish");
   if (finish) finish.onclick = () => { rpg.stories.run = null; ctx.save(); location.hash = "#/leer"; };
 }
@@ -152,58 +151,4 @@ function ending(rpg, story, node) {
     ${r.boon ? `<p>You carry the <b>${BOONS[r.boon].name}</b> into your next expedition: ${BOONS[r.boon].desc}</p>` : ""}
     ${r.items.length ? `<div class="loot">${r.items.map(itemSlot).join("")}</div>` : ""}
     <button class="btn primary" id="finish">Close the book</button> <a class="btn" href="#/aventura">⚔️ To the dungeons</a></div>`;
-}
-
-// ---------------------------------------------------------------- texto con palabras que se pueden tocar
-const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-export function readable(text, glossary = {}) {
-  const phrases = Object.keys(glossary).sort((a, b) => b.length - a.length);
-  const re = new RegExp(`${phrases.length ? `(?<![\\w'’])(${phrases.map(escRe).join("|")})(?![\\w])|` : "()"}([A-Za-zÀ-ÿ]+(?:['’-][A-Za-zÀ-ÿ]+)*)`, "g");
-  return text.split(/\n\s*\n/).map((par) => {
-    let html = "", at = 0;
-    for (const m of par.matchAll(re)) {
-      html += esc(par.slice(at, m.index));
-      html += m[1] ? `<span class="w known" role="button" tabindex="0" data-w="${esc(m[1])}">${esc(m[1])}</span>` : `<span class="w" data-w="${esc(m[2])}">${esc(m[2])}</span>`;
-      at = m.index + m[0].length;
-    }
-    html += esc(par.slice(at));
-    return `<p>${html.replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/\n/g, "<br>")}</p>`;
-  }).join("");
-}
-/** Frase del texto en la que está la palabra tocada: sirve de contexto y de ejemplo de la tarjeta. */
-function sentenceAround(el) {
-  const par = el.closest("p"), range = document.createRange();
-  range.setStart(par, 0); range.setEndBefore(el);
-  const at = range.toString().length;
-  let from = 0;
-  for (const s of par.textContent.match(/[^.!?]+(?:[.!?]+[”’"]?\s*|$)/g) || [par.textContent]) { if (at < from + s.length) return s.trim(); from += s.length; }
-  return par.textContent;
-}
-let sheet = null;
-function closeWord() { sheet?.remove(); sheet = null; document.querySelectorAll(".w.on").forEach((w) => w.classList.remove("on")); }
-async function openWord(el) {
-  closeWord();
-  const word = el.dataset.w, sentence = sentenceAround(el), { glossary } = storyOf(ctx.getStats().rpg.stories.run);
-  el.classList.add("on");
-  const box = (sheet = document.createElement("div"));
-  box.className = "word-sheet window"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", word);
-  document.body.appendChild(box);
-  const fill = (front, back, note = "") => {
-    if (sheet !== box) return;
-    const saved = ctx.hasCard(front);
-    box.innerHTML = `<button class="close" aria-label="Close">✕</button><b class="pix">${esc(front)}</b>${note ? `<p>${esc(note)}</p>` : ""}
-      <form><input name="back" value="${esc(back)}" aria-label="Meaning" placeholder="Meaning in Spanish" required><button class="btn primary" ${saved ? "disabled" : ""}>${saved ? "✓ In your cards" : "➕ Save card"}</button></form>`;
-    box.querySelector(".close").onclick = closeWord;
-    box.querySelector("form").onsubmit = async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector("button"); btn.disabled = true;
-      try { await ctx.addCard({ front, back: e.target.back.value, example: sentence }); btn.textContent = "✓ In your cards"; } catch { btn.disabled = false; }
-    };
-  };
-  if (glossary[word]) return fill(word, glossary[word]);
-  box.innerHTML = `<b class="pix">${esc(word)}</b><p class="muted">Looking it up…</p>`;
-  try {
-    const d = await ctx.story({ action: "define", word, sentence });
-    fill(d.base || word, d.es, d.en);
-  } catch (e) { fill(word, "", `Couldn't look it up (${e.message}). You can write the meaning yourself.`); }
 }
