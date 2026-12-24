@@ -26,6 +26,8 @@ export function sprite(names, size = 32, cls = "") {
   return `<i class="spr ${cls}" aria-hidden="true" style="width:${size}px;height:${size * h}px;background:${bg}"></i>`;
 }
 
+export const bossPic = (name, size = 96) => `<img class="spr" src="img/bosses/${name}.png" width="${size}" height="${size}" alt="">`;
+
 // ---------------------------------------------------------------- escena
 const W = 224, H = 128, SCALE = 3, FLOOR_Y = 112; // tamaño lógico; el canvas se dibuja al triple
 const HERO_X = 58, FOE_X = 164;

@@ -1,7 +1,8 @@
 import * as store from "./store.js";
 import { CATEGORIES, EXERCISES, BUILTIN_DECKS, WRITING_PROMPTS } from "./content.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
-import { ensureRpg, levelOf, protectStreak, QUEST_XP, rankOf, xpFor } from "./rpg.js";
+import { ensureRpg, examFor, levelOf, levelReward, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
+import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
@@ -79,6 +80,7 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
     const t = ((stats.topics ||= {})[ex.topic] ||= { ok: 0, total: 0 });
     t.total++; if (ok) t.ok++;
   }
+  const fixed = ok && exerciseId && stats.mistakes.includes(exerciseId);
   if (exerciseId) {
     const has = stats.mistakes.includes(exerciseId);
     if (!ok && !has) stats.mistakes.push(exerciseId);
@@ -91,15 +93,27 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
     systemNotice("Daily quest complete", `Reward: +${QUEST_XP} XP`);
   }
   addXp(xpFor(ex, ok) + extraXp + (quest ? QUEST_XP : 0));
+  reward([...(ex && ok ? starWin(stats, ex.topic) : []), ...weekWin(stats, d)]);
+  progress({ cards: cat === "vocab" ? 1 : 0, typed: ok && ex && ex.type !== "mc" ? 1 : 0, fix: fixed ? 1 : 0, topic: ok ? ex?.topic : null });
   store.saveStats(stats);
+}
+/** Avances de las misiones del día: { typed, cards, fix, perfect, foes, boss, story, topic }. */
+const progress = (events) => reward(track(stats, events, today()));
+function reward(wins) {
+  for (const w of wins) {
+    stats.rpg.shards += w.shards;
+    systemNotice(w.title, `${w.text}. +${w.xp} XP, +${w.shards} rune shards`);
+    addXp(w.xp);
+  }
 }
 function addXp(xp) {
   const before = levelOf(stats.rpg.xp);
   stats.rpg.xp += xp;
   const level = levelOf(stats.rpg.xp);
   if (level > before) {
-    const up = rankOf(level) !== rankOf(before);
-    systemNotice("Level up!", up ? `Level ${level}. You are now rank ${rankOf(level)}.` : `You are now level ${level}.`);
+    const had = stats.rpg.examSeen, exam = examFor(stats.rpg), gift = levelReward(stats.rpg, before, level);
+    systemNotice("Level up!", `You are now level ${level}. ${gift}.`);
+    if (exam && had !== exam) { stats.rpg.examSeen = exam; systemNotice("Rank exam open", `Prove you are rank ${exam} in the Adventure camp.`); }
   }
 }
 const dayKey = (ago) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("sv-SE"); };
@@ -223,7 +237,7 @@ const adventureCtx = {
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
   explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
-  reviewWord, addXp,
+  reviewWord, addXp, progress,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
 
@@ -239,6 +253,7 @@ function renderHome() {
   const due = dueCards().length;
   const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
   const goal = stats.goal || 20, done = todayCount();
+  const missions = dailyMissions(stats, today()), week = Math.min(WEEK.days, weekDays(stats, today()));
   $app.innerHTML = `
     ${heroBanner(stats.rpg)}
     <section class="card quest">
@@ -246,6 +261,11 @@ function renderHome() {
       <div class="quest-row"><span>Answer ${goal} questions</span><b>${Math.min(done, goal)}/${goal}</b></div>
       <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div>
       <p class="muted">Reward: +${QUEST_XP} XP. Streak: ${streak()} ${streak() === 1 ? "day" : "days"}.</p>
+      <h3>Today's missions</h3>
+      ${missions.map((m) => { const { n, href, text } = MISSIONS[m.id], ok = m.got >= n; return `<a class="quest-row mission ${ok ? "done" : ""}" href="${href}"><span>${ok ? "✔" : "◇"} ${esc(text(m))}</span><b>${m.got}/${n}</b></a>`; }).join("")}
+      <p class="muted">Each one: +${MISSION_REWARD.xp} XP and ${MISSION_REWARD.shards} rune shards. New missions every day.</p>
+      <div class="quest-row"><span>Weekly raid: practise on ${WEEK.days} days</span><b>${week}/${WEEK.days}</b></div>
+      <div class="bar"><i style="width:${(week / WEEK.days) * 100}%"></i></div>
     </section>
     <h2>Choose a portal</h2>
     <div class="tiles">
@@ -725,6 +745,7 @@ async function correctionView(box, written) {
   }
   const byIndex = Object.fromEntries((results || []).map((r) => [r.index, r]));
   const okCount = written.filter((_, k) => byIndex[k]?.verdict === "correct").length;
+  progress({ perfect: okCount }); store.saveStats(stats);
   box.innerHTML = `<h2>🤖 Your sentences, corrected <span class="muted">(${okCount}/${written.length} perfect)</span></h2>
     ${written.map((w, k) => {
       const r = byIndex[k];
@@ -1093,6 +1114,11 @@ function renderLesson(l) {
 }
 
 // ---------------------------------------------------------------- PROGRESO
+function masteryRow(topic) {
+  const t = stats.topics?.[topic] || { ok: 0, total: 0 }, stars = Math.max(starsOf(t), stats.rpg.stars[topic] || 0), next = STARS[stars];
+  const note = !next ? "Mastered" : t.ok < next[0] ? `${t.ok}/${next[0]} right` : `Reach ${Math.round(next[1] * 100)}% accuracy`;
+  return `<div><span>${esc(topic)}</span><span class="stars" role="img" aria-label="${stars} of ${STARS.length} stars">${"★".repeat(stars)}<i>${"★".repeat(STARS.length - stars)}</i></span><small class="muted">${note}</small></div>`;
+}
 function renderProgress() {
   const row = (k, name) => {
     const a = stats.answered[k] || { ok: 0, total: 0 };
@@ -1111,6 +1137,9 @@ function renderProgress() {
     <div class="card"><h3>Accuracy by category</h3>
       <table class="progress"><tr><th></th><th>Answers</th><th></th><th></th></tr>
       ${row("grammar", "Grammar")}${row("uoe", "Use of English")}${row("vocab", "Vocabulary")} ${row("reading", "Reading")}</table></div>
+    <div class="card"><h3>Topic mastery</h3>
+      <p class="muted">Right answers earn up to five stars per topic, and every star pays XP and rune shards. Later stars also ask for accuracy.</p>
+      <div class="mastery">${[...new Set(EXERCISES.map((e) => e.topic))].sort((a, b) => (stats.topics?.[b]?.ok || 0) - (stats.topics?.[a]?.ok || 0)).map(masteryRow).join("")}</div></div>
     <div class="card"><h3>Exercises to fix (${mistakes.length})</h3>
       ${mistakes.length ? `<ul>${mistakes.map((e) => `<li><span class="tag">${esc(e.topic)}</span> ${fmtPrompt(e.q)}</li>`).join("")}</ul>
       <a class="btn primary" href="#/practicar?cat=mistakes">Fix my mistakes</a>` : `<p class="muted">Nothing pending. When you miss an exercise it stays here until you get it right.</p>`}</div>
