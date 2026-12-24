@@ -99,7 +99,7 @@ export function saveStats(stats) {
 
 // ---------- IA (Supabase Edge Functions) ----------
 async function callFn(name, body) {
-  if (!sb) throw new Error("Las funciones con IA necesitan la versión con login (no funcionan en modo local).");
+  if (!sb) throw new Error("this needs the signed-in version (it does not work in local mode)");
   const { data, error } = await sb.functions.invoke(name, { body });
   if (error) {
     let msg = error.message;
@@ -109,6 +109,10 @@ async function callFn(name, body) {
   return data;
 }
 export const correctSentences = async (items) => (await callFn("correct-sentences", { items })).results;
+// Juez del golpe final: { word, meaning, sentence, needs } → { verdict, structure_ok, corrected, explanation, … }
+export const judgeSentence = (body) => callFn("game", { action: "judge", ...body });
+// Historias: { action: "quest" | "mission" | "define", … }
+export const storyAI = (body) => callFn("game", body);
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
 export const tutor = (body) => callFn("tutor", body);
 // Transcribe una grabación (Blob) con Gemini en el servidor.
@@ -116,7 +120,7 @@ export async function transcribe(blob) {
   const audio = await new Promise((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result).split(",")[1] || "");
-    r.onerror = () => reject(new Error("No se pudo leer la grabación"));
+    r.onerror = () => reject(new Error("The recording could not be read"));
     r.readAsDataURL(blob);
   });
   return (await callFn("tutor", { action: "transcribe", audio, mime: blob.type })).text;

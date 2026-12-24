@@ -31,7 +31,7 @@ export function createScene(canvas) {
   const tg = tmp.getContext("2d"); tg.imageSmoothingEnabled = false;
   const back = document.createElement("canvas"); back.width = W; back.height = H;
 
-  let state = { hero: [], foe: null, prop: null, rage: false };
+  let state = { hero: [], foe: null, prop: null, rage: false, theme: "crypt" };
   let fx = [];            // { kind, t0, ms, … }
   const add = (kind, ms, data = {}) => fx.push({ kind, t0: performance.now(), ms, ...data });
 
@@ -39,12 +39,16 @@ export function createScene(canvas) {
     const [c, r, h = 1] = ATLAS[name];
     ctx.drawImage(sheet, c * TILE, r * TILE, TILE, h * TILE, x, y, TILE * s, h * TILE * s);
   };
+  // Las paredes y el suelo salen del tema: "crypt" usa wall0…, los demás desert_wall0…
+  const LIGHT = { crypt: "#ff9a3c", desert: "#ffc65c", forge: "#ff5a24", vault: "#8fa8ff", deep: "#3fd9e8", library: "#c48bff", wild: "#8fe06a", town: "#ffb45c" };
+  let painted = null;
   function paintBack() {
-    const b = back.getContext("2d");
+    const b = back.getContext("2d"), pre = state.theme === "crypt" ? "" : `${state.theme}_`;
+    painted = state.theme;
     for (let x = 0; x < 7; x++) {
-      tile(b, x === 3 ? "wall_skull" : `wall${x % 4}`, x * 32, 0);
-      tile(b, x === 1 || x === 5 ? "wall_torch" : `wall${(x * 3 + 1) % 4}`, x * 32, 32);
-      tile(b, `floor${x % 4}`, x * 32, 64); tile(b, `floor${(x + 2) % 4}`, x * 32, 96);
+      tile(b, x === 3 && !pre ? "wall_skull" : `${pre}wall${x % 4}`, x * 32, 0);
+      tile(b, (x === 1 || x === 5) && !pre ? "wall_torch" : `${pre}wall${(x * 3 + 1) % 4}`, x * 32, 32);
+      tile(b, `${pre}floor${x % 4}`, x * 32, 64); tile(b, `${pre}floor${(x + 2) % 4}`, x * 32, 96);
     }
     const shade = b.createLinearGradient(0, 56, 0, 72);
     shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(0.5, "rgba(0,0,0,.6)"); shade.addColorStop(1, "rgba(0,0,0,0)");
@@ -78,9 +82,10 @@ export function createScene(canvas) {
     const still = calm.matches;
     const shake = !still && p("shake") !== null ? Math.round(Math.sin(now / 18) * 3 * (1 - p("shake"))) : 0;
     g.setTransform(SCALE, 0, 0, SCALE, shake * SCALE, 0);
+    if (painted !== state.theme) paintBack();
     g.drawImage(back, 0, 0);
     const flick = still ? 0.5 : 0.45 + Math.sin(now / 90) * 0.05 + Math.sin(now / 37) * 0.04;
-    glow(48, 44, 58, "#ff9a3c", flick); glow(176, 44, 58, "#ff9a3c", flick);
+    const light = LIGHT[state.theme]; glow(48, 44, 58, light, flick); glow(176, 44, 58, light, flick);
 
     const bob = (off) => (still ? 0 : Math.sin(now / 320 + off) > 0 ? 1 : 0) * 2;
     const swing = (who) => { const t = p("lunge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 26; };
@@ -107,6 +112,9 @@ export function createScene(canvas) {
         g.strokeStyle = f.crit ? "#ffd84a" : "#fff"; g.lineWidth = f.crit ? 4 : 2; g.globalAlpha = 1 - t;
         g.beginPath(); g.arc(f.x - 26, 62, 38, -0.9 + t * 0.6, -0.9 + t * 0.6 + 1.5); g.stroke(); g.globalAlpha = 1;
       }
+      if (f.kind === "beam" && !still) { // columna de luz del golpe final
+        g.globalAlpha = (1 - t) * 0.9; g.fillStyle = "#fff3c4"; const w = 46 * (1 - t); g.fillRect(FOE_X - w / 2, 0, w, H); g.globalAlpha = 1;
+      }
       if (f.kind === "text") {
         g.globalAlpha = Math.min(1, (1 - t) * 2.5);
         g.font = `${f.size}px "Jersey 15", monospace`; g.textAlign = "center"; g.lineJoin = "round";
@@ -129,22 +137,29 @@ export function createScene(canvas) {
   const start = () => { paintBack(); requestAnimationFrame(loop); };
   if (sheet.complete && sheet.naturalWidth) start(); else sheet.addEventListener("load", start, { once: true });
 
-  const text = (x, y, str, color, size = 16, delay = 0) => { fx.push({ kind: "text", t0: performance.now() + delay, ms: 1300, x, y, text: str, color, size }); };
+  const text = (x, y, str, color, size = 16, delay = 0, ms = 1300) => { fx.push({ kind: "text", t0: performance.now() + delay, ms, x, y, text: str, color, size }); };
   return {
     set(next) { state = { ...state, dead: false, down: false, ...next }; },
     clear() { fx = []; },
     heroHits(dmg, crit, kill) {
       add("lunge", 320, { who: "hero" }); add("slash", 320, { x: FOE_X, crit }); add("flash", 380, { who: "foe" });
-      if (crit) { add("shake", 380); text(FOE_X, 34, "¡CRÍTICO!", "#ffd84a", 13); }
+      if (crit) { add("shake", 380); text(FOE_X, 34, "CRITICAL!", "#ffd84a", 13); }
       text(FOE_X, 56, `-${dmg}`, crit ? "#ffd84a" : "#fff", crit ? 24 : 18);
       if (kill) { state.dead = true; add("die", 700); }
     },
     foeHits(dmg, blocked) {
       add("lunge", 320, { who: "foe" });
-      if (blocked) return text(HERO_X, 48, "¡Bloqueado!", "#8fd0ff", 14);
+      if (blocked) return text(HERO_X, 48, "Blocked!", "#8fd0ff", 14);
       add("slash", 320, { x: HERO_X + 24 }); add("flash", 380, { who: "hero" }); add("shake", 300);
       text(HERO_X, 48, `-${dmg}`, "#ff6b5e", 20);
     },
+    fatality() {
+      add("lunge", 420, { who: "hero" }); add("shake", 900); add("beam", 900); add("flash", 700, { who: "foe" });
+      for (let i = 0; i < 3; i++) fx.push({ kind: "slash", t0: performance.now() + i * 160, ms: 380, x: FOE_X + (i - 1) * 8, crit: true });
+      text(W / 2, 66, "FATALITY", "#ff4b3a", 40, 200, 2400);
+      state.dead = true; fx.push({ kind: "die", t0: performance.now() + 350, ms: 1100 });
+    },
+    miss() { text(FOE_X, 50, "It holds on!", "#ffd84a", 16); },
     heal(amount) { text(HERO_X, 48, `+${amount}`, "#7be08a", 18); },
   };
 }

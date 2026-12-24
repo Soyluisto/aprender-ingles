@@ -58,7 +58,7 @@ Si antes usaste la app en modo local, exporta tus tarjetas desde **Ajustes → E
 ## 7. Corrección de frases con IA (flashcards)
 
 En las flashcards puedes escribir o dictar una frase con cada palabra; al terminar la ronda, una IA las corrige. En **Hablar** tienes un tutor de conversación.
-La IA se llama desde funciones del servidor de Supabase (`supabase/functions/correct-sentences` y `supabase/functions/tutor`), así la clave nunca está en la web.
+La IA se llama desde funciones del servidor de Supabase (`supabase/functions/correct-sentences`, `supabase/functions/tutor` y `supabase/functions/game`), así la clave nunca está en la web.
 
 Por defecto usa **Gemini de Google, en su capa gratuita** (sin tarjeta):
 

@@ -1,5 +1,6 @@
 // Reglas del modo aventura (sin DOM): niveles, objetos, mazmorras y combate.
 // Todo el progreso vive en stats.rpg, así que se sincroniza como el resto de estadísticas.
+import { canJudge, pickQuestion, shuffled } from "./quiz.js";
 
 // ---------------------------------------------------------------- niveles
 const XP_OK = 10, XP_FAIL = 2, XP_C1 = 5, XP_TYPED = 5;
@@ -19,66 +20,199 @@ export const QUEST_XP = 50; // premio por cumplir el objetivo diario
 
 // ---------------------------------------------------------------- objetos y equipo
 export const ITEMS = {
-  potion: { name: "Poción de vida", desc: "Recupera el 40 % de la vida." },
-  scroll: { name: "Pergamino de pista", desc: "Quita dos opciones o te da el principio de la respuesta." },
-  aegis: { name: "Escudo rúnico", desc: "Bloquea por completo el próximo golpe." },
-  amulet: { name: "Amuleto de racha", desc: "Se gasta solo: salva tu racha si un día no practicas." },
+  potion: { name: "Health potion", desc: "Restores 40% of your health." },
+  scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts." },
+  aegis: { name: "Rune shield", desc: "Blocks the next hit completely." },
+  amulet: { name: "Streak amulet", desc: "Used automatically: saves your streak if you miss a day." },
 };
-export const RARITY = { common: "Común", rare: "Rara", epic: "Épica" };
+export const RARITY = { common: "Common", rare: "Rare", epic: "Epic" };
+// perk usa las mismas claves que las runas (BOONS): se suman todas en mods().
 export const GEAR = {
-  rusty: { name: "Espada oxidada", slot: "weapon", rarity: "common", atk: 0 },
-  hammer: { name: "Martillo del Past Simple", slot: "weapon", rarity: "common", atk: 2 },
-  axe: { name: "Hacha del Perfect", slot: "weapon", rarity: "rare", atk: 4 },
-  katana: { name: "Katana de la Inversión", slot: "weapon", rarity: "rare", atk: 5 },
-  golden: { name: "Espada del Subjuntivo", slot: "weapon", rarity: "epic", atk: 8 },
-  tunic: { name: "Túnica de viaje", slot: "armor", rarity: "common", hp: 0 },
-  leather: { name: "Coraza de cuero", slot: "armor", rarity: "common", hp: 6 },
-  mail: { name: "Cota de los Modales", slot: "armor", rarity: "rare", hp: 12 },
-  dragon: { name: "Armadura del Third Conditional", slot: "armor", rarity: "epic", hp: 20 },
+  rusty: { name: "Rusty Sword", slot: "weapon", rarity: "common", atk: 0 },
+  hammer: { name: "Past Simple Hammer", slot: "weapon", rarity: "common", atk: 2 },
+  rapier: { name: "Rapier of Short Answers", slot: "weapon", rarity: "common", atk: 2, perk: { crit: 1 }, note: "critical every 2 hits in a row" },
+  axe: { name: "Axe of the Perfect", slot: "weapon", rarity: "rare", atk: 4 },
+  katana: { name: "Katana of Inversion", slot: "weapon", rarity: "rare", atk: 5 },
+  trident: { name: "Trident of Collocations", slot: "weapon", rarity: "rare", atk: 3, perk: { xp: 3 }, note: "+3 XP per right answer" },
+  staff: { name: "Orator's Staff", slot: "weapon", rarity: "epic", atk: 5, perk: { cast: 1.35 }, note: "+35% damage with your own sentences" },
+  golden: { name: "Blade of the Subjunctive", slot: "weapon", rarity: "epic", atk: 8 },
+  scythe: { name: "Scythe of Lost Words", slot: "weapon", rarity: "epic", atk: 5, perk: { heal: 2 }, note: "+2 health per right answer" },
+  tunic: { name: "Travel Tunic", slot: "armor", rarity: "common", hp: 0 },
+  leather: { name: "Leather Armour", slot: "armor", rarity: "common", hp: 6 },
+  robe: { name: "Scholar's Robe", slot: "armor", rarity: "rare", hp: 5, perk: { xp: 3 }, note: "+3 XP per right answer" },
+  mail: { name: "Mail of the Modals", slot: "armor", rarity: "rare", hp: 12 },
+  plate: { name: "Plate of the Passive", slot: "armor", rarity: "rare", hp: 8, perk: { taken: 0.9 }, note: "10% less damage taken" },
+  dragon: { name: "Third Conditional Armour", slot: "armor", rarity: "epic", hp: 20 },
+  crystal: { name: "Crystal Clarity", slot: "armor", rarity: "epic", hp: 12, perk: { taken: 0.85 }, note: "15% less damage taken" },
+  shadowplate: { name: "Armour of Quiet Shadows", slot: "armor", rarity: "epic", hp: 14, perk: { heal: 1 }, note: "+1 health per right answer" },
 };
 export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.js)
-  human_m: { name: "Humano", hair: ["hair_brown"] }, human_f: { name: "Humana", hair: ["hair_long"] },
-  elf_m: { name: "Elfo", hair: ["hair_elf_m"] }, elf_f: { name: "Elfa", hair: ["hair_elf_f"] },
-  dwarf_m: { name: "Enano", hair: ["beard", "hair_dwarf"] }, dwarf_f: { name: "Enana", hair: ["hair_dwarf_f"] },
-  minotaur_m: { name: "Minotauro", hair: [] }, draconian_red_m: { name: "Draconiano", hair: [] },
+  human_m: { name: "Human", hair: ["hair_brown"] }, human_f: { name: "Human", hair: ["hair_long"] },
+  elf_m: { name: "Elf", hair: ["hair_elf_m"] }, elf_f: { name: "Elf", hair: ["hair_elf_f"] },
+  dwarf_m: { name: "Dwarf", hair: ["beard", "hair_dwarf"] }, dwarf_f: { name: "Dwarf", hair: ["hair_dwarf_f"] },
+  minotaur_m: { name: "Minotaur", hair: [] }, draconian_red_m: { name: "Draconian", hair: [] },
 };
 
 // ---------------------------------------------------------------- mazmorras
+// Para añadir una mazmorra basta con otra entrada aquí. Cada expedición baraja salas, enemigos y boss.
+//   foes: [nombre, sprite, rasgo?]   finishers: lo que debe llevar la frase del golpe final
+export const TRAITS = {
+  tough: { name: "Tough", desc: "More health, weaker hits", hp: 1.3, atk: 0.8 },
+  fierce: { name: "Fierce", desc: "Hits hard, less health", hp: 0.8, atk: 1.3 },
+  armoured: { name: "Armoured", desc: "Only typed answers do full damage", hp: 0.9, atk: 1, armour: 0.6 },
+  leech: { name: "Leech", desc: "Heals when it hits you", hp: 1, atk: 0.9, leech: true },
+};
 export const DUNGEONS = {
   crypt: {
-    name: "Criptas del Condicional",
-    intro: "Bajo la vieja biblioteca, algo repite sin parar: «If I had known…». Nadie ha vuelto para terminar la frase.",
-    topics: ["Conditionals", "Mixed conditionals", "Wishes"],
-    steps: [
-      { type: "foe", name: "Goblin del If", sprite: "goblin", hp: 18, atk: 9 },
-      { type: "foe", name: "Esqueleto arrepentido", sprite: "skelet", hp: 22, atk: 11 },
-      { type: "chest" },
-      { type: "foe", name: "Orco impaciente", sprite: "orc_warrior", hp: 26, atk: 12 },
-      { type: "foe", name: "Nigromante del Wish", sprite: "necromancer", hp: 32, atk: 13 },
-      { type: "camp" },
-      { type: "foe", boss: true, name: "Lord Hadnot", sprite: "boss_asmodeus", hp: 80, atk: 14,
-        // Al bajar de media vida cambia de fase: otros temas y golpes más fuertes.
-        rage: { topics: ["Inversion", "Mixed conditionals"], atk: 1.3, text: "«Had you studied harder…» ¡Lord Hadnot se enfurece y domina la inversión!" } },
+    name: "Crypt of the Conditional", level: 1, power: 1, theme: "crypt", gate: "gate",
+    intro: "Beneath the old library something keeps repeating: “If I had known…”. Nobody has come back to finish the sentence.",
+    trains: "conditionals, wishes and inversion", topics: ["Conditionals", "Mixed conditionals", "Wishes"],
+    foes: [["If-Goblin", "goblin", "fierce"], ["Remorseful Skeleton", "skelet"], ["Ghoul of Regret", "ghoul", "leech"], ["Impatient Orc", "orc_warrior", "tough"],
+      ["Wishbinder", "necromancer", "armoured"], ["Count Unless", "vampire", "leech"], ["Wraith of What-If", "wraith"]],
+    bosses: [
+      { name: "Lord Hadnot", sprite: "boss_asmodeus", door: "Had I known you were coming…",
+        rage: { topics: ["Inversion", "Mixed conditionals"], text: "“Had you studied harder…” Lord Hadnot flies into a rage and turns to inversion!" },
+        finishers: ["a third conditional (If I had…, I would have…)", "an inverted conditional (Had I…, …)"] },
+      { name: "Ossifer, the Would-Be Dragon", sprite: "boss_dragon", door: "I wish you had stayed outside…",
+        rage: { topics: ["Wishes", "Mixed conditionals"], text: "The bones rattle: “If only you had run!” Ossifer burns with regret!" },
+        finishers: ["“I wish” or “If only” about the past", "a mixed conditional (If I had…, I would … now)"] },
     ],
   },
+  desert: {
+    name: "Temple of Hours", level: 1, power: 1, theme: "desert", gate: "gate_desert",
+    intro: "In this temple yesterday has not finished and tomorrow has already happened. The guards only respect people who use the right tense.",
+    trains: "narrative, perfect and future tenses", topics: ["Narrative tenses", "Present perfect", "Past perfect", "Future forms", "Used to / would"],
+    foes: [["Unfinished Mummy", "mummy"], ["Guardian of Yesterday", "guardian_mummy", "tough"], ["Clockwork Scarab", "death_scarab", "armoured"], ["Pharaoh's Ant", "pharaoh_ant", "fierce"],
+      ["Royal Has-Been", "royal_mummy", "leech"], ["Ushabti of Tomorrow", "ushabti", "armoured"]],
+    bosses: [
+      { name: "Pharaoh Hasbeen", sprite: "boss_khufu", door: "I have been waiting for three thousand years…",
+        rage: { topics: ["Past perfect", "Narrative tenses", "Present perfect"], text: "“I had ruled for centuries before you were born!” The Pharaoh drags you into the past perfect!" },
+        finishers: ["the past perfect (had done)", "the present perfect continuous (have been doing)"] },
+      { name: "The Hour-Eater", sprite: "boss_hours", door: "By the time you open this door, you will have lost…",
+        rage: { topics: ["Future forms", "Narrative tenses"], text: "The Hour-Eater swallows the present. Only the future is left!" },
+        finishers: ["the future perfect (will have done)", "the future continuous (will be doing)"] },
+    ],
+  },
+  forge: {
+    name: "The Word Forge", level: 2, power: 1.05, theme: "forge", gate: "gate_forge",
+    intro: "Here sentences are hammered into shape. One loose article, one bent preposition, and the whole blade breaks.",
+    trains: "gerunds, relatives, articles, linkers and word order",
+    topics: ["Gerund vs infinitive", "Relative clauses", "Articles", "Quantifiers", "Comparatives", "Word order", "Linking words", "Common errors"],
+    foes: [["Ember of Doing", "fire_elemental", "fierce"], ["Iron Infinitive", "iron_golem", "tough"], ["Salamander Which-Is", "salamander"], ["Molten Quantifier", "molten_gargoyle", "armoured"],
+      ["Imp of Wrong Articles", "iron_imp", "fierce"], ["Efreet However", "efreet", "leech"]],
+    bosses: [
+      { name: "Forgemaster Verboten", sprite: "boss_forge", door: "Remember to knock. I remember knocking…",
+        rage: { topics: ["Gerund vs infinitive", "Common errors", "Word order"], text: "“Stop to breathe or stop breathing. Choose!” The Forgemaster raises his hammer!" },
+        finishers: ["a verb followed by -ing (avoid doing, stop doing…)", "“so that” or “in order to”"] },
+      { name: "The Iron Grammarian", sprite: "boss_iron", door: "The person whose name is on this door is waiting…",
+        rage: { topics: ["Relative clauses", "Linking words", "Comparatives"], text: "The Iron Grammarian links chain after chain, clause after clause!" },
+        finishers: ["a relative clause with commas (…, which…)", "“although” or “despite”"] },
+    ],
+  },
+  vault: {
+    name: "Hall of the Faceless", level: 4, power: 1.1, theme: "vault", gate: "gate_vault",
+    intro: "Mistakes were made here, and nobody says by whom. Everything is reported, everything is passive, and no one shows a face.",
+    trains: "passive, reported speech, causative and emphasis", topics: ["Passive", "Reported speech", "Causative", "Cleft sentences", "Subjunctive"],
+    foes: [["Shadow of the Agent", "shadow"], ["Reported Phantom", "phantom", "leech"], ["Flayed Informant", "flayed_ghost", "fierce"], ["Silent Spectre", "silent_spectre", "armoured"],
+      ["Wraith of Hearsay", "shadow_wraith", "leech"], ["Shadowed Reaper", "reaper", "fierce"]],
+    bosses: [
+      { name: "The Faceless Queen", sprite: "boss_faceless", door: "It is said that nobody has ever left…",
+        rage: { topics: ["Passive", "Causative"], text: "“You will be forgotten.” The Faceless Queen hides behind the passive!" },
+        finishers: ["a passive form (was done, is being done…)", "“have/get something done”"] },
+      { name: "The Second-Hand Voice", sprite: "boss_voice", door: "She told me you would come…",
+        rage: { topics: ["Reported speech", "Cleft sentences", "Subjunctive"], text: "A thousand voices repeat what you said, and none of them gets it right!" },
+        finishers: ["reported speech (she told me that…)", "an emphatic sentence starting with “What…” or “It was…”"] },
+    ],
+  },
+  deep: {
+    name: "The Oracle's Depths", level: 6, power: 1.15, theme: "deep", gate: "gate_deep",
+    intro: "The Oracle never says yes or no. It might, it must, it can't have been. Those who guess without evidence stay below.",
+    trains: "modals, deduction and question tags", topics: ["Modals", "Modals of deduction", "Question tags"],
+    foes: [["Drowned Maybe", "drowned_soul"], ["Serpent of Must-Not", "guardian_serpent", "fierce"], ["Harpy of Tags", "harpy", "leech"], ["Crystal Certainty", "crystal_guardian", "armoured"],
+      ["Tengu of Perhaps", "tengu_conjurer"], ["Ice Devil of Doubt", "ice_devil", "tough"]],
+    bosses: [
+      { name: "The Sphinx of Must-Have", sprite: "boss_sphinx", door: "You must have taken a wrong turn…",
+        rage: { topics: ["Modals of deduction", "Modals"], text: "“You can't have solved that alone!” The Sphinx asks a darker riddle!" },
+        finishers: ["“must have” or “can't have” + participle", "“should have” + participle"] },
+      { name: "Almight, the Drowned Oracle", sprite: "boss_might", door: "You might survive this, mightn't you?",
+        rage: { topics: ["Question tags", "Modals of deduction", "Modals"], text: "The water rises. Almight stops being polite, doesn't it?" },
+        finishers: ["“might have” or “could have” + participle", "a question tag (…, isn't it?)"] },
+    ],
+  },
+  library: {
+    name: "The Shifting Library", level: 8, power: 1.2, theme: "library", gate: "gate_library",
+    intro: "Every book here says the same thing in different words. The Archivist collects readers who cannot tell the difference.",
+    trains: "Use of English: transformations, word formation, collocations and phrasal verbs",
+    topics: ["Key word transformation", "Word formation", "Open cloze", "Collocations", "Phrasal verbs"],
+    foes: [["Crystal Tome", "crystal_tome", "armoured"], ["Earthen Tome", "earthen_tome", "tough"], ["Frostbound Tome", "frostbound_tome", "fierce"], ["Lost Footnote", "phantom"],
+      ["Ink Shadow", "shadow", "leech"], ["Silent Librarian", "silent_spectre"]],
+    bosses: [
+      { name: "Archivist Paraphrase", sprite: "boss_archivist", door: "In other words, turn back…",
+        rage: { topics: ["Key word transformation", "Word formation"], text: "“To put it another way: suffer!” The Archivist rewrites the room!" },
+        finishers: ["a linking word such as “whereas”, “unless” or “even though”", "a sentence of at least twelve words with two clauses"] },
+      { name: "The Idiom That Should Not Be", sprite: "boss_idiom", door: "Break a leg. Both, if possible…",
+        rage: { topics: ["Collocations", "Phrasal verbs", "Open cloze"], text: "It bites off more than you can chew!" },
+        finishers: ["a phrasal verb as well as your word", "an idiom or a strong collocation as well as your word"] },
+    ],
+  },
+};
+// La puerta roja se construye cada vez: temas que peor llevas y criaturas de cualquier sitio.
+export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, gate: "gate_red", trains: "whatever you get wrong most",
+  intro: "It opens somewhere different every day, and it knows your weak spots. The first clear of the day pays extra." };
+export const dungeonOf = (id) => DUNGEONS[id] || RED_GATE;
+
+// Reglas especiales que pueden caer en una expedición. weights cambia qué ejercicios salen.
+export const OMENS = {
+  calm: { name: "Calm Night", desc: "You start with a rune shield.", shield: true },
+  blood: { name: "Blood Moon", desc: "Enemies hit 20% harder, but every right answer gives +5 XP.", taken: 1.2, xp: 5 },
+  echoes: { name: "Night of Echoes", desc: "Your flashcards come back to life much more often.", weights: { recall: 50 } },
+  broken: { name: "Broken Tablets", desc: "Many sentences are in pieces. Put them back together.", weights: { scramble: 45 } },
+  liars: { name: "Night of Liars", desc: "Half of what they tell you is wrong. Spot it.", weights: { judge: 45 } },
+  ink: { name: "Ink Tide", desc: "Your hits do 15% more damage, and so do theirs.", dmg: 1.15, taken: 1.15 },
+};
+// Runas que se eligen en los santuarios o se ganan en las historias; duran una expedición.
+export const BOONS = {
+  fury: { name: "Rune of Fury", desc: "+25% damage.", dmg: 1.25 },
+  ward: { name: "Rune of Warding", desc: "25% less damage taken.", taken: 0.75 },
+  life: { name: "Rune of Life", desc: "+3 health per right answer.", heal: 3 },
+  focus: { name: "Rune of Focus", desc: "Critical hits one answer sooner.", crit: 1 },
+  voice: { name: "Rune of the Voice", desc: "+40% damage with your own sentences.", cast: 1.4 },
+  insight: { name: "Rune of Insight", desc: "The boss starts with 20% less health.", boss: 0.8 },
 };
 
 // ---------------------------------------------------------------- estado
 export function ensureRpg(stats) {
-  if (stats.rpg) return stats.rpg;
+  if (stats.rpg) {
+    const r = stats.rpg;
+    r.boons ||= []; r.stories ||= { done: {}, titles: [] };
+    if (r.run && !r.run.steps) r.run = null; // expedición de la primera versión, sin salas aleatorias
+    return r;
+  }
   // Lo que ya se había practicado antes de existir la aventura también cuenta.
   const xp = Object.values(stats.answered).reduce((s, a) => s + a.ok * XP_OK + (a.total - a.ok) * XP_FAIL, 0);
   return (stats.rpg = {
     xp, hero: null, items: { potion: 2, scroll: 2, aegis: 0, amulet: 0 },
     gear: ["rusty", "tunic"], weapon: "rusty", armor: "tunic", cleared: {}, frozen: [], run: null,
+    boons: [], stories: { done: {}, titles: [] },
   });
 }
 export function heroStats(rpg) {
   const level = levelOf(rpg.xp);
   return { level, maxHp: 40 + (level - 1) * 3 + (GEAR[rpg.armor].hp || 0), atk: 10 + (level - 1) * 0.8 + (GEAR[rpg.weapon].atk || 0) };
 }
+/** Suma de equipo, runas y presagio: dmg, taken, cast y boss multiplican; heal, xp y crit suman. */
+export function mods(rpg) {
+  const out = { dmg: 1, taken: 1, cast: 1, boss: 1, heal: 0, xp: 0, crit: 0, weights: {} }, run = rpg.run;
+  const all = [GEAR[rpg.weapon].perk, GEAR[rpg.armor].perk, OMENS[run?.omen], ...(run?.boons || []).map((b) => BOONS[b])];
+  for (const m of all.filter(Boolean)) {
+    for (const k of ["dmg", "taken", "cast", "boss"]) out[k] *= m[k] || 1;
+    for (const k of ["heal", "xp", "crit"]) out[k] += m[k] || 0;
+    Object.assign(out.weights, m.weights);
+  }
+  return out;
+}
 // Los enemigos crecen al ritmo del héroe: la ventaja la da el equipo y acertar.
-const scale = (rpg) => 1 + 0.08 * (levelOf(rpg.xp) - 1);
+const scale = (rpg) => (1 + 0.08 * (levelOf(rpg.xp) - 1)) * dungeonOf(rpg.run.dungeon).power;
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
 export function protectStreak(stats, dayKey) {
@@ -90,74 +224,188 @@ export function protectStreak(stats, dayKey) {
 
 // ---------------------------------------------------------------- expedición
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
-export const stepOf = (run) => DUNGEONS[run.dungeon].steps[run.step];
+export const stepOf = (run) => run.steps[run.step];
 export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max / 2;
+const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia contra el boss
+export const TRAP_SECONDS = 15;
 
+// Salas de una expedición: siempre hay tres o cuatro enemigos, un cofre, una sorpresa, la hoguera y el boss.
+function layout(foes, boss, rnd) {
+  const beasts = shuffled(foes, rnd), extras = shuffled(["chest", pick(["shrine", "trap"], rnd), ...(rnd() < 0.4 ? ["foe"] : [])], rnd);
+  const kinds = ["foe", extras[0], "foe", ...extras.slice(1), "foe"], hp = [18, 23, 28, 32];
+  let n = 0;
+  const rooms = kinds.map((type) => {
+    if (type !== "foe") return { type };
+    const [name, sprite, trait] = beasts[n % beasts.length], t = TRAITS[trait] || { hp: 1, atk: 1 };
+    const room = { type, name, sprite, trait, hp: Math.round(hp[n] * t.hp), atk: Math.round((9 + n * 1.5) * t.atk) };
+    n++;
+    return room;
+  });
+  return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: 92, atk: 14, ...boss }];
+}
+
+/** Temas en los que más se falla; si hay pocos datos se completa con otros al azar. */
+export function weakTopics(topicStats = {}, rnd) {
+  const known = Object.entries(topicStats).filter(([, t]) => t.total >= 3 && t.ok / t.total < 0.85).sort((a, b) => a[1].ok / a[1].total - b[1].ok / b[1].total).map(([t]) => t);
+  const rest = shuffled(Object.values(DUNGEONS).flatMap((d) => d.topics), rnd).filter((t) => !known.includes(t));
+  return [...known.slice(0, 4), ...rest].slice(0, 7);
+}
+
+/** env = { exercises, mistakes, words, topicStats, rnd } */
 export function startRun(rpg, dungeon, env) {
-  rpg.run = { dungeon, step: -1, hp: heroStats(rpg).maxHp, combo: 0, shield: false, used: [], failed: [], ok: 0, total: 0, loot: [] };
+  const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
+  const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd) : d.topics;
+  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd);
+  const omen = pick(Object.keys(OMENS), rnd);
+  rpg.run = {
+    dungeon, theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, combo: 0, shield: !!OMENS[omen].shield,
+    used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [],
+  };
+  rpg.boons = [];
+  rpg.run.hp = heroStats(rpg).maxHp;
   advance(rpg, env);
   return rpg.run;
 }
 
-/** Pasa a la siguiente sala. env = { exercises, mistakes, rnd } */
+/** Pasa a la siguiente sala. */
 export function advance(rpg, env) {
   const run = rpg.run;
-  run.step++; run.last = null; run.foe = null; run.q = null;
+  Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0 });
   const st = stepOf(run);
   if (st.type === "foe") {
-    const hp = Math.round(st.hp * scale(rpg));
+    const hp = Math.round(st.hp * scale(rpg) * (st.boss ? mods(rpg).boss : 1));
     run.foe = { hp, max: hp };
     nextQuestion(rpg, env);
   } else if (st.type === "chest") {
     run.phase = "chest";
     run.choices = [newGear(rpg, env.rnd, ["common", "rare"]) || "potion", "aegis", "scroll"];
+  } else if (st.type === "shrine") {
+    run.phase = "shrine";
+    run.choices = shuffled(Object.keys(BOONS).filter((b) => !run.boons.includes(b)), env.rnd).slice(0, 3);
+  } else if (st.type === "trap") {
+    run.trap = { n: 0, of: 3 };
+    nextQuestion(rpg, env);
   } else run.phase = "camp";
 }
+export function takeBoon(run, id) { run.boons.push(id); }
 
-export function nextQuestion(rpg, { exercises, mistakes, rnd }) {
-  const run = rpg.run, topics = enraged(run) ? stepOf(run).rage.topics : DUNGEONS[run.dungeon].topics;
-  const pool = exercises.filter((e) => topics.includes(e.topic));
-  const last = run.q;
-  // Sin repetir en la misma expedición; si se agotan, primero vuelven los fallados.
-  let list = pool.filter((e) => !run.used.includes(e.id));
-  if (!list.length) list = pool.filter((e) => run.failed.includes(e.id) && e.id !== last);
-  if (!list.length) list = pool.filter((e) => e.id !== last);
-  // Los fallos antiguos vuelven de la tumba: tienen prioridad la mitad de las veces.
-  const undead = list.filter((e) => mistakes.includes(e.id));
-  const ex = undead.length && rnd() < 0.5 ? pick(undead, rnd) : pick(list, rnd);
-  run.q = ex.id; run.undead = mistakes.includes(ex.id); run.hint = null; run.last = null; run.phase = "ask";
-  run.options = ex.type === "mc" ? ex.options.map((o) => [rnd(), o]).sort((a, b) => a[0] - b[0]).map((x) => x[1]) : null;
-  if (!run.used.includes(ex.id)) run.used.push(ex.id);
+/** Siguiente turno del combate: otra pregunta o, contra el boss, una frase propia. */
+export function nextTurn(rpg, env) {
+  const run = rpg.run;
+  if (stepOf(run).boss && (run.finish || run.round >= ROUNDS_PER_CAST)) startCast(rpg, env);
+  else nextQuestion(rpg, env);
 }
 
-/** Resuelve el turno tras responder. Actualiza vida, combo y fase; la XP extra (last.xp) la suma recordAnswer. */
+export function nextQuestion(rpg, env) {
+  const run = rpg.run, { exercises, mistakes, words, rnd } = env;
+  const topics = run.foe && enraged(run) ? stepOf(run).rage.topics : run.topics;
+  let pool = exercises.filter((e) => topics.includes(e.topic));
+  // Fase del boss con pocas preguntas: cuando se gastan, vuelve a valer toda la mazmorra.
+  if (pool.every((e) => run.used.includes(e.id))) pool = exercises.filter((e) => run.topics.includes(e.topic));
+  let weights = mods(rpg).weights;
+  if (run.trap) {
+    const judge = pool.filter((e) => canJudge(e) && !run.used.includes(e.id));
+    pool = judge.length ? judge : exercises.filter(canJudge);
+    weights = { bank: 0, scramble: 0, recall: 0, judge: 1 };
+  }
+  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap ? null : run.q, weights, rnd });
+  run.cast = null; run.last = null; run.phase = "ask";
+  if (run.q.id && !run.used.includes(run.q.id)) run.used.push(run.q.id);
+  if (run.q.word) run.usedWords.push(run.q.word.front);
+}
+
+// Fuerza del golpe según lo que cuesta: escribir pega más que elegir.
+const POWER = { mc: 1, judge: 0.8, scramble: 1.25, recall: 1.5 };
+const powerOf = (q, ex) => POWER[q.kind === "bank" ? ex.type : q.kind] ?? 1.5;
+const roll = (n, rnd) => Math.max(1, Math.round(n * (0.9 + rnd() * 0.2)));
+
+// El boss nunca muere de un golpe normal: se queda a 1 y pide el golpe final.
+function strike(rpg, dmg) {
+  const run = rpg.run, st = stepOf(run), was = enraged(run);
+  run.last.dmg = dmg;
+  run.foe.hp = Math.max(st.boss ? 1 : 0, run.foe.hp - dmg);
+  if (st.boss && run.foe.hp === 1 && !run.finish) run.finish = run.last.staggered = true;
+  run.last.rage = !was && !run.finish && enraged(run);
+}
+function getHit(rpg, atk, rnd) {
+  const run = rpg.run, st = stepOf(run);
+  run.combo = 0;
+  if (run.shield) { run.shield = false; run.last.blocked = true; return; }
+  run.last.dmg = roll(atk * scale(rpg) * mods(rpg).taken * (run.foe && enraged(run) ? 1.25 : 1), rnd);
+  run.hp = Math.max(0, run.hp - run.last.dmg);
+  if (TRAITS[st.trait]?.leech && run.foe) { run.last.leech = Math.min(6, run.foe.max - run.foe.hp); run.foe.hp += run.last.leech; }
+}
+function slay(rpg, rnd) {
+  const run = rpg.run, st = stepOf(run), last = run.last;
+  run.foe.hp = 0; run.phase = "slain";
+  last.loot = st.boss ? bossLoot(rpg, rnd) : rnd() < 0.5 ? [pick(["potion", "potion", "scroll", "aegis"], rnd)] : [];
+  if (last.fatality) last.loot.push("potion");
+  last.xp += st.boss ? 100 + (last.fatality ? 50 : 0) : 10;
+  if (st.boss) rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
+  last.loot.forEach((l) => gain(rpg, l));
+}
+
+/** Resuelve el turno tras responder. La XP extra (last.xp) la suma recordAnswer. */
 export function resolveAnswer(rpg, ex, ok, input, rnd) {
-  const run = rpg.run, st = stepOf(run), hero = heroStats(rpg), wasRage = enraged(run);
-  const last = (run.last = { ok, input, dmg: 0 });
-  run.total++;
+  const run = rpg.run, st = stepOf(run), m = mods(rpg), q = run.q;
+  const last = (run.last = { ok, input, dmg: 0, xp: ok ? m.xp : 0 });
+  run.total++; run.round++;
   if (ok) {
     run.ok++; run.combo++;
-    run.failed = run.failed.filter((id) => id !== ex.id);
-    last.crit = run.combo % 3 === 0;
-    last.dmg = Math.round(hero.atk * (ex.type === "mc" ? 1 : 1.5) * (last.crit ? 2 : 1) * (0.9 + rnd() * 0.2));
-    run.foe.hp = Math.max(0, run.foe.hp - last.dmg);
-    last.rage = !wasRage && run.foe.hp > 0 && enraged(run);
-  } else {
-    run.combo = 0;
-    if (!run.failed.includes(ex.id)) run.failed.push(ex.id);
-    if (run.shield) { run.shield = false; last.blocked = true; }
-    else {
-      last.dmg = Math.round(st.atk * scale(rpg) * (wasRage ? st.rage.atk : 1) * (0.9 + rnd() * 0.2));
-      run.hp = Math.max(0, run.hp - last.dmg);
+    if (q.id) run.failed = run.failed.filter((id) => id !== q.id);
+    if (m.heal) { const max = heroStats(rpg).maxHp; last.heal = Math.min(m.heal, max - run.hp); run.hp += last.heal; }
+    if (run.foe) {
+      last.crit = run.combo % Math.max(2, 3 - m.crit) === 0;
+      const power = powerOf(q, ex), armour = power < 1.5 ? TRAITS[st.trait]?.armour || 1 : 1;
+      strike(rpg, roll(heroStats(rpg).atk * power * armour * m.dmg * (last.crit ? 2 : 1), rnd));
     }
+  } else {
+    if (q.id && !run.failed.includes(q.id)) run.failed.push(q.id);
+    getHit(rpg, run.trap ? 9 : st.atk, rnd);
   }
-  run.phase = run.hp <= 0 ? "lost" : run.foe.hp > 0 ? "answered" : "slain";
-  if (run.phase === "slain") {
-    last.loot = st.boss ? bossLoot(rpg, rnd) : rnd() < 0.5 ? [pick(["potion", "potion", "scroll", "aegis"], rnd)] : [];
-    last.loot.forEach((l) => gain(rpg, l));
-    last.xp = st.boss ? 100 : 10;
-    if (st.boss) rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
+  run.phase = "answered";
+  if (run.hp <= 0) run.phase = "lost";
+  else if (run.trap) { if (++run.trap.n >= run.trap.of) run.trap.done = true; }
+  else if (run.foe.hp <= 0) slay(rpg, rnd);
+  return last;
+}
+
+// ---------------------------------------------------------------- golpe con frase propia
+export function startCast(rpg, { words, rnd }) {
+  const run = rpg.run, st = stepOf(run);
+  let pool = words.filter((w) => !run.castWords.includes(w.front));
+  if (!pool.length) pool = words;
+  const due = pool.filter((w) => w.due), word = pick(due.length ? due : pool, rnd);
+  run.castWords.push(word.front);
+  run.q = null; run.last = null; run.phase = "cast";
+  run.cast = { word, finisher: !!run.finish, needs: run.finish ? pick(st.finishers, rnd) : null };
+}
+/** Cambia la frase por un ejercicio escrito difícil: si la IA no responde o no salen ideas. */
+export function castFallback(rpg, { exercises, rnd }) {
+  const run = rpg.run, typed = exercises.filter((e) => e.type !== "mc" && [...run.topics, "Key word transformation", "Open cloze"].includes(e.topic));
+  const fresh = typed.filter((e) => !run.used.includes(e.id)), ex = pick(fresh.length ? fresh : typed, rnd);
+  run.used.push(ex.id);
+  run.cast.ex = ex.id;
+}
+/** verdict: "correct" crítico, "minor" golpe normal, "wrong" contraataque. */
+export function resolveCast(rpg, verdict, input, rnd) {
+  const run = rpg.run, { cast } = run, m = mods(rpg), hero = heroStats(rpg);
+  const last = (run.last = { ok: verdict !== "wrong", verdict, input, dmg: 0, xp: { correct: 25, minor: 12, wrong: 0 }[verdict] });
+  run.total++; run.round = 0; run.phase = "castdone";
+  if (last.ok) run.ok++;
+  if (verdict === "wrong") {
+    getHit(rpg, stepOf(run).atk * (cast.finisher ? 1.2 : 1), rnd);
+    if (run.hp <= 0) run.phase = "lost";
+  } else if (cast.finisher) {
+    // Perfecta = fatality. Con pequeños fallos el boss aguanta, salvo que ya lo hayas intentado o sea un ejercicio.
+    last.fatality = verdict === "correct" && !cast.ex;
+    if (last.fatality || cast.ex || run.tries) { last.dmg = run.foe.hp; last.kill = true; slay(rpg, rnd); }
+    else last.held = true;
+  } else {
+    last.crit = verdict === "correct";
+    strike(rpg, roll(hero.atk * (last.crit ? 3 : 1.6) * m.dmg * m.cast, rnd));
   }
+  if (cast.finisher) { run.tries++; run.round = ROUNDS_PER_CAST - 1; }
   return last;
 }
 
@@ -187,10 +435,11 @@ export function equip(rpg, id) {
 
 export function canUse(rpg, id, ex) {
   const run = rpg.run;
-  if (!rpg.items[id] || run?.phase !== "ask") return false;
+  if (!rpg.items[id] || !["ask", "cast"].includes(run?.phase)) return false;
   if (id === "potion") return run.hp < heroStats(rpg).maxHp;
   if (id === "aegis") return !run.shield;
-  if (id === "scroll") return !run.hint && (!run.options || run.options.length > 2) && !!ex;
+  const { q } = run;
+  if (id === "scroll" && q) return q.kind === "recall" ? !q.hint : q.kind === "bank" && !q.hint && (!q.options || q.options.length > 2) && !!ex;
   return false;
 }
 export function useItem(rpg, id, ex, rnd) {
@@ -200,12 +449,13 @@ export function useItem(rpg, id, ex, rnd) {
   if (id === "potion") { const max = heroStats(rpg).maxHp; run.hp = Math.min(max, run.hp + Math.round(max * 0.4)); }
   if (id === "aegis") run.shield = true;
   if (id === "scroll") {
-    if (run.options) {
-      const keep = pick(run.options.filter((o) => !ex.answer.includes(o)), rnd);
-      run.options = run.options.filter((o) => ex.answer.includes(o) || o === keep);
+    const { q } = run;
+    if (q.options) {
+      const keep = pick(q.options.filter((o) => !ex.answer.includes(o)), rnd);
+      q.options = q.options.filter((o) => ex.answer.includes(o) || o === keep);
     } else {
-      const words = ex.answer[0].split(" ");
-      run.hint = words.length > 1 ? words.slice(0, Math.ceil(words.length / 3)).join(" ") + " …" : words[0].slice(0, 2) + "…";
+      const words = (q.word?.front.replace(/^to /, "") || ex.answer[0]).split(" ");
+      q.hint = words.length > 1 ? words.slice(0, Math.ceil(words.length / 3)).join(" ") + " …" : words[0].slice(0, 2) + "…";
     }
   }
   return true;
