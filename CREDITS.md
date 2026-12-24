@@ -12,7 +12,7 @@ posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de 
 
 ## Jefes (`img/bosses`)
 
-Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux) a partir de descripciones propias.
+Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, con pixen) a partir de descripciones propias.
 
 ## Tipografía
 

@@ -196,7 +196,7 @@ export const dungeonOf = (id) => DUNGEONS[id] || (id === "exam" ? EXAM : RED_GAT
 // Profundidad: vencer al boss abre el piso siguiente, sin límite. Más fuerza, más XP y más fragmentos.
 export const DEPTH = { power: 0.1, xp: 0.2 };
 export const maxDepth = (rpg, id) => rpg.depth[id] || 1;
-export const depthNote = (n) => (n === 1 ? "Normal enemies." : `Enemies +${Math.round((n - 1) * DEPTH.power * 100)}%, defeat XP +${Math.round((n - 1) * DEPTH.xp * 100)}%.${n >= 5 ? " The boss has a trait." : n >= 3 ? " Every enemy has a trait." : ""}`);
+export const depthNote = (n) => (n === 1 ? "Normal enemies." : `Enemies +${Math.round((n - 1) * DEPTH.power * 100)}%, defeat XP +${Math.round((n - 1) * DEPTH.xp * 100)}%.${n >= 5 ? " The boss has a trait." : n >= 3 ? " Every enemy has a trait." : ""}${n >= 3 ? " The boss shows its true form." : ""}`);
 
 // Reglas especiales que pueden caer en una expedición. weights cambia qué ejercicios salen.
 export const OMENS = {
@@ -273,6 +273,9 @@ export function mods(rpg) {
 }
 // Los enemigos crecen al ritmo del héroe: la ventaja la da el equipo y acertar.
 const depthOf = (run) => run.depth || 1;
+/** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
+export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
+export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
 const scale = (rpg) => (1 + 0.08 * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
@@ -411,7 +414,7 @@ function slay(rpg, rnd) {
   last.shards = st.boss ? 3 + depth : rnd() < 0.4 ? 1 : 0;
   if (st.boss) {
     rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
-    rpg.bosses[st.sprite] = (rpg.bosses[st.sprite] || 0) + 1;
+    for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
     if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
     if (Object.keys(GEAR).every((g) => rpg.gear.includes(g))) last.shards += 4; // ya no queda equipo por encontrar

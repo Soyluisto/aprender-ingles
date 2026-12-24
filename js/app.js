@@ -3,6 +3,7 @@ import { CATEGORIES, EXERCISES, BUILTIN_DECKS, WRITING_PROMPTS } from "./content
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 import { ensureRpg, examFor, levelOf, levelReward, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
 import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
+import { mount, refill, unseen } from "./fresh.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
@@ -76,6 +77,7 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   if (stats.today.date !== d) stats.today = { date: d, count: 0 };
   stats.today.count++;
   const ex = exerciseId && EXERCISES.find((e) => e.id === exerciseId);
+  if (ex?.made) ex.seen = 1;
   if (ex) { // acierto por tema, para recomendar lecciones
     const t = ((stats.topics ||= {})[ex.topic] ||= { ok: 0, total: 0 });
     t.total++; if (ok) t.ok++;
@@ -123,6 +125,15 @@ function streak() {
   for (let i = set.has(today()) ? 0 : 1; set.has(dayKey(i)) || frozen.has(dayKey(i)); i++) if (set.has(dayKey(i))) n++;
   return n;
 }
+/** Pide ejercicios nuevos en segundo plano; si no se puede, la app sigue con los que tiene. */
+async function forgeExercises() {
+  if (mode !== "cloud") return;
+  const mine = stats, fresh = await refill(mine, today(), store.makeExercises);
+  if (!fresh.length || mine !== stats) return;
+  store.saveStats(stats);
+  toast(`✨ ${fresh.length} new exercises made for you: ${[...new Set(fresh.map((e) => e.topic))].join(", ")}`);
+  if (/^(#\/hoy)?$/.test(location.hash)) route();
+}
 const todayCount = () => (stats.today.date === today() ? stats.today.count : 0);
 const dueCards = () => cards.filter((c) => new Date(c.due) <= new Date());
 const decks = () => [...new Set(cards.map((c) => c.deck))].sort();
@@ -160,7 +171,7 @@ async function boot() {
 }
 async function loadData() {
   [cards, stats] = await Promise.all([store.listCards(), store.getStats()]);
-  ensureRpg(stats);
+  ensureRpg(stats); mount(stats);
   if (protectStreak(stats, dayKey)) { store.saveStats(stats); toast("🧿 Your amulet saved yesterday's streak"); }
   document.getElementById("nav").hidden = false;
   document.getElementById("mode-badge").textContent = mode === "cloud" ? "☁️ Synced" : "💾 Local mode";
@@ -237,7 +248,7 @@ const adventureCtx = {
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
   explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
-  reviewWord, addXp, progress,
+  reviewWord, addXp, progress, forgeExercises,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
 
@@ -253,6 +264,7 @@ function renderHome() {
   const due = dueCards().length;
   const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
   const goal = stats.goal || 20, done = todayCount();
+  forgeExercises();
   const missions = dailyMissions(stats, today()), week = Math.min(WEEK.days, weekDays(stats, today()));
   $app.innerHTML = `
     ${heroBanner(stats.rpg)}
@@ -270,6 +282,7 @@ function renderHome() {
     <h2>Choose a portal</h2>
     <div class="tiles">
       <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Review cards</b><span>${due} due</span></a>
+      ${unseen(stats).length ? `<a class="tile" href="#/practicar?cat=fresh">${sprite("scroll", 64)}<b>Fresh exercises</b><span>${unseen(stats).length} made for your weak spots</span></a>` : ""}
       <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Grammar</b><span>Conditionals, inversion, modals…</span></a>
       <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Grammar lessons</b><span>${lessonsHint()}</span></a>
       <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>Transformations, word formation…</span></a>
@@ -414,6 +427,7 @@ function renderPractice() {
     const l = lessonById(p.lesson);
     return startExercises(shuffle(EXERCISES.filter((e) => l.topics.includes(e.topic))).slice(0, 10), { cat: "lesson", hard: false, title: l.title });
   }
+  if (p.cat === "fresh") return startExercises(shuffle(unseen(stats)).slice(0, 10), { cat: "fresh", hard: false, title: "Fresh exercises" });
   if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Fix my mistakes" });
   if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es", p.sent ? p.sent === "1" : sentencesPref());
   const cat = p.cat || "vocab";
@@ -522,7 +536,7 @@ function runSession(title, items, onDone) {
       <p class="muted">${pct}% accuracy</p>
       ${wrong.length ? `<h3>To review</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
       <a class="btn primary" href="#/practicar">Another round</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
-    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
+    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || location.hash.includes("cat=fresh") || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
   };
   if (!items.length) {
     $app.innerHTML = `<div class="card center"><p>There is nothing to practise here right now.</p><a class="btn" href="#/practicar">Back</a></div>`;

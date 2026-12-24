@@ -52,6 +52,7 @@ function renderHeroPicker() {
 
 // ---------------------------------------------------------------- campamento
 function renderCamp() {
+  ctx.forgeExercises();
   const rpg = ctx.getStats().rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
   const gear = (slot) => rpg.gear.filter((g) => R.GEAR[g].slot === slot).map((g) => {
     const it = R.GEAR[g], on = rpg[slot] === g;
@@ -96,7 +97,7 @@ function renderCamp() {
     <div class="rpg panel"><h3 class="pix">Forge</h3><p>You have <b>${rpg.shards}</b> rune ${rpg.shards === 1 ? "shard" : "shards"}. Bosses, missions and new levels give more.</p>
       <div class="bag">${forge(rpg.weapon)}${forge(rpg.armor)}</div></div>
     <div class="rpg panel"><h3 class="pix">Trophies ${slain.filter((b) => b.n).length}/${slain.length}</h3><p>Every dungeon hides more than one boss.</p>
-      <div class="slots">${slain.map((b) => `<div class="slot trophy">${b.n ? `${bossPic(b.sprite)}<b>${esc(b.name)}</b><small>Defeated ${b.n} ${b.n === 1 ? "time" : "times"}</small>` : `<span class="unknown pix">?</span><b>Unknown</b><small>${esc(b.from)}</small>`}</div>`).join("")}</div></div>`;
+      <div class="slots">${slain.map((b) => `<div class="slot trophy">${b.n ? `${bossPic(b.sprite)}${rpg.bosses[`${b.sprite}_2`] ? bossPic(`${b.sprite}_2`) : ""}<b>${esc(b.name)}</b><small>Defeated ${b.n} ${b.n === 1 ? "time" : "times"}${rpg.bosses[`${b.sprite}_2`] ? ", true form included" : ""}</small>` : `<span class="unknown pix">?</span><b>Unknown</b><small>${esc(b.from)}</small>`}</div>`).join("")}</div></div>`;
   $app.querySelectorAll("[data-forge]").forEach((b) => (b.onclick = () => { if (!R.reforge(rpg, b.dataset.forge)) return; ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); }));
   $app.querySelectorAll("[data-depth]").forEach((s) => (s.onchange = () => { s.nextElementSibling.textContent = R.depthNote(+s.value); }));
   $app.querySelectorAll("[data-gear]").forEach((b) => (b.onclick = () => { R.equip(rpg, b.dataset.gear); ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); }));
@@ -152,7 +153,7 @@ function drawRoom() {
   clearInterval(timer); ctx.stopMic(); closeWord();
   const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run);
   scene.set({
-    hero: heroLayers(rpg, run.shield), foe: st.sprite || null, theme: run.theme, prop: PROPS[st.type] || null,
+    hero: heroLayers(rpg, run.shield), foe: R.spriteOf(run) || null, theme: run.theme, prop: PROPS[st.type] || null,
     rage: !!run.foe && run.foe.hp > 0 && R.enraged(run), dead: run.phase === "slain", down: run.phase === "lost",
   });
   if (run.phase === "ask" && run.q.id && !byId(run.q.id)) R.nextQuestion(rpg, env()); // el ejercicio ya no existe

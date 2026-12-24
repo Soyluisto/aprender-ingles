@@ -117,6 +117,8 @@ export async function defineWords(items) {
   if (found?.length !== items.length) throw new Error("the AI sent an incomplete answer");
   return found;
 }
+/** Ejercicios nuevos ya comprobados: { topics, examples, avoid } → [{ topic, level, type, q, options, answer, en, es }] */
+export const makeExercises = async (body) => (await callFn("exercises", body)).exercises || [];
 // Historias: { action: "quest" | "mission", … }
 export const storyAI = (body) => callFn("game", body);
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
