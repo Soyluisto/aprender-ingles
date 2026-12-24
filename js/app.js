@@ -1,8 +1,9 @@
 import * as store from "./store.js";
 import { CATEGORIES, EXERCISES, BUILTIN_DECKS, READING_SOURCES, WRITING_PROMPTS } from "./content.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
-import { ensureRpg, levelOf, protectStreak, xpFor } from "./rpg.js";
+import { ensureRpg, levelOf, protectStreak, QUEST_XP, rankOf, xpFor } from "./rpg.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
+import { sprite } from "./scene.js";
 
 // ---------------------------------------------------------------- utilidades
 const $app = document.getElementById("app");
@@ -10,6 +11,18 @@ const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD local
 const dayIndex = () => Math.floor(Date.now() / 86400000);
+
+// Aviso grande del Sistema: subidas de nivel, rango y misiones. Si hay varios, salen en fila.
+let notices = Promise.resolve();
+function systemNotice(title, text) {
+  notices = notices.then(() => new Promise((done) => {
+    const n = document.createElement("div");
+    n.className = "notice window"; n.setAttribute("role", "status");
+    n.innerHTML = `<b class="pix">${esc(title)}</b><span>${esc(text)}</span>`;
+    document.body.appendChild(n);
+    setTimeout(() => { n.remove(); done(); }, 2600);
+  }));
+}
 
 function toast(msg) {
   const t = document.createElement("div");
@@ -71,7 +84,15 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   // Toda la práctica, esté o no en una mazmorra, hace subir de nivel al héroe.
   const before = levelOf(stats.rpg.xp);
   stats.rpg.xp += xpFor(ex, ok) + extraXp;
-  if (levelOf(stats.rpg.xp) > before) toast(`⬆️ ¡Subes al nivel ${levelOf(stats.rpg.xp)}!`);
+  if (stats.today.count >= (stats.goal || 20) && stats.rpg.quest !== d) {
+    stats.rpg.quest = d; stats.rpg.xp += QUEST_XP;
+    systemNotice("Misión diaria completada", `Recompensa: +${QUEST_XP} XP`);
+  }
+  const level = levelOf(stats.rpg.xp);
+  if (level > before) {
+    const up = rankOf(level) !== rankOf(before);
+    systemNotice("¡Has subido de nivel!", up ? `Nivel ${level}. Asciendes a rango ${rankOf(level)}.` : `Ahora eres nivel ${level}.`);
+  }
   store.saveStats(stats);
 }
 const dayKey = (ago) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("sv-SE"); };
@@ -127,13 +148,14 @@ async function loadData() {
 function renderLogin() {
   document.getElementById("nav").hidden = true;
   $app.innerHTML = `
-    <div class="card narrow">
-      <h2>Entrar</h2>
-      <p class="muted">Acceso solo para cuentas autorizadas.</p>
+    <div class="card narrow center login">
+      ${sprite("ui_home", 96, "pulse")}
+      <h2>Solo English Leveling</h2>
+      <p class="muted">El portal solo se abre para cuentas autorizadas.</p>
       <form id="login">
         <label>Email <input name="email" type="email" required autocomplete="username"></label>
         <label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label>
-        <button class="btn primary" type="submit">Entrar</button>
+        <button class="btn primary" type="submit">Cruzar el portal</button>
         <p id="login-err" class="error"></p>
       </form>
     </div>`;
@@ -185,31 +207,31 @@ function renderHome() {
   const goal = stats.goal || 20, done = todayCount();
   $app.innerHTML = `
     ${heroBanner(stats.rpg)}
-    <section class="grid3">
-      <div class="stat"><b>${streak()}</b><span>días seguidos 🔥</span></div>
-      <div class="stat"><b>${done}/${goal}</b><span>respuestas hoy</span>
-        <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div></div>
-      <div class="stat"><b>${due}</b><span>tarjetas para repasar</span></div>
+    <section class="card quest">
+      <h3>Misión diaria${done >= goal ? ` <span class="done">Completada</span>` : ""}</h3>
+      <div class="quest-row"><span>Responde ${goal} preguntas</span><b>${Math.min(done, goal)}/${goal}</b></div>
+      <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div>
+      <p class="muted">Recompensa: +${QUEST_XP} XP. Llevas ${streak()} ${streak() === 1 ? "día seguido" : "días seguidos"} practicando.</p>
     </section>
-    <h2>¿Qué practicamos hoy?</h2>
+    <h2>Elige un portal</h2>
     <div class="tiles">
-      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">🃏<b>Repasar tarjetas</b><span>${due} pendientes</span></a>
-      <a class="tile" href="#/practicar?cat=grammar">📐<b>Gramática</b><span>Condicionales, inversión, modales…</span></a>
-      <a class="tile" href="#/lecciones">📖<b>Lecciones de gramática</b><span>${lessonsHint()}</span></a>
-      <a class="tile" href="#/practicar?cat=uoe">🧩<b>Use of English</b><span>Transformaciones, word formation…</span></a>
-      <a class="tile" href="#/practicar?cat=vocab">📚<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
-      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">🔁<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
-      <a class="tile" href="#/hablar">🗣️<b>Hablar con el tutor</b><span>Entrevista, reunión, small talk…</span></a>
-      <a class="tile" href="#/leer">📰<b>Leer</b><span>Artículo del día</span></a>
+      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Repasar tarjetas</b><span>${due} pendientes</span></a>
+      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Gramática</b><span>Condicionales, inversión, modales…</span></a>
+      <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Lecciones de gramática</b><span>${lessonsHint()}</span></a>
+      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>Transformaciones, word formation…</span></a>
+      <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulario</b><span>Escribir, opción múltiple, parejas</span></a>
+      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Repasar mis fallos</b><span>${stats.mistakes.length} ejercicios</span></a>` : ""}
+      <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Hablar con el tutor</b><span>Entrevista, reunión, small talk…</span></a>
+      <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Leer</b><span>Artículo del día</span></a>
     </div>
     <div class="card">
-      <h3>📰 Lectura sugerida: ${esc(src.name)}</h3>
+      <h3>Lectura sugerida: ${esc(src.name)}</h3>
       <p>${esc(src.tip)}</p>
       <a class="btn" href="${esc(src.url)}" target="_blank" rel="noopener">Abrir</a>
       <a class="btn ghost" href="#/leer">Más lecturas</a>
     </div>
     <div class="card">
-      <h3>✍️ Reto de escritura</h3>
+      <h3>Reto de escritura</h3>
       <p>${esc(prompt)}</p>
       <p class="muted">Escríbelo y llévalo a tu próxima clase para corregirlo con tu profesor.</p>
     </div>`;
@@ -337,10 +359,10 @@ function renderPractice() {
         <label>Mazo <select id="deck">${options}</select></label>
         <h3>Elige el juego</h3>
         <div class="tiles">
-          <button class="tile" data-mode="flip">🃏<b>Flashcards</b><span>Voltea, puntúa y escribe una frase. Repetición espaciada.</span></button>
-          <button class="tile" data-mode="type">⌨️<b>Escribe la palabra</b><span>Ves el significado y el ejemplo; escribes en inglés. (Difícil)</span></button>
-          <button class="tile" data-mode="mc">🔘<b>Opción múltiple</b><span>Elige el significado correcto. (Intermedio)</span></button>
-          <button class="tile" data-mode="match">🔗<b>Parejas</b><span>Empareja inglés y español contra reloj.</span></button>
+          <button class="tile" data-mode="flip">${sprite("ui_cards", 64)}<b>Flashcards</b><span>Voltea, puntúa y escribe una frase. Repetición espaciada.</span></button>
+          <button class="tile" data-mode="type">${sprite("ui_type", 64)}<b>Escribe la palabra</b><span>Ves el significado y el ejemplo; escribes en inglés. (Difícil)</span></button>
+          <button class="tile" data-mode="mc">${sprite("ui_vocab", 64)}<b>Opción múltiple</b><span>Elige el significado correcto. (Intermedio)</span></button>
+          <button class="tile" data-mode="match">${sprite("ui_match", 64)}<b>Parejas</b><span>Empareja inglés y español contra reloj.</span></button>
         </div>
         <label class="inline"><input type="checkbox" id="rev"> Al revés (español → inglés) en flashcards y opción múltiple</label>
         <label class="inline"><input type="checkbox" id="sent" ${sentencesPref() ? "checked" : ""}> ✍️ Flashcards: escribir o dictar una frase con cada palabra (la IA las corrige al final)</label>
@@ -368,7 +390,7 @@ function renderPractice() {
       <button class="btn primary" id="go">Empezar</button>
       <p class="muted">${pool.length} ejercicios disponibles en esta categoría.</p>
     </div>
-    ${cat === "grammar" ? `<div class="card"><h3>📖 ¿No tienes claro un tema?</h3><p>Lee la explicación antes de practicar.</p><a class="btn" href="#/lecciones">Ver lecciones de gramática</a></div>` : ""}`;
+    ${cat === "grammar" ? `<div class="card"><h3>¿No tienes claro un tema?</h3><p>Lee la explicación antes de practicar.</p><a class="btn" href="#/lecciones">Ver lecciones de gramática</a></div>` : ""}`;
   document.getElementById("go").onclick = () => {
     const lv = document.getElementById("level").value, tp = document.getElementById("topic").value;
     const n = +document.getElementById("n").value;
@@ -393,7 +415,7 @@ function runSession(title, items, onDone) {
       if (good) ok++; else wrong.push(it);
       it.onResult?.(good);
       fb.innerHTML = `<div class="feedback ${good ? "good" : "bad"}">
-        ${result === "ok" ? "✅ ¡Correcto!" : result === "almost" ? "🟡 Casi: revisa la ortografía." : "❌ No es correcto."}
+        ${result === "ok" ? "✅ ¡Correcto!" : result === "almost" ? "🟡 Casi: revisa la ortografía." : "❌ No es correcto."} <span class="xp-gain">+${xpFor(it.ex, good)} XP</span>
         <div>Respuesta: <b>${esc(it.answers[0])}</b></div>${extra}${it.explain ? `<p class="explain">${esc(it.explain)}</p>` : ""}
         ${!good && it.lesson ? `<p><a href="#/lecciones?id=${it.lesson.id}" target="_blank" rel="noopener">📖 Lección: ${esc(it.lesson.title)}</a></p>` : ""}
         <button class="btn primary" id="next">Siguiente ↵</button></div>`;
@@ -448,6 +470,7 @@ function startExercises(list, { cat, hard, title }) {
     answers: e.answer,
     explain: e.explain,
     lesson: LESSONS.find((l) => l.topics[0] === e.topic),
+    ex: e,
     onResult: (ok) => recordAnswer(e.cat, ok, e.id),
   }));
   runSession(title, items);
@@ -737,7 +760,7 @@ function renderTalk() {
   if (talk?.history.length && !talk.ended && !talk.isLive) return renderChat();
   const custom = localStorage.getItem("ai_talk_custom") || "";
   $app.innerHTML = `
-    <h2>🗣️ Hablar con el tutor</h2>
+    <h2>Hablar con el tutor</h2>
     <p class="muted">Conversa en inglés escribiendo o con el micrófono 🎤. El tutor no te corrige durante la charla: al terminar te da tus errores corregidos y vocabulario útil.</p>
     <div class="card">
       <div class="seg" role="radiogroup">
@@ -755,7 +778,7 @@ function renderTalk() {
       ${SCENARIOS.map((sc) => `<button class="tile" data-sc="${sc.id}">${sc.icon}<b>${esc(sc.title)}</b><span>${esc(sc.sub)}</span></button>`).join("")}
     </div>
     <div class="card">
-      <h3>✏️ O inventa tu propia situación</h3>
+      <h3>O inventa tu propia situación</h3>
       <textarea id="t-custom" rows="2" placeholder="Ej.: Soy jefe de proyecto y llamo a un proveedor porque un pedido llega tarde.">${esc(custom)}</textarea>
       <button class="btn primary" id="t-custom-go">Empezar</button>
     </div>
@@ -939,9 +962,9 @@ async function endTalk() {
   const d = today(); if (!stats.days.includes(d)) { stats.days.push(d); store.saveStats(stats); }
   const said = t.history.filter((x) => x.role === "user").length;
   $app.innerHTML = `
-    <h2>🗣️ Tu conversación: ${esc(t.title)}</h2>
+    <h2>Tu conversación: ${esc(t.title)}</h2>
     <div class="card"><p>${esc(fb.summary)}</p><p class="muted">${said} intervenci${said === 1 ? "ón tuya" : "ones tuyas"} · ${fb.mistakes.length} cosa${fb.mistakes.length === 1 ? "" : "s"} a mejorar</p></div>
-    ${fb.mistakes.length ? `<h3>✍️ Correcciones</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
+    ${fb.mistakes.length ? `<h3>Correcciones</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
       <p class="said"><s>${esc(m.original)}</s></p><p class="fixed">✔️ ${esc(m.corrected)}</p><p class="explain">${esc(m.explanation)}</p></div>`).join("")}`
       : `<div class="card corr good"><p>✅ ¡Sin errores destacables! Prueba el nivel C1 o una situación más difícil.</p></div>`}
     ${fb.vocabulary.length ? `<h3>📚 Vocabulario útil</h3>
@@ -982,7 +1005,7 @@ async function renderReading() {
     <h3>Fuentes recomendadas (B2-C1)</h3>
     <div class="tiles">${READING_SOURCES.map((s) => `
       <a class="tile" href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b><span>${esc(s.tip)}</span><small class="muted">${esc(s.level)} · ${s.tags.map(esc).join(", ")}</small></a>`).join("")}</div>
-    <div class="card"><h3>✍️ Después de leer</h3><p>Resume el artículo en 5 frases usando 3 palabras nuevas. O prueba el reto de hoy:</p><p><i>${esc(prompt)}</i></p></div>
+    <div class="card"><h3>Después de leer</h3><p>Resume el artículo en 5 frases usando 3 palabras nuevas. O prueba el reto de hoy:</p><p><i>${esc(prompt)}</i></p></div>
     ${stats.readings.length ? `<div class="card"><h3>Has leído</h3><ul>${stats.readings.slice(-10).reverse().map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a> <span class="muted">${esc(r.date)}</span></li>`).join("")}</ul></div>` : ""}`;
 
   document.getElementById("quick").onsubmit = async (e) => {
@@ -1035,9 +1058,9 @@ function renderLessons() {
   };
   const tile = (l, sub) => `<a class="tile" href="#/lecciones?id=${l.id}">${l.emoji}<b>${esc(l.title)}</b><span>${esc(sub || l.summary)}</span>${read[l.id] ? `<small class="muted">✓ Leída</small>` : ""}</a>`;
   $app.innerHTML = `
-    <h2>📖 Lecciones de gramática</h2>
+    <h2>Lecciones de gramática</h2>
     <div class="card">
-      <h3>🎯 Recomendadas según tus fallos</h3>
+      <h3>Recomendadas según tus fallos</h3>
       ${recs.length ? `<div class="tiles">${recs.map((r) => `<a class="tile warn" href="#/lecciones?id=${r.lesson.id}">${r.lesson.emoji}<b>${esc(r.lesson.title)}</b><span>${esc(reason(r))}</span></a>`).join("")}</div>`
         : `<p class="muted">Todavía no hay fallos registrados. Haz ejercicios de gramática y aquí te diré qué lecciones repasar.</p>
            <a class="btn" href="#/practicar?cat=grammar">Hacer ejercicios</a>`}
@@ -1141,4 +1164,5 @@ function renderSettings() {
   }
 }
 
+document.querySelectorAll("[data-spr]").forEach((el) => (el.outerHTML = sprite(el.dataset.spr, 32)));
 boot();

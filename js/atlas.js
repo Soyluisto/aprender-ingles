@@ -1,7 +1,7 @@
 // Generado por tools/build_atlas.py: no editar a mano. [columna, fila, alto en casillas]
 export const TILE = 32;
 export const ATLAS_COLS = 12;
-export const ATLAS_ROWS = 7;
+export const ATLAS_ROWS = 9;
 export const ATLAS = {
   goblin: [0, 0],
   skelet: [1, 0],
@@ -61,6 +61,22 @@ export const ATLAS = {
   gate: [7, 4],
   fire0: [8, 4],
   fire1: [9, 4],
-  gold: [10, 4],
-  boss_asmodeus: [0, 5, 2],
+  fire2: [10, 4],
+  fire3: [11, 4],
+  gold: [0, 5],
+  ui_home: [1, 5],
+  ui_train: [2, 5],
+  ui_talk: [3, 5],
+  ui_cards: [4, 5],
+  ui_read: [5, 5],
+  ui_progress: [6, 5],
+  ui_settings: [7, 5],
+  ui_grammar: [8, 5],
+  ui_lessons: [9, 5],
+  ui_uoe: [10, 5],
+  ui_vocab: [11, 5],
+  ui_mistakes: [0, 6],
+  ui_type: [1, 6],
+  ui_match: [2, 6],
+  boss_asmodeus: [0, 7, 2],
 };

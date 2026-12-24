@@ -26,9 +26,10 @@ const enterRun = () => { location.hash = "#/aventura?sala=1"; };
 export function heroBanner(rpg) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
   const label = !rpg.hero ? "Crea tu héroe" : run ? "Continuar la expedición" : "Entrar en la mazmorra";
-  return `<a class="rpg hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
+  return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
     ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("golden", 64)}
-    <span class="grow"><b class="pix">${rpg.hero ? `Nivel ${level}` : "Empieza tu aventura"}</b>
+    <span class="rank" title="Rango de cazador">${R.rankOf(level)}</span>
+    <span class="grow"><b class="pix">${rpg.hero ? `${R.HEROES[rpg.hero].name} · Nivel ${level}` : "Tu aventura empieza aquí"}</b>
       <span class="meter xp"><i style="width:${(into / need) * 100}%"></i></span><small>${into}/${need} XP</small></span>
     <span class="btn primary">⚔️ ${label}</span></a>`;
 }
@@ -54,7 +55,7 @@ function renderCamp() {
     <div class="rpg panel hero-card">
       ${sprite(heroLayers(rpg), 96)}
       <div class="grow">
-        <h2 class="pix">${R.HEROES[rpg.hero].name} · Nivel ${h.level}</h2>
+        <h2 class="pix"><span class="rank" title="Rango de cazador">${R.rankOf(h.level)}</span> ${R.HEROES[rpg.hero].name} · Nivel ${h.level}</h2>
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
         <small>${xp.into}/${xp.need} XP para el nivel ${h.level + 1}. Todo lo que practicas en la app suma.</small>
         <p class="stats"><span>❤️ ${h.maxHp} vida</span><span>⚔️ ${Math.round(h.atk)} ataque</span></p>
