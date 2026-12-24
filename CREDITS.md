@@ -1,0 +1,15 @@
+# Créditos
+
+## Sprites (`img/atlas.png`)
+
+Tiles de [Dungeon Crawl Stone Soup](https://crawl.develz.org/) 0.28 (© Linley Henzell, el equipo de desarrollo y
+colaboradores), basados en parte en [RLTiles](http://rltiles.sf.net), de dominio público.
+
+Según el propio proyecto, la mayoría de sus tiles son [CC0](https://creativecommons.org/publicdomain/zero/1.0/), aunque
+la situación de algunas piezas antiguas puede ser más compleja; el juego en conjunto se distribuye bajo GPL v2 o
+posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de cada sprite usado están listados en
+[`tools/build_atlas.py`](tools/build_atlas.py), que solo los recorta y agrupa.
+
+## Tipografía
+
+[Jersey 15](https://github.com/scfried/soft-type-jersey), licencia SIL Open Font License 1.1 (`fonts/OFL.txt`).

@@ -1,6 +1,8 @@
 import * as store from "./store.js";
 import { CATEGORIES, EXERCISES, BUILTIN_DECKS, READING_SOURCES, WRITING_PROMPTS } from "./content.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
+import { ensureRpg, levelOf, protectStreak, xpFor } from "./rpg.js";
+import { heroBanner, renderAdventure } from "./adventure.js";
 
 // ---------------------------------------------------------------- utilidades
 const $app = document.getElementById("app");
@@ -49,7 +51,7 @@ let cards = [];
 let stats = store.defaultStats();
 let mode = "local";
 
-function recordAnswer(cat, ok, exerciseId) {
+function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   const a = (stats.answered[cat] ||= { ok: 0, total: 0 });
   a.total++; if (ok) a.ok++;
   const d = today();
@@ -66,12 +68,17 @@ function recordAnswer(cat, ok, exerciseId) {
     if (!ok && !has) stats.mistakes.push(exerciseId);
     if (ok && has) stats.mistakes = stats.mistakes.filter((m) => m !== exerciseId);
   }
+  // Toda la práctica, esté o no en una mazmorra, hace subir de nivel al héroe.
+  const before = levelOf(stats.rpg.xp);
+  stats.rpg.xp += xpFor(ex, ok) + extraXp;
+  if (levelOf(stats.rpg.xp) > before) toast(`⬆️ ¡Subes al nivel ${levelOf(stats.rpg.xp)}!`);
   store.saveStats(stats);
 }
+const dayKey = (ago) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.toLocaleDateString("sv-SE"); };
 function streak() {
-  const set = new Set(stats.days); let n = 0;
-  const d = new Date(); if (!set.has(today())) d.setDate(d.getDate() - 1);
-  while (set.has(d.toLocaleDateString("sv-SE"))) { n++; d.setDate(d.getDate() - 1); }
+  // Los días salvados con un amuleto no suman, pero tampoco cortan la racha.
+  const set = new Set(stats.days), frozen = new Set(stats.rpg.frozen); let n = 0;
+  for (let i = set.has(today()) ? 0 : 1; set.has(dayKey(i)) || frozen.has(dayKey(i)); i++) if (set.has(dayKey(i))) n++;
   return n;
 }
 const todayCount = () => (stats.today.date === today() ? stats.today.count : 0);
@@ -111,6 +118,8 @@ async function boot() {
 }
 async function loadData() {
   [cards, stats] = await Promise.all([store.listCards(), store.getStats()]);
+  ensureRpg(stats);
+  if (protectStreak(stats, dayKey)) { store.saveStats(stats); toast("🧿 Tu amuleto ha salvado la racha de ayer"); }
   document.getElementById("nav").hidden = false;
   document.getElementById("mode-badge").textContent = mode === "cloud" ? "☁️ Sincronizado" : "💾 Modo local";
 }
@@ -143,7 +152,7 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: renderReading, progreso: renderProgress, ajustes: renderSettings,
-  lecciones: renderLessons,
+  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -160,6 +169,14 @@ document.addEventListener("click", (e) => {
   if (a && a.getAttribute("href") === location.hash) { e.preventDefault(); route(); }
 });
 
+// Lo que el modo aventura necesita de la app.
+const adventureCtx = {
+  app: $app, esc, check, fmtPrompt, recordAnswer,
+  get typeLabel() { return TYPE_LABEL; },
+  getStats: () => stats, save: () => store.saveStats(stats),
+  lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
+};
+
 // ---------------------------------------------------------------- HOY
 function renderHome() {
   const due = dueCards().length;
@@ -167,6 +184,7 @@ function renderHome() {
   const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
   const goal = stats.goal || 20, done = todayCount();
   $app.innerHTML = `
+    ${heroBanner(stats.rpg)}
     <section class="grid3">
       <div class="stat"><b>${streak()}</b><span>días seguidos 🔥</span></div>
       <div class="stat"><b>${done}/${goal}</b><span>respuestas hoy</span>

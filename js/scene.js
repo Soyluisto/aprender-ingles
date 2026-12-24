@@ -1,0 +1,150 @@
+// Dibujo en pixel art: iconos del atlas para el HTML y la escena animada del combate (canvas).
+import { ATLAS, ATLAS_COLS, ATLAS_ROWS, TILE } from "./atlas.js";
+import { HEROES } from "./rpg.js";
+
+const sheet = new Image();
+sheet.src = "img/atlas.png";
+
+// Capas del muñeco, de atrás hacia delante. El arma y la armadura equipadas se ven puestas.
+export const heroLayers = (rpg, shield = false) => [
+  "cloak", `base_${rpg.hero}`, "boots", "pants", `doll_${rpg.armor}`, ...HEROES[rpg.hero].hair,
+  `doll_${rpg.weapon}`, ...(shield ? ["doll_shield"] : []),
+];
+
+/** Uno o varios sprites superpuestos como HTML. size = píxeles por casilla. */
+export function sprite(names, size = 32, cls = "") {
+  const list = [].concat(names), h = ATLAS[list[0]][2] || 1;
+  const bg = list.map((n) => `url(img/atlas.png) -${ATLAS[n][0] * size}px -${ATLAS[n][1] * size}px / ${ATLAS_COLS * size}px ${ATLAS_ROWS * size}px`).reverse().join(",");
+  return `<i class="spr ${cls}" aria-hidden="true" style="width:${size}px;height:${size * h}px;background:${bg}"></i>`;
+}
+
+// ---------------------------------------------------------------- escena
+const W = 224, H = 128, SCALE = 3, FLOOR_Y = 112; // tamaño lógico; el canvas se dibuja al triple
+const HERO_X = 58, FOE_X = 164;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+export function createScene(canvas) {
+  canvas.width = W * SCALE; canvas.height = H * SCALE;
+  const g = canvas.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const tmp = document.createElement("canvas"); tmp.width = 64; tmp.height = 128;
+  const tg = tmp.getContext("2d"); tg.imageSmoothingEnabled = false;
+  const back = document.createElement("canvas"); back.width = W; back.height = H;
+
+  let state = { hero: [], foe: null, prop: null, rage: false };
+  let fx = [];            // { kind, t0, ms, … }
+  const add = (kind, ms, data = {}) => fx.push({ kind, t0: performance.now(), ms, ...data });
+
+  const tile = (ctx, name, x, y, s = 1) => {
+    const [c, r, h = 1] = ATLAS[name];
+    ctx.drawImage(sheet, c * TILE, r * TILE, TILE, h * TILE, x, y, TILE * s, h * TILE * s);
+  };
+  function paintBack() {
+    const b = back.getContext("2d");
+    for (let x = 0; x < 7; x++) {
+      tile(b, x === 3 ? "wall_skull" : `wall${x % 4}`, x * 32, 0);
+      tile(b, x === 1 || x === 5 ? "wall_torch" : `wall${(x * 3 + 1) % 4}`, x * 32, 32);
+      tile(b, `floor${x % 4}`, x * 32, 64); tile(b, `floor${(x + 2) % 4}`, x * 32, 96);
+    }
+    const shade = b.createLinearGradient(0, 56, 0, 72);
+    shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(0.5, "rgba(0,0,0,.6)"); shade.addColorStop(1, "rgba(0,0,0,0)");
+    b.fillStyle = shade; b.fillRect(0, 56, W, 16);
+  }
+  // Figura a doble tamaño, apoyada en el suelo. white = destello al recibir un golpe.
+  function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0 } = {}) {
+    const h = (ATLAS[layers[0]][2] || 1) * 64;
+    tg.clearRect(0, 0, 64, 128);
+    for (const l of layers) tile(tg, l, 0, 0, 2);
+    if (white) {
+      tg.globalCompositeOperation = "source-atop"; tg.fillStyle = `rgba(255,255,255,${white})`; tg.fillRect(0, 0, 64, 128);
+      tg.globalCompositeOperation = "source-over";
+    }
+    g.globalAlpha = alpha * 0.45; g.fillStyle = "#000";
+    g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 2, 22, 5, 0, 0, 7); g.fill();
+    g.globalAlpha = alpha;
+    g.drawImage(tmp, 0, 0, 64, h, Math.round(x - 32 + dx), Math.round(FLOOR_Y - h + squash + dy), 64, h - squash);
+    g.globalAlpha = 1;
+  }
+  function glow(x, y, r, color, a) {
+    const l = g.createRadialGradient(x, y, 0, x, y, r);
+    l.addColorStop(0, color); l.addColorStop(1, "rgba(0,0,0,0)");
+    g.globalCompositeOperation = "lighter"; g.globalAlpha = a; g.fillStyle = l; g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  }
+
+  function draw(now) {
+    fx = fx.filter((f) => now - f.t0 < f.ms);
+    const p = (kind, who) => { const f = fx.find((e) => e.kind === kind && (!who || e.who === who)); return f ? Math.max(0, (now - f.t0) / f.ms) : null; };
+    const still = calm.matches;
+    const shake = !still && p("shake") !== null ? Math.round(Math.sin(now / 18) * 3 * (1 - p("shake"))) : 0;
+    g.setTransform(SCALE, 0, 0, SCALE, shake * SCALE, 0);
+    g.drawImage(back, 0, 0);
+    const flick = still ? 0.5 : 0.45 + Math.sin(now / 90) * 0.05 + Math.sin(now / 37) * 0.04;
+    glow(48, 44, 58, "#ff9a3c", flick); glow(176, 44, 58, "#ff9a3c", flick);
+
+    const bob = (off) => (still ? 0 : Math.sin(now / 320 + off) > 0 ? 1 : 0) * 2;
+    const swing = (who) => { const t = p("lunge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 26; };
+    const flash = (who) => { const t = p("flash", who); return t === null ? 0 : 0.85 * (1 - t); };
+
+    if (state.prop === "camp") {
+      const f = still ? 1 : Math.floor(now / 180) % 2;
+      glow(FOE_X - 20, 96, 64, "#ff8a2a", flick + 0.15);
+      tile(g, `fire${f}`, FOE_X - 52, 52, 2);
+    } else if (state.prop) tile(g, state.prop, FOE_X - 32, FLOOR_Y - 60, 2);
+
+    if (state.foe) {
+      const d = p("die");
+      if (state.rage) glow(FOE_X, 68, 70, "#ff2a1a", 0.35 + (still ? 0 : Math.sin(now / 200) * 0.1));
+      if (d !== null) figure([state.foe], FOE_X, { alpha: 1 - d, white: 1 - d, squash: d * 40 });
+      else if (!state.dead) figure([state.foe], FOE_X, { dx: -swing("foe"), squash: bob(1.5), white: flash("foe") });
+    }
+    if (state.hero.length) figure(state.hero, HERO_X, { dx: swing("hero"), squash: state.down ? 40 : bob(0), white: flash("hero"), alpha: state.down ? 0.5 : 1 });
+
+    for (const f of fx) {
+      const t = (now - f.t0) / f.ms;
+      if (t < 0) continue;
+      if (f.kind === "slash" && !still) {
+        g.strokeStyle = f.crit ? "#ffd84a" : "#fff"; g.lineWidth = f.crit ? 4 : 2; g.globalAlpha = 1 - t;
+        g.beginPath(); g.arc(f.x - 26, 62, 38, -0.9 + t * 0.6, -0.9 + t * 0.6 + 1.5); g.stroke(); g.globalAlpha = 1;
+      }
+      if (f.kind === "text") {
+        g.globalAlpha = Math.min(1, (1 - t) * 2.5);
+        g.font = `${f.size}px "Jersey 15", monospace`; g.textAlign = "center"; g.lineJoin = "round";
+        const y = f.y - (still ? 0 : t * 16);
+        g.lineWidth = 4; g.strokeStyle = "#120d0a"; g.strokeText(f.text, f.x, y); g.fillStyle = f.color; g.fillText(f.text, f.x, y);
+        g.globalAlpha = 1;
+      }
+    }
+    const v = g.createRadialGradient(W / 2, 72, 60, W / 2, 72, 135);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.65)");
+    g.fillStyle = v; g.fillRect(-8, 0, W + 16, H);
+  }
+
+  let lastFrame = 0;
+  function loop(now) {
+    if (!canvas.isConnected) return; // se salió de la mazmorra: la animación termina sola
+    if (now - lastFrame > 30) { lastFrame = now; draw(now); }
+    requestAnimationFrame(loop);
+  }
+  const start = () => { paintBack(); requestAnimationFrame(loop); };
+  if (sheet.complete && sheet.naturalWidth) start(); else sheet.addEventListener("load", start, { once: true });
+
+  const text = (x, y, str, color, size = 16, delay = 0) => { fx.push({ kind: "text", t0: performance.now() + delay, ms: 1300, x, y, text: str, color, size }); };
+  return {
+    set(next) { state = { ...state, dead: false, down: false, ...next }; },
+    clear() { fx = []; },
+    heroHits(dmg, crit, kill) {
+      add("lunge", 320, { who: "hero" }); add("slash", 320, { x: FOE_X, crit }); add("flash", 380, { who: "foe" });
+      if (crit) { add("shake", 380); text(FOE_X, 34, "¡CRÍTICO!", "#ffd84a", 13); }
+      text(FOE_X, 56, `-${dmg}`, crit ? "#ffd84a" : "#fff", crit ? 24 : 18);
+      if (kill) { state.dead = true; add("die", 700); }
+    },
+    foeHits(dmg, blocked) {
+      add("lunge", 320, { who: "foe" });
+      if (blocked) return text(HERO_X, 48, "¡Bloqueado!", "#8fd0ff", 14);
+      add("slash", 320, { x: HERO_X + 24 }); add("flash", 380, { who: "hero" }); add("shake", 300);
+      text(HERO_X, 48, `-${dmg}`, "#ff6b5e", 20);
+    },
+    heal(amount) { text(HERO_X, 48, `+${amount}`, "#7be08a", 18); },
+  };
+}

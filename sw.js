@@ -1,10 +1,11 @@
 // Service worker de English Gym: permite instalar la app y abrirla sin conexión.
 // Estrategia "network first": si hay red se usa siempre la última versión publicada
 // (y se guarda en caché); sin red se sirve la copia guardada.
-const CACHE = "english-gym-v2";
+const CACHE = "english-gym-v3";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/store.js", "./js/content.js", "./js/grammar-b2.js", "./js/config.js", "./js/pwa.js", "./js/lessons.js",
+  "./js/rpg.js", "./js/scene.js", "./js/atlas.js", "./js/adventure.js", "./img/atlas.png", "./fonts/jersey-15.woff2",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png",
 ];
 

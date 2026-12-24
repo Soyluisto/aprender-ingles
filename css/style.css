@@ -20,8 +20,8 @@ nav a span { margin-left: 6px; }
 nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 @media (max-width: 640px) {
   nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--line); margin: 0; padding: 4px; z-index: 5; }
-  nav a { display: flex; flex-direction: column; font-size: 1.2rem; padding: 4px; }
-  nav a span { margin: 0; font-size: .65rem; }
+  nav a { display: flex; flex-direction: column; font-size: 1.2rem; padding: 4px 0; min-width: 0; }
+  nav a span { margin: 0; font-size: .62rem; }
   main { padding-bottom: 80px !important; }
 }
 main { max-width: 960px; margin: auto; padding: 8px 16px 40px; }
@@ -158,3 +158,45 @@ table.lesson th { background: var(--accent-soft); }
 .live-btn.on { background: var(--bad); animation: pulse 1.2s infinite; }
 .live-box p { margin: 0; text-align: center; } .inline.small { font-size: .85rem; }
 .msgs.hidden-subs .msg { filter: blur(5px); }
+/* Modo aventura: siempre oscuro, con independencia del tema */
+@font-face { font-family: "Jersey 15"; src: url("../fonts/jersey-15.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+.pix { font-family: "Jersey 15", system-ui, sans-serif; font-weight: 400; letter-spacing: .02em; font-variant-ligatures: none; }
+h2.pix { font-size: 1.9rem; line-height: 1.15; } h3.pix { font-size: 1.5rem; line-height: 1.2; }
+.rpg { --bg: #17130f; --fg: #f3e9d8; --muted: #b5a68f; --card: #221b15; --line: #4a3b2c; --accent: #f0b13c; --accent-soft: #3a2c17;
+  --good: #7bd088; --good-soft: #1d3322; --bad: #ff8275; --bad-soft: #3d1d1a; color: var(--fg); }
+.rpg a { color: var(--accent); } .rpg small { color: var(--muted); }
+.rpg .btn.primary { color: #221503; font-weight: 600; } .rpg .grow { flex: 1; min-width: 0; }
+.rpg :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rpg.panel, .rpg .panel { background: var(--card); border: 2px solid var(--line); border-radius: 6px; padding: 18px; margin: 12px 0; }
+.rpg.panel h2 { margin: 0 0 8px; } .rpg.panel h3:not(:first-child) { margin-top: 20px; }
+.spr { display: inline-block; flex: none; image-rendering: pixelated; }
+.meter { display: block; position: relative; height: 10px; background: #0d0a08; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+.meter.hp i { background: #3f9e52; } .meter.foe i { background: #b93a2c; }
+.meter em { position: absolute; inset: 0; font: 700 .75rem/16px system-ui, sans-serif; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
+.hero-banner { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--card); border: 2px solid var(--line); border-radius: 6px; padding: 10px 16px; margin: 8px 0 12px; text-decoration: none; }
+.hero-banner b { display: block; font-size: 1.6rem; line-height: 1.2; color: var(--fg); } .hero-banner .grow { min-width: 130px; }
+.hero-card, .dungeon-card { display: flex; gap: 18px; align-items: center; }
+.stats { display: flex; gap: 18px; margin: 8px 0; }
+.heroes, .slots, .loot { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.rpg .slot { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font: inherit; font-size: .9rem; color: var(--fg);
+  background: var(--bg); border: 2px solid var(--line); border-radius: 6px; padding: 10px 8px; }
+.rpg button.slot { cursor: pointer; } .rpg button.slot:hover:not(:disabled), .rpg .slot.on { border-color: var(--accent); } .rpg .slot:disabled { opacity: .45; cursor: default; }
+.rarity { font-size: .75rem; color: var(--muted); } .rarity.rare { color: #7db7ff; } .rarity.epic { color: #d99bff; }
+.bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.bag-item { display: flex; gap: 10px; align-items: center; } .bag-item small { display: block; } .bag-item.none .spr { filter: grayscale(1); opacity: .45; }
+.run { max-width: 680px; margin: auto; background: var(--bg); border-radius: 8px; padding: 4px 12px 12px; }
+.stage { position: relative; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; line-height: 0; }
+.stage canvas { width: 100%; image-rendering: pixelated; }
+.hud { position: absolute; line-height: 1.2; } .hud .pix { font-size: 1.25rem; white-space: nowrap; }
+.run .session-head { align-items: baseline; white-space: nowrap; } .run .session-head .pix { font-size: 1.2rem; } .hud .meter { height: 18px; }
+.hud.foe { top: 8px; left: 10px; width: 52%; text-shadow: 0 1px 3px #000, 0 0 6px #000; } .hud.foe .meter { margin-top: 2px; }
+.hud.me { left: 10px; bottom: 6px; width: 42%; } .combo { position: absolute; left: calc(100% + 10px); bottom: 0; white-space: nowrap; color: var(--accent); text-shadow: 0 1px 3px #000; }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .quick:empty { display: none; }
+.quick .slot { flex-direction: row; justify-content: center; padding: 4px 6px; }
+.run .panel { margin: 8px 0 0; } .run .prompt { font-size: 1.15rem; margin: 10px 0 14px; } .run .prompt.small { font-size: 1rem; margin-top: 0; }
+.run .feedback { margin: 0 0 12px; } .run .loot, .run .slots { margin: 10px 0 14px; }
+.tag.undead { background: var(--bad-soft); color: var(--bad); } .hint { color: var(--accent); } .rpg h2.gold { color: var(--accent); font-size: 2.6rem; }
+.rage { color: var(--bad); font-size: 1.4rem; line-height: 1.2; }
+@media (max-width: 480px) { .hero-card, .dungeon-card { align-items: flex-start; gap: 12px; } .dungeon-card .gate { display: none; } .run { padding: 2px 8px 8px; margin: 0 -8px; }
+  .heroes, .slots, .loot { grid-template-columns: repeat(2, 1fr); } .hero-banner .btn { width: 100%; text-align: center; } }
