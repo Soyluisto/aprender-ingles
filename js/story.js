@@ -33,7 +33,7 @@ function renderShelf() {
       <button class="btn primary" id="quest">Find a side quest</button><p class="error" id="quest-err" role="alert"></p></div></div>
     <div class="panel gate-card">${sprite("ui_match", 64)}<div class="grow"><h3 class="pix">Your own text</h3>
       <p>Paste something you want to read, such as a news story, a post or the lore of a game. The same text becomes a mission with questions.</p>
-      <textarea id="own" rows="4" maxlength="${MAX_TEXT}" placeholder="Paste an English text here (at least 80 words)…"></textarea>
+      <textarea id="own" rows="4" maxlength="${MAX_TEXT}" placeholder="Paste an English text here (at least 80 words)…"></textarea><small>The text is sent to Google Gemini. Do not paste anything confidential.</small><br>
       <button class="btn" id="mission">Turn it into a mission</button><p class="error" id="mission-err" role="alert"></p></div></div></div>`;
   $app.querySelectorAll("[data-chapter]").forEach((b) => (b.onclick = () => begin({ id: b.dataset.chapter }, CHAPTERS.find((c) => c.id === b.dataset.chapter))));
   const generate = async (btn, err, body) => {
