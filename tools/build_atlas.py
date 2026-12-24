@@ -12,17 +12,14 @@ SRC, ROOT, COLS, T = Path(sys.argv[1]), Path(__file__).resolve().parent.parent, 
 TILES = {
     # enemigos
     "goblin": "mon/humanoids/goblin", "skelet": "mon/undead/skeletal_warrior", "orc_warrior": "mon/humanoids/orcs/orc_warrior",
-    "necromancer": "mon/undead/ancient_lich", "boss_asmodeus": "mon/unique/asmodeus",
+    "necromancer": "mon/undead/ancient_lich",
     **{Path(f).name: f"mon/{f}" for f in (
         "undead/ghoul", "undead/vampire", "undead/wraith", "undead/mummy", "undead/pharaoh_ant", "undead/death_scarab", "undead/guardian_mummy",
         "undead/royal_mummy", "undead/shadow", "undead/phantom", "undead/flayed_ghost", "undead/silent_spectre", "undead/shadow_wraith", "undead/drowned_soul",
         "nonliving/ushabti", "nonliving/fire_elemental", "nonliving/iron_golem", "nonliving/molten_gargoyle", "nonliving/crystal_tome", "nonliving/earthen_tome",
         "nonliving/frostbound_tome", "nonliving/crystal_guardian", "demons/iron_imp", "demons/efreet", "demons/reaper", "demons/ice_devil",
         "demihumanoids/guardian_serpent", "demihumanoids/harpy", "demihumanoids/salamander", "demihumanoids/tengu_conjurer")},
-    # jefes
-    "boss_dragon": "mon/undead/bone_dragon", "boss_khufu": "mon/unique/khufu", "boss_hours": "mon/demons/tzitzimitl", "boss_faceless": "mon/unique/ereshkigal",
-    "boss_voice": "mon/unique/gloorx_vloq", "boss_sphinx": "mon/demihumanoids/sphinx", "boss_might": "mon/unique/lom_lobon", "boss_forge": "mon/unique/cerebov",
-    "boss_iron": "mon/unique/dispater", "boss_archivist": "mon/unique/nikola", "boss_idiom": "mon/unique/mnoleg",
+    # los jefes no salen de aquí: cada uno es un PNG de 96x96 en img/bosses
     # personajes de las historias
     "npc_guide": "mon/unique/sonja", "npc_clerk": "mon/unique/josephine", "npc_noble": "mon/unique/frederick", "npc_witch": "mon/unique/enchantress",
     "npc_monk": "mon/unique/boris", "npc_scholar": "mon/unique/kirke", "npc_thief": "mon/unique/maurice", "npc_cat": "player/felids/cat4",
@@ -69,7 +66,7 @@ TILES = {
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
     imgs[name] = Image.open(SRC / f"{path}.png").convert("RGBA")
-# Los sprites altos (jefes) van al final, cada uno en dos filas.
+# Los sprites altos van al final, cada uno en dos filas.
 short = [n for n in imgs if imgs[n].height <= T]
 tall = [n for n in imgs if imgs[n].height > T]
 rows = -(-len(short) // COLS)

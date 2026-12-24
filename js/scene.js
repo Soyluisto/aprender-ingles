@@ -5,6 +5,14 @@ import { HEROES } from "./rpg.js";
 const sheet = new Image();
 sheet.src = "img/atlas.png";
 
+// Los jefes van aparte: un PNG de 96x96 por jefe (img/bosses/boss_….png), que se carga cuando hace falta.
+const BOSS = 96, bosses = {};
+const isBoss = (name) => name.startsWith("boss_");
+function bossImage(name) {
+  if (!bosses[name]) { bosses[name] = new Image(); bosses[name].src = `img/bosses/${name}.png`; }
+  return bosses[name];
+}
+
 // Capas del muñeco, de atrás hacia delante. El arma y la armadura equipadas se ven puestas.
 export const heroLayers = (rpg, shield = false) => [
   "cloak", `base_${rpg.hero}`, "boots", "pants", `doll_${rpg.armor}`, ...HEROES[rpg.hero].hair,
@@ -27,7 +35,7 @@ export function createScene(canvas) {
   canvas.width = W * SCALE; canvas.height = H * SCALE;
   const g = canvas.getContext("2d");
   g.imageSmoothingEnabled = false;
-  const tmp = document.createElement("canvas"); tmp.width = 64; tmp.height = 128;
+  const tmp = document.createElement("canvas"); tmp.width = BOSS; tmp.height = 128;
   const tg = tmp.getContext("2d"); tg.imageSmoothingEnabled = false;
   const back = document.createElement("canvas"); back.width = W; back.height = H;
 
@@ -56,17 +64,19 @@ export function createScene(canvas) {
   }
   // Figura a doble tamaño, apoyada en el suelo. white = destello al recibir un golpe.
   function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0 } = {}) {
-    const h = (ATLAS[layers[0]][2] || 1) * 64;
-    tg.clearRect(0, 0, 64, 128);
-    for (const l of layers) tile(tg, l, 0, 0, 2);
+    const boss = isBoss(layers[0]) && bossImage(layers[0]);
+    if (boss && !boss.naturalWidth) return; // aún se está descargando
+    const w = boss ? BOSS : 64, h = boss ? BOSS : (ATLAS[layers[0]][2] || 1) * 64;
+    tg.clearRect(0, 0, BOSS, 128);
+    if (boss) tg.drawImage(boss, 0, 0); else for (const l of layers) tile(tg, l, 0, 0, 2);
     if (white) {
-      tg.globalCompositeOperation = "source-atop"; tg.fillStyle = `rgba(255,255,255,${white})`; tg.fillRect(0, 0, 64, 128);
+      tg.globalCompositeOperation = "source-atop"; tg.fillStyle = `rgba(255,255,255,${white})`; tg.fillRect(0, 0, BOSS, 128);
       tg.globalCompositeOperation = "source-over";
     }
     g.globalAlpha = alpha * 0.45; g.fillStyle = "#000";
-    g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 2, 22, 5, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 2, boss ? 38 : 22, 5, 0, 0, 7); g.fill();
     g.globalAlpha = alpha;
-    g.drawImage(tmp, 0, 0, 64, h, Math.round(x - 32 + dx), Math.round(FLOOR_Y - h + squash + dy), 64, h - squash);
+    g.drawImage(tmp, 0, 0, w, h, Math.round(x - w / 2 + dx), Math.round(FLOOR_Y - h + squash + dy), w, h - squash);
     g.globalAlpha = 1;
   }
   function glow(x, y, r, color, a) {
