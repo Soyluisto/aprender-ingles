@@ -77,6 +77,9 @@ export function pickQuestion({ exercises, mistakes, words, used, usedWords, fail
   }
   // Los fallos antiguos vuelven de la tumba: tienen prioridad la mitad de las veces.
   const undead = by[kind].filter((e) => mistakes.includes(e.id));
-  const ex = pick(undead.length && rnd() < 0.5 ? undead : by[kind], rnd);
+  // Y los recién hechos por la IA salen pronto: tres de cada cinco veces, si queda alguno.
+  const novel = by[kind].filter((e) => e.made && !e.seen);
+  const ex = pick(undead.length && rnd() < 0.5 ? undead : novel.length && rnd() < 0.6 ? novel : by[kind], rnd);
+  if (ex.made) ex.seen = 1;
   return { ...{ bank: buildBank, scramble: buildScramble, judge: buildJudge }[kind](ex, rnd), undead: mistakes.includes(ex.id) };
 }

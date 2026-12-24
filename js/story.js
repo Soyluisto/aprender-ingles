@@ -144,6 +144,7 @@ function ending(rpg, story, node) {
     if (run.id) stories.done[run.id] = { lights: Math.max(run.lights, again?.lights || 0), date: ctx.today() };
     else { stories.quests = (stories.quests || 0) + 1; stories.titles = [...stories.titles, story.title].slice(-20); }
     ctx.addXp(run.reward.xp);
+    ctx.progress({ story: 1 });
     ctx.save();
   }
   const r = run.reward;

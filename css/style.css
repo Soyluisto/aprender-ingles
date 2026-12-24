@@ -191,7 +191,7 @@ table.lesson th { background: var(--accent-soft); }
 .stage { position: relative; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; line-height: 0; }
 .stage canvas { width: 100%; image-rendering: pixelated; }
 .hud { position: absolute; line-height: 1.2; } .hud .pix { font-size: 1.25rem; white-space: nowrap; }
-.run .session-head { align-items: baseline; white-space: nowrap; } .run .session-head .pix { font-size: 1.2rem; } .hud .meter { height: 18px; }
+.run .session-head { align-items: baseline; white-space: nowrap; } .run .session-head .pix { font-size: 1.2rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .hud .meter { height: 18px; }
 .hud.foe { top: 8px; left: 10px; width: 52%; text-shadow: 0 1px 3px #000, 0 0 6px #000; } .hud.foe .meter { margin-top: 2px; }
 .hud.me { left: 10px; bottom: 6px; width: 42%; } .combo { position: absolute; left: calc(100% + 10px); bottom: 0; white-space: nowrap; color: var(--gold); text-shadow: 0 1px 3px #000; }
 .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; } .quick:empty { display: none; }
@@ -240,3 +240,10 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 .word-sheet form { padding-right: 26px; } .look-row { display: flex; gap: 8px; } .look-row .pix { font-size: 1.4rem; color: var(--accent); } .word-sheet input { flex: 1; min-width: 0; } .word-sheet .btn { margin: 0; white-space: nowrap; }
 @media (max-width: 640px) { .word-sheet { bottom: 76px; } }
 #own { width: 100%; }
+/* Progresión: misiones, profundidad, trofeos y maestría */
+.quest h3:not(:first-child) { margin: 16px 0 4px; } .mission { padding: 7px 0; color: var(--fg); text-decoration: none; border-top: 1px solid var(--line); } .mission:hover span { color: var(--accent); } .quest .mission.done { color: var(--muted); }
+.quest .bar + .bar, .quest .quest-row + .bar { margin-top: 4px; }
+.depth { display: block; margin-top: 8px; } .depth select { width: auto; padding: 4px 8px; margin: 0 4px; } .gate-card .depth + .btn { margin-top: 10px; }
+.trophy .unknown { display: grid; place-items: center; width: 96px; height: 96px; font-size: 3rem; color: var(--muted); }
+.mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; } .mastery div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; } .mastery small { grid-column: 1 / -1; }
+.stars { color: var(--gold); white-space: nowrap; } .stars i { font-style: normal; color: var(--line); }

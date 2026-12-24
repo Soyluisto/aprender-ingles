@@ -1,21 +1,50 @@
 // Reglas del modo aventura (sin DOM): niveles, objetos, mazmorras y combate.
 // Todo el progreso vive en stats.rpg, así que se sincroniza como el resto de estadísticas.
 import { canJudge, pickQuestion, shuffled } from "./quiz.js";
+import { starsOf } from "./quests.js";
 
 // ---------------------------------------------------------------- niveles
 const XP_OK = 10, XP_FAIL = 2, XP_C1 = 5, XP_TYPED = 5;
 export const xpFor = (ex, ok) =>
   !ok ? XP_FAIL : XP_OK + (ex?.level === "C1" ? XP_C1 : 0) + (ex && ex.type !== "mc" ? XP_TYPED : 0);
-const xpAt = (level) => 50 * level * (level - 1); // 0, 100, 300, 600, 1000…
-export const levelOf = (xp) => Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2);
+// Cada nivel cuesta más que el anterior y no hay tope: 100, 320, 650, 1060… Los primeros caen el
+// primer día; el 20 pide unas 30 horas de práctica y el 30, unas 90.
+const needFor = (level) => Math.round(10 * level ** 1.7) * 10;
 export function levelInfo(xp) {
-  const level = levelOf(xp), from = xpAt(level), to = xpAt(level + 1);
-  return { level, into: xp - from, need: to - from };
+  let level = 1, into = xp;
+  while (into >= needFor(level)) into -= needFor(level++);
+  return { level, into, need: needFor(level) };
+}
+export const levelOf = (xp) => levelInfo(xp).level;
+const xpAt = (level) => { let xp = 0; for (let l = 1; l < level; l++) xp += needFor(l); return xp; };
+/** Curva antigua (50·n·(n-1)), solo para convertir partidas: se conserva el nivel y lo avanzado en él. */
+function convertXp(old) {
+  const level = Math.floor((1 + Math.sqrt(1 + old / 12.5)) / 2), from = 50 * level * (level - 1);
+  return Math.round(xpAt(level) + ((old - from) / (100 * level)) * needFor(level));
 }
 
-// Rango de cazador según el nivel, de E a S.
-const RANKS = [[30, "S"], [20, "A"], [13, "B"], [8, "C"], [4, "D"], [1, "E"]];
-export const rankOf = (level) => RANKS.find(([min]) => level >= min)[1];
+// Rango de cazador: el nivel da derecho a examinarse y el examen (EXAM) es lo que hace subir.
+export const RANKS = [["E", 1], ["D", 4], ["C", 8], ["B", 13], ["A", 20], ["S", 30], ["SS", 45], ["SSS", 60]];
+const rankIndex = (level) => RANKS.findLastIndex(([, min]) => level >= min);
+export const rankAt = (level) => RANKS[rankIndex(level)][0];
+export const rankOf = (rpg) => RANKS[rpg.rank][0];
+export const examFor = (rpg) => (rankIndex(levelOf(rpg.xp)) > rpg.rank ? RANKS[rpg.rank + 1][0] : null);
+/** Lo próximo que se abre, para tenerlo siempre a la vista. */
+export function nextGoal(rpg) {
+  if (examFor(rpg)) return `Your rank ${examFor(rpg)} exam is waiting.`;
+  const level = levelOf(rpg.xp), exam = RANKS[rpg.rank + 1];
+  const goals = Object.values(DUNGEONS).filter((d) => d.level > level).map((d) => [d.level, d.name]);
+  if (exam) goals.push([exam[1], `the rank ${exam[0]} exam`]);
+  const next = Math.min(...goals.map(([l]) => l));
+  return goals.length ? `Level ${next} opens ${goals.filter(([l]) => l === next).map(([, n]) => n).join(" and ")}.` : "There is always a deeper floor.";
+}
+/** Premio por subir de nivel. */
+export function levelReward(rpg, from, to) {
+  const shards = (to - from) * 3, amulet = Math.floor(to / 5) > Math.floor(from / 5);
+  rpg.shards += shards;
+  if (amulet) rpg.items.amulet++;
+  return `+${shards} rune shards${amulet ? " and a streak amulet" : ""}`;
+}
 export const QUEST_XP = 50; // premio por cumplir el objetivo diario
 
 // ---------------------------------------------------------------- objetos y equipo
@@ -159,7 +188,15 @@ export const DUNGEONS = {
 // La puerta roja se construye cada vez: temas que peor llevas y criaturas de cualquier sitio.
 export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, gate: "gate_red", trains: "whatever you get wrong most",
   intro: "It opens somewhere different every day, and it knows your weak spots. The first clear of the day pays extra." };
-export const dungeonOf = (id) => DUNGEONS[id] || RED_GATE;
+// Examen de ascenso: mezcla tus temas flojos con un boss de cualquier mazmorra y pega más fuerte en cada rango.
+export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
+  intro: "The System wants proof. Win this expedition and your rank goes up. If you fall, you can try again whenever you like." };
+export const dungeonOf = (id) => DUNGEONS[id] || (id === "exam" ? EXAM : RED_GATE);
+
+// Profundidad: vencer al boss abre el piso siguiente, sin límite. Más fuerza, más XP y más fragmentos.
+export const DEPTH = { power: 0.1, xp: 0.2 };
+export const maxDepth = (rpg, id) => rpg.depth[id] || 1;
+export const depthNote = (n) => (n === 1 ? "Normal enemies." : `Enemies +${Math.round((n - 1) * DEPTH.power * 100)}%, defeat XP +${Math.round((n - 1) * DEPTH.xp * 100)}%.${n >= 5 ? " The boss has a trait." : n >= 3 ? " Every enemy has a trait." : ""}${n >= 3 ? " The boss shows its true form." : ""}`);
 
 // Reglas especiales que pueden caer en una expedición. weights cambia qué ejercicios salen.
 export const OMENS = {
@@ -186,6 +223,12 @@ export function ensureRpg(stats) {
     const r = stats.rpg;
     r.boons ||= []; r.stories ||= { done: {}, titles: [] };
     if (r.run && !r.run.steps) r.run = null; // expedición de la primera versión, sin salas aleatorias
+    if (r.curve !== 2) { // partidas anteriores a la curva larga: nadie pierde nivel ni rango
+      r.xp = convertXp(r.xp); r.curve = 2;
+      r.rank = rankIndex(levelOf(r.xp));
+      Object.assign(r, progress(stats));
+      for (const id in r.cleared) if (DUNGEONS[id]) r.depth[id] = 2;
+    }
     return r;
   }
   // Lo que ya se había practicado antes de existir la aventura también cuenta.
@@ -193,12 +236,29 @@ export function ensureRpg(stats) {
   return (stats.rpg = {
     xp, hero: null, items: { potion: 2, scroll: 2, aegis: 0, amulet: 0 },
     gear: ["rusty", "tunic"], weapon: "rusty", armor: "tunic", cleared: {}, frozen: [], run: null,
-    boons: [], stories: { done: {}, titles: [] },
+    boons: [], stories: { done: {}, titles: [] }, curve: 2, rank: 0, ...progress(stats),
   });
+}
+// Lo que llegó con la curva larga: fragmentos, forja, profundidad, trofeos, temas dominados y ejercicios recientes.
+const progress = (stats) => ({
+  shards: 0, forge: {}, depth: {}, bosses: {}, recent: [],
+  stars: Object.fromEntries(Object.entries(stats.topics || {}).map(([k, t]) => [k, starsOf(t)])),
+});
+/** Ataque y vida de una pieza con lo que se le ha sumado en la forja. */
+export function gearStats(rpg, id) {
+  const g = GEAR[id], plus = rpg.forge[id] || 0;
+  return { plus, atk: (g.atk || 0) + (g.slot === "weapon" ? plus : 0), hp: (g.hp || 0) + (g.slot === "armor" ? plus * 3 : 0) };
+}
+export const forgeCost = (rpg, id) => { const n = rpg.forge[id] || 0; return Math.round(4 + n * 3 + n * n / 2); };
+export function reforge(rpg, id) {
+  const cost = forgeCost(rpg, id);
+  if (rpg.shards < cost) return false;
+  rpg.shards -= cost; rpg.forge[id] = (rpg.forge[id] || 0) + 1;
+  return true;
 }
 export function heroStats(rpg) {
   const level = levelOf(rpg.xp);
-  return { level, maxHp: 40 + (level - 1) * 3 + (GEAR[rpg.armor].hp || 0), atk: 10 + (level - 1) * 0.8 + (GEAR[rpg.weapon].atk || 0) };
+  return { level, maxHp: 40 + (level - 1) * 3 + gearStats(rpg, rpg.armor).hp, atk: 10 + (level - 1) * 0.8 + gearStats(rpg, rpg.weapon).atk };
 }
 /** Suma de equipo, runas y presagio: dmg, taken, cast y boss multiplican; heal, xp y crit suman. */
 export function mods(rpg) {
@@ -212,7 +272,11 @@ export function mods(rpg) {
   return out;
 }
 // Los enemigos crecen al ritmo del héroe: la ventaja la da el equipo y acertar.
-const scale = (rpg) => (1 + 0.08 * (levelOf(rpg.xp) - 1)) * dungeonOf(rpg.run.dungeon).power;
+const depthOf = (run) => run.depth || 1;
+/** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
+export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
+export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
+const scale = (rpg) => (1 + 0.08 * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
 export function protectStreak(stats, dayKey) {
@@ -230,18 +294,20 @@ const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia cont
 export const TRAP_SECONDS = 15;
 
 // Salas de una expedición: siempre hay tres o cuatro enemigos, un cofre, una sorpresa, la hoguera y el boss.
-function layout(foes, boss, rnd) {
+function layout(foes, boss, rnd, depth) {
+  const anyTrait = () => pick(Object.keys(TRAITS), rnd);
   const beasts = shuffled(foes, rnd), extras = shuffled(["chest", pick(["shrine", "trap"], rnd), ...(rnd() < 0.4 ? ["foe"] : [])], rnd);
   const kinds = ["foe", extras[0], "foe", ...extras.slice(1), "foe"], hp = [18, 23, 28, 32];
   let n = 0;
   const rooms = kinds.map((type) => {
     if (type !== "foe") return { type };
-    const [name, sprite, trait] = beasts[n % beasts.length], t = TRAITS[trait] || { hp: 1, atk: 1 };
+    const [name, sprite, own] = beasts[n % beasts.length], trait = own || (depth >= 3 ? anyTrait() : undefined), t = TRAITS[trait] || { hp: 1, atk: 1 };
     const room = { type, name, sprite, trait, hp: Math.round(hp[n] * t.hp), atk: Math.round((9 + n * 1.5) * t.atk) };
     n++;
     return room;
   });
-  return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: 92, atk: 14, ...boss }];
+  const trait = depth >= 5 ? anyTrait() : undefined, t = TRAITS[trait] || { hp: 1, atk: 1 };
+  return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: Math.round(92 * t.hp), atk: Math.round(14 * t.atk), trait, ...boss }];
 }
 
 /** Temas en los que más se falla; si hay pocos datos se completa con otros al azar. */
@@ -252,13 +318,13 @@ export function weakTopics(topicStats = {}, rnd) {
 }
 
 /** env = { exercises, mistakes, words, topicStats, rnd } */
-export function startRun(rpg, dungeon, env) {
+export function startRun(rpg, dungeon, env, depth = 1) {
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd) : d.topics;
-  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd);
+  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth);
   const omen = pick(Object.keys(OMENS), rnd);
   rpg.run = {
-    dungeon, theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, combo: 0, shield: !!OMENS[omen].shield,
+    dungeon, depth, theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, combo: 0, shield: !!OMENS[omen].shield,
     used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [],
   };
   rpg.boons = [];
@@ -302,6 +368,9 @@ export function nextQuestion(rpg, env) {
   let pool = exercises.filter((e) => topics.includes(e.topic));
   // Fase del boss con pocas preguntas: cuando se gastan, vuelve a valer toda la mazmorra.
   if (pool.every((e) => run.used.includes(e.id))) pool = exercises.filter((e) => run.topics.includes(e.topic));
+  // Lo que salió en expediciones recientes descansa, salvo que esté pendiente de arreglar.
+  const rested = pool.filter((e) => !run.used.includes(e.id) && (!rpg.recent.includes(e.id) || mistakes.includes(e.id)));
+  if (rested.length >= 6) pool = rested;
   let weights = mods(rpg).weights;
   if (run.trap) {
     const judge = pool.filter((e) => canJudge(e) && !run.used.includes(e.id));
@@ -310,7 +379,7 @@ export function nextQuestion(rpg, env) {
   }
   run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap ? null : run.q, weights, rnd });
   run.cast = null; run.last = null; run.phase = "ask";
-  if (run.q.id && !run.used.includes(run.q.id)) run.used.push(run.q.id);
+  if (run.q.id && !run.used.includes(run.q.id)) { run.used.push(run.q.id); rpg.recent = [...rpg.recent.filter((id) => id !== run.q.id), run.q.id].slice(-120); }
   if (run.q.word) run.usedWords.push(run.q.word.front);
 }
 
@@ -340,8 +409,17 @@ function slay(rpg, rnd) {
   run.foe.hp = 0; run.phase = "slain";
   last.loot = st.boss ? bossLoot(rpg, rnd) : rnd() < 0.5 ? [pick(["potion", "potion", "scroll", "aegis"], rnd)] : [];
   if (last.fatality) last.loot.push("potion");
-  last.xp += st.boss ? 100 + (last.fatality ? 50 : 0) : 10;
-  if (st.boss) rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
+  const depth = depthOf(run), exam = run.dungeon === "exam";
+  last.xp += Math.round((st.boss ? 100 + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
+  last.shards = st.boss ? 3 + depth : rnd() < 0.4 ? 1 : 0;
+  if (st.boss) {
+    rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
+    for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
+    if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
+    if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
+    if (Object.keys(GEAR).every((g) => rpg.gear.includes(g))) last.shards += 4; // ya no queda equipo por encontrar
+  }
+  rpg.shards += last.shards;
   last.loot.forEach((l) => gain(rpg, l));
 }
 
@@ -420,7 +498,7 @@ function bossLoot(rpg, rnd) {
 export function gain(rpg, id) {
   if (GEAR[id]) {
     rpg.gear.push(id);
-    const { slot } = GEAR[id], power = (g) => (GEAR[g].atk || 0) + (GEAR[g].hp || 0);
+    const { slot } = GEAR[id], power = (g) => { const s = gearStats(rpg, g); return s.atk + s.hp; };
     if (power(id) > power(rpg[slot])) equip(rpg, id);
   } else rpg.items[id]++;
   rpg.run?.loot.push(id);

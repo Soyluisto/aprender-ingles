@@ -10,6 +10,10 @@ la situación de algunas piezas antiguas puede ser más compleja; el juego en co
 posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de cada sprite usado están listados en
 [`tools/build_atlas.py`](tools/build_atlas.py), que solo los recorta y agrupa.
 
+## Jefes (`img/bosses`)
+
+Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, con pixen) a partir de descripciones propias.
+
 ## Tipografía
 
 [Jersey 15](https://github.com/scfried/soft-type-jersey), licencia SIL Open Font License 1.1 (`fonts/OFL.txt`).
