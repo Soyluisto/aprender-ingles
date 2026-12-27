@@ -16,6 +16,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const MAX_TURNS = 60;
+const REPLY_TURNS = 16; // para contestar basta lo último: reenviar toda la charla en cada turno es lo que más gasta
 const MAX_LEN = 1200;
 
 type Turn = { role: "tutor" | "user"; text: string };
@@ -65,6 +66,9 @@ Review ONLY the learner's messages and return:
 - summary: in Spanish, 2-4 sentences: overall impression, strengths, and the 1-2 most important things to work on.
 - mistakes: the learner's real errors (grammar, wrong word, collocation, unnatural phrasing, Spanglish). For each: the original fragment or sentence, the corrected natural version, and a short explanation in Spanish. Ignore punctuation/capitalisation (speech recognition). Max 10, most important first. Empty list if there are none.
 - vocabulary: 3-6 useful English words or expressions related to the conversation that would have helped the learner sound more natural or advanced, each with a Spanish translation and a short example sentence.`;
+
+/** Deja en los registros de Supabase lo que ha gastado cada petición, sin su contenido. */
+const logUsage = (what: string, r: any) => console.log(JSON.stringify({ ai: what, model: r.model, in: r.usage?.total_input_tokens, out: r.usage?.total_output_tokens, thought: r.usage?.total_thought_tokens }));
 
 // Llama a Gemini probando varios modelos: si uno tarda demasiado o está saturado, pasa al siguiente.
 async function gemini(ai: GoogleGenAI, models: string[], params: Record<string, unknown>, timeoutMs: number) {
@@ -121,9 +125,10 @@ Deno.serve(async (req) => {
   try {
     if (action === "reply") {
       const input = history.length
-        ? `Conversation so far:\n${transcript(history)}\n\nWrite the Tutor's next message only.`
+        ? `${history.length > REPLY_TURNS ? "Latest part of the conversation" : "Conversation so far"}:\n${transcript(history.slice(-REPLY_TURNS))}\n\nWrite the Tutor's next message only.`
         : "Start the conversation: greet the learner in character and ask the first question. Write the Tutor's message only.";
       const r = await gemini(ai, chatModels, { system_instruction: tutorSystem(scenario, level, words), input }, 20000);
+      logUsage("reply", r);
       const text = (r.output_text ?? "").replace(/^\s*Tutor:\s*/i, "").trim();
       if (!text) return json({ error: "Respuesta vacía de la IA" }, 502);
       return json({ reply: text });
@@ -162,6 +167,7 @@ Deno.serve(async (req) => {
         system_instruction: TRANSCRIBE_SYSTEM,
         input: [{ type: "audio", data: audio, mime_type: mime }],
       }, 30000);
+      logUsage("transcribe", r);
       return json({ text: (r.output_text ?? "").trim() });
     }
     if (action === "feedback") {
@@ -170,7 +176,9 @@ Deno.serve(async (req) => {
         system_instruction: FEEDBACK_SYSTEM,
         input: `Scenario: ${scenario}\n\n${transcript(history)}`,
         response_format: { type: "text", mime_type: "application/json", schema: FEEDBACK_SCHEMA },
+        generation_config: { thinking_level: "low" },
       }, 30000);
+      logUsage("feedback", r);
       if (!r.output_text) return json({ error: "Respuesta vacía de la IA" }, 502);
       return json(JSON.parse(r.output_text));
     }

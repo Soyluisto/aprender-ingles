@@ -46,7 +46,7 @@ For each item the learner wrote a sentence in English using a target word or exp
 Evaluate each sentence:
 - verdict: "correct" if it is grammatical, natural and uses the target with the right meaning; "minor" if the meaning is right but there are small mistakes (grammar, spelling, collocation, register, unnatural phrasing); "wrong" if the target word is used with the wrong meaning, is missing, or the sentence has serious errors.
 - meaning_ok: true if the target word/expression is used with the intended meaning.
-- corrected: the learner's sentence with the minimum changes needed to make it correct and natural. If it was already correct, repeat it unchanged.
+- corrected: the learner's sentence with the minimum changes needed to make it correct and natural. If it was already correct, an empty string.
 - explanation: in Spanish, short and concrete (1-3 sentences): what was wrong and why, or why it is good. Mention the rule when useful.
 - better (optional): a more natural or more advanced (C1) alternative, only when it adds value.
 Sentences may come from speech recognition: ignore missing punctuation and capitalisation, but do flag words that are clearly wrong.
@@ -97,6 +97,9 @@ Deno.serve(async (req) => {
   }
 });
 
+/** Deja en los registros de Supabase lo que ha gastado cada petición, sin su contenido. */
+const logUsage = (what: string, r: any) => console.log(JSON.stringify({ ai: what, model: r.model, in: r.usage?.total_input_tokens, out: r.usage?.total_output_tokens, thought: r.usage?.total_thought_tokens }));
+
 // Llama a Gemini probando varios modelos: si uno tarda demasiado o está saturado, pasa al siguiente.
 async function gemini(ai: GoogleGenAI, models: string[], params: Record<string, unknown>, timeoutMs: number) {
   let last: unknown;
@@ -120,12 +123,15 @@ type Item = { index: number; word: string; meaning: string; sentence: string };
 // Gemini (Google AI Studio). Modelo configurable con el secret GEMINI_MODEL.
 async function withGemini(apiKey: string, items: Item[]) {
   const ai = new GoogleGenAI({ apiKey });
-  const models = [Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  // El ligero primero: hace el mismo trabajo en el combate, cuesta menos y su cuota diaria es mucho mayor.
+  const models = ["gemini-3.5-flash-lite", Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash"];
   const interaction = await gemini(ai, models, {
     system_instruction: SYSTEM,
     input: JSON.stringify(items),
     response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
+    generation_config: { thinking_level: "low" },
   }, 30000);
+  logUsage("sentences", interaction);
   const text = interaction.output_text;
   if (!text) throw new AiError("Respuesta vacía de la IA");
   return JSON.parse(text).results;

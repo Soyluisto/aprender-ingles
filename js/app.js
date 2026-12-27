@@ -3,6 +3,8 @@ import { CATEGORIES, EXERCISES, BUILTIN_DECKS, WRITING_PROMPTS } from "./content
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 import { ensureRpg, examFor, levelOf, levelReward, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
 import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
+import { accepted, cardKey, check, overlaps, reviewed, sameMeaning } from "./answers.js";
+import { reviewBox } from "./review.js";
 import { mount, refill, unseen } from "./fresh.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
 import { sprite } from "./scene.js";
@@ -36,39 +38,12 @@ function toast(msg) {
   setTimeout(() => t.remove(), 2600);
 }
 
-export function normalize(s) {
-  return String(s).toLowerCase()
-    .replace(/[’‘`´]/g, "'")
-    .replace(/\bcan't\b/g, "cannot").replace(/\bcan not\b/g, "cannot")
-    .replace(/\bwon't\b/g, "will not").replace(/\bshan't\b/g, "shall not")
-    .replace(/n't\b/g, " not").replace(/'ll\b/g, " will").replace(/'m\b/g, " am")
-    .replace(/'re\b/g, " are").replace(/'ve\b/g, " have")
-    .replace(/[.,!?;:"()]/g, " ")
-    .replace(/\s+/g, " ").trim();
-}
-function lev(a, b) {
-  const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= n; j++) d[0][j] = j;
-  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
-    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-  return d[m][n];
-}
-// Devuelve "ok" | "almost" | "no"
-export function check(input, answers, { fuzzy = false, optionalTo = false } = {}) {
-  let x = normalize(input);
-  const variants = (a) => { const n = normalize(a); return optionalTo && n.startsWith("to ") ? [n, n.slice(3)] : [n]; };
-  if (optionalTo && x.startsWith("to ")) x = x.slice(3);
-  const all = answers.flatMap(variants);
-  if (all.includes(x)) return "ok";
-  if (fuzzy && x.length > 4 && all.some((a) => lev(a, x) <= 1)) return "almost";
-  return "no";
-}
-
 // ---------------------------------------------------------------- estado
 let cards = [];
 let stats = store.defaultStats();
 let mode = "local";
 
+/** Apunta una respuesta. Si era un fallo, devuelve la función que lo da por bueno cuando la segunda revisión lo acepta. */
 function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   const a = (stats.answered[cat] ||= { ok: 0, total: 0 });
   a.total++; if (ok) a.ok++;
@@ -82,7 +57,7 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
     const t = ((stats.topics ||= {})[ex.topic] ||= { ok: 0, total: 0 });
     t.total++; if (ok) t.ok++;
   }
-  const fixed = ok && exerciseId && stats.mistakes.includes(exerciseId);
+  const old = !!exerciseId && stats.mistakes.includes(exerciseId), fixed = ok && old;
   if (exerciseId) {
     const has = stats.mistakes.includes(exerciseId);
     if (!ok && !has) stats.mistakes.push(exerciseId);
@@ -98,6 +73,18 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   reward([...(ex && ok ? starWin(stats, ex.topic) : []), ...weekWin(stats, d)]);
   progress({ cards: cat === "vocab" ? 1 : 0, typed: ok && ex && ex.type !== "mc" ? 1 : 0, fix: fixed ? 1 : 0, topic: ok ? ex?.topic : null });
   store.saveStats(stats);
+  if (ok) return null;
+  const mine = stats;
+  return (bonusXp = 0) => {
+    if (mine !== stats) return; // ha entrado otra persona
+    a.ok++;
+    if (ex) stats.topics[ex.topic].ok++;
+    if (exerciseId) stats.mistakes = stats.mistakes.filter((m) => m !== exerciseId);
+    addXp(xpFor(ex, true) - xpFor(ex, false) + bonusXp);
+    if (ex) reward(starWin(stats, ex.topic));
+    progress({ typed: ex && ex.type !== "mc" ? 1 : 0, fix: old ? 1 : 0, topic: ex?.topic });
+    store.saveStats(stats);
+  };
 }
 /** Avances de las misiones del día: { typed, cards, fix, perfect, foes, boss, story, topic }. */
 const progress = (events) => reward(track(stats, events, today()));
@@ -235,16 +222,27 @@ function gameWords() {
   const have = new Set(mine.map((c) => c.front.toLowerCase()));
   return [...mine, ...Object.values(BUILTIN_DECKS).flat().filter(([f]) => !have.has(f.toLowerCase())).map(([front, back, example]) => ({ front, back, example, due: false }))];
 }
-/** Una palabra usada en el juego cuenta como repaso de su tarjeta (r como en schedule). */
+/** Una palabra usada en el juego cuenta como repaso de su tarjeta (r como en schedule). Devuelve cómo deshacer un fallo. */
 function reviewWord(word, r) {
   const c = word.id && cards.find((x) => x.id === word.id);
-  if (!c || (r && new Date(c.due) > new Date())) return; // acertarla antes de tiempo no la aleja
+  if (!c || (r && new Date(c.due) > new Date())) return null; // acertarla antes de tiempo no la aleja
+  const undo = undoable(c);
   persist([schedule(c, r)]);
+  return undo;
 }
+/** Otra palabra con el mismo significado vale, pero la de la tarjeta no ha salido: vuelve pronto (r = 1). */
+function undoable(c) {
+  const { ease, interval_days, reps, due } = c;
+  return () => persist([schedule(Object.assign(c, { ease, interval_days, reps, due }), 1)]);
+}
+const allWords = () => [...cards, ...Object.values(BUILTIN_DECKS).flat().map(([front, back]) => ({ front, back }))];
+/** Respuestas que valen además de la del ejercicio o la tarjeta, sin gastar IA. */
+const alsoRight = ({ ex, word }) => (ex ? accepted(stats, ex.id) : [...sameMeaning(word, allWords()), ...accepted(stats, cardKey(word))]);
 
 // Lo que el modo aventura y las historias necesitan de la app.
 const adventureCtx = {
-  app: $app, esc, check, fmtPrompt, recordAnswer,
+  app: $app, esc, check, fmtPrompt, recordAnswer, alsoRight, reviewed: (key, input) => reviewed(stats, key, input),
+  reviewBox: (box, opts) => reviewBox(box, { stats, save: () => store.saveStats(stats), ask: mode === "cloud" ? store.reviewAnswer : null, ...opts }),
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
   explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
@@ -496,25 +494,35 @@ function runSession(title, items, onDone) {
       <div class="bar"><i style="width:${(i / items.length) * 100}%"></i></div>
       <div class="card q">${it.tag ? `<span class="tag">${esc(it.tag)}</span>` : ""}<div class="prompt">${it.prompt}</div><div id="ans"></div><div id="fb"></div></div></div>`;
     const ans = document.getElementById("ans"), fb = document.getElementById("fb");
-    const finish = (result, extra = "") => {
+    const finish = (result, input, alt = false) => {
       const good = result !== "no";
       if (good) ok++; else wrong.push(it);
-      it.onResult?.(good);
+      const overturn = it.onResult?.(good, alt);
+      const extra = alt ? `<div>“${esc(input)}” is right too.</div>` : good ? "" : `<div class="muted">Your answer: ${esc(input)}</div>`;
       fb.innerHTML = `<div class="feedback ${good ? "good" : "bad"}">
-        ${result === "ok" ? "✅ Correct!" : result === "almost" ? "🟡 Almost: check the spelling." : "❌ Not quite."} <span class="xp-gain">+${xpFor(it.ex, good)} XP</span>
-        <div>Answer: <b>${esc(it.answers[0])}</b></div>${extra}${it.ex ? explain(it.ex) : ""}
+        <span id="verdict">${result === "ok" ? "✅ Correct!" : result === "almost" ? "🟡 Almost: check the spelling." : "❌ Not quite."}</span> <span class="xp-gain">+${xpFor(it.ex, good)} XP</span>
+        <div>Answer: <b>${esc(it.answers[0])}</b></div>${extra}${it.ex ? explain(it.ex) : ""}<div id="second"></div>
         ${!good && it.lesson ? `<p><a href="#/lecciones?id=${it.lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(it.lesson.title)}</a></p>` : ""}
         <button class="btn primary" id="next">Next ↵</button></div>`;
       const nb = document.getElementById("next"); nb.focus();
       nb.onclick = () => { i++; next(); };
+      if (!good && it.about) adventureCtx.reviewBox(document.getElementById("second"), {
+        ...it.about, input, onValid: (live) => {
+          ok++; wrong.splice(wrong.indexOf(it), 1); overturn?.();
+          if (!live) return toast(`“${input}” was right too: points returned`);
+          fb.firstElementChild.classList.replace("bad", "good");
+          fb.querySelector("#verdict").textContent = "✅ Your answer counts.";
+          fb.querySelector(".xp-gain").textContent = `+${xpFor(it.ex, true)} XP`;
+        },
+      });
     };
     if (it.options) {
       ans.innerHTML = `<div class="options">${it.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>`;
       ans.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
         ans.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (it.answers.includes(x.textContent)) x.classList.add("right"); });
-        const good = it.answers.includes(b.textContent);
-        if (!good) b.classList.add("wrong");
-        finish(good ? "ok" : "no");
+        const main = it.answers.includes(b.textContent), alt = !main && !!it.about && check(b.textContent, alsoRight(it.about)) === "ok";
+        b.classList.add(main || alt ? "right" : "wrong");
+        finish(main || alt ? "ok" : "no", b.textContent, alt);
       }));
     } else {
       ans.innerHTML = `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><button class="btn primary">Check</button></form>`;
@@ -522,9 +530,10 @@ function runSession(title, items, onDone) {
       f.onsubmit = (e) => {
         e.preventDefault(); if (!inp.value.trim()) return;
         inp.disabled = true; f.querySelector("button").disabled = true;
-        const r = check(inp.value, it.answers, it.checkOpts);
+        let r = check(inp.value, it.answers, it.checkOpts), alt = false;
+        if (r === "no" && it.about) { r = check(inp.value, alsoRight(it.about), it.checkOpts); alt = r !== "no"; }
         inp.classList.add(r === "no" ? "wrong" : "right");
-        finish(r, r === "no" ? `<div class="muted">Your answer: ${esc(inp.value)}</div>` : "");
+        finish(r, inp.value.trim(), alt);
       };
     }
   };
@@ -554,9 +563,8 @@ function startExercises(list, { cat, hard, title }) {
     prompt: fmtPrompt(e.q),
     options: e.type === "mc" && !hard ? shuffle(e.options) : null,
     answers: e.answer,
-    ex: e,
+    ex: e, about: { ex: e },
     lesson: LESSONS.find((l) => l.topics[0] === e.topic),
-    ex: e,
     onResult: (ok) => recordAnswer(e.cat, ok, e.id),
   }));
   runSession(title, items);
@@ -588,9 +596,15 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
     return;
   }
   list = shuffle(list).slice(0, mode === "match" ? 6 : 20);
-  const pool = [...cards, ...Object.values(BUILTIN_DECKS).flat().map(([front, back]) => ({ front, back }))];
+  const pool = allWords();
   const rev = dir === "es-en";
-  const upd = (c, r) => { if (!c.builtin) { schedule(c, r); store.saveCards([c]).catch((e) => toast(e.message)); } };
+  const upd = (c, r) => {
+    if (c.builtin) return null;
+    const undo = undoable(c);
+    schedule(c, r); store.saveCards([c]).catch((e) => toast(e.message));
+    return undo;
+  };
+  const onResult = (c) => (ok, alt) => { const overturn = recordAnswer("vocab", ok), undo = upd(c, !ok ? 0 : alt ? 1 : 2); return () => { overturn?.(); undo?.(); }; };
 
   if (mode === "flip") return flipSession(label, list, rev, upd, sentences);
   if (mode === "match") return matchGame(label, list);
@@ -600,18 +614,18 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
       return {
         tag: "Type the word in English",
         prompt: `<b>${esc(c.back)}</b>${c.example ? `<p class="example">${blank(c.example, c.front)}</p>` : ""}`,
-        answers: [c.front], checkOpts: { fuzzy: true, optionalTo: true },
-        onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
+        answers: [c.front], checkOpts: { fuzzy: true, optionalTo: true }, about: { word: c },
+        onResult: onResult(c),
       };
     }
     const key = rev ? "front" : "back";
-    const distract = shuffle(pool.filter((x) => x[key] !== c[key]).map((x) => x[key]));
+    const distract = shuffle(pool.filter((x) => x[key] !== c[key] && !overlaps(x.back, c.back)).map((x) => x[key]));
     const opts = shuffle([c[key], ...[...new Set(distract)].slice(0, 3)]);
     return {
       tag: rev ? "How do you say it in English?" : "What does it mean?",
       prompt: `<b class="big">${esc(rev ? c.back : c.front)}</b>${!rev && c.example ? `<p class="example">${esc(c.example)}</p>` : ""}`,
       options: opts, answers: [c[key]],
-      onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
+      onResult: onResult(c),
     };
   });
   runSession(label, items);
