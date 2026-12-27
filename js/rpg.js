@@ -2,6 +2,8 @@
 // Todo el progreso vive en stats.rpg, así que se sincroniza como el resto de estadísticas.
 import { canJudge, pickQuestion, shuffled } from "./quiz.js";
 import { starsOf } from "./quests.js";
+import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SECOND_DROP, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
+import { LEGACY } from "./catalog.js";
 import { mixLevels, near, skillWeights, strength, topicsNear, weakTopics } from "./levels.js";
 
 // ---------------------------------------------------------------- niveles
@@ -48,33 +50,12 @@ export function levelReward(rpg, from, to) {
 }
 export const QUEST_XP = 50; // premio por cumplir el objetivo diario
 
-// ---------------------------------------------------------------- objetos y equipo
+// ---------------------------------------------------------------- consumibles y héroes
 export const ITEMS = {
   potion: { name: "Health potion", desc: "Restores 40% of your health." },
   scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts." },
   aegis: { name: "Rune shield", desc: "Blocks the next hit completely." },
   amulet: { name: "Streak amulet", desc: "Used automatically: saves your streak if you miss a day." },
-};
-export const RARITY = { common: "Common", rare: "Rare", epic: "Epic" };
-// perk usa las mismas claves que las runas (BOONS): se suman todas en mods().
-export const GEAR = {
-  rusty: { name: "Rusty Sword", slot: "weapon", rarity: "common", atk: 0 },
-  hammer: { name: "Past Simple Hammer", slot: "weapon", rarity: "common", atk: 2 },
-  rapier: { name: "Rapier of Short Answers", slot: "weapon", rarity: "common", atk: 2, perk: { crit: 1 }, note: "critical every 2 hits in a row" },
-  axe: { name: "Axe of the Perfect", slot: "weapon", rarity: "rare", atk: 4 },
-  katana: { name: "Katana of Inversion", slot: "weapon", rarity: "rare", atk: 5 },
-  trident: { name: "Trident of Collocations", slot: "weapon", rarity: "rare", atk: 3, perk: { xp: 3 }, note: "+3 XP per right answer" },
-  staff: { name: "Orator's Staff", slot: "weapon", rarity: "epic", atk: 5, perk: { cast: 1.35 }, note: "+35% damage with your own sentences" },
-  golden: { name: "Blade of the Subjunctive", slot: "weapon", rarity: "epic", atk: 8 },
-  scythe: { name: "Scythe of Lost Words", slot: "weapon", rarity: "epic", atk: 5, perk: { heal: 2 }, note: "+2 health per right answer" },
-  tunic: { name: "Travel Tunic", slot: "armor", rarity: "common", hp: 0 },
-  leather: { name: "Leather Armour", slot: "armor", rarity: "common", hp: 6 },
-  robe: { name: "Scholar's Robe", slot: "armor", rarity: "rare", hp: 5, perk: { xp: 3 }, note: "+3 XP per right answer" },
-  mail: { name: "Mail of the Modals", slot: "armor", rarity: "rare", hp: 12 },
-  plate: { name: "Plate of the Passive", slot: "armor", rarity: "rare", hp: 8, perk: { taken: 0.9 }, note: "10% less damage taken" },
-  dragon: { name: "Third Conditional Armour", slot: "armor", rarity: "epic", hp: 20 },
-  crystal: { name: "Crystal Clarity", slot: "armor", rarity: "epic", hp: 12, perk: { taken: 0.85 }, note: "15% less damage taken" },
-  shadowplate: { name: "Armour of Quiet Shadows", slot: "armor", rarity: "epic", hp: 14, perk: { heal: 1 }, note: "+1 health per right answer" },
 };
 export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.js)
   human_m: { name: "Human", hair: ["hair_brown"] }, human_f: { name: "Human", hair: ["hair_long"] },
@@ -243,54 +224,91 @@ export function ensureRpg(stats) {
       Object.assign(r, progress(stats));
       for (const id in r.cleared) if (DUNGEONS[id]) r.depth[id] = 2;
     }
+    if (!r.bag) convertGear(r);
     return r;
   }
   // Lo que ya se había practicado antes de existir la aventura también cuenta.
   const xp = Object.values(stats.answered).reduce((s, a) => s + a.ok * XP_OK + (a.total - a.ok) * XP_FAIL, 0);
-  return (stats.rpg = {
-    xp, hero: null, items: { potion: 2, scroll: 2, aegis: 0, amulet: 0 },
-    gear: ["rusty", "tunic"], weapon: "rusty", armor: "tunic", cleared: {}, frozen: [], run: null,
+  return newGame(stats, xp);
+}
+/** Partida desde cero. El nivel de inglés, las tarjetas y los puntos débiles no se tocan: no son parte de la partida. */
+export function newGame(stats, xp = 0) {
+  const rpg = (stats.rpg = {
+    xp, hero: null, items: { potion: 2, scroll: 2, aegis: 0, amulet: 0 }, ...noGear(),
+    cleared: {}, frozen: stats.rpg?.frozen || [], run: null,
     boons: [], stories: { done: {}, titles: [] }, curve: 2, rank: 0, ...progress(stats),
   });
+  for (const id of ["rusty", "tunic"]) gain(rpg, makeItem(id, "common", 1, () => 0.5));
+  return rpg;
+}
+/** Personaje suelto (un rival, una prueba): pieces = [[base, rareza?], …]; las que no caben juntas se quedan sin poner. */
+export function buildHero(hero, level, pieces, rnd = () => 0.5) {
+  const rpg = { hero, xp: xpAt(level), items: {}, run: null, ...noGear() };
+  for (const [base, rarity] of pieces) gain(rpg, makeItem(base, rarity || BASES[base].rarity, level, rnd));
+  return rpg;
+}
+// bag = piezas { id, base, rarity, level, stats, plus }; worn = { hueco: id }; found = las que has visto; dry = jefes seguidos sin épica o legendaria
+const noGear = () => ({ bag: [], worn: {}, nextId: 1, points: {}, found: [], dry: { epic: 0, legendary: 0 } });
+/** Partidas de cuando solo había arma y armadura: cada pieza conserva sus mejoras y sigue puesta. */
+function convertGear(r) {
+  const { gear = [], weapon, armor, forge = {} } = r, level = levelOf(r.xp);
+  Object.assign(r, noGear(), { run: null });
+  for (const old of [weapon, armor, ...gear.filter((g) => g !== weapon && g !== armor)]) {
+    const base = LEGACY[old] || old;
+    if (BASES[base]) gain(r, { ...makeItem(base, BASES[base].boss || ["rusty", "tunic"].includes(old) ? BASES[base].rarity : "rare", level, () => 0.5), plus: forge[old] || 0 });
+  }
+  for (const k of ["gear", "weapon", "armor", "forge"]) delete r[k];
 }
 // Lo que llegó con la curva larga: fragmentos, forja, profundidad, trofeos, temas dominados y ejercicios recientes.
 const progress = (stats) => ({
-  shards: 0, forge: {}, depth: {}, bosses: {}, recent: [],
+  shards: 0, depth: {}, bosses: {}, recent: [],
   stars: Object.fromEntries(Object.entries(stats.topics || {}).map(([k, t]) => [k, starsOf(t)])),
 });
-/** Ataque y vida de una pieza con lo que se le ha sumado en la forja. */
-export function gearStats(rpg, id) {
-  const g = GEAR[id], plus = rpg.forge[id] || 0;
-  return { plus, atk: (g.atk || 0) + (g.slot === "weapon" ? plus : 0), hp: (g.hp || 0) + (g.slot === "armor" ? plus * 3 : 0) };
-}
-export const forgeCost = (rpg, id) => { const n = rpg.forge[id] || 0; return Math.round(4 + n * 3 + n * n / 2); };
-export function reforge(rpg, id) {
-  const cost = forgeCost(rpg, id);
+export const forgeCost = ({ plus: n }) => Math.round(4 + n * 3 + n * n / 2);
+export function reforge(rpg, item) {
+  const cost = forgeCost(item);
   if (rpg.shards < cost) return false;
-  rpg.shards -= cost; rpg.forge[id] = (rpg.forge[id] || 0) + 1;
+  rpg.shards -= cost;
+  keepHealth(rpg, () => item.plus++);
   return true;
 }
-export function heroStats(rpg) {
-  const level = levelOf(rpg.xp);
-  return { level, maxHp: 40 + (level - 1) * 3 + gearStats(rpg, rpg.armor).hp, atk: 10 + (level - 1) * 0.8 + gearStats(rpg, rpg.weapon).atk };
+/** Fragmentos que da una pieza al desmontarla: según su rareza, más la mitad de lo gastado en mejorarla. */
+export function scrapValue(item) {
+  let spent = 0;
+  for (let plus = 0; plus < item.plus; plus++) spent += forgeCost({ plus });
+  return RARITY[item.rarity].shards + Math.floor(spent / 2);
 }
-/** Suma de equipo, runas y presagio: dmg, taken, cast y boss multiplican; heal, xp y crit suman. */
+export const isWorn = (rpg, item) => Object.values(rpg.worn).includes(item.id);
+export function dismantle(rpg, items) {
+  const gone = items.filter((i) => !isWorn(rpg, i)), shards = gone.reduce((n, i) => n + scrapValue(i), 0);
+  rpg.bag = rpg.bag.filter((i) => !gone.includes(i));
+  rpg.shards += shards;
+  return shards;
+}
+/** Reparte un punto de nivel (freePoints en items.js dice cuántos quedan). */
+export const spendPoint = (rpg, stat) => keepHealth(rpg, () => { rpg.points[stat] = (rpg.points[stat] || 0) + 1; });
+
+export const heroStats = (rpg) => { const level = levelOf(rpg.xp), t = totals(rpg, level); return { level, ...t, maxHp: t.hp }; };
+/** Suma de equipo, estilo, runas y presagio. MULT multiplican y SUM suman. */
+const MULT = ["dmg", "taken", "cast", "boss", "spell", "mana"], SUM = ["heal", "xp", "crit"];
 export function mods(rpg) {
-  const out = { dmg: 1, taken: 1, cast: 1, boss: 1, heal: 0, xp: 0, crit: 0, weights: {} }, run = rpg.run;
-  const all = [GEAR[rpg.weapon].perk, GEAR[rpg.armor].perk, OMENS[run?.omen], ...(run?.boons || []).map((b) => BOONS[b])];
+  const out = { weights: {}, ...Object.fromEntries([...MULT.map((k) => [k, 1]), ...SUM.map((k) => [k, 0])]) }, run = rpg.run;
+  const { dmg, cast, mana, crit } = STYLES[styleOf(rpg)];
+  const all = [{ dmg, cast, mana, crit }, ...wornItems(rpg).map((i) => BASES[i.base].perk), OMENS[run?.omen], ...(run?.boons || []).map((b) => BOONS[b])];
   for (const m of all.filter(Boolean)) {
-    for (const k of ["dmg", "taken", "cast", "boss"]) out[k] *= m[k] || 1;
-    for (const k of ["heal", "xp", "crit"]) out[k] += m[k] || 0;
+    for (const k of MULT) out[k] *= m[k] || 1;
+    for (const k of SUM) out[k] += m[k] || 0;
     Object.assign(out.weights, m.weights);
   }
   return out;
 }
-// Los enemigos crecen al ritmo del héroe: la ventaja la da el equipo y acertar.
+// Los enemigos crecen al ritmo del héroe y dan por hecho un equipo normal: la ventaja la dan las piezas buenas y acertar.
+const FOE_GROWTH = 0.1, FOE_HP = 1.28, FOE_ATK = 1.15;
 const depthOf = (run) => run.depth || 1;
 /** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
 export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
 export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
-const scale = (rpg) => (1 + 0.08 * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
+const scale = (rpg) => (1 + FOE_GROWTH * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
 export function protectStreak(stats, dayKey) {
@@ -329,9 +347,9 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics;
   const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth);
-  const omen = pick(Object.keys(OMENS), rnd);
+  const omen = pick(Object.keys(OMENS), rnd), warded = wornItems(rpg).some((i) => BASES[i.base].perk?.ward);
   rpg.run = {
-    dungeon, depth, theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, combo: 0, shield: !!OMENS[omen].shield,
+    dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, mana: 0, combo: 0, shield: warded || !!OMENS[omen].shield,
     used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [],
   };
   rpg.boons = [];
@@ -343,15 +361,16 @@ export function startRun(rpg, dungeon, env, depth = 1) {
 /** Pasa a la siguiente sala. */
 export function advance(rpg, env) {
   const run = rpg.run;
-  Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0 });
+  Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0, clean: true, guard: false });
   const st = stepOf(run);
   if (st.type === "foe") {
-    const hp = Math.round(st.hp * scale(rpg) * (st.boss ? mods(rpg).boss : 1));
+    const hp = Math.round(st.hp * FOE_HP * scale(rpg) * (st.boss ? mods(rpg).boss : 1));
     run.foe = { hp, max: hp };
+    run.guard = !!STYLES[styleOf(rpg)].guard;
     nextQuestion(rpg, env);
   } else if (st.type === "chest") {
     run.phase = "chest";
-    run.choices = [newGear(rpg, env.rnd, ["common", "rare"]) || "potion", "aegis", "scroll"];
+    run.choices = [drop(rpg, "chest", env.rnd), "aegis", "scroll"];
   } else if (st.type === "shrine") {
     run.phase = "shrine";
     run.choices = shuffled(Object.keys(BOONS).filter((b) => !run.boons.includes(b)), env.rnd).slice(0, 3);
@@ -400,25 +419,49 @@ const powerOf = (q, ex) => POWER[q.kind === "bank" ? ex.type : q.kind] ?? 1.5;
 const roll = (n, rnd) => Math.max(1, Math.round(n * (0.9 + rnd() * 0.2)));
 
 // El boss nunca muere de un golpe normal: se queda a 1 y pide el golpe final.
-function strike(rpg, dmg) {
+function strike(rpg, dmg, mana, rnd) {
   const run = rpg.run, st = stepOf(run), was = enraged(run);
   run.last.dmg = dmg;
-  run.foe.hp = Math.max(st.boss ? 1 : 0, run.foe.hp - dmg);
+  const magic = charge(rpg, mana, rnd);
+  run.foe.hp = Math.max(st.boss ? 1 : 0, run.foe.hp - dmg - magic);
   if (st.boss && run.foe.hp === 1 && !run.finish) run.finish = run.last.staggered = true;
   run.last.rage = !was && !run.finish && enraged(run);
 }
+// Cada acierto carga maná. Al llenarse, el mismo golpe lanza el hechizo de tu arma con el elemento de tu raza.
+export const MANA = 100;
+const MANA_GAIN = 30, MANA_TYPED = 40, MANA_PERFECT = 60;
+function charge(rpg, mana, rnd) {
+  const run = rpg.run, m = mods(rpg);
+  run.mana = Math.min(MANA * 1.5, (run.mana || 0) + Math.round(mana * m.mana));
+  if (run.mana < MANA) return 0;
+  run.mana -= MANA;
+  const spell = spellOf(rpg), stats = heroStats(rpg), dmg = roll(stats.int * spell.power * m.spell * m.dmg, rnd);
+  const heal = Math.min(Math.round(stats.maxHp * spell.heal), stats.maxHp - run.hp);
+  run.hp += heal;
+  if (styleOf(rpg) === "daggers") run.sharp = true;
+  run.last.spell = { name: spell.name, color: spell.color, dmg, heal };
+  return dmg;
+}
 function getHit(rpg, atk, rnd) {
   const run = rpg.run, st = stepOf(run);
-  run.combo = 0;
+  run.combo = 0; run.clean = false;
+  if (rnd() * 100 < heroStats(rpg).dodge) { run.last.dodged = true; return; }
+  if (run.guard) { run.guard = false; run.last.blocked = true; return; }
   if (run.shield) { run.shield = false; run.last.blocked = true; return; }
-  run.last.dmg = roll(atk * scale(rpg) * mods(rpg).taken * (run.foe && enraged(run) ? 1.25 : 1), rnd);
+  run.last.dmg = roll(atk * FOE_ATK * scale(rpg) * mods(rpg).taken * (1 - heroStats(rpg).block / 100) * (run.foe && enraged(run) ? 1.25 : 1), rnd);
   run.hp = Math.max(0, run.hp - run.last.dmg);
   if (TRAITS[st.trait]?.leech && run.foe) { run.last.leech = Math.min(6, run.foe.max - run.foe.hp); run.foe.hp += run.last.leech; }
 }
 function slay(rpg, rnd) {
   const run = rpg.run, st = stepOf(run), last = run.last;
   run.foe.hp = 0; run.phase = "slain";
-  last.loot = st.boss ? bossLoot(rpg, rnd) : rnd() < 0.5 ? [pick(["potion", "potion", "scroll", "aegis"], rnd)] : [];
+  last.loot = st.boss ? bossLoot(rpg, rnd) : [];
+  if (!st.boss) {
+    const source = st.trait ? "elite" : "foe";
+    if (rnd() < LOOT[source].chance) last.loot.push(drop(rpg, source, rnd, run.clean));
+    if (rnd() < 0.5) last.loot.push(pick(["potion", "potion", "scroll", "aegis"], rnd));
+  }
+  if (st.boss) for (const k in rpg.dry) rpg.dry[k] = last.loot.some((i) => rarityRank(i.rarity) >= rarityRank(k)) ? 0 : rpg.dry[k] + 1;
   if (last.fatality) last.loot.push("potion");
   const depth = depthOf(run), exam = run.dungeon === "exam";
   last.xp += Math.round((st.boss ? 100 + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
@@ -428,7 +471,6 @@ function slay(rpg, rnd) {
     for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
     if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
-    if (Object.keys(GEAR).every((g) => rpg.gear.includes(g))) last.shards += 4; // ya no queda equipo por encontrar
   }
   rpg.shards += last.shards;
   last.loot.forEach((l) => gain(rpg, l));
@@ -444,9 +486,11 @@ export function resolveAnswer(rpg, ex, ok, input, rnd) {
     if (q.id) run.failed = run.failed.filter((id) => id !== q.id);
     if (m.heal) { const max = heroStats(rpg).maxHp; last.heal = Math.min(m.heal, max - run.hp); run.hp += last.heal; }
     if (run.foe) {
-      last.crit = run.combo % Math.max(2, 3 - m.crit) === 0;
+      last.crit = !!run.sharp || run.combo % Math.max(2, 3 - m.crit) === 0;
+      run.sharp = false;
       const power = powerOf(q, ex), armour = power < 1.5 ? TRAITS[st.trait]?.armour || 1 : 1;
-      strike(rpg, roll(heroStats(rpg).atk * power * armour * m.dmg * (last.crit ? 2 : 1), rnd));
+      const hero = heroStats(rpg);
+      strike(rpg, roll(hero.str * power * armour * m.dmg * (last.crit ? hero.crit : 1), rnd), power > 1 ? MANA_TYPED : MANA_GAIN, rnd);
     }
   } else {
     if (q.id && !run.failed.includes(q.id)) run.failed.push(q.id);
@@ -492,34 +536,85 @@ export function resolveCast(rpg, verdict, input, rnd) {
     else last.held = true;
   } else {
     last.crit = verdict === "correct";
-    strike(rpg, roll(hero.atk * (last.crit ? 3 : 1.6) * m.dmg * m.cast, rnd));
+    // Con tus propias frases pega la mejor de las dos: también los magos.
+    strike(rpg, roll(Math.max(hero.str, hero.int) * (last.crit ? 1 + hero.crit : 1.6) * m.dmg * m.cast, rnd), last.crit ? MANA_PERFECT : MANA_TYPED, rnd);
   }
   if (cast.finisher) { run.tries++; run.round = ROUNDS_PER_CAST - 1; }
   return last;
 }
 
-function newGear(rpg, rnd, rarities) {
-  const free = Object.keys(GEAR).filter((g) => !rpg.gear.includes(g) && rarities.includes(GEAR[g].rarity));
-  return free.length ? pick(free, rnd) : null;
+/** Una pieza al azar de lo que puede salir aquí. A más profundidad, más nivel. */
+function drop(rpg, source, rnd, twice = false, atLeast = null) {
+  const run = rpg.run, { level, fortune } = heroStats(rpg), boss = source.toLowerCase().includes("boss") ? stepOf(run).sprite : null;
+  let rarity = rollRarity(source, fortune, rnd, twice);
+  if (atLeast && rarityRank(rarity) < rarityRank(atLeast)) rarity = atLeast;
+  // Sale el doble lo que llena un hueco vacío o, entre las de jefe, lo que aún no has visto.
+  const fav = (kind, id) => (BASES[id].boss ? !rpg.found.includes(id) : KINDS[kind].slots.some((s) => !rpg.worn[s]) && !(rpg.worn.main && kind === "shield" && twoHanded(rpg)));
+  return makeItem(pickBase(rarity, run.home, boss, rnd, fav), rarity, level + 2 * (depthOf(run) - 1), rnd);
 }
 function bossLoot(rpg, rnd) {
-  const gear = newGear(rpg, rnd, rnd() < 0.5 ? ["epic"] : ["rare", "epic"]) || newGear(rpg, rnd, ["common", "rare", "epic"]);
-  return [gear || "potion", "amulet"];
+  const { run } = rpg, source = secondForm(run) ? "trueBoss" : "boss";
+  const sure = ["legendary", "epic"].find((r) => rpg.dry[r] + 1 >= PITY[r]);
+  const loot = [drop(rpg, source, rnd, false, sure)];
+  if (run.last.fatality || rnd() < SECOND_DROP) loot.push(drop(rpg, source, rnd));
+  return [...loot, "amulet"];
 }
-export function gain(rpg, id) {
-  if (GEAR[id]) {
-    rpg.gear.push(id);
-    const { slot } = GEAR[id], power = (g) => { const s = gearStats(rpg, g); return s.atk + s.hp; };
-    if (power(id) > power(rpg[slot])) equip(rpg, id);
-  } else rpg.items[id]++;
-  rpg.run?.loot.push(id);
+export const BAG_MAX = 120;
+/** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. */
+export function gain(rpg, it) {
+  if (typeof it === "string") rpg.items[it]++;
+  else {
+    it.id = rpg.nextId++;
+    rpg.bag.push(it);
+    if (!rpg.found.includes(it.base)) { rpg.found.push(it.base); it.fresh = true; }
+    const slot = KINDS[BASES[it.base].kind].slots.find((s) => !rpg.worn[s]);
+    if (slot && !(slot === "off" && twoHanded(rpg)) && !(KINDS[BASES[it.base].kind].both && rpg.worn.off)) equip(rpg, it, slot);
+    if (rpg.bag.length > BAG_MAX) { // mochila llena: se desmonta la peor
+      const worst = rpg.bag.filter((i) => i !== it && !isWorn(rpg, i)).sort((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity) || a.level - b.level)[0];
+      dismantle(rpg, [worst]);
+    }
+  }
+  rpg.run?.loot.push(typeof it === "string" ? it : { ...it });
 }
-export function equip(rpg, id) {
+const twoHanded = (rpg) => { const w = wornItem(rpg, "main"); return !!w && !!KINDS[BASES[w.base].kind].both; };
+// Más vida máxima también suma a la vida actual; menos, la recorta.
+function keepHealth(rpg, change) {
   const before = heroStats(rpg).maxHp;
-  rpg[GEAR[id].slot] = id;
+  change();
   const max = heroStats(rpg).maxHp;
-  // Una armadura mejor también suma a la vida actual; una peor la recorta.
   if (rpg.run && rpg.run.phase !== "lost") rpg.run.hp = Math.min(max, rpg.run.hp + Math.max(0, max - before));
+}
+/** Huecos donde cabe una pieza. */
+export const slotsFor = (item) => KINDS[BASES[item.base].kind].slots;
+/** Hueco que usaría una pieza: uno vacío o, si no hay, el de la peor de las que lleva puestas. */
+export function bestSlot(rpg, item, score) {
+  const slots = slotsFor(item);
+  if (BASES[item.base].kind === "dagger" && twoHanded(rpg)) return "main";
+  return slots.find((s) => !rpg.worn[s]) || [...slots].sort((a, b) => score(wornItem(rpg, a)) - score(wornItem(rpg, b)))[0];
+}
+/** Piezas que habría que quitarse para poner esta en ese hueco. */
+export function displaced(rpg, item, slot) {
+  const out = [wornItem(rpg, slot)];
+  if (KINDS[BASES[item.base].kind].both) out.push(wornItem(rpg, "off"));
+  if (slot === "off" && twoHanded(rpg)) out.push(wornItem(rpg, "main"));
+  return out.filter((i) => i && i.id !== item.id);
+}
+export function equip(rpg, item, slot = slotsFor(item)[0]) {
+  keepHealth(rpg, () => {
+    const off = [item, ...displaced(rpg, item, slot)].map((i) => i.id);
+    for (const s in SLOTS) if (off.includes(rpg.worn[s])) delete rpg.worn[s];
+    rpg.worn[slot] = item.id;
+    delete item.fresh;
+  });
+}
+export const unequip = (rpg, slot) => keepHealth(rpg, () => { delete rpg.worn[slot]; });
+/** Cómo quedarían las stats con esa pieza puesta: { stat: diferencia }. */
+export function compare(rpg, item, slot) {
+  const now = heroStats(rpg), copy = structuredClone({ ...rpg, run: null });
+  if (!copy.bag.some((i) => i.id === item.id)) copy.bag.push({ ...item });
+  equip(copy, copy.bag.find((i) => i.id === item.id), slot);
+  const then = heroStats(copy);
+  return Object.fromEntries(["hp", "str", "int", "agi", "def", "focus", "luck"].map((k) => [k, then[k] - now[k]]).filter(([, d]) => d));
 }
 
 export function canUse(rpg, id, ex) {

@@ -2,13 +2,15 @@
 """Genera img/atlas.png, js/atlas.js y los iconos de la app a partir de los tiles de Dungeon Crawl Stone Soup.
 
 Uso: python3 tools/build_atlas.py RUTA/source/rltiles   (necesita Pillow)
-Para añadir un sprite: una línea más en TILES y volver a ejecutarlo.
+Para añadir un sprite: una línea más en TILES y volver a ejecutarlo. El equipo sale de js/catalog.js con los dibujos de item_art.py; necesita node.
 """
-import json, sys
+import colorsys, json, subprocess, sys
 from pathlib import Path
 from PIL import Image, ImageDraw
+from item_art import ART, SHORT
 
-SRC, ROOT, COLS, T = Path(sys.argv[1]), Path(__file__).resolve().parent.parent, 12, 32
+SRC, ROOT, COLS, T = Path(sys.argv[1]), Path(__file__).resolve().parent.parent, 24, 32
+ICONS = ROOT / "tools/icons"  # iconos hechos con PixelLab: 32x32 los de mazmorra, 64x64 los de jefe
 TILES = {
     # enemigos
     "goblin": "mon/humanoids/goblin", "skelet": "mon/undead/skeletal_warrior", "orc_warrior": "mon/humanoids/orcs/orc_warrior",
@@ -28,17 +30,10 @@ TILES = {
     "hair_brown": "player/hair/short_brown", "hair_long": "player/hair/fem_red", "hair_elf_m": "player/hair/elf_white", "hair_elf_f": "player/hair/elf_yellow",
     "hair_dwarf": "player/hair/short_red", "hair_dwarf_f": "player/hair/pigtails_brown", "beard": "player/beard/full_red",
     "pants": "player/legs/pants_black", "boots": "player/boots/middle_brown3", "cloak": "player/cloak/red",
-    "doll_tunic": "player/body/shirt_blue", "doll_leather": "player/body/leather_armour", "doll_mail": "player/body/chainmail", "doll_dragon": "player/body/dragonarm_gold",
-    "doll_rusty": "player/hand1/short_sword", "doll_hammer": "player/hand1/large_mace", "doll_axe": "player/hand1/war_axe",
-    "doll_rapier": "player/hand1/rapier", "doll_staff": "player/hand1/staff_mage", "doll_trident": "player/hand1/trident_elec", "doll_scythe": "player/hand1/scythe2",
-    "doll_robe": "player/body/robe_black_gold", "doll_plate": "player/body/plate", "doll_crystal": "player/body/crystal_plate", "doll_shadowplate": "player/body/dragonarm_shadow",
-    "doll_katana": "player/hand1/katana_slant", "doll_golden": "player/hand1/blessed_blade", "doll_shield": "player/hand2/kite_shield_knight_blue",
+    "doll_tunic": "player/body/shirt_blue", "doll_rusty": "player/hand1/short_sword", "doll_shield": "player/hand2/kite_shield_knight_blue",
     # objetos
     "potion": "item/potion/ruby", "scroll": "item/scroll/scroll-blue", "aegis": "item/armour/shields/kite_shield3", "amulet": "item/amulet/golden",
-    "rusty": "item/weapon/short_sword1", "hammer": "item/weapon/mace_large1", "axe": "item/weapon/war_axe2", "katana": "item/weapon/falchion2", "golden": "item/weapon/blessed_blade",
-    "tunic": "item/armour/robe1", "leather": "item/armour/leather_armour1", "mail": "item/armour/chain_mail1", "dragon": "item/armour/gold_dragon_armour",
-    "rapier": "item/weapon/rapier1", "staff": "item/staff/staff05", "trident": "item/weapon/trident2", "scythe": "item/weapon/scythe2",
-    "robe": "item/armour/robe_art1", "plate": "item/armour/plate1", "crystal": "item/armour/crystal_plate", "shadowplate": "item/armour/shadow_dragon_armour",
+    "rusty": "item/weapon/short_sword1", "tunic": "item/armour/robe1", "ui_sword": "item/weapon/blessed_blade",
     # escenario
     **{f"wall{i}": f"dngn/wall/catacombs{i}" for i in range(4)}, "wall_torch": "dngn/wall/crypt3", "wall_skull": "dngn/wall/catacombs15",
     **{f"floor{i}": f"dngn/floor/cobble_blood{i + 1}" for i in range(4)}, "gate": "dngn/gateways/enter_crypt",
@@ -66,6 +61,147 @@ TILES = {
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
     imgs[name] = Image.open(SRC / f"{path}.png").convert("RGBA")
+
+# ---------------------------------------------------------------- equipo
+# Cada pieza da dos dibujos: su icono y "doll_<id>", la pieza puesta sobre el muñeco de 32x32. Los de jefe salen siempre de su propio icono.
+FOLDER = {"head": "head", "chest": "body", "bracers": "gloves", "boots": "boots", "onehand": "hand1", "dagger": "hand1", "great": "hand1", "staff": "hand1", "shield": "hand2"}
+rgb = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(c, str) else c
+def shade(c, f): return tuple(max(0, min(255, round(v * f))) for v in rgb(c))
+def tint(im, color):
+    """Cambia el color y respeta luces, sombras y contorno."""
+    h, s, v0 = colorsys.rgb_to_hsv(*(v / 255 for v in rgb(color)))
+    out, gain = im.copy(), 0.55 + 0.6 * v0
+    for y in range(im.height):
+        for x in range(im.width):
+            *c, a = im.getpixel((x, y))
+            if a and max(c) > 30:
+                v = max(c) / 255
+                out.putpixel((x, y), (*(round(255 * k) for k in colorsys.hsv_to_rgb(h, s * (1 - max(0, v - 0.8) * 2.5), min(1, v * gain))), a))
+    return out
+def tile(im):
+    out = Image.new("RGBA", (T, T))
+    out.alpha_composite(im, ((T - im.width) // 2, T - im.height))
+    return out
+def load(spec, base):
+    path, _, color = spec.partition("@")
+    im = Image.open(base(path)).convert("RGBA")
+    return tint(im, color) if color else im
+def player(kind, spec):
+    root = SRC / "player" / FOLDER[kind]
+    return load(spec, lambda p: next(iter(sorted(root.rglob(f"{p}.png"), key=lambda f: len(f.parts)))))
+def clean(im, least=20):
+    """Quita motas sueltas y semitransparencias que deja la IA."""
+    im = im.copy(); px, seen = im.load(), set()
+    for y in range(im.height):
+        for x in range(im.width):
+            px[x, y] = (*px[x, y][:3], 255) if px[x, y][3] > 110 else (0, 0, 0, 0)
+    for y in range(im.height):
+        for x in range(im.width):
+            if (x, y) in seen or not px[x, y][3]: continue
+            blob, todo = [], [(x, y)]; seen.add((x, y))
+            while todo:
+                a, b = todo.pop(); blob.append((a, b))
+                for n in [(a + i, b + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
+                    if 0 <= n[0] < im.width and 0 <= n[1] < im.height and n not in seen and px[n][3]: seen.add(n); todo.append(n)
+            if len(blob) < least * im.width / 32: [px.__setitem__(p, (0, 0, 0, 0)) for p in blob]
+    return im
+def palette(im):
+    """(color principal, color de adorno) de un icono."""
+    counts = {}
+    for r, g, b, a in im.convert("RGBA").getdata():
+        if a > 110 and max(r, g, b) > 55: counts.setdefault((r // 40, g // 40, b // 40), []).append((r, g, b))
+    mean = lambda l: tuple(sum(c[i] for c in l) // len(l) for i in range(3))
+    sat = lambda c: colorsys.rgb_to_hsv(*(v / 255 for v in c))[1]
+    groups = sorted(((len(l), mean(l)) for l in counts.values()), reverse=True)
+    main = max(groups[:6], key=lambda g: g[0] * (0.5 + sat(g[1])))[1]
+    far = lambda c: sum(abs(a - b) for a, b in zip(c, main))
+    return main, max(groups, key=lambda g: g[0] ** 0.5 * (0.2 + sat(g[1])) * max(g[1]) * min(far(g[1]), 220))[1]
+def dots(points):
+    im = Image.new("RGBA", (T, T))
+    for p, c in points.items(): im.putpixel(p, (*rgb(c), 255))
+    return im
+def mirrored(points): return dots({**points, **{(31 - x, y): c for (x, y), c in points.items()}})
+def draw_belt(main, trim):
+    return dots({**{(x, y): shade(main, f) for x in range(12, 20) for y, f in ((17, 1.1), (18, 0.7))}, (15, 17): trim, (16, 17): shade(trim, 1.3), (15, 18): shade(trim, 0.7), (16, 18): trim})
+def draw_shoulders(main, trim, shape):
+    rows = {0: {8: (9, 11), 9: (8, 12), 10: (8, 12), 11: (8, 10)}, 1: {7: (8, 10), 8: (7, 12), 9: (7, 12), 10: (7, 11), 11: (7, 8)}, 2: {5: (7, 7), 6: (7, 8), 7: (7, 10), 8: (7, 12), 9: (7, 12), 10: (7, 11), 11: (8, 9)}}[shape]
+    pts, top = {}, min(rows)
+    for y, (a, b) in rows.items():
+        for x in range(a, b + 1): pts[x, y] = shade(main, 1.35 - 0.2 * (y - top))
+    ys = max(rows)
+    if shape: pts.update({(x, 10): trim for x in range(rows[10][0], rows[10][1] + 1)}); pts[9, 8] = shade(trim, 1.3)
+    edge = {(x + i, y + j) for x, y in pts for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1))} - set(pts)
+    pts.update({p: (0, 0, 0) for p in edge if p[0] < 13 and p[1] <= ys + 1})
+    return mirrored(pts)
+def draw_pendant(main, gem, big):
+    chain = shade(main, 1)
+    pts = {(14, 9): chain, (17, 9): chain, (15, 10): chain, (16, 10): chain, (15, 11): gem, (16, 11): shade(gem, 1.4), (15, 12): shade(gem, 0.7), (16, 12): gem}
+    if big: pts.update({(14, 11): main, (17, 11): main, (14, 12): main, (17, 12): main, (15, 13): main, (16, 13): shade(main, 0.7)})
+    return dots(pts)
+def fit(im, w, h, cx, top=None, bottom=None):
+    """Reduce un dibujo a w x h como mucho, con contorno negro, y lo coloca sobre el muñeco."""
+    im = im.crop(im.getbbox()); k = min(w / im.width, h / im.height)
+    small = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
+    out = Image.new("RGBA", (T, T)); x0 = round(cx + 0.5 - small.width / 2); y0 = top if top is not None else bottom + 1 - small.height
+    on = {}
+    for y in range(small.height):
+        for x in range(small.width):
+            *c, a = small.getpixel((x, y))
+            if a > 105 and 0 <= x + x0 < T and 0 <= y + y0 < T: on[x + x0, y + y0] = shade(c, 1.15)
+    for x, y in {(x + i, y + j) for x, y in on for i, j in ((-1, 0), (1, 0), (0, -1), (0, 1))} - set(on):
+        if 0 <= x < T and 0 <= y < T: out.putpixel((x, y), (0, 0, 0, 255))
+    for p, c in on.items(): out.putpixel(p, (*c, 255))
+    return out
+def upright(im, turn, length, bottom):
+    big = im.resize((im.width * 4,) * 2, Image.NEAREST).rotate(turn, Image.NEAREST, expand=True)
+    return fit(big, 13, length, 6, bottom=bottom)
+# Hacia dónde apunta cada arma de jefe en su icono: grados para ponerla de pie.
+TURN = {"scythe": -45, "hadnot_sword": -135, "ossifer_blade": -135, "forge_engine": -135, "golden": -135, "sphinx_dagger": -135, "trident": -135}
+HEADS = {"hadnot_crown": (11, 9, 6), "might_crown": (11, 9, 6), "queen_veil": (14, 14, 13), "khufu_mask": (12, 12, 11)}
+def worn(name, kind, icon, n):
+    main, trim = palette(icon)
+    if kind == "belt": return draw_belt(main, trim)
+    if kind == "shoulders": return draw_shoulders(main, trim, n)
+    if kind == "trinket": return draw_pendant(main, trim, n == 2)
+    if kind == "ring": return dots({(7, 17): trim, (7, 16): shade(trim, 1.4)})
+    if kind == "legs": return tint(tile(player_any("legs", ("pants_l_white", "leg_armour02", "leg_armour01")[n])), main)
+    if kind == "bracers": return tint(tile(player("bracers", "glove_white")), main)
+    if kind == "boots": return tint(tile(player("boots", "long_white")), main)
+    if kind == "head": w, h, b = HEADS.get(name, (11, 11, 9)); return fit(icon, w, h, 15.5, bottom=b)
+    if kind == "chest": return fit(icon, 17, 22, 15.5, top=8) if name == "queen_gown" else fit(icon, 15, 14, 15.5, top=8)
+    if kind == "shield": return fit(icon, 11, 13, 25, bottom=24)
+    if kind == "pair":
+        blade = tile(player("dagger", "scimitar")); out = tint(blade, "#d8304a")
+        out.alpha_composite(tint(blade, "#3f8fe8").transpose(Image.FLIP_LEFT_RIGHT)); return out
+    length, bottom = {"great": (28, 29), "staff": (28, 29), "onehand": (19, 21), "dagger": (13, 20)}[kind]
+    return upright(icon, TURN.get(name, 45), length, bottom)
+def player_any(folder, name): return Image.open(SRC / f"player/{folder}/{name}.png").convert("RGBA")
+
+BASES = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", f'import {{ BASES }} from "{(ROOT / "js/items.js").as_uri()}"; console.log(JSON.stringify(BASES))']))
+order, big = {}, {}
+for name, b in BASES.items():
+    if name in ("rusty", "tunic"): continue
+    kind = b["kind"]
+    if b.get("boss"):
+        icon = big[name] = clean(Image.open(ICONS / f"{name}.png").convert("RGBA"))
+        doll = worn(name, kind, icon, 2)
+    else:
+        i = order[b["dungeon"], kind] = order.get((b["dungeon"], kind), -1) + 1
+        specs = ART[b["dungeon"]].get(kind)
+        look, _, body = (specs.split("|")[i] if specs else "*").partition(">")
+        icon = clean(Image.open(ICONS / f"{name}.png").convert("RGBA"), 6) if look[0] == "*" else tile(load(look, lambda p: SRC / "item" / SHORT[p[0]] / f"{p[2:]}.png"))
+        imgs[name] = icon
+        doll = tile(player(kind, body)) if body else worn(name, kind, icon, i % 3)
+    imgs[f"doll_{name}"] = doll
+    if kind == "dagger": imgs[f"doll_{name}_off"] = doll.transpose(Image.FLIP_LEFT_RIGHT)
+    if kind == "ring": imgs[f"doll_{name}_2"] = doll.transpose(Image.FLIP_LEFT_RIGHT)
+
+BIG_COLS = 10
+sheet = Image.new("RGBA", (BIG_COLS * 64, -(-len(big) // BIG_COLS) * 64))
+big_pos = {}
+for i, (name, im) in enumerate(big.items()):
+    big_pos[name] = [i % BIG_COLS, i // BIG_COLS]; sheet.paste(im, (big_pos[name][0] * 64, big_pos[name][1] * 64))
+
 # Los sprites altos van al final, cada uno en dos filas.
 short = [n for n in imgs if imgs[n].height <= T]
 tall = [n for n in imgs if imgs[n].height > T]
@@ -83,7 +219,7 @@ assert len(tall) <= COLS, "los sprites altos no caben en una sola fila"
 def icon(size, tile, radius):
     """Icono de la app: la espada delante del portal, a escala entera para que el píxel quede limpio."""
     im = Image.new("RGBA", (size, size), (7, 11, 26, 255))
-    for name, k in (("ui_home", 1), ("golden", 1)):
+    for name, k in (("ui_home", 1), ("ui_sword", 1)):
         t = imgs[name].resize((tile * k,) * 2, Image.NEAREST)
         im.alpha_composite(t, ((size - t.width) // 2, (size - t.height) // 2))
     if radius:
@@ -96,8 +232,11 @@ for file, args in {"icon-512": (512, 448, 96), "icon-192": (192, 160, 36), "icon
 
 (ROOT / "img").mkdir(exist_ok=True)
 atlas.save(ROOT / "img/atlas.png", optimize=True)
+sheet.save(ROOT / "img/uniques.png", optimize=True)
+big_body = ",\n  ".join(f"{k}: {json.dumps(v)}" for k, v in big_pos.items())
 body = ",\n  ".join(f"{k}: {json.dumps(v)}" for k, v in pos.items())
 (ROOT / "js/atlas.js").write_text(
     "// Generado por tools/build_atlas.py: no editar a mano. [columna, fila, alto en casillas]\n"
-    f"export const TILE = {T};\nexport const ATLAS_COLS = {COLS};\nexport const ATLAS_ROWS = {atlas.height // T};\nexport const ATLAS = {{\n  {body},\n}};\n")
+    f"export const TILE = {T};\nexport const ATLAS_COLS = {COLS};\nexport const ATLAS_ROWS = {atlas.height // T};\nexport const ATLAS = {{\n  {body},\n}};\n"
+    f"// Iconos de 64x64 de las piezas de jefe, en img/uniques.png: [columna, fila]\nexport const BIG_COLS = {BIG_COLS};\nexport const BIG_ROWS = {sheet.height // 64};\nexport const BIG = {{\n  {big_body},\n}};\n")
 print(len(pos), atlas.size)
