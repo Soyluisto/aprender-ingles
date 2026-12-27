@@ -1187,18 +1187,20 @@ function levelNote() {
   return "";
 }
 function weakRows(table, label, link) {
-  return weaknessTable(table).map((x) => `<tr class="${x.status}"><td>${esc(label(x.name))}</td><td><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div></td><td>${Math.round(x.rate * 100)}%</td>
+  return weaknessTable(table).filter((x) => x.status !== "none").map((x) => `<tr class="${x.status}"><td>${esc(label(x.name))}</td><td><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div></td><td>${Math.round(x.rate * 100)}%</td>
     <td><span class="status">${STATUS[x.status]}</span></td><td>${link(x.name) ? `<a class="btn small" href="${link(x.name)}">Practise</a>` : ""}</td></tr>`).join("");
 }
 const SKILL_LINK = { order: "#/practicar?cat=order", recall: "#/practicar?cat=vocab", type: "#/practicar?cat=uoe", choose: "#/practicar?cat=grammar", fix: "#/practicar?cat=grammar", judge: "#/aventura", write: "#/practicar?cat=vocab" };
 function weaknessCards() {
   const topics = weakRows(stats.topics, (t) => t, (t) => `#/practicar?topic=${encodeURIComponent(t)}`), skills = weakRows(stats.skills, (k) => SKILLS[k], (k) => SKILL_LINK[k]);
   const level = englishLevel(stats), e = stats.english;
+  const few = weaknessTable(stats.topics).filter((x) => x.status === "none").map((x) => x.name);
   return `<div class="card english"><div class="cefr pix">${hasLevel(stats) ? level : "?"}</div><div><h3>${hasLevel(stats) ? `Your English: ${LEVEL_INFO[level].name}` : "Your English level"}</h3>
       <p>${hasLevel(stats) ? `${LEVEL_INFO[level].can} <span class="muted">${e.by === "test" ? "Measured by the test" : "Chosen by you"} on ${e.date}.</span>` : "Take the test and the app will choose exercises for you, from A1 to C2."}</p>
       <a class="btn ${hasLevel(stats) ? "" : "primary"}" href="#/nivel">${hasLevel(stats) ? "Take the test again" : "Take the level test"}</a>${hasLevel(stats) && nextLevel(level) ? `<a class="btn" href="#/nivel?up=1">Try ${nextLevel(level)}</a>` : ""}</div></div>
     <div class="card"><h3>Weak spots by topic</h3>
-      ${topics ? `<p class="muted">Based on your last 20 answers in each topic, worst first. The dungeons and the new exercises use this table to choose what you get.</p><a class="btn primary" href="#/practicar?cat=weak">Train my weak spots</a><table class="weakness">${topics}</table>` : `<p class="muted">Nothing here yet. Take the test or do some exercises.</p>`}</div>
+      ${topics ? `<p class="muted">Based on your last 20 answers in each topic, worst first. The dungeons and the new exercises use this table to choose what you get.</p><a class="btn primary" href="#/practicar?cat=weak">Train my weak spots</a><table class="weakness">${topics}</table>` : `<p class="muted">Nothing here yet. Take the test or do some exercises.</p>`}
+      ${few.length ? `<p class="muted">Not enough answers yet to judge: ${esc(few.join(", "))}.</p>` : ""}</div>
     ${skills ? `<div class="card"><h3>Weak spots by type of exercise</h3><table class="weakness">${skills}</table></div>` : ""}`;
 }
 function masteryRow(topic) {

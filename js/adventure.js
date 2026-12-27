@@ -82,8 +82,8 @@ function renderCamp() {
         <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
         <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
-        <p class="stats">${placed ? `<a href="#/progreso">English ${english}</a>` : ""}<span>❤️ ${h.maxHp} health</span><span>⚔️ ${Math.round(h.atk)} attack</span></p>
-        <button class="btn small" id="change-hero">Change hero</button>
+        <p class="stats"><span>❤️ ${h.maxHp} health</span><span>⚔️ ${Math.round(h.atk)} attack</span></p>
+        ${placed ? `<p class="stats"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" id="change-hero">Change hero</button>
       </div>
     </div>
     ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>

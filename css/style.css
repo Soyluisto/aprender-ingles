@@ -256,4 +256,4 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 table.weakness { margin-top: 10px; } table.weakness td { padding: 6px; border-top: 1px solid var(--line); } table.weakness td:nth-child(2) { width: 24%; } table.weakness td:nth-child(3) { text-align: right; } table.weakness td:last-child { width: 1%; } table.weakness .btn { margin: 0; }
 .status { font-size: .8rem; white-space: nowrap; color: var(--muted); } .weak .status { color: var(--bad); } .mid .status { color: var(--warn); } .strong .status { color: var(--good); }
 .weak .bar i { background: var(--bad); } .mid .bar i { background: var(--warn); } .strong .bar i { background: var(--good); }
-@media (max-width: 640px) { table.weakness td:nth-child(2) { display: none; } table.weakness td { font-size: .9rem; } .english { gap: 12px; } .english .cefr { min-width: 60px; font-size: 3.4rem; } }
+@media (max-width: 640px) { table.weakness td:nth-child(2) { display: none; } table.weakness td { font-size: .9rem; padding: 6px 3px; } .english { gap: 12px; } .english .cefr { min-width: 60px; font-size: 3.4rem; } }

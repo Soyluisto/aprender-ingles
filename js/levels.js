@@ -64,7 +64,7 @@ export function form(t) {
 // Con pocas respuestas el porcentaje engaña: se acerca a un 75 % hasta que haya más datos.
 export const strength = (t) => { const { n, rate } = form(t); return (rate * n + 0.75 * 3) / (n + 3); };
 const MIN = 3; // respuestas necesarias para opinar
-export const STATUS = { weak: "Weak spot", mid: "Getting there", strong: "Strong", none: "Not enough data" };
+export const STATUS = { weak: "Weak spot", mid: "Getting there", strong: "Strong" };
 export function statusOf(t) {
   const { n, rate } = form(t);
   return n < MIN ? "none" : rate < 0.6 ? "weak" : rate < 0.85 ? "mid" : "strong";
