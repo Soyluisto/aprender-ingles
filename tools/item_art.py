@@ -1,0 +1,75 @@
+"""Dibujos del equipo de las mazmorras: "icono > pieza puesta", en el mismo orden que js/catalog.js (de más simple a más trabajada).
+
+El icono es una ruta de rltiles/item (con W, A, H, X, S, R y M como atajos) o "*" si está en tools/icons/<id>.png, hecho con PixelLab.
+La pieza puesta (solo si el icono es de rltiles) es un archivo de rltiles/player/<carpeta del tipo>. "@#color" tiñe el dibujo. Cinturones, hombreras, pantalones, anillos,
+colgantes, lo de PixelLab y todo lo de los jefes se dibujan sobre el muñeco a partir de su icono (ver build_atlas.py).
+"""
+SHORT = {"W": "weapon", "A": "armour", "H": "armour/headgear", "X": "armour/artefact", "S": "armour/shields", "R": "ring", "M": "amulet", "T": "staff"}
+ART = {
+    "crypt": {
+        "head": "X/urand_hood_assassin@#8a86a8>hood_gray|H/helmet1@#cfc6ae>iron1@#cfc6ae|*|*",
+        "chest": "A/leather_armour1>leather_armour|X/urand_thief@#8a86a8>shirt_black3|*|*",
+        "bracers": "X/urand_war>glove_black|*|*",
+        "boots": "X/urand_assassin>middle_gray|A/boots1@#6b6250>middle_ybrown@#6b6250|*",
+        "ring": "R/iron|R/ivory|R/randarts/dark|R/tourmaline",
+        "trinket": "M/bone|M/randarts/skull|*",
+        "onehand": "W/long_sword1>long_sword_slant|W/mace1>mace|W/morningstar3@#9a6fd0>eveningstar@#b08fe0",
+        "dagger": "W/dagger>dagger|W/artefact/urand_chilly_death>dagger_slant2", "shield": "*|S/kite_shield_dd_scion>kite_shield_knight_gray",
+        "great": "W/artefact/urand_katana>katana_slant|W/artefact/spwpn_scythe_of_curses>scythe", "staff": "T/staff00>staff_skull|*",
+    },
+    "desert": {
+        "head": "*|*|H/helmet_art3>helm_plume|X/urand_hood_assassin@#d9a05a>hood_ybrown",
+        "chest": "A/scale_mail1@#c79a5a>scalemail@#c79a5a|A/chain_mail3@#cfa24a>chainmail3|A/leather_armour3>leather_armour3|*",
+        "bracers": "A/glove2@#c98a3a>glove_short_yellow|*|*",
+        "boots": "A/boots_ego2>middle_ybrown|A/boots1@#d9a860>middle_gold@#c9a060|*",
+        "ring": "R/copper|R/bronze|R/plain_yellow|R/randarts/bronze-flower",
+        "trinket": "M/bronze|M/golden|M/randarts/scarab",
+        "onehand": "W/mace_large1>mace_two|W/war_axe2>war_axe2|W/scimitar3>scimitar2",
+        "dagger": "W/quickblade1>dagger_slant|W/artefact/urand_knife_of_accuracy>dagger2", "shield": "S/buckler3>buckler_round3|S/tower_shield3>tower_shield_gold",
+        "great": "W/glaive2>glaive2|W/halberd3>halberd2", "staff": "W/staff_mummy@#6fae5a>staff_mummy|T/staff01>great_staff",
+    },
+    "forge": {
+        "head": "H/helmet5>fhelm_gray3|X/urand_bear@#b5522a>bandana_ybrown@#c0562a|H/helmet_ego4>iron_red|*",
+        "chest": "A/ring_mail1>ringmail|A/leather_armour2@#a5673a>leather_jacket|A/scale_mail3>scalemail3|*",
+        "bracers": "A/glove1@#8d8f98>glove_gray|A/glove1>glove_brown|*",
+        "boots": "A/boots1@#b5522a>middle_brown|*|*",
+        "ring": "R/steel|R/clay|R/ruby|R/randarts/fire",
+        "trinket": "M/copper|M/steel|*",
+        "onehand": "W/falchion1>falchion|*|W/hand_axe3>hand_axe2",
+        "dagger": "W/short_sword1>short_sword_slant|W/dagger3>dagger_slant2@#f0a050", "shield": "*|S/buckler2>buckler_round2",
+        "great": "W/greatsword1>great_sword_slant|*", "staff": "W/quarterstaff3>quarterstaff_four|*",
+    },
+    "vault": {
+        "head": "H/helmet2@#9aa0b5>iron2|H/hat_explorer@#4a4a5c>hat_black@#6a6a80|*|H/helmet_ego1>yellow_wing",
+        "chest": "A/plate1>plate|A/leather_armour1@#55556a>leather_stud|X/urand_night>slit_black|A/pearl_dragon_armour>dragonarm_pearl",
+        "bracers": "X/urand_fencer>glove_white|A/glove2@#7a4fb0>glove_purple|A/glove4>gauntlet_blue@#b9c0d0",
+        "boots": "X/urand_assassin@#7a6aa0>short_purple|A/boots1@#9aa0b5>middle_gray@#c0c6d6|*",
+        "ring": "R/silver|R/opal|R/plain_black|R/diamond",
+        "trinket": "M/silver|M/platinum|*",
+        "onehand": "W/rapier1>rapier|W/scimitar2>scimitar|*",
+        "dagger": "W/artefact/urand_spriggans_knife@#9aa0b5>knife|W/quickblade3>dagger2@#c9a0f0", "shield": "S/kite_shield_dd>buckler_round@#8a8a9a|*",
+        "great": "W/executioner_axe1>axe_executioner|W/double_sword2>double_sword2", "staff": "T/staff04>staff_plain|*",
+    },
+    "deep": {
+        "head": "H/hat1>wizard_blue@#5fa3b0|*|*|*",
+        "chest": "A/chain_mail1>chainmail|A/leather_armour1@#6a8fa8>leather_heavy@#7a9fb8|A/robe_ego2@#3fa8b5>armour_blue_gold@#3fa8b5|A/ice_dragon_armour>dragonarm_cyan",
+        "bracers": "A/glove1@#4f8f8a>glove_short_green|*|A/glove5>glove_blue@#4fb5d0",
+        "boots": "A/boots_art1>middle_green|*|*",
+        "ring": "R/jade|R/pearl|R/randarts/zircon|R/randarts/ice",
+        "trinket": "M/pearl|M/lapis_lazuli|*",
+        "onehand": "W/scimitar1>scimitar|*|*",
+        "dagger": "*|*", "shield": "*|*",
+        "great": "W/glaive1>glaive|*", "staff": "T/staff02>staff_mage_two|*",
+    },
+    "library": {
+        "head": "H/hat3@#4f5fc0>wizard_purple@#5a6ad0|H/hat_archer>feather_green|H/wizard_hat>cone_blue|*",
+        "chest": "A/robe1@#4a55c0>coat_black@#5a66d0|*|*|*",
+        "bracers": "X/urand_delatra>glove_blue|A/glove2>glove_short_green|*",
+        "boots": "A/boots1@#4f7f5a>middle_green@#6a9f7a|A/boots2>middle_brown2|*",
+        "ring": "R/wooden|R/agate|R/gold_green|R/randarts/four-colour",
+        "trinket": "M/brass|M/sapphire|*",
+        "onehand": "*|*|W/long_sword3>long_sword_slant2",
+        "dagger": "W/dagger2>dagger_slant|*", "shield": "*|*",
+        "great": "W/greatsword2>great_sword_slant2|*", "staff": "T/staff08>staff_large|*",
+    },
+}

@@ -4,13 +4,11 @@ import * as R from "./rpg.js";
 import { closeWord } from "./lookup.js";
 import { englishLevel, hasLevel } from "./levels.js";
 import { scrambleBody } from "./scramble.js";
+import { bestSlot, diffHtml, dropsHtml, gearHtml, itemBody, wireGear } from "./gearview.js";
 import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
 
 const rnd = Math.random;
 const byId = (id) => EXERCISES.find((e) => e.id === id);
-const itemInfo = (id) => R.ITEMS[id] || R.GEAR[id];
-const bonus = (g, plus = 0) => g.slot && plus ? bonus({ ...g, ...(g.slot === "weapon" ? { atk: g.atk + plus } : { hp: g.hp + plus * 3 }) }) : [g.atk && `+${g.atk} attack`, g.hp && `+${g.hp} health`, g.note].filter(Boolean).join(", ") || "Starting gear";
-const rarityTag = (g) => `<span class="rarity ${g.rarity}">${R.RARITY[g.rarity]}</span>`;
 const today = () => new Date().toLocaleDateString("sv-SE");
 
 let ctx, $app, esc; // utilidades que presta app.js
@@ -26,16 +24,16 @@ export function renderAdventure(context) {
 }
 const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, topicStats: ctx.getStats().topics, skillStats: ctx.getStats().skills, level: englishLevel(ctx.getStats()), words: ctx.words(), rnd });
 const enterRun = () => { location.hash = "#/aventura?sala=1"; };
-/** Objeto o pieza de equipo como casilla. */
-export const itemSlot = (id) => { const it = itemInfo(id); return `<div class="slot">${itemBody(id, it)}</div>`; };
-const itemBody = (id, it = itemInfo(id), plus = 0) => `${sprite(id, 48)}<b>${it.name}${plus ? ` +${plus}` : ""}</b>${it.slot ? `${rarityTag(it)}<small>${bonus(it, plus)}</small>` : `<small>${it.desc}</small>`}`;
+/** Botín como casilla: un consumible (su id) o una pieza de equipo. */
+export const itemSlot = (it) => `<div class="slot">${lootBody(it)}</div>`;
+const lootBody = (it) => (typeof it === "string" ? `${sprite(it, 48)}<b>${R.ITEMS[it].name}</b><small>${R.ITEMS[it].desc}</small>` : itemBody(it));
 
 /** Resumen para la portada. */
 export function heroBanner({ rpg, ...stats }) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
   const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : hasLevel(stats) ? "Enter a dungeon" : "Take the level test";
   return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
-    ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("golden", 64)}
+    ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("ui_sword", 64)}
     <span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span>
     <span class="grow"><b class="pix">${rpg.hero ? `${R.HEROES[rpg.hero].name} · Level ${level}` : "Your adventure starts here"}</b>
       <span class="meter xp"><i style="width:${(into / need) * 100}%"></i></span><small>${into}/${need} XP. ${R.nextGoal(rpg)}</small></span>
@@ -57,15 +55,6 @@ function renderCamp() {
   ctx.forgeExercises();
   const stats = ctx.getStats(), placed = hasLevel(stats), english = englishLevel(stats);
   const rpg = stats.rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
-  const gear = (slot) => rpg.gear.filter((g) => R.GEAR[g].slot === slot).map((g) => {
-    const it = R.GEAR[g], on = rpg[slot] === g;
-    return `<button class="slot ${on ? "on" : ""}" data-gear="${g}" aria-pressed="${on}">${itemBody(g, it, rpg.forge[g])}${on ? `<small class="worn">Equipped</small>` : ""}</button>`;
-  }).join("");
-  const forge = (id) => {
-    const cost = R.forgeCost(rpg, id), it = R.GEAR[id];
-    return `<div class="bag-item">${sprite(id, 48)}<div><b>${it.name}${rpg.forge[id] ? ` +${rpg.forge[id]}` : ""}</b><small>Next: ${it.slot === "weapon" ? "+1 attack" : "+3 health"}</small>
-      <button class="btn small" data-forge="${id}" ${rpg.shards < cost ? "disabled" : ""}>Reforge for ${cost} shards</button></div></div>`;
-  };
   const exam = R.examFor(rpg), slain = Object.values(R.DUNGEONS).flatMap((d) => d.bosses.map((b) => ({ ...b, from: d.name, n: rpg.bosses[b.sprite] || 0 })));
   const depthPick = (id) => { const max = R.DUNGEONS[id] ? R.maxDepth(rpg, id) : 1; return max < 2 ? "" : `<label class="depth">Depth <select data-depth="${id}">${Array.from({ length: max }, (_, i) => `<option ${i + 1 === max ? "selected" : ""}>${i + 1}</option>`).join("")}</select> <small>${R.depthNote(max)}</small></label>`; };
   const gate = (id, d) => {
@@ -73,6 +62,7 @@ function renderCamp() {
     return `<div class="rpg panel gate-card ${locked ? "locked" : ""}">${sprite(d.gate, 64)}
       <div class="grow"><h3 class="pix">${esc(d.name)} <span class="rank small" title="${id === "exam" ? "Rank you can reach" : "Suggested rank"}">${id === "exam" ? exam : R.rankAt(d.level)}</span></h3>
         <p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
+        ${R.DUNGEONS[id] ? dropsHtml(rpg, id) : ""}
         ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
   $app.innerHTML = `
@@ -82,8 +72,8 @@ function renderCamp() {
         <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
         <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
-        <p class="stats"><span>❤️ ${h.maxHp} health</span><span>⚔️ ${Math.round(h.atk)} attack</span></p>
-        ${placed ? `<p class="stats"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" id="change-hero">Change hero</button>
+        <p class="stats"><span>❤️ ${h.maxHp}</span><span>⚔️ ${h.str}</span><span>🔮 ${h.int}</span></p>
+        ${placed ? `<p class="stats english-link"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" data-jump="gear">🎒 Equipment</button> <button class="btn small" data-jump="gates">🚪 Gates</button> <button class="btn small" id="change-hero">Change hero</button>
       </div>
     </div>
     ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
@@ -93,21 +83,19 @@ function renderCamp() {
       <p>Room ${run.step + 1} of ${run.steps.length}, ${run.hp} health left.</p>
       <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
     ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
-    <h2>Gates</h2>
+    ${gearHtml(rpg)}
+    <h2 id="gates">Gates</h2>
     <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
     <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
-    <div class="rpg panel"><h3 class="pix">Backpack</h3>
+    <div class="rpg panel"><h3 class="pix">Supplies</h3>
       <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}</b><small>${it.desc}</small></div></div>`).join("")}</div>
-      <h3 class="pix">Weapons</h3><div class="slots">${gear("weapon")}</div>
-      <h3 class="pix">Armour</h3><div class="slots">${gear("armor")}</div></div>
-    <div class="rpg panel"><h3 class="pix">Forge</h3><p>You have <b>${rpg.shards}</b> rune ${rpg.shards === 1 ? "shard" : "shards"}. Bosses, missions and new levels give more.</p>
-      <div class="bag">${forge(rpg.weapon)}${forge(rpg.armor)}</div></div>
+    </div>
     <div class="rpg panel"><h3 class="pix">Trophies ${slain.filter((b) => b.n).length}/${slain.length}</h3><p>Every dungeon hides more than one boss.</p>
       <div class="slots">${slain.map((b) => `<div class="slot trophy">${b.n ? `${bossPic(b.sprite)}${rpg.bosses[`${b.sprite}_2`] ? bossPic(`${b.sprite}_2`) : ""}<b>${esc(b.name)}</b><small>Defeated ${b.n} ${b.n === 1 ? "time" : "times"}${rpg.bosses[`${b.sprite}_2`] ? ", true form included" : ""}</small>` : `<span class="unknown pix">?</span><b>Unknown</b><small>${esc(b.from)}</small>`}</div>`).join("")}</div></div>`;
-  $app.querySelectorAll("[data-forge]").forEach((b) => (b.onclick = () => { if (!R.reforge(rpg, b.dataset.forge)) return; ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); }));
+  wireGear($app, rpg, () => { ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); });
   $app.querySelectorAll("[data-depth]").forEach((s) => (s.onchange = () => { s.nextElementSibling.textContent = R.depthNote(+s.value); }));
-  $app.querySelectorAll("[data-gear]").forEach((b) => (b.onclick = () => { R.equip(rpg, b.dataset.gear); ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); }));
   $app.querySelectorAll("[data-enter]").forEach((b) => (b.onclick = () => { R.startRun(rpg, b.dataset.enter, env(), +$app.querySelector(`[data-depth="${b.dataset.enter}"]`)?.value || 1); ctx.save(); enterRun(); }));
+  $app.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: "smooth" })));
   document.getElementById("change-hero").onclick = renderHeroPicker;
   if (run) {
     document.getElementById("resume").onclick = enterRun;
@@ -141,7 +129,7 @@ function drawHud() {
   document.getElementById("runes").textContent = run.boons.length ? ` Runes: ${run.boons.map((b) => R.BOONS[b].name.replace("Rune of ", "")).join(", ")}.` : "";
   const bar = (v, m, cls) => `<span class="meter ${cls}" role="img" aria-label="${v} of ${m} health"><i style="width:${(v / m) * 100}%"></i><em>${v}/${m}</em></span>`;
   document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}${trait ? `<small title="${trait.desc}">${trait.name}: ${trait.desc.toLowerCase()}</small>` : ""}` : "";
-  document.getElementById("me-hud").innerHTML = `${bar(run.hp, max, "hp")}${run.combo > 1 ? `<b class="pix combo">Combo ×${run.combo}</b>` : ""}`;
+  document.getElementById("me-hud").innerHTML = `${bar(run.hp, max, "hp")}<span class="meter mana" role="img" aria-label="Mana ${Math.min(100, run.mana || 0)}%" title="Mana: at 100% you cast your spell"><i style="width:${Math.min(100, run.mana || 0)}%"></i></span>${run.combo > 1 ? `<b class="pix combo">Combo ×${run.combo}</b>` : ""}`;
   const ex = byId(run.q?.id), bag = document.getElementById("bag");
   bag.innerHTML = run.foe ? ["potion", "scroll", "aegis"].map((id) =>
     `<button class="slot" data-use="${id}" title="${R.ITEMS[id].desc}" ${R.canUse(rpg, id, ex) ? "" : "disabled"}>${sprite(id, 32)}<span>${{ potion: "Potion", scroll: "Hint", aegis: "Shield" }[id]} ×${rpg.items[id]}</span></button>`).join("") : "";
@@ -266,8 +254,8 @@ function answer(ok, input, alt = false) {
 }
 function hitFx(last) {
   const { run } = ctx.getStats().rpg, { ok } = last;
-  if (!run.foe) return ok ? null : scene.foeHits(last.dmg, last.blocked);
-  if (ok) scene.heroHits(last.dmg, last.crit, run.phase === "slain"); else scene.foeHits(last.dmg, last.blocked);
+  if (!run.foe) return ok ? null : scene.foeHits(last.dmg, last.blocked, last.dodged);
+  if (ok) { scene.heroHits(last.dmg, last.crit, run.phase === "slain"); if (last.spell) scene.spell(last.spell); } else scene.foeHits(last.dmg, last.blocked, last.dodged);
 }
 function milestones({ phase, last }) {
   const slain = phase === "slain", boss = slain && R.stepOf(ctx.getStats().rpg.run).boss;
@@ -286,7 +274,24 @@ function settle(last, record) {
 
 /** Respuesta distinta de la esperada que también vale, con el porqué de la IA si la ha revisado. */
 const alsoRight = (l) => (l.alt || l.reviewed ? `<div>“${esc(l.input)}” is right too.</div>${l.reviewed ? `<p class="explain">🤖 ${esc(l.reviewed.en)}</p>` : ""}` : "");
-const lootList = (ids) => `<div class="loot">${ids.map(itemSlot).join("")}</div>`;
+const spellLine = (l) => (l.spell ? ` <span style="color:${l.spell.color}">🔮 ${l.spell.name}: ${l.spell.dmg} more${l.spell.heal ? ` and +${l.spell.heal} health` : ""}.</span>` : "");
+/** Botín del combate; el equipo que no te has puesto se puede poner desde aquí. */
+const lootActions = (rpg, ids) => ids.map((it) => {
+  const mine = typeof it !== "string" && rpg.bag.find((i) => i.id === it.id);
+  if (!mine) return itemSlot(it);
+  const worn = R.isWorn(rpg, mine), slot = bestSlot(rpg, mine);
+  return `<div class="slot">${itemBody(mine)}${worn ? `<small class="worn">Equipped</small>` : `${diffHtml(rpg, mine, slot)}<button class="btn small" data-loot="${mine.id}">Equip</button>`}</div>`;
+}).join("");
+function wireLoot(ids) {
+  document.querySelectorAll("[data-loot]").forEach((b) => (b.onclick = () => {
+    const { rpg } = ctx.getStats(), it = rpg.bag.find((i) => i.id === +b.dataset.loot);
+    if (!it) return;
+    R.equip(rpg, it, bestSlot(rpg, it)); ctx.save();
+    b.closest(".loot").innerHTML = lootActions(rpg, ids); wireLoot(ids);
+    scene.set({ hero: heroLayers(rpg, rpg.run.shield), dead: true }); drawHud();
+  }));
+}
+const lootList = (ids) => `<div class="loot">${lootActions(ctx.getStats().rpg, ids)}</div>`;
 
 function solution(q, ex, l) {
   const also = alsoRight(l);
@@ -296,17 +301,18 @@ function solution(q, ex, l) {
 }
 function drawFeedback() {
   const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
-  const headline = run.trap ? (l.ok ? "✅ You dodge the spears." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
-    : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
+  const headline = run.trap ? (l.ok ? "✅ You dodge the spears." : l.dodged ? "💨 Wrong, but you jump aside in time." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
+    : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.dodged ? "💨 You missed, but you dodge the counterattack." : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
   const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain || run.trap?.done ? "To the next room" : "Next";
   panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
-    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}</b>
+    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}${spellLine(l)}</b>
       ${solution(q, ex, l)}
       ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}<div id="second"></div></div>
     ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
     ${slain ? `<h3 class="pix">${esc(st.name)} defeated! +${l.xp} XP${l.shards ? `, +${l.shards} rune shard` : ""}</h3>${l.loot.length ? lootList(l.loot) : ""}` : ""}
     <button class="btn primary" id="next">${more} ↵</button>`);
   go("next", slain || run.trap?.done ? nextRoom : nextTurn);
+  if (slain) wireLoot(l.loot);
   secondReview();
 }
 
@@ -359,8 +365,8 @@ function drawCast() {
 function castFx(l) {
   if (l.fatality) scene.fatality();
   else if (l.held) scene.miss();
-  else if (l.ok) scene.heroHits(l.dmg, l.crit || l.kill, l.kill);
-  else scene.foeHits(l.dmg, l.blocked);
+  else if (l.ok) { scene.heroHits(l.dmg, l.crit || l.kill, l.kill); if (l.spell) scene.spell(l.spell); }
+  else scene.foeHits(l.dmg, l.blocked, l.dodged);
 }
 /** Lo que dice la IA de la frase, con la corrección siempre a la vista. */
 function verdictBox(l, cast) {
@@ -374,9 +380,9 @@ function verdictBox(l, cast) {
 }
 function drawVerdict() {
   const { run } = ctx.getStats().rpg, l = run.last, st = R.stepOf(run);
-  const title = l.held ? `Good, but not perfect. ${st.name} holds on.` : !l.ok ? (l.blocked ? "The strike fails, but your shield holds." : `The strike fails. ${st.name} hits back for ${l.dmg}.`)
+  const title = l.held ? `Good, but not perfect. ${st.name} holds on.` : !l.ok ? (l.dodged ? "The strike fails, but you dodge the answer." : l.blocked ? "The strike fails, but your shield holds." : `The strike fails. ${st.name} hits back for ${l.dmg}.`)
     : l.crit ? `Perfect sentence! Critical hit for ${l.dmg}.` : `Hit for ${l.dmg}.`;
-  panel(`<h3 class="pix ${l.crit ? "gold" : ""}">${esc(title)}</h3>${verdictBox(l, run.cast)}
+  panel(`<h3 class="pix ${l.crit ? "gold" : ""}">${esc(title)}${spellLine(l)}</h3>${verdictBox(l, run.cast)}
     ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
     <button class="btn primary" id="next">${l.staggered ? "⚔️ Prepare the final blow" : "Next"} ↵</button>`);
   go("next", nextTurn);
@@ -387,10 +393,10 @@ function drawVerdict() {
 function drawChest() {
   const { rpg } = ctx.getStats();
   const p = panel(`<h3 class="pix">A treasure with no owner</h3><p>You can only take one thing.</p>
-    <div class="slots">${rpg.run.choices.map((id) => `<button class="slot" data-pick="${id}">${itemBody(id)}</button>`).join("")}</div>`);
+    <div class="slots">${rpg.run.choices.map((it, i) => `<button class="slot" data-pick="${i}">${lootBody(it)}${typeof it === "string" ? "" : diffHtml(rpg, it, bestSlot(rpg, it))}</button>`).join("")}</div>`);
   p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
     if (rpg.run.phase !== "chest") return;
-    R.gain(rpg, b.dataset.pick); nextRoom();
+    R.gain(rpg, rpg.run.choices[b.dataset.pick]); nextRoom();
   }));
 }
 function drawShrine() {
@@ -422,6 +428,7 @@ function drawVictory() {
     ${l.rank ? `<p class="rage pix gold">You are now a rank ${l.rank} hunter!</p>` : ""}${l.deeper ? `<p><b>Depth ${l.deeper}</b> is now open in this dungeon.</p>` : ""}</div>
     ${verdictBox(l, run.cast)}${lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">Back to camp with the loot</button></div>`);
   go("leave", leave);
+  wireLoot(l.loot);
 }
 function drawDefeat() {
   const { run } = ctx.getStats().rpg, l = run.last;

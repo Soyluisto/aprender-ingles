@@ -6,7 +6,7 @@ import { levelPick, renderPlacement } from "./placement.js";
 import { buildScramble, canScramble } from "./quiz.js";
 import { scrambleBody } from "./scramble.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
-import { ensureRpg, examFor, levelOf, levelReward, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
+import { ensureRpg, examFor, levelOf, levelReward, newGame, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
 import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
 import { accepted, cardKey, check, overlaps, reviewed, sameMeaning } from "./answers.js";
 import { reviewBox } from "./review.js";
@@ -1264,7 +1264,17 @@ function renderSettings() {
       <button class="btn" id="export">Export cards (CSV)</button>
       <label class="btn ghost">Import CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
       <p class="muted">Format: deck;English;meaning;example</p>
+    </div>
+    <div class="card">
+      <h3>Start the adventure again</h3>
+      <p class="muted">Your hunter goes back to level 1 with starting gear, and loses items, shards, rank, trophies and story progress. Your cards, English level, weak spots and streak stay.</p>
+      <button class="btn bad" id="restart">Restart my adventure</button>
     </div>`;
+  const restart = document.getElementById("restart");
+  restart.onclick = () => { // dos toques, para no perder la partida sin querer
+    if (!restart.dataset.sure) { restart.dataset.sure = 1; restart.textContent = "Sure? This cannot be undone"; return; }
+    newGame(stats); store.saveStats(stats); toast("A new hunter awakens"); location.hash = "#/aventura";
+  };
   document.getElementById("english-btn").onclick = () => { setLevel(stats, document.getElementById("english").value, today(), "hand"); store.saveStats(stats); toast(`English level: ${englishLevel(stats)}`); };
   document.getElementById("goal-btn").onclick = () => { stats.goal = +document.getElementById("goal").value || 20; store.saveStats(stats); toast("Goal saved"); };
   document.getElementById("export").onclick = () => {

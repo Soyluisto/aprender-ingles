@@ -1,6 +1,7 @@
 // Dibujo en pixel art: iconos del atlas para el HTML y la escena animada del combate (canvas).
-import { ATLAS, ATLAS_COLS, ATLAS_ROWS, TILE } from "./atlas.js";
+import { ATLAS, ATLAS_COLS, ATLAS_ROWS, BIG, BIG_COLS, BIG_ROWS, TILE } from "./atlas.js";
 import { HEROES } from "./rpg.js";
+import { wornItem } from "./items.js";
 
 const sheet = new Image();
 sheet.src = "img/atlas.png";
@@ -13,11 +14,26 @@ function bossImage(name) {
   return bosses[name];
 }
 
-// Capas del muñeco, de atrás hacia delante. El arma y la armadura equipadas se ven puestas.
-export const heroLayers = (rpg, shield = false) => [
-  "cloak", `base_${rpg.hero}`, "boots", "pants", `doll_${rpg.armor}`, ...HEROES[rpg.hero].hair,
-  `doll_${rpg.weapon}`, ...(shield ? ["doll_shield"] : []),
-];
+// Capas del muñeco, de atrás hacia delante: se ve todo lo que lleva puesto.
+const NAKED = { legs: "pants", boots: "boots" }; // ropa de debajo, para los huecos vacíos
+const CROWNS = ["hadnot_crown", "might_crown", "crypt_head3"].map((c) => `doll_${c}`); // con estas se sigue viendo el pelo
+export function heroLayers(rpg, shield = false) {
+  const doll = (slot) => {
+    const it = wornItem(rpg, slot), id = it && `doll_${it.base}`;
+    if (slot === "off" && ATLAS[`${id}_off`]) return `${id}_off`;
+    if (slot === "ring2" && ATLAS[`${id}_2`]) return `${id}_2`;
+    return it && ATLAS[id] ? id : NAKED[slot];
+  };
+  const hat = doll("head"), hair = HEROES[rpg.hero].hair.filter((h) => h === "beard" || !hat || CROWNS.includes(hat));
+  return ["cloak", `base_${rpg.hero}`, doll("legs"), doll("boots"), doll("chest"), doll("belt"), doll("shoulders"), ...hair, doll("head"), doll("trinket"), doll("bracers"),
+    doll("main"), doll("off") || (shield && "doll_shield"), doll("ring1"), doll("ring2")].filter(Boolean);
+}
+/** Icono de una pieza de equipo. Los de jefe son de 64x64 y van en su propia imagen. */
+export function itemIcon(base, size = 48) {
+  if (!BIG[base]) return sprite(base, size);
+  const [c, r] = BIG[base];
+  return `<i class="spr ${size < 64 ? "fine" : ""}" aria-hidden="true" style="width:${size}px;height:${size}px;background:url(img/uniques.png) -${c * size}px -${r * size}px / ${BIG_COLS * size}px ${BIG_ROWS * size}px"></i>`;
+}
 
 /** Uno o varios sprites superpuestos como HTML. size = píxeles por casilla. */
 export function sprite(names, size = 32, cls = "") {
@@ -115,7 +131,7 @@ export function createScene(canvas) {
       if (d !== null) figure([state.foe], FOE_X, { alpha: 1 - d, white: 1 - d, squash: d * 40 });
       else if (!state.dead) figure([state.foe], FOE_X, { dx: -swing("foe"), squash: bob(1.5), white: flash("foe") });
     }
-    if (state.hero.length) figure(state.hero, HERO_X, { dx: swing("hero"), squash: state.down ? 40 : bob(0), white: flash("hero"), alpha: state.down ? 0.5 : 1 });
+    if (state.hero.length) figure(state.hero, HERO_X, { dx: swing("hero") - (p("dodge") === null || still ? 0 : Math.sin(p("dodge") * Math.PI) * 22), squash: state.down ? 40 : bob(0), white: flash("hero"), alpha: state.down ? 0.5 : 1 });
 
     for (const f of fx) {
       const t = (now - f.t0) / f.ms;
@@ -124,6 +140,8 @@ export function createScene(canvas) {
         g.strokeStyle = f.crit ? "#ffd84a" : "#fff"; g.lineWidth = f.crit ? 4 : 2; g.globalAlpha = 1 - t;
         g.beginPath(); g.arc(f.x - 26, 62, 38, -0.9 + t * 0.6, -0.9 + t * 0.6 + 1.5); g.stroke(); g.globalAlpha = 1;
       }
+      if (f.kind === "orb" && !still) { const x = HERO_X + 20 + (FOE_X - HERO_X - 20) * t; glow(x, 66, 26, f.color, 0.9); g.fillStyle = "#fff"; g.fillRect(Math.round(x) - 3, 63, 6, 6); }
+      if (f.kind === "burst") glow(FOE_X, 66, 30 + t * 50, f.color, (1 - t) * 0.9);
       if (f.kind === "beam" && !still) { // columna de luz del golpe final
         g.globalAlpha = (1 - t) * 0.9; g.fillStyle = "#fff3c4"; const w = 46 * (1 - t); g.fillRect(FOE_X - w / 2, 0, w, H); g.globalAlpha = 1;
       }
@@ -159,11 +177,17 @@ export function createScene(canvas) {
       text(FOE_X, 56, `-${dmg}`, crit ? "#ffd84a" : "#fff", crit ? 24 : 18);
       if (kill) { state.dead = true; add("die", 700); }
     },
-    foeHits(dmg, blocked) {
+    foeHits(dmg, blocked, dodged) {
       add("lunge", 320, { who: "foe" });
+      if (dodged) { add("dodge", 420); return text(HERO_X, 48, "Dodged!", "#7be0c8", 14); }
       if (blocked) return text(HERO_X, 48, "Blocked!", "#8fd0ff", 14);
       add("slash", 320, { x: HERO_X + 24 }); add("flash", 380, { who: "hero" }); add("shake", 300);
       text(HERO_X, 48, `-${dmg}`, "#ff6b5e", 20);
+    },
+    spell({ name, color, dmg, heal }) { // la bola sale del héroe después del golpe
+      fx.push({ kind: "orb", t0: performance.now() + 260, ms: 420, color }, { kind: "burst", t0: performance.now() + 660, ms: 520, color });
+      text(W / 2, 96, name, color, 15, 260, 1700); text(FOE_X, 78, `-${dmg}`, color, 22, 680);
+      if (heal) text(HERO_X, 48, `+${heal}`, "#7be08a", 18, 680);
     },
     fatality() {
       add("lunge", 420, { who: "hero" }); add("shake", 900); add("beam", 900); add("flash", 700, { who: "foe" });

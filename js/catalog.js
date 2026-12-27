@@ -1,0 +1,132 @@
+// Las piezas de equipo del juego: qué suelta cada mazmorra y qué guarda cada jefe. Reglas en items.js; dibujos en tools/item_art.py.
+// Cada pieza es "Nombre:stat principal". Su id es mazmorra_tipo+número (crypt_head1): añade las nuevas al final para no cambiar los ids.
+export const COMMON_DROPS = {
+  crypt: {
+    head: "Hood of What-If:agi|Skullcap of If-Only:def|Widow's Veil:int|Gravekeeper's Hat:luck",
+    shoulders: "Gravedigger's Mantle:def|Bonecage Spaulders:hp|Raven Shoulders:agi",
+    chest: "Leather Armour:hp|Shroud of the Third Kind:int|Ribcage Mail:def|Mourning Coat:agi",
+    bracers: "Mourner's Gloves:focus|Bone Knuckles:str|Wraps of Regret:int",
+    belt: "Shroud Belt:hp|Coffin-Nail Belt:str|Rosary Cord:int",
+    legs: "Undertaker's Trousers:agi|Bone Greaves:def|Tattered Leggings:luck",
+    boots: "Cryptwalker Boots:agi|Muddy Grave Boots:hp|Silent Pallbearers:focus",
+    ring: "Ring of Regret:int|Bone Band:def|Ring of Unlit Candles:focus|Widow's Ring:hp",
+    trinket: "Locket of Old Wishes:int|Skull Charm:str|Unlucky Penny:luck",
+    onehand: "Conditional Blade:str|Gravestone Mace:hp|Mourning Star:focus",
+    dagger: "Unless Dagger:agi|Embalmer's Knife:focus", shield: "Coffin Lid:def|Crypt Warden's Shield:hp",
+    great: "Katana of Inversion:str|Sexton's Scythe:focus", staff: "Wishbone Staff:int|Candlelight Staff:luck",
+  },
+  desert: {
+    head: "Nemes of Yesterday:int|Sun-Bleached Turban:agi|Guard's Plumed Helm:str|Sandstorm Hood:focus",
+    shoulders: "Sunstone Pauldrons:str|Jackal Shoulders:agi|Mantle of Long Ago:int",
+    chest: "Scales of the Perfect Tense:def|Tomb Guard's Mail:hp|Desert Leathers:agi|Priest's Vestment:int",
+    bracers: "Bronze Armbands:str|Bandage Wraps:hp|Falconer's Glove:focus",
+    belt: "Sash of the Seven Days:luck|Bronze Girdle:def|Waterskin Belt:hp",
+    legs: "Dune Trousers:agi|Bronze Greaves:def|Pilgrim's Kilt:luck",
+    boots: "Boots of Used-To:focus|Dune Striders:agi|Temple Sandals:int",
+    ring: "Ring of the Hours:focus|Ring of the Nile:hp|Sun Signet:str|Ring of Tomorrow:luck",
+    trinket: "Scarab of Already:luck|Eye of Noon:focus|Pyramid Pendant:def",
+    onehand: "Past Simple Hammer:str|Axe of the Perfect:str|Scimitar of Since:agi",
+    dagger: "Sting of the Scorpion:agi|Obelisk Shard:str", shield: "Sundial Shield:def|Royal Tomb Shield:hp",
+    great: "Pharaoh's Glaive:str|Halberd of the Hours:focus", staff: "Serpent Staff:int|Staff of the Rising Sun:focus",
+  },
+  forge: {
+    head: "Helm of the Article:def|Smith's Bandana:str|Horned Forge Helm:hp|Goggled Cap:focus",
+    shoulders: "Anvil Pauldrons:str|Cinder Shoulders:int|Riveted Spaulders:def",
+    chest: "Smith's Ringmail:str|Apron of the Apprentice:luck|Molten Scale:def|Ember Leathers:agi",
+    bracers: "Gauntlets of -Ing:str|Heatproof Gloves:hp|Tongs-Bearer's Mitts:focus",
+    belt: "Toolbelt of Linkers:str|Chain Belt:def|Bellows Belt:hp",
+    legs: "Greaves of Word Order:def|Scorched Trousers:agi|Ironworker's Legs:hp",
+    boots: "Ember Boots:hp|Steel Toecaps:def|Slag Stompers:str",
+    ring: "Ring of Comparison:str|Red-Hot Ring:int|Iron Band:def|Ring of Quenching:hp",
+    trinket: "Spark in a Cage:int|Medal of the Guild:luck|Hammer Charm:str",
+    onehand: "Quantifier Blade:str|Hot Iron:int|Journeyman's Axe:hp",
+    dagger: "Slag Shiv:str|Tempered Stiletto:focus", shield: "Furnace Door:hp|Rivet Buckler:def",
+    great: "The Relative Cleaver:str|Sledge of Common Errors:hp", staff: "Poker of Embers:int|Bellows Rod:hp",
+  },
+  vault: {
+    head: "Visor of Nobody:focus|Informant's Hat:luck|Silent Hood:agi|Winged Helm of Rumour:str",
+    shoulders: "Anonymous Epaulettes:luck|Shadow Mantle:agi|Vaultguard Plates:def",
+    chest: "Plate of the Passive:def|Spy's Jacket:agi|Coat of Hidden Agents:focus|Silver Hauberk:hp",
+    bracers: "Reported Bracers:agi|Forger's Gloves:luck|Vault Gauntlets:def",
+    belt: "Causative Sash:focus|Keyring Belt:luck|Belt of Denial:def",
+    legs: "Shadow Trousers:agi|Plated Alibi:def|Courtier's Hose:int",
+    boots: "Soundless Slippers:agi|Vaultguard Boots:def|Boots Left Behind:luck",
+    ring: "Ring of Hearsay:luck|Ring of the Unnamed:agi|Black Signet:str|Mirror Ring:def",
+    trinket: "Whisper Locket:agi|Blank Medallion:def|Token of Silence:focus",
+    onehand: "Rapier of Short Answers:focus|Sabre of the Subject:agi|Mace of Emphasis:str",
+    dagger: "Agentless Blade:agi|Letter Opener:luck", shield: "Shield of No Witnesses:agi|Polished Mirror:def",
+    great: "Executioner's Cleft:str|Double-Edged Statement:agi", staff: "Staff of Indirect Speech:int|Sceptre of Orders:str",
+  },
+  deep: {
+    head: "Hat of Perhaps:int|Diver's Helm:hp|Sea-Green Cap:luck|Finned Helm:def",
+    shoulders: "Coral Pauldrons:hp|Seaweed Mantle:int|Barnacle Plates:def",
+    chest: "Mail of the Modals:hp|Sharkskin Vest:agi|Tidecaller's Coat:int|Nacre Plate:def",
+    bracers: "Netmaker's Gloves:luck|Coral Bracers:hp|Cuffs of Evidence:int",
+    belt: "Belt of Knots:luck|Anchor Belt:hp|Eelskin Belt:agi",
+    legs: "Tidal Greaves:hp|Wader's Trousers:agi|Scaled Leggings:def",
+    boots: "Boots of Must:def|Barefoot Charm:luck|Driftwood Clogs:hp",
+    ring: "Ring of Deduction:int|Ice Ring:def|Bubble Ring:hp|Ring of the Undertow:agi",
+    trinket: "Pearl of Maybe:hp|Crescent Tide:int|Message in a Bottle:luck",
+    onehand: "Cutlass of Can't-Be:agi|Coral Club:hp|Harpoon of Proof:str",
+    dagger: "Fishbone Knife:agi|Icicle:int", shield: "Turtle Shield:hp|Shield of Reefs:def",
+    great: "Glaive of Question Tags:str|Anchor of Certainty:hp", staff: "Driftwood Staff:int|Lighthouse Rod:focus",
+  },
+  library: {
+    head: "Reader's Hat:luck|Scribe's Feather Cap:focus|Professor's Hat:int|Helm of the Index:def",
+    shoulders: "Bookbinder's Mantle:int|Vellum Shoulders:luck|Shelf Brackets:def",
+    chest: "Scholar's Coat:int|Librarian's Waistcoat:luck|Hardback Cuirass:def|Dust Jacket:agi",
+    bracers: "Ink-Stained Cuffs:int|Page-Turner's Gloves:agi|White Archive Gloves:focus",
+    belt: "Bookmark Belt:luck|Strap of Satchels:hp|Ribbon of Chapters:int",
+    legs: "Footnote Trousers:int|Reading-Room Slacks:focus|Bound Leather Legs:def",
+    boots: "Hush Boots:agi|Ladder Climbers:str|Wool Slippers:hp",
+    ring: "Ring of Synonyms:luck|Ring of Prefixes:int|Ring of Suffixes:focus|Library Card Ring:hp",
+    trinket: "Golden Bookmark:int|Inkdrop Amulet:focus|Wax Seal:def",
+    onehand: "Quill Sword:int|Paperweight Mace:hp|Sword of Collocation:str",
+    dagger: "Paper Knife:focus|Broken Nib:int", shield: "Encyclopaedia, Volume A:int|Reading-Desk Lid:def",
+    great: "The Long Sentence:str|Book-Press Hammer:hp", staff: "Staff of Word Formation:int|Lamp of Late Reading:luck",
+  },
+};
+// Lo que solo suelta cada jefe: tres épicas y dos legendarias. [id, nombre, tipo, stat principal, efecto]
+export const UNIQUES = {
+  boss_asmodeus: [
+    ["scythe", "Scythe of Lost Words", "great", "str", { heal: 2 }], ["hadnot_ring", "Signet of the Unsaid", "ring", "int", { spell: 1.2 }], ["hadnot_boots", "Too-Late Boots", "boots", "agi", { dodge: 4 }],
+    ["hadnot_crown", "Crown of Unlived Lives", "head", "int", { spell: 1.3, dodge: 5 }], ["hadnot_sword", "Had-I-Known", "onehand", "str", { dmg: 1.2, crit: 1 }]],
+  boss_dragon: [
+    ["dragon", "Third Conditional Armour", "chest", "hp", { taken: 0.9 }], ["ossifer_shield", "If-Only Bulwark", "shield", "def", { heal: 1 }], ["ossifer_claws", "Wishbone Claws", "bracers", "str", { dmg: 1.08 }],
+    ["ossifer_helm", "Skull of the Would-Be King", "head", "hp", { heal: 2, taken: 0.9 }], ["ossifer_blade", "Dragonbone Regret", "great", "str", { dmg: 1.2, boss: 0.88 }]],
+  boss_khufu: [
+    ["khufu_legs", "Wrappings of Has-Been", "legs", "hp", { heal: 1 }], ["khufu_staff", "Crook of Three Thousand Years", "staff", "int", { cast: 1.35 }], ["khufu_ring", "Ring of the First Dynasty", "ring", "str", { xp: 3 }],
+    ["khufu_mask", "Mask of the Eternal Present", "head", "def", { taken: 0.88, xp: 5 }], ["khufu_mail", "Golden Sarcophagus", "chest", "def", { taken: 0.85, heal: 2 }]],
+  boss_hours: [
+    ["hours_ring", "Ring of Not Yet", "ring", "agi", { dodge: 4 }], ["hours_dagger", "The Second Hand", "dagger", "focus", { mana: 1.15 }], ["hours_belt", "Belt of Borrowed Time", "belt", "hp", { taken: 0.92 }],
+    ["hours_glass", "The Last Minute", "trinket", "luck", { mana: 1.3, dodge: 5 }], ["hours_scythe", "By the Time You Read This", "great", "focus", { crit: 1, dmg: 1.15 }]],
+  boss_forge: [
+    ["forge_maul", "Maul of Stop Doing", "great", "str", { dmg: 1.12 }], ["forge_girdle", "Girdle of the Furnace", "belt", "hp", { taken: 0.92 }], ["forge_boots", "Boots That Remember Burning", "boots", "str", { dmg: 1.08 }],
+    ["forge_engine", "The Thermic Infinitive", "onehand", "str", { dmg: 1.2, spell: 1.2 }], ["forge_heart", "Heart of the Forge", "trinket", "hp", { heal: 3, spell: 1.2 }]],
+  boss_iron: [
+    ["iron_shoulders", "Chains of Clauses", "shoulders", "def", { taken: 0.92 }], ["iron_shield", "The Relative Wall", "shield", "def", { ward: true }], ["iron_legs", "Legs Which Never Bend", "legs", "def", { taken: 0.94 }],
+    ["iron_gauntlets", "Hands of the Grammarian", "bracers", "str", { dmg: 1.12, crit: 1 }], ["iron_helm", "Whose Helm Is This?", "head", "def", { taken: 0.88, ward: true }]],
+  boss_faceless: [
+    ["golden", "Blade of the Subjunctive", "great", "str", { boss: 0.9 }], ["queen_boots", "Steps Not Taken", "boots", "agi", { dodge: 4 }], ["queen_ring", "Ring Given by No One", "ring", "luck", { xp: 3 }],
+    ["queen_veil", "Veil of the Faceless", "head", "agi", { taken: 0.88, dodge: 6 }], ["queen_gown", "Gown of the Forgotten Queen", "chest", "agi", { dodge: 6, spell: 1.2 }]],
+  boss_voice: [
+    ["staff", "Orator's Staff", "staff", "int", { cast: 1.35 }], ["voice_trinket", "Echo on a Chain", "trinket", "int", { spell: 1.2 }], ["voice_belt", "Belt of Borrowed Quotes", "belt", "luck", { mana: 1.15 }],
+    ["voice_blades", "He Said, She Said", "pair", "agi", { dmg: 1.15, mana: 1.25 }], ["voice_mantle", "Mantle of a Thousand Voices", "shoulders", "int", { cast: 1.3, mana: 1.2 }]],
+  boss_sphinx: [
+    ["sphinx_claws", "Claws of Can't-Have", "bracers", "str", { crit: 1 }], ["crystal", "Crystal Clarity", "chest", "def", { taken: 0.9 }], ["sphinx_legs", "Haunches of the Sphinx", "legs", "agi", { dodge: 4 }],
+    ["sphinx_ring", "The Riddle", "ring", "int", { cast: 1.3, spell: 1.25 }], ["sphinx_dagger", "The Only Possible Answer", "dagger", "focus", { crit: 1, dmg: 1.12 }]],
+  boss_might: [
+    ["might_crown", "Drowned Crown", "head", "int", { mana: 1.15 }], ["might_belt", "The Tide That Might Turn", "belt", "hp", { heal: 1 }], ["might_trident", "Trident of the Deep Doubt", "onehand", "str", { spell: 1.2 }],
+    ["might_staff", "Eye of the Oracle", "staff", "int", { mana: 1.3, spell: 1.3 }], ["might_shield", "Shell of the World Turtle", "shield", "hp", { taken: 0.85, ward: true }]],
+  boss_archivist: [
+    ["trident", "Pen of Collocations", "onehand", "int", { xp: 3 }], ["archivist_mantle", "Mantle of Other Words", "shoulders", "int", { spell: 1.15 }], ["archivist_ring", "Ring of Fine Print", "ring", "focus", { crit: 1 }],
+    ["archivist_book", "The Unabridged", "shield", "int", { ward: true, cast: 1.3, xp: 5 }], ["archivist_staff", "The Last Word", "staff", "int", { cast: 1.5, spell: 1.25 }]],
+  boss_idiom: [
+    ["shadowplate", "Armour of Quiet Shadows", "chest", "agi", { heal: 1 }], ["idiom_boots", "Cold Feet", "boots", "agi", { dodge: 4 }], ["idiom_shoulders", "Chip on the Shoulder", "shoulders", "str", { dmg: 1.08 }],
+    ["idiom_legs", "Break a Leg", "legs", "luck", { dmg: 1.12, heal: 2 }], ["idiom_axe", "Axe to Grind", "great", "str", { dmg: 1.25, heal: 2 }]],
+};
+/** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
+export const LEGACY = {
+  hammer: "desert_onehand1", axe: "desert_onehand2", rapier: "vault_onehand1", katana: "crypt_great1", leather: "crypt_chest1",
+  robe: "library_chest1", mail: "deep_chest1", plate: "vault_chest1",
+};
