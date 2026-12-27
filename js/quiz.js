@@ -30,8 +30,10 @@ const FALSE_OPTION = {
   gb113: "a little", gb114: "No", gb115: "many", gb124: "were used to", gb125: "was used to", gb127: "up you", gb128: "drives usually", gb130: "where is the meeting room",
   u23: "do", u24: "puts", u25: "made", u26: "heavily",
 };
-export const canJudge = (ex) => ex.type === "error" || !!FALSE_OPTION[ex.id];
-export const canScramble = (ex) => { const n = sentenceOf(ex)?.split(" ").length; return n >= 7 && n <= 20; };
+const falseOption = (ex) => ex.bad || FALSE_OPTION[ex.id];
+export const canJudge = (ex) => ex.type === "error" || (!!falseOption(ex) && !!sentenceOf(ex));
+export const canScramble = (ex) => { const n = sentenceOf(ex)?.split(" ").length; return n >= (EASY.includes(ex.level) ? 5 : 7) && n <= 20; };
+const EASY = ["A1", "A2"];
 
 const chunksOf = (sentence) => {
   const words = sentence.split(" "), n = Math.max(4, Math.min(6, Math.round(words.length / 2.5))), out = [];
@@ -50,17 +52,19 @@ export function buildScramble(ex, rnd) {
 }
 export function buildJudge(ex, rnd) {
   const right = rnd() < 0.5, answer = ex.answer[0];
-  const wrong = ex.type === "error" ? ex.q : fill(ex.q, FALSE_OPTION[ex.id]);
+  const wrong = ex.type === "error" ? ex.q : fill(ex.q, falseOption(ex));
   return { kind: "judge", id: ex.id, right, shown: right ? (ex.type === "error" ? answer : fill(ex.q, answer)) : wrong, fixed: ex.type === "error" ? answer : fill(ex.q, answer) };
 }
 export const buildRecall = (word) => ({ kind: "recall", word, hint: null });
 
 /**
  * Elige la siguiente pregunta.
- * opts = { exercises, mistakes, words, used: [ids], usedWords: [fronts], failed: [ids], last, weights, rnd }
+ * opts = { exercises, mistakes, words, used: [ids], usedWords: [fronts], failed: [ids], last, weights, boost, strengthOf, rnd }
+ *   boost multiplica el peso de cada tipo; strengthOf(ejercicio) de 0 a 1 hace salir más los temas flojos
  */
-export function pickQuestion({ exercises, mistakes, words, used, usedWords, failed, last, weights, rnd }) {
+export function pickQuestion({ exercises, mistakes, words, used, usedWords, failed, last, weights, boost = {}, strengthOf = () => 1, rnd }) {
   const w = { bank: 52, scramble: 16, judge: 16, recall: 16, ...weights };
+  for (const k in boost) w[k] *= boost[k];
   if (last?.kind && last.kind !== "bank") w[last.kind] = 0; // que no salga dos veces seguidas lo mismo
   const fresh = exercises.filter((e) => !used.includes(e.id));
   // Sin repetir en la misma expedición; si se agotan, primero vuelven los fallados.
@@ -79,7 +83,9 @@ export function pickQuestion({ exercises, mistakes, words, used, usedWords, fail
   const undead = by[kind].filter((e) => mistakes.includes(e.id));
   // Y los recién hechos por la IA salen pronto: tres de cada cinco veces, si queda alguno.
   const novel = by[kind].filter((e) => e.made && !e.seen);
-  const ex = pick(undead.length && rnd() < 0.5 ? undead : novel.length && rnd() < 0.6 ? novel : by[kind], rnd);
+  const from = undead.length && rnd() < 0.5 ? undead : novel.length && rnd() < 0.6 ? novel : by[kind];
+  // De dos candidatos sale el del tema que peor llevas.
+  const one = pick(from, rnd), two = pick(from, rnd), ex = strengthOf(two) < strengthOf(one) ? two : one;
   if (ex.made) ex.seen = 1;
   return { ...{ bank: buildBank, scramble: buildScramble, judge: buildJudge }[kind](ex, rnd), undead: mistakes.includes(ex.id) };
 }

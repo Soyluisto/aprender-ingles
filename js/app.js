@@ -1,5 +1,10 @@
 import * as store from "./store.js";
-import { CATEGORIES, EXERCISES, BUILTIN_DECKS, WRITING_PROMPTS } from "./content.js";
+import { CATEGORIES, EXERCISES, BUILTIN_DECKS, deckLevel, WRITING_PROMPTS } from "./content.js";
+import { PROMPTS_EASY } from "./bank.js";
+import { englishLevel, hasLevel, LEVEL_INFO, levelHint, LEVELS, near, nextLevel, recordStats, setLevel, skillOf, SKILLS, STATUS, topicsNear, weakTopics, weaknessTable } from "./levels.js";
+import { levelPick, renderPlacement } from "./placement.js";
+import { buildScramble, canScramble } from "./quiz.js";
+import { scrambleBody } from "./scramble.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 import { ensureRpg, examFor, levelOf, levelReward, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
 import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
@@ -69,7 +74,8 @@ let cards = [];
 let stats = store.defaultStats();
 let mode = "local";
 
-function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
+/** about = { ex, skill }: el ejercicio para la tabla de temas aunque no se pase su id, y cómo se ha respondido (SKILLS). */
+function recordAnswer(cat, ok, exerciseId, extraXp = 0, about = {}) {
   const a = (stats.answered[cat] ||= { ok: 0, total: 0 });
   a.total++; if (ok) a.ok++;
   const d = today();
@@ -78,10 +84,9 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0) {
   stats.today.count++;
   const ex = exerciseId && EXERCISES.find((e) => e.id === exerciseId);
   if (ex?.made) ex.seen = 1;
-  if (ex) { // acierto por tema, para recomendar lecciones
-    const t = ((stats.topics ||= {})[ex.topic] ||= { ok: 0, total: 0 });
-    t.total++; if (ok) t.ok++;
-  }
+  // Tabla de puntos débiles: por tema, por forma de responder y por nivel.
+  const of = ex || about.ex;
+  recordStats(stats, ok, { topic: of?.topic, level: of?.level, skill: about.skill || (of && skillOf(of)) });
   const fixed = ok && exerciseId && stats.mistakes.includes(exerciseId);
   if (exerciseId) {
     const has = stats.mistakes.includes(exerciseId);
@@ -206,7 +211,7 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
-  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx),
+  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -226,14 +231,14 @@ document.addEventListener("click", (e) => {
 // Explicación en inglés, con la española plegada como ayuda.
 function explain(ex) {
   const en = EXPLAIN_EN[ex.id] || ex.en;
-  return !en ? `<p class="explain">${esc(ex.explain)}</p>` : `<p class="explain">${esc(en)}</p>${ex.explain ? `<details class="es"><summary>🇪🇸 En español</summary><p>${esc(ex.explain)}</p></details>` : ""}`;
+  return !en ? `<p class="explain">${esc(ex.explain)}</p>` : `<p class="explain">${esc(en)}</p>${ex.explain ? `<details class="es" ${["A1", "A2"].includes(englishLevel(stats)) ? "open" : ""}><summary>🇪🇸 En español</summary><p>${esc(ex.explain)}</p></details>` : ""}`;
 }
 // Palabras para el juego: las tarjetas propias y, si hay pocas, las de los mazos incluidos.
 function gameWords() {
   const now = new Date(), mine = cards.map((c) => ({ id: c.id, front: c.front, back: c.back, example: c.example || "", due: new Date(c.due) <= now }));
   if (mine.length >= 12) return mine;
   const have = new Set(mine.map((c) => c.front.toLowerCase()));
-  return [...mine, ...Object.values(BUILTIN_DECKS).flat().filter(([f]) => !have.has(f.toLowerCase())).map(([front, back, example]) => ({ front, back, example, due: false }))];
+  return [...mine, ...near(Object.keys(BUILTIN_DECKS).map((name) => ({ name, level: deckLevel(name) })), englishLevel(stats)).flatMap((d) => BUILTIN_DECKS[d.name]).filter(([f]) => !have.has(f.toLowerCase())).map(([front, back, example]) => ({ front, back, example, due: false }))];
 }
 /** Una palabra usada en el juego cuenta como repaso de su tarjeta (r como en schedule). */
 function reviewWord(word, r) {
@@ -262,19 +267,21 @@ installLookup({
 // ---------------------------------------------------------------- HOY
 function renderHome() {
   const due = dueCards().length;
-  const prompt = WRITING_PROMPTS[dayIndex() % WRITING_PROMPTS.length];
+  const level = englishLevel(stats), prompts = ["A1", "A2", "B1"].includes(level) ? PROMPTS_EASY : WRITING_PROMPTS, prompt = prompts[dayIndex() % prompts.length];
+  const weak = weaknessTable(stats.topics).filter((x) => x.status === "weak" || x.status === "mid");
   const goal = stats.goal || 20, done = todayCount();
   forgeExercises();
   const missions = dailyMissions(stats, today()), week = Math.min(WEEK.days, weekDays(stats, today()));
   $app.innerHTML = `
-    ${heroBanner(stats.rpg)}
+    ${heroBanner(stats)}
+    ${levelNote()}
     <section class="card quest">
       <h3>Daily quest${done >= goal ? ` <span class="done">Complete</span>` : ""}</h3>
       <div class="quest-row"><span>Answer ${goal} questions</span><b>${Math.min(done, goal)}/${goal}</b></div>
       <div class="bar"><i style="width:${Math.min(100, (done / goal) * 100)}%"></i></div>
       <p class="muted">Reward: +${QUEST_XP} XP. Streak: ${streak()} ${streak() === 1 ? "day" : "days"}.</p>
       <h3>Today's missions</h3>
-      ${missions.map((m) => { const { n, href, text } = MISSIONS[m.id], ok = m.got >= n; return `<a class="quest-row mission ${ok ? "done" : ""}" href="${href}"><span>${ok ? "✔" : "◇"} ${esc(text(m))}</span><b>${m.got}/${n}</b></a>`; }).join("")}
+      ${missions.map((m) => { const { n, href, text } = MISSIONS[m.id], ok = m.got >= n; return `<a class="quest-row mission ${ok ? "done" : ""}" href="${typeof href === "string" ? href : href(m)}"><span>${ok ? "✔" : "◇"} ${esc(text(m))}</span><b>${m.got}/${n}</b></a>`; }).join("")}
       <p class="muted">Each one: +${MISSION_REWARD.xp} XP and ${MISSION_REWARD.shards} rune shards. New missions every day.</p>
       <div class="quest-row"><span>Weekly raid: practise on ${WEEK.days} days</span><b>${week}/${WEEK.days}</b></div>
       <div class="bar"><i style="width:${(week / WEEK.days) * 100}%"></i></div>
@@ -283,9 +290,10 @@ function renderHome() {
     <div class="tiles">
       <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Review cards</b><span>${due} due</span></a>
       ${unseen(stats).length ? `<a class="tile" href="#/practicar?cat=fresh">${sprite("scroll", 64)}<b>Fresh exercises</b><span>${unseen(stats).length} made for your weak spots</span></a>` : ""}
-      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Grammar</b><span>Conditionals, inversion, modals…</span></a>
+      ${weak.length ? `<a class="tile warn" href="#/practicar?cat=weak">${sprite("ui_mistakes", 64)}<b>Train my weak spots</b><span>${esc(weak.slice(0, 3).map((x) => x.name).join(", "))}</span></a>` : ""}
+      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Grammar</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "grammar" && e.level === level), level).slice(0, 3).join(", "))}…</span></a>
       <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Grammar lessons</b><span>${lessonsHint()}</span></a>
-      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>Transformations, word formation…</span></a>
+      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "uoe"), level).slice(0, 3).join(", "))}…</span></a>
       <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulary</b><span>Type it, multiple choice, pairs</span></a>
       ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
       <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Talk to the tutor</b><span>Interview, meeting, small talk…</span></a>
@@ -419,15 +427,26 @@ async function persist(list) {
 }
 
 // ---------------------------------------------------------------- PRACTICAR
+/** n ejercicios al azar de tu nivel; si no llegan, se completan con los más cercanos. */
+function forLevel(list, n) {
+  const mine = LEVELS.indexOf(englishLevel(stats)), far = (e) => Math.abs(LEVELS.indexOf(e.level) - mine);
+  return shuffle(shuffle(list).sort((a, b) => far(a) - far(b)).slice(0, n));
+}
 function params() { return Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); }
 
 function renderPractice() {
   const p = params();
   if (p.lesson && lessonById(p.lesson)) {
     const l = lessonById(p.lesson);
-    return startExercises(shuffle(EXERCISES.filter((e) => l.topics.includes(e.topic))).slice(0, 10), { cat: "lesson", hard: false, title: l.title });
+    return startExercises(forLevel(EXERCISES.filter((e) => l.topics.includes(e.topic)), 10), { cat: "lesson", hard: false, title: l.title });
   }
   if (p.cat === "fresh") return startExercises(shuffle(unseen(stats)).slice(0, 10), { cat: "fresh", hard: false, title: "Fresh exercises" });
+  if (p.topic) return startExercises(forLevel(EXERCISES.filter((e) => e.topic === p.topic), 10), { cat: "topic", hard: false, title: p.topic });
+  if (p.cat === "weak") {
+    const topics = weakTopics(stats.topics, Math.random, topicsNear(EXERCISES, englishLevel(stats))).slice(0, 4);
+    return startExercises(shuffle(topics.flatMap((t) => forLevel(EXERCISES.filter((e) => e.topic === t), 3))).slice(0, 10), { cat: "weak", hard: false, title: "My weak spots" });
+  }
+  if (p.cat === "order") return startExercises(forLevel(EXERCISES.filter(canScramble), 10), { cat: "order", hard: false, order: true, title: SKILLS.order });
   if (p.cat === "mistakes") return startExercises(EXERCISES.filter((e) => stats.mistakes.includes(e.id)), { cat: "mistakes", hard: false, title: "Fix my mistakes" });
   if (p.cat === "vocab" && p.deck && p.mode) return startVocab(p.deck, p.mode, p.dir || "en-es", p.sent ? p.sent === "1" : sentencesPref());
   const cat = p.cat || "vocab";
@@ -464,23 +483,30 @@ function renderPractice() {
   }
 
   const pool = EXERCISES.filter((e) => e.cat === cat);
-  const topics = [...new Set(pool.map((e) => e.topic))];
+  const level = englishLevel(stats), count = (l) => pool.filter((e) => e.level === l).length;
   $app.innerHTML = `<div class="tabs">${tabs}</div>
     <div class="card">
       <div class="form-grid">
-        <label>Level <select id="level"><option value="">All</option><option value="B2">Upper-intermediate (B2)</option><option value="C1">Advanced (C1)</option></select></label>
-        <label>Topic <select id="topic"><option value="">All topics</option>${topics.map((t) => `<option>${esc(t)}</option>`).join("")}</select></label>
+        <label>Level <select id="level">${LEVELS.filter(count).map((l) => `<option value="${l}" ${l === level ? "selected" : ""}>${l} · ${LEVEL_INFO[l].name}${l === level && hasLevel(stats) ? " (your level)" : ""}</option>`).join("")}<option value="">All levels</option></select></label>
+        <label>Topic <select id="topic"></select></label>
         <label>Questions <select id="n"><option>10</option><option>5</option><option>20</option></select></label>
       </div>
       <label class="inline"><input type="checkbox" id="hard"> Hard mode: no options, type everything</label>
       <button class="btn primary" id="go">Start</button>
-      <p class="muted">${pool.length} exercises available in this category.</p>
+      <p class="muted" id="count" role="status"></p>
     </div>
     ${cat === "grammar" ? `<div class="card"><h3>Not sure about a topic?</h3><p>Read the explanation before you practise.</p><a class="btn" href="#/lecciones">See grammar lessons</a></div>` : ""}`;
+  const lvSel = document.getElementById("level"), tpSel = document.getElementById("topic");
+  const chosen = () => pool.filter((e) => (!lvSel.value || e.level === lvSel.value) && (!tpSel.value || e.topic === tpSel.value));
+  const showCount = () => { document.getElementById("count").textContent = `${chosen().length} exercises available.`; };
+  const fillTopics = () => {
+    const had = tpSel.value, topics = [...new Set(pool.filter((e) => !lvSel.value || e.level === lvSel.value).map((e) => e.topic))].sort();
+    tpSel.innerHTML = `<option value="">All topics</option>${topics.map((t) => `<option ${t === had ? "selected" : ""}>${esc(t)}</option>`).join("")}`;
+    showCount();
+  };
+  lvSel.onchange = fillTopics; tpSel.onchange = showCount; fillTopics();
   document.getElementById("go").onclick = () => {
-    const lv = document.getElementById("level").value, tp = document.getElementById("topic").value;
-    const n = +document.getElementById("n").value;
-    const list = shuffle(pool.filter((e) => (!lv || e.level === lv) && (!tp || e.topic === tp))).slice(0, n);
+    const n = +document.getElementById("n").value, list = shuffle(chosen()).slice(0, n);
     startExercises(list, { cat, hard: document.getElementById("hard").checked, title: CATEGORIES[cat] });
   };
 }
@@ -508,7 +534,8 @@ function runSession(title, items, onDone) {
       const nb = document.getElementById("next"); nb.focus();
       nb.onclick = () => { i++; next(); };
     };
-    if (it.options) {
+    if (it.scramble) scrambleBody(ans, it.scramble, esc, (good, said) => finish(good ? "ok" : "no", good ? "" : `<div class="muted">Your answer: ${esc(said)}</div>`));
+    else if (it.options) {
       ans.innerHTML = `<div class="options">${it.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>`;
       ans.querySelectorAll(".opt").forEach((b) => (b.onclick = () => {
         ans.querySelectorAll(".opt").forEach((x) => { x.disabled = true; if (it.answers.includes(x.textContent)) x.classList.add("right"); });
@@ -534,9 +561,9 @@ function runSession(title, items, onDone) {
     $app.innerHTML = `<div class="card center">
       <h2>${pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪"} ${ok}/${items.length} correct</h2>
       <p class="muted">${pct}% accuracy</p>
-      ${wrong.length ? `<h3>To review</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
+      ${wrong.length ? `<h3>To review</h3><ul class="review">${wrong.map((w) => `<li>${w.prompt || esc(w.tag)}<br><b>${esc(w.answers[0])}</b></li>`).join("")}</ul>` : ""}
       <a class="btn primary" href="#/practicar">Another round</a> <a class="btn ghost" href="#/hoy">Home</a></div>`;
-    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || location.hash.includes("cat=fresh") || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
+    if (location.hash.includes("mode=") || location.hash.includes("cat=mistakes") || /cat=(fresh|weak|order)|topic=/.test(location.hash) || location.hash.includes("lesson=")) history.replaceState(null, "", "#/practicar");
   };
   if (!items.length) {
     $app.innerHTML = `<div class="card center"><p>There is nothing to practise here right now.</p><a class="btn" href="#/practicar">Back</a></div>`;
@@ -548,18 +575,22 @@ function runSession(title, items, onDone) {
 function fmtPrompt(q) { return esc(q).replace(/___/g, '<span class="gap">_____</span>').replace(/\n/g, "<br>"); }
 const TYPE_LABEL = { mc: "Choose the option", gap: "Fill in the gap", transform: "Rewrite using the key word (2-5 words)", wordform: "Form the right word", error: "Fix the mistake and write the whole sentence" };
 
-function startExercises(list, { cat, hard, title }) {
-  const items = list.map((e) => ({
+function startExercises(list, { cat, hard, title, order }) {
+  const items = list.map((e) => (order ? orderItem(e) : {
     tag: `${e.topic} · ${e.level} · ${TYPE_LABEL[e.type]}${hard && e.type === "mc" ? " (type it)" : ""}`,
     prompt: fmtPrompt(e.q),
     options: e.type === "mc" && !hard ? shuffle(e.options) : null,
     answers: e.answer,
     ex: e,
     lesson: LESSONS.find((l) => l.topics[0] === e.topic),
-    ex: e,
     onResult: (ok) => recordAnswer(e.cat, ok, e.id),
   }));
   runSession(title, items);
+}
+/** Ordenar la frase de un ejercicio. Fallar aquí cuenta para la tabla, pero no deja pendiente el ejercicio original. */
+function orderItem(e) {
+  const q = buildScramble(e, Math.random);
+  return { tag: `${e.topic} · ${e.level} · Put the sentence back together`, prompt: "", scramble: q, answers: [q.sentence], ex: e, onResult: (ok) => recordAnswer(e.cat, ok, null, 0, { ex: e, skill: "order" }) };
 }
 
 // --- vocabulario
@@ -601,7 +632,7 @@ function startVocab(deck, mode, dir, sentences = sentencesPref()) {
         tag: "Type the word in English",
         prompt: `<b>${esc(c.back)}</b>${c.example ? `<p class="example">${blank(c.example, c.front)}</p>` : ""}`,
         answers: [c.front], checkOpts: { fuzzy: true, optionalTo: true },
-        onResult: (ok) => { recordAnswer("vocab", ok); upd(c, ok ? 2 : 0); },
+        onResult: (ok) => { recordAnswer("vocab", ok, null, 0, { skill: "recall" }); upd(c, ok ? 2 : 0); },
       };
     }
     const key = rev ? "front" : "back";
@@ -749,7 +780,7 @@ async function correctionView(box, written) {
   box.innerHTML = `<div class="card center"><h3>🤖 Checking your ${written.length} sentence${written.length > 1 ? "s" : ""}…</h3><p class="muted">This takes a few seconds.</p></div>`;
   let results;
   try {
-    results = await store.correctSentences(written.map(({ word, meaning, sentence }) => ({ word, meaning, sentence })));
+    results = await store.correctSentences(written.map(({ word, meaning, sentence }) => ({ word, meaning, sentence })), englishLevel(stats));
   } catch (e) {
     box.innerHTML = `<div class="card"><h3>The sentences could not be checked</h3><p class="error">${esc(e.message)}</p>
       <ul class="review">${written.map((w) => `<li><b>${esc(w.word)}</b>: ${esc(w.sentence)}</li>`).join("")}</ul>
@@ -855,7 +886,7 @@ function renderTalk() {
         <label><input type="radio" name="t-mode" value="live" ${localStorage.getItem("ai_talk_mode") === "live" ? "checked" : ""}><span>📞 <b>Call</b><small>A spoken conversation in real time, like a phone call (Gemini Live).</small></span></label>
       </div>
       <div class="form-grid">
-        <label>Level <select id="t-level"><option value="B2">Upper-intermediate (B2)</option><option value="C1">Advanced (C1)</option></select></label>
+        <label>Level ${levelPick("t-level", englishLevel(stats))}</label>
       </div>
       <label class="inline"><input type="checkbox" id="t-voice" ${localStorage.getItem("ai_talk_voice") !== "0" ? "checked" : ""}> 🔊 Read the tutor's answers aloud</label>
       <label class="inline"><input type="checkbox" id="t-words" ${dueCards().length ? "checked" : "disabled"}> 🃏 Try to make me use my words due for review (${dueCards().length})</label>
@@ -1053,7 +1084,7 @@ async function endTalk() {
     <div class="card"><p>${esc(fb.summary)}</p><p class="muted">You spoke ${said} time${said === 1 ? "" : "s"} · ${fb.mistakes.length} thing${fb.mistakes.length === 1 ? "" : "s"} to improve</p></div>
     ${fb.mistakes.length ? `<h3>Corrections</h3>${fb.mistakes.map((m) => `<div class="card corr warn">
       <p class="said"><s>${esc(m.original)}</s></p><p class="fixed">✔️ ${esc(m.corrected)}</p><p class="explain">${esc(m.explanation)}</p></div>`).join("")}`
-      : `<div class="card corr good"><p>✅ No notable mistakes! Try level C1 or a harder situation.</p></div>`}
+      : `<div class="card corr good"><p>✅ No notable mistakes! Try ${nextLevel(t.level) ? `level ${nextLevel(t.level)} or ` : ""}a harder situation.</p></div>`}
     ${fb.vocabulary.length ? `<h3>📚 Useful vocabulary</h3>
       <div class="card"><table class="cards">${fb.vocabulary.map((v, k) => `<tr><td><b>${esc(v.english)}</b></td><td>${esc(v.spanish)}</td><td class="muted">${esc(v.example)}</td>
         <td class="actions"><button class="btn small" data-add="${k}">➕ Card</button></td></tr>`).join("")}</table>
@@ -1090,6 +1121,7 @@ function renderLessons() {
     if (r.total) parts.push(`${Math.round(((r.total - r.wrong) / r.total) * 100)}% accuracy over ${r.total}`);
     return parts.join(" · ");
   };
+  const level = englishLevel(stats), topics = new Set(EXERCISES.filter((e) => e.level === level).map((e) => e.topic)), mine = (l) => topics.has(l.topics[0]);
   const tile = (l, sub) => `<a class="tile" href="#/lecciones?id=${l.id}">${l.emoji}<b>${esc(l.title)}</b><span>${esc(sub || l.summary)}</span>${read[l.id] ? `<small class="muted">✓ Read</small>` : ""}</a>`;
   $app.innerHTML = `
     <h2>Grammar lessons</h2><p class="muted">The explanations are in Spanish, so the tricky points are clear. The examples are in English.</p>
@@ -1099,8 +1131,10 @@ function renderLessons() {
         : `<p class="muted">No mistakes recorded yet. Do some grammar exercises and I will suggest lessons here.</p>
            <a class="btn" href="#/practicar?cat=grammar">Do exercises</a>`}
     </div>
-    <h3>All lessons</h3>
-    <div class="tiles">${LESSONS.map((l) => tile(l)).join("")}</div>`;
+    <h3>Lessons for your level (${level})</h3>
+    <div class="tiles">${LESSONS.filter(mine).map((l) => tile(l)).join("")}</div>
+    <h3>Other lessons</h3>
+    <div class="tiles">${LESSONS.filter((l) => !mine(l)).map((l) => tile(l)).join("")}</div>`;
 }
 
 function renderLesson(l) {
@@ -1128,6 +1162,28 @@ function renderLesson(l) {
 }
 
 // ---------------------------------------------------------------- PROGRESO
+/** Aviso cuando los ejercicios de tu nivel se te quedan cortos o te van grandes. */
+function levelNote() {
+  const hint = levelHint(stats), level = englishLevel(stats);
+  if (hint === "up") return `<div class="card level-note"><b>${level} is getting easy for you.</b> <span>Prove you can handle ${nextLevel(level)}.</span> <a class="btn primary small" href="#/nivel?up=1">Try ${nextLevel(level)}</a></div>`;
+  if (hint === "down") return `<div class="card level-note"><b>${level} looks hard right now.</b> <span>Take the test again, or go down a level in Settings.</span> <a class="btn small" href="#/nivel">Take the test</a></div>`;
+  return "";
+}
+function weakRows(table, label, link) {
+  return weaknessTable(table).map((x) => `<tr class="${x.status}"><td>${esc(label(x.name))}</td><td><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div></td><td>${Math.round(x.rate * 100)}%</td>
+    <td><span class="status">${STATUS[x.status]}</span></td><td>${link(x.name) ? `<a class="btn small" href="${link(x.name)}">Practise</a>` : ""}</td></tr>`).join("");
+}
+const SKILL_LINK = { order: "#/practicar?cat=order", recall: "#/practicar?cat=vocab", type: "#/practicar?cat=uoe", choose: "#/practicar?cat=grammar", fix: "#/practicar?cat=grammar", judge: "#/aventura", write: "#/practicar?cat=vocab" };
+function weaknessCards() {
+  const topics = weakRows(stats.topics, (t) => t, (t) => `#/practicar?topic=${encodeURIComponent(t)}`), skills = weakRows(stats.skills, (k) => SKILLS[k], (k) => SKILL_LINK[k]);
+  const level = englishLevel(stats), e = stats.english;
+  return `<div class="card english"><div class="cefr pix">${hasLevel(stats) ? level : "?"}</div><div><h3>${hasLevel(stats) ? `Your English: ${LEVEL_INFO[level].name}` : "Your English level"}</h3>
+      <p>${hasLevel(stats) ? `${LEVEL_INFO[level].can} <span class="muted">${e.by === "test" ? "Measured by the test" : "Chosen by you"} on ${e.date}.</span>` : "Take the test and the app will choose exercises for you, from A1 to C2."}</p>
+      <a class="btn ${hasLevel(stats) ? "" : "primary"}" href="#/nivel">${hasLevel(stats) ? "Take the test again" : "Take the level test"}</a>${hasLevel(stats) && nextLevel(level) ? `<a class="btn" href="#/nivel?up=1">Try ${nextLevel(level)}</a>` : ""}</div></div>
+    <div class="card"><h3>Weak spots by topic</h3>
+      ${topics ? `<p class="muted">Based on your last 20 answers in each topic, worst first. The dungeons and the new exercises use this table to choose what you get.</p><a class="btn primary" href="#/practicar?cat=weak">Train my weak spots</a><table class="weakness">${topics}</table>` : `<p class="muted">Nothing here yet. Take the test or do some exercises.</p>`}</div>
+    ${skills ? `<div class="card"><h3>Weak spots by type of exercise</h3><table class="weakness">${skills}</table></div>` : ""}`;
+}
 function masteryRow(topic) {
   const t = stats.topics?.[topic] || { ok: 0, total: 0 }, stars = Math.max(starsOf(t), stats.rpg.stars[topic] || 0), next = STARS[stars];
   const note = !next ? "Mastered" : t.ok < next[0] ? `${t.ok}/${next[0]} right` : `Reach ${Math.round(next[1] * 100)}% accuracy`;
@@ -1148,12 +1204,13 @@ function renderProgress() {
       <div class="stat"><b>${stats.days.length}</b><span>days practised</span></div>
       <div class="stat"><b>${cards.length}</b><span>cards (${mature} mastered)</span></div>
     </section>
+    ${weaknessCards()}
     <div class="card"><h3>Accuracy by category</h3>
       <table class="progress"><tr><th></th><th>Answers</th><th></th><th></th></tr>
       ${row("grammar", "Grammar")}${row("uoe", "Use of English")}${row("vocab", "Vocabulary")} ${row("reading", "Reading")}</table></div>
     <div class="card"><h3>Topic mastery</h3>
       <p class="muted">Right answers earn up to five stars per topic, and every star pays XP and rune shards. Later stars also ask for accuracy.</p>
-      <div class="mastery">${[...new Set(EXERCISES.map((e) => e.topic))].sort((a, b) => (stats.topics?.[b]?.ok || 0) - (stats.topics?.[a]?.ok || 0)).map(masteryRow).join("")}</div></div>
+      <div class="mastery">${[...new Set([...topicsNear(EXERCISES, englishLevel(stats)), ...Object.keys(stats.topics || {})])].sort((a, b) => (stats.topics?.[b]?.ok || 0) - (stats.topics?.[a]?.ok || 0)).map(masteryRow).join("")}</div></div>
     <div class="card"><h3>Exercises to fix (${mistakes.length})</h3>
       ${mistakes.length ? `<ul>${mistakes.map((e) => `<li><span class="tag">${esc(e.topic)}</span> ${fmtPrompt(e.q)}</li>`).join("")}</ul>
       <a class="btn primary" href="#/practicar?cat=mistakes">Fix my mistakes</a>` : `<p class="muted">Nothing pending. When you miss an exercise it stays here until you get it right.</p>`}</div>
@@ -1175,6 +1232,11 @@ function renderSettings() {
       : `<p>You are in <b>local mode</b>: data is stored only in this browser. To sync across devices and protect access with a login, follow the guide <a href="https://github.com/Soyluisto/aprender-ingles/blob/main/SETUP.md" target="_blank" rel="noopener">SETUP.md</a>.</p>`}
     </div>
     <div class="card">
+      <h3>English level</h3>
+      <div class="row">${levelPick("english", englishLevel(stats))}<button class="btn" id="english-btn">Save</button><a class="btn ghost" href="#/nivel">Take the test</a></div>
+      <p class="muted">It decides which exercises, words and stories you get. Your hunter's level does not change.</p>
+    </div>
+    <div class="card">
       <h3>Daily goal</h3>
       <label class="row">Answers per day <input type="number" id="goal" min="5" max="200" value="${stats.goal || 20}" style="width:6em"><button class="btn" id="goal-btn">Save</button></label>
     </div>
@@ -1184,6 +1246,7 @@ function renderSettings() {
       <label class="btn ghost">Import CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
       <p class="muted">Format: deck;English;meaning;example</p>
     </div>`;
+  document.getElementById("english-btn").onclick = () => { setLevel(stats, document.getElementById("english").value, today(), "hand"); store.saveStats(stats); toast(`English level: ${englishLevel(stats)}`); };
   document.getElementById("goal-btn").onclick = () => { stats.goal = +document.getElementById("goal").value || 20; store.saveStats(stats); toast("Goal saved"); };
   document.getElementById("export").onclick = () => {
     const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;

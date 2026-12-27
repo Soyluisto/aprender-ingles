@@ -1,7 +1,8 @@
 // Ejercicios nuevos a medida: la IA los escribe y los comprueba (Edge Function `exercises`) y aquí se guardan
 // en stats.made y se suman al banco, así que salen en la práctica y en las mazmorras como los demás.
 import { EXERCISES } from "./content.js";
-import { weakTopics } from "./rpg.js";
+import { englishLevel, near, topicsNear, weakTopics } from "./levels.js";
+import { UOE as WORDS } from "./bank.js";
 
 const KEEP = 90;        // cuántos se guardan; al pasar de ahí salen los más antiguos ya vistos
 const BATCHES = 3;      // tandas como mucho al día
@@ -9,7 +10,7 @@ const LOW = 5;          // con menos de estos sin estrenar se pide otra tanda
 const UOE = ["Key word transformation", "Word formation", "Open cloze", "Collocations", "Phrasal verbs"];
 
 const made = (stats) => (stats.made ||= { day: "", batches: 0, list: [] });
-export const unseen = (stats) => made(stats).list.filter((e) => !e.seen);
+export const unseen = (stats) => near(made(stats).list, englishLevel(stats)).filter((e) => !e.seen);
 
 /** Pone en el banco los ejercicios guardados de este usuario (y quita los de otro que hubiera entrado antes). */
 export function mount(stats) {
@@ -28,13 +29,14 @@ export async function refill(stats, day, ask, rnd = Math.random) {
   busy = true;
   try {
     // Los temas que peor llevas, siempre con uno de Use of English.
-    const topics = weakTopics(stats.topics, rnd).slice(0, 4), uoe = UOE[Math.floor(rnd() * UOE.length)];
-    if (!topics.some((t) => UOE.includes(t))) topics[3] = uoe;
-    const examples = topics.flatMap((t) => EXERCISES.filter((e) => e.topic === t && !e.made).sort(() => rnd() - 0.5).slice(0, 2));
-    const got = await ask({ topics, examples: examples.map(({ topic, type, q, options, answer }) => ({ topic, type, q, options, answer })), avoid: m.list.slice(-40).map((e) => e.q) });
+    const level = englishLevel(stats), allowed = topicsNear(EXERCISES.filter((e) => !e.made), level), uoes = UOE.filter((t) => allowed.includes(t));
+    const topics = weakTopics(stats.topics, rnd, allowed).slice(0, 4);
+    if (uoes.length && !topics.some((t) => uoes.includes(t))) topics[3] = uoes[Math.floor(rnd() * uoes.length)];
+    const examples = topics.flatMap((t) => near(EXERCISES, level).filter((e) => e.topic === t && !e.made).sort(() => rnd() - 0.5).slice(0, 2));
+    const got = await ask({ level, topics, examples: examples.map(({ topic, type, q, options, answer }) => ({ topic, type, q, options, answer })), avoid: m.list.slice(-40).map((e) => e.q) });
     const known = new Set(EXERCISES.map((e) => plain(e.q)));
     const fresh = got.filter((e) => usable(e) && topics.includes(e.topic) && !known.has(plain(e.q))).map((e, i) => ({
-      id: `ai-${day}-${m.day === day ? m.batches : 0}-${i}`, cat: UOE.includes(e.topic) ? "uoe" : "grammar", level: e.level, topic: e.topic, type: e.type, q: e.q,
+      id: `ai-${day}-${m.day === day ? m.batches : 0}-${i}`, cat: WORDS.includes(e.topic) ? "uoe" : "grammar", level: e.level, topic: e.topic, type: e.type, q: e.q,
       ...(e.type === "mc" ? { options: e.options } : {}), answer: e.answer, en: e.en, explain: e.es, made: 1,
     }));
     Object.assign(m, { batches: m.day === day ? m.batches + 1 : 1, day });
