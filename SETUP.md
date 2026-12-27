@@ -73,6 +73,7 @@ Notas:
 - En la capa gratuita Google puede usar lo que envías para mejorar sus productos. De las tarjetas y los combates se envían la palabra, su significado y tu frase; en Stories, también el texto que pegues, así que no pegues nada confidencial.
 - Modelos: las correcciones usan `gemini-3.8-flash` y el chat del tutor `gemini-3.5-flash-lite` (más rápido); si uno tarda o está saturado, se usa otro automáticamente. Se pueden cambiar con los secrets `GEMINI_MODEL` y `GEMINI_CHAT_MODEL`.
 - El tutor solo funciona con Gemini (no con la clave de Claude).
+- Las llamadas solo están disponibles para los emails con `can_call = true`: `update public.allowed_users set can_call = true where email = 'su-email@ejemplo.com';`
 - Modo **Llamada** del tutor: usa Gemini Live (`gemini-3.8-live`, secret opcional `GEMINI_LIVE_MODEL`; voz con `GEMINI_LIVE_VOICE`, por defecto `Kore`). El servidor crea un token temporal de un solo uso; la clave nunca llega al navegador. Las llamadas duran como máximo 15 minutos.
 - Alternativa de pago: si en lugar de `GEMINI_API_KEY` pones `ANTHROPIC_API_KEY` (clave de https://platform.claude.com), corrige Claude.
 

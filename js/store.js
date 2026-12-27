@@ -125,6 +125,12 @@ export const makeExercises = async (body) => (await callFn("exercises", body)).e
 export const storyAI = (body) => callFn("game", body);
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
 export const tutor = (body) => callFn("tutor", body);
+// ¿Puede este usuario hacer llamadas? El servidor lo vuelve a comprobar al pedir el token.
+export async function canCall() {
+  if (!sb) return false;
+  const { data, error } = await sb.rpc("can_call");
+  return !error && data === true;
+}
 // Transcribe una grabación (Blob) con Gemini en el servidor.
 export async function transcribe(blob) {
   const audio = await new Promise((resolve, reject) => {

@@ -900,8 +900,8 @@ function renderTalk() {
     <p class="muted">Chat in English by typing or with the microphone 🎤. The tutor does not correct you during the conversation: at the end you get your mistakes corrected and useful vocabulary.</p>
     <div class="card">
       <div class="seg" role="radiogroup">
-        <label><input type="radio" name="t-mode" value="chat" ${localStorage.getItem("ai_talk_mode") !== "live" ? "checked" : ""}><span>💬 <b>Chat</b><small>You type or record, and the tutor answers in writing and out loud.</small></span></label>
-        <label><input type="radio" name="t-mode" value="live" ${localStorage.getItem("ai_talk_mode") === "live" ? "checked" : ""}><span>📞 <b>Call</b><small>A spoken conversation in real time, like a phone call (Gemini Live).</small></span></label>
+        <label><input type="radio" name="t-mode" value="chat" checked><span>💬 <b>Chat</b><small>You type or record, and the tutor answers in writing and out loud.</small></span></label>
+        <label id="t-live" hidden><input type="radio" name="t-mode" value="live"><span>📞 <b>Call</b><small>A spoken conversation in real time, like a phone call (Gemini Live).</small></span></label>
       </div>
       <div class="form-grid">
         <label>Level ${levelPick("t-level", englishLevel(stats))}</label>
@@ -919,12 +919,19 @@ function renderTalk() {
       <button class="btn primary" id="t-custom-go">Start</button>
     </div>
     ${mode === "local" ? `<p class="error">The tutor needs the signed-in version (it does not work in local mode).</p>` : ""}`;
+  // La opción de llamada solo aparece si la cuenta la tiene activada
+  const liveOpt = document.getElementById("t-live");
+  store.canCall().then((ok) => {
+    if (!ok || !liveOpt.isConnected) return;
+    liveOpt.hidden = false;
+    if (localStorage.getItem("ai_talk_mode") === "live") liveOpt.querySelector("input").checked = true;
+  });
   const start = (title, prompt) => {
     const voice = document.getElementById("t-voice").checked;
     localStorage.setItem("ai_talk_voice", voice ? "1" : "0");
     const words = document.getElementById("t-words").checked ? shuffle(dueCards()).slice(0, 8).map((c) => c.front) : [];
     const live = document.querySelector("[name=t-mode]:checked").value === "live";
-    localStorage.setItem("ai_talk_mode", live ? "live" : "chat");
+    if (!liveOpt.hidden) localStorage.setItem("ai_talk_mode", live ? "live" : "chat");
     talk = { title, scenario: prompt, level: document.getElementById("t-level").value, words, voice, history: [], busy: false, isLive: live };
     if (live) return renderLive();
     renderChat(); tutorTurn();

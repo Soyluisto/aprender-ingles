@@ -50,5 +50,13 @@ create policy "own stats" on public.stats for all to authenticated
   using (user_id = (select auth.uid()) and (select public.is_allowed()))
   with check (user_id = (select auth.uid()) and (select public.is_allowed()));
 
+-- Llamadas de voz: solo para quien tenga can_call = true.
+alter table public.allowed_users add column if not exists can_call boolean not null default false;
+create or replace function public.can_call() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.allowed_users a where a.email = lower(auth.jwt() ->> 'email') and a.can_call);
+$$;
+grant execute on function public.can_call() to authenticated;
+
 -- Para autorizar a alguien: créale el usuario en Authentication → Users y luego
 -- insert into public.allowed_users(email) values ('su-email@ejemplo.com');

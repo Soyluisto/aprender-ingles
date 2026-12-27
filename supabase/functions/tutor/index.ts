@@ -134,6 +134,9 @@ Deno.serve(async (req) => {
       return json({ reply: text });
     }
     if (action === "live_token") {
+      // Las llamadas solo para los usuarios marcados con can_call en allowed_users.
+      const { data: canCall, error: callErr } = await sb.rpc("can_call");
+      if (callErr || !canCall) return json({ error: "Calls are not enabled for your account" }, 403);
       const liveModel = Deno.env.get("GEMINI_LIVE_MODEL") || "gemini-3.8-live";
       const now = Date.now();
       const token = await ai.authTokens.create({
