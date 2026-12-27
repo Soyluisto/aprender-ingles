@@ -1,4 +1,4 @@
-// Lecciones de gramática para leer (nivel B2-C1), explicadas en español.
+// Lecciones de gramática para leer, explicadas en español. Las de A1-A2 y C2 están en lessons-basic.js.
 // Cada lección tiene:
 //   id, title, emoji, summary (una frase), topics (temas de ejercicios de content.js /
 //   grammar-b2.js que cubre: sirve para recomendarla según los fallos y para el botón
@@ -6,7 +6,10 @@
 // Bloques de estilo disponibles en body: <div class="ex">ejemplo</div>, <div class="tip">truco</div>,
 // <div class="warn">error típico</div>, tablas normales.
 
+import { BASIC_LESSONS } from "./lessons-basic.js";
+
 export const LESSONS = [
+  ...BASIC_LESSONS,
   // ------------------------------------------------------------------ CONDICIONALES
   {
     id: "conditionals", emoji: "🔀", title: "Condicionales: zero, first, second y third",

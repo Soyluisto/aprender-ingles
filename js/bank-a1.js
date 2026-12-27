@@ -1,0 +1,108 @@
+// Ejercicios de A1. Una fila por ejercicio:
+//   [id, tema, tipo, enunciado, respuestas, opciones (solo mc), explicación en inglés, en español]
+// En los mc, la SEGUNDA opción tiene que dar siempre una frase incorrecta: el juego la usa para "¿está bien esta frase?".
+export const A1 = [
+  // Verb to be
+  ["a1-1", "Verb to be", "mc", "My parents ___ from Seville.", ["are"], ["are", "is", "am", "be"], "They (my parents) + are.", "They (my parents) + are."],
+  ["a1-2", "Verb to be", "gap", "I ___ (be) very tired today because it's Friday.", ["am", "'m"], null, "I + am.", "I + am."],
+  ["a1-3", "Verb to be", "mc", "I ___ 34 years old and I live in Madrid.", ["am"], ["am", "have", "has", "do"], "Use 'be' for age: I am 34.", "La edad va con 'be', no con 'have': I am 34."],
+  ["a1-4", "Verb to be", "error", "My sister have 20 years.", ["My sister is 20 years old.", "My sister is 20.", "My sister is twenty years old.", "My sister is twenty."], null, "Use 'be' for age: she is 20 (years old).", "La edad va con 'be': she is 20 (years old)."],
+  ["a1-5", "Verb to be", "gap", "We ___ (not / be) at home now, we're at the supermarket.", ["are not", "aren't", "'re not"], null, "Negative of 'be': we are not / we aren't.", "Negación de 'be': we are not / we aren't."],
+  ["a1-6", "Verb to be", "mc", "It ___ very cold in this room. Can you close the window?", ["is"], ["is", "has", "does", "are"], "It is cold: use 'be' for the temperature.", "Para la temperatura se usa 'be': it is cold (no 'hace' ni 'tiene')."],
+  ["a1-7", "Verb to be", "error", "Is very easy this game.", ["This game is very easy.", "It is very easy, this game."], null, "Every English sentence needs its subject first: This game is…", "En inglés el sujeto va siempre y va delante: This game is…"],
+  ["a1-8", "Verb to be", "mc", "___ your brother at work today?", ["Is"], ["Is", "Does", "Are", "Do"], "Question with 'be': Is + subject…?", "Pregunta con 'be': Is + sujeto…?"],
+  // There is / there are
+  ["a1-9", "There is / there are", "mc", "There ___ two bathrooms in our new flat.", ["are"], ["are", "is", "have", "has"], "There are + plural.", "There are + plural."],
+  ["a1-10", "There is / there are", "gap", "There ___ (be) a good café next to my office now.", ["is", "'s"], null, "There is + singular.", "There is + singular."],
+  ["a1-11", "There is / there are", "error", "In my street have many shops.", ["There are many shops in my street.", "In my street there are many shops."], null, "'Hay' is there is / there are, never 'have'.", "'Hay' se dice there is / there are, nunca 'have'."],
+  ["a1-12", "There is / there are", "mc", "___ any milk in the fridge?", ["Is there"], ["Is there", "There is", "Are there", "Has"], "Question: Is there + uncountable noun?", "Pregunta: Is there + incontable?"],
+  ["a1-13", "There is / there are", "gap", "There ___ (not / be) any chairs in this room, so we can't sit down.", ["aren't", "are not"], null, "There aren't any + plural.", "There aren't any + plural."],
+  ["a1-14", "There is / there are", "mc", "How many people ___ in your class?", ["are there"], ["are there", "there are", "is there", "have"], "In a question, 'are' goes before 'there'.", "En la pregunta 'are' va delante de 'there'."],
+  // Present simple
+  ["a1-15", "Present simple", "mc", "My brother ___ in a hospital. He's a nurse.", ["works"], ["works", "work", "working", "are working"], "He/she/it + verb + s.", "Con he/she/it el verbo lleva -s."],
+  ["a1-16", "Present simple", "gap", "She ___ (go) to the gym every Monday.", ["goes"], null, "He/she/it: go becomes goes.", "Con he/she/it, go pasa a goes."],
+  ["a1-17", "Present simple", "mc", "I ___ coffee, so I drink tea.", ["don't like"], ["don't like", "no like", "doesn't like", "not like"], "Negative: I don't + verb.", "Negación: I don't + verbo."],
+  ["a1-18", "Present simple", "gap", "My father ___ (not / eat) meat. He's a vegetarian.", ["doesn't eat", "does not eat"], null, "He/she/it: doesn't + verb without -s.", "Con he/she/it: doesn't + verbo sin -s."],
+  ["a1-19", "Present simple", "error", "She don't speak French.", ["She doesn't speak French.", "She does not speak French."], null, "He/she/it + doesn't.", "Con he/she/it se usa doesn't."],
+  ["a1-20", "Present simple", "mc", "___ your friends live near here?", ["Do"], ["Do", "Does", "Are", "Is"], "Question: Do + they + verb?", "Pregunta: Do + they + verbo?"],
+  ["a1-21", "Present simple", "gap", "What time ___ the film start? It starts at nine.", ["does"], null, "Question with he/she/it: does.", "Pregunta con he/she/it: does."],
+  ["a1-22", "Present simple", "error", "Does he works on Saturdays?", ["Does he work on Saturdays?"], null, "After 'does' the verb has no -s.", "Después de 'does' el verbo va sin -s."],
+  ["a1-23", "Present simple", "gap", "Tom ___ (have) breakfast at seven every day.", ["has"], null, "He/she/it: have becomes has.", "Con he/she/it, have pasa a has."],
+  ["a1-24", "Present simple", "mc", "Water ___ at 100 degrees.", ["boils"], ["boils", "boil", "boiling", "are boiling"], "It + verb + s, for things that are always true.", "Con it el verbo lleva -s; es algo que siempre es verdad."],
+  // Present continuous
+  ["a1-25", "Present continuous", "mc", "Be quiet, please. The baby ___.", ["is sleeping"], ["is sleeping", "sleeping", "sleep", "are sleeping"], "Now: am/is/are + verb-ing.", "Ahora mismo: am/is/are + verbo en -ing."],
+  ["a1-26", "Present continuous", "gap", "I can't talk now. I ___ (drive).", ["am driving", "'m driving"], null, "Now: I am + -ing. Drive loses its -e: driving.", "Ahora: I am + -ing. Drive pierde la -e: driving."],
+  ["a1-27", "Present continuous", "error", "They playing football in the park now.", ["They are playing football in the park now.", "Now they are playing football in the park."], null, "Don't forget am/is/are before the -ing verb.", "No olvides am/is/are delante del verbo en -ing."],
+  ["a1-28", "Present continuous", "mc", "What ___ at the moment?", ["are you doing"], ["are you doing", "you are doing", "do you doing", "you doing"], "Question: are + you + -ing?", "Pregunta: are + you + -ing?"],
+  ["a1-29", "Present continuous", "gap", "Look! It ___ (snow)!", ["is snowing", "'s snowing"], null, "Something happening now: is + -ing.", "Algo que pasa ahora: is + -ing."],
+  ["a1-30", "Present continuous", "gap", "She ___ (not / work) today. She's on holiday.", ["isn't working", "is not working", "'s not working"], null, "Negative: isn't + -ing.", "Negación: isn't + -ing."],
+  // Articles
+  ["a1-31", "Articles", "mc", "I have ___ orange and a sandwich for lunch.", ["an"], ["an", "a", "two", "some"], "An before a vowel sound: an orange.", "An delante de sonido de vocal: an orange."],
+  ["a1-32", "Articles", "gap", "My mother is ___ teacher in a small school.", ["a"], null, "Jobs take a/an: she is a teacher.", "Las profesiones llevan a/an: she is a teacher."],
+  ["a1-33", "Articles", "error", "He is engineer.", ["He is an engineer.", "He's an engineer."], null, "Jobs take a/an: an engineer.", "Las profesiones llevan a/an: an engineer."],
+  ["a1-34", "Articles", "error", "The dogs are my favourite animals.", ["Dogs are my favourite animals.", "My favourite animals are dogs."], null, "No 'the' when you talk about things in general.", "Sin 'the' cuando hablas de algo en general."],
+  ["a1-35", "Articles", "gap", "Open ___ door, please. Somebody is there.", ["the"], null, "The: we both know which door.", "The: los dos sabemos qué puerta es."],
+  // Nouns and plurals
+  ["a1-36", "Nouns and plurals", "mc", "There are three ___ at the bus stop.", ["women"], ["women", "womans", "womens", "woman"], "Irregular plural: woman, women.", "Plural irregular: woman, women."],
+  ["a1-37", "Nouns and plurals", "gap", "They have two ___ (child), a boy and a girl.", ["children"], null, "Irregular plural: child, children.", "Plural irregular: child, children."],
+  ["a1-38", "Nouns and plurals", "error", "I have two bigs suitcases.", ["I have two big suitcases.", "I've two big suitcases."], null, "English adjectives never take a plural -s.", "Los adjetivos en inglés nunca llevan -s de plural."],
+  ["a1-39", "Nouns and plurals", "gap", "Those ___ (box) are very heavy.", ["boxes"], null, "Nouns ending in -x, -s, -ch or -sh add -es.", "Los nombres en -x, -s, -ch o -sh añaden -es."],
+  ["a1-40", "Nouns and plurals", "mc", "I need some ___ about the hotel.", ["information"], ["information", "informations", "an information", "informationes"], "'Information' is uncountable: no plural.", "'Information' es incontable: no tiene plural."],
+  // Word order
+  ["a1-41", "Word order", "mc", "She lives in a ___.", ["big white house"], ["big white house", "house big and white", "house white big", "white house big"], "Adjectives go before the noun.", "Los adjetivos van delante del nombre."],
+  ["a1-42", "Word order", "error", "I like very much this song.", ["I like this song very much.", "I really like this song."], null, "Verb + object + very much.", "Verbo + objeto + very much."],
+  ["a1-43", "Word order", "mc", "We ___ late for work.", ["are never"], ["are never", "never are being", "are not never", "be never"], "Never goes after the verb 'be'.", "Never va detrás del verbo 'be'."],
+  ["a1-44", "Word order", "mc", "I ___ breakfast at home on Sundays.", ["always have"], ["always have", "have always the", "am always have", "do always having"], "Always, usually, often… go before the main verb.", "Always, usually, often… van delante del verbo principal."],
+  ["a1-45", "Word order", "error", "He goes always to work by bus.", ["He always goes to work by bus."], null, "Always goes before the main verb.", "Always va delante del verbo principal."],
+  ["a1-46", "Word order", "error", "I have a car red.", ["I have a red car.", "I've got a red car."], null, "Adjective + noun: a red car.", "Adjetivo + nombre: a red car."],
+  // Pronouns and possessives
+  ["a1-47", "Pronouns and possessives", "mc", "This is my wife. ___ name is Laura.", ["Her"], ["Her", "She", "Hers", "Him"], "Her + noun for a woman.", "Her + nombre si es de una mujer."],
+  ["a1-48", "Pronouns and possessives", "gap", "I know Peter and Ann, but ___ don't know me.", ["they"], null, "Peter and Ann = they (subject).", "Peter and Ann = they (sujeto)."],
+  ["a1-49", "Pronouns and possessives", "mc", "Can you help ___, please? I don't understand this.", ["me"], ["me", "I", "my", "mine"], "After a verb, use an object pronoun: me.", "Detrás del verbo va el pronombre de objeto: me."],
+  ["a1-50", "Pronouns and possessives", "error", "This is the car of my father.", ["This is my father's car."], null, "Person + 's + thing: my father's car.", "Persona + 's + cosa: my father's car."],
+  ["a1-51", "Pronouns and possessives", "gap", "We love ___ new house. It has a garden.", ["our"], null, "We: our + noun.", "We: our + nombre."],
+  ["a1-52", "Pronouns and possessives", "mc", "___ shoes here are mine, and those over there are yours.", ["These"], ["These", "This", "That", "Them"], "These + plural, for things near you.", "These + plural, para cosas cercanas."],
+  ["a1-53", "Pronouns and possessives", "gap", "Where is my phone? I can't find ___.", ["it"], null, "A thing is 'it', and you can't leave it out.", "Una cosa es 'it', y no se puede omitir."],
+  // Questions
+  ["a1-54", "Questions", "mc", "___ do you live? In Valencia.", ["Where"], ["Where", "Who", "When", "What"], "Where asks about a place.", "Where pregunta por un lugar."],
+  ["a1-55", "Questions", "gap", "___ old is your daughter? She's six.", ["How"], null, "How old…? asks about age.", "How old…? pregunta la edad."],
+  ["a1-56", "Questions", "error", "Where you work?", ["Where do you work?"], null, "Question word + do + subject + verb.", "Palabra interrogativa + do + sujeto + verbo."],
+  ["a1-57", "Questions", "mc", "How ___ does this bag cost?", ["much"], ["much", "many", "price", "money"], "How much…? asks about the price.", "How much…? pregunta el precio."],
+  ["a1-58", "Questions", "gap", "___ is that man over there? He's my boss.", ["Who"], null, "Who asks about a person.", "Who pregunta por una persona."],
+  ["a1-59", "Questions", "mc", "___ to the cinema with your friends on Fridays?", ["Do you go"], ["Do you go", "You do go", "Does you go", "Are you go"], "Question: do + you + verb.", "Pregunta: do + you + verbo."],
+  ["a1-60", "Questions", "error", "What time it is?", ["What time is it?"], null, "In questions, 'is' goes before the subject.", "En las preguntas 'is' va delante del sujeto."],
+  // Modals (can, imperatives)
+  ["a1-61", "Modals", "mc", "My grandmother ___ three languages.", ["can speak"], ["can speak", "can speaks", "cans speak", "can to speak"], "Can + verb, with no -s and no 'to'.", "Can + verbo, sin -s y sin 'to'."],
+  ["a1-62", "Modals", "gap", "I'm sorry, I ___ (not / can) come to your party tomorrow.", ["can't", "cannot"], null, "Negative of can: can't.", "Negación de can: can't."],
+  ["a1-63", "Modals", "error", "Do you can swim?", ["Can you swim?"], null, "With 'can' there is no 'do': Can you…?", "Con 'can' no se usa 'do': Can you…?"],
+  ["a1-64", "Modals", "error", "I can to play the guitar.", ["I can play the guitar."], null, "Can + verb without 'to'.", "Can + verbo sin 'to'."],
+  ["a1-65", "Modals", "mc", "___ late, please. The class starts at nine.", ["Don't be"], ["Don't be", "Not be", "No be", "Doesn't be"], "Negative instruction: don't + verb.", "Orden negativa: don't + verbo."],
+  ["a1-66", "Modals", "mc", "___ I open the window, please? It's hot.", ["Can"], ["Can", "Do can", "Am", "Does"], "Can I…? asks for permission.", "Can I…? sirve para pedir permiso."],
+  ["a1-67", "Modals", "gap", "Penguins are birds, but they ___ (not / can) fly.", ["can't", "cannot"], null, "Can't = not able to.", "Can't = no poder, no ser capaz."],
+  // Prepositions
+  ["a1-68", "Prepositions", "mc", "My birthday is ___ July.", ["in"], ["in", "on", "at", "to"], "In + month.", "In + mes."],
+  ["a1-69", "Prepositions", "gap", "The meeting starts ___ ten o'clock.", ["at"], null, "At + time.", "At + hora."],
+  ["a1-70", "Prepositions", "gap", "I don't work ___ Sundays.", ["on"], null, "On + day.", "On + día."],
+  ["a1-71", "Prepositions", "mc", "The keys are ___ the table, next to your phone.", ["on"], ["on", "in on", "at", "over of"], "On = touching the top of something.", "On = encima, tocando la superficie."],
+  ["a1-72", "Prepositions", "error", "I go to home at six.", ["I go home at six.", "At six I go home."], null, "Go home, without 'to'.", "Go home, sin 'to'."],
+  ["a1-73", "Prepositions", "mc", "She usually goes to work ___ bus.", ["by"], ["by", "in", "on", "with"], "By + transport: by bus, by car, by train.", "By + transporte: by bus, by car, by train."],
+  ["a1-74", "Prepositions", "gap", "I usually listen ___ music in the car.", ["to"], null, "Listen to + something.", "Listen to + algo."],
+  // Everyday vocabulary
+  ["a1-75", "Everyday vocabulary", "mc", "It's raining. Take your ___.", ["umbrella"], ["umbrella", "raining", "wet", "rainy"], "Umbrella = paraguas.", "Umbrella = paraguas."],
+  ["a1-76", "Everyday vocabulary", "mc", "I'm ___. Is there any water?", ["thirsty"], ["thirsty", "thirst", "a thirsty", "drink"], "Be thirsty = need to drink.", "Be thirsty = tener sed."],
+  ["a1-77", "Everyday vocabulary", "mc", "My uncle's son is my ___.", ["cousin"], ["cousin", "nephew", "brother", "grandson"], "Cousin = the child of your uncle or aunt.", "Cousin = primo o prima."],
+  ["a1-78", "Everyday vocabulary", "gap", "The day after Tuesday is ___.", ["Wednesday"], null, "Tuesday, Wednesday, Thursday.", "Tuesday, Wednesday, Thursday."],
+  ["a1-79", "Everyday vocabulary", "mc", "We eat ___ in the morning.", ["breakfast"], ["breakfast", "kitchen", "dinner", "supper"], "Breakfast is the first meal of the day.", "Breakfast = desayuno."],
+  ["a1-80", "Everyday vocabulary", "error", "I have hungry.", ["I am hungry.", "I'm hungry."], null, "Be hungry, not 'have hungry'.", "'Tener hambre' se dice be hungry."],
+  ["a1-81", "Everyday vocabulary", "mc", "The shop is ___ on Sundays, so you can't buy anything.", ["closed"], ["closed", "close", "closing up it", "closes"], "Closed = not open.", "Closed = cerrado."],
+];
+
+export const DECK_A1 = [
+  ["breakfast", "desayuno", "I have breakfast at eight."], ["key", "llave", "Where is my key?"], ["cheap", "barato", "This hotel is very cheap."],
+  ["expensive", "caro", "That watch is too expensive."], ["to wake up", "despertarse", "I wake up at seven every day."], ["street", "calle", "Our house is in a quiet street."],
+  ["weather", "tiempo (atmosférico)", "The weather is nice today."], ["to buy", "comprar", "I need to buy some bread."], ["early", "temprano", "She gets up very early."],
+  ["neighbour", "vecino", "My neighbour has two dogs."], ["to carry", "llevar, cargar", "Can you carry this bag?"], ["kitchen", "cocina", "Dad is in the kitchen."],
+  ["tired", "cansado", "I'm tired after work."], ["to learn", "aprender", "I want to learn English."], ["ticket", "billete, entrada", "I have a ticket for the concert."],
+  ["shirt", "camisa", "He is wearing a blue shirt."], ["to pay", "pagar", "Can I pay by card?"], ["sick", "enfermo", "She's sick and can't come."],
+  ["wallet", "cartera", "My wallet is on the table."], ["to help", "ayudar", "Can you help me, please?"],
+];

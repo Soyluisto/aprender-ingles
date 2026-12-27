@@ -247,3 +247,13 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 .trophy .unknown { display: grid; place-items: center; width: 96px; height: 96px; font-size: 3rem; color: var(--muted); }
 .mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; } .mastery div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; } .mastery small { grid-column: 1 / -1; }
 .stars { color: var(--gold); white-space: nowrap; } .stars i { font-style: normal; color: var(--line); }
+/* Nivel de inglés y puntos débiles */
+.placement { text-align: center; max-width: 620px; margin: 24px auto; padding: 24px; } .placement details { text-align: left; margin-top: 14px; } .placement .row select { flex: 1; width: auto; }
+.cefr { font-size: 4.5rem; line-height: 1; color: var(--gold); }
+.opt.unsure { color: var(--muted); border-style: dashed; }
+.english { display: flex; gap: 20px; align-items: center; } .english .cefr { min-width: 90px; text-align: center; }
+.level-note { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; } .level-note .btn { margin: 0; }
+table.weakness { margin-top: 10px; } table.weakness td { padding: 6px; border-top: 1px solid var(--line); } table.weakness td:nth-child(2) { width: 24%; } table.weakness td:nth-child(3) { text-align: right; } table.weakness td:last-child { width: 1%; } table.weakness .btn { margin: 0; }
+.status { font-size: .8rem; white-space: nowrap; color: var(--muted); } .weak .status { color: var(--bad); } .mid .status { color: var(--warn); } .strong .status { color: var(--good); }
+.weak .bar i { background: var(--bad); } .mid .bar i { background: var(--warn); } .strong .bar i { background: var(--good); }
+@media (max-width: 640px) { table.weakness td:nth-child(2) { display: none; } table.weakness td { font-size: .9rem; padding: 6px 3px; } .english { gap: 12px; } .english .cefr { min-width: 60px; font-size: 3.4rem; } }

@@ -2,6 +2,7 @@
 // Las historias a mano, las misiones de la IA y los textos propios usan el mismo formato (ver stories.js).
 import { CHAPTERS, NPCS, SEEDS, THEMES } from "./stories.js";
 import { BOONS, gain } from "./rpg.js";
+import { englishLevel } from "./levels.js";
 import { itemSlot } from "./adventure.js";
 import { closeWord, readable } from "./lookup.js";
 import { createScene, heroLayers, sprite } from "./scene.js";
@@ -30,7 +31,7 @@ function renderShelf() {
       <p>${esc(c.intro)}</p><p><small>Level ${c.level}, about 10 minutes.${d ? ` Finished with ${d.lights} of ${LIGHTS} lights.` : ""}</small></p>
       <button class="btn ${d ? "" : "primary"}" data-chapter="${c.id}">${d ? "Read it again" : "Start reading"}</button></div></div>`; }).join("")}
     <div class="panel gate-card">${sprite("gate_red", 64)}<div class="grow"><h3 class="pix">Side quest</h3>
-      <p>A new short story every time, with a place, a problem and characters nobody has met before. It uses some of the words you are learning.</p>
+      <p>A new short story every time, written for your level (${englishLevel(ctx.getStats())}), with a place, a problem and characters nobody has met before. It uses some of the words you are learning.</p>
       <button class="btn primary" id="quest">Find a side quest</button><p class="error" id="quest-err" role="alert"></p></div></div>
     <div class="panel gate-card">${sprite("ui_match", 64)}<div class="grow"><h3 class="pix">Your own text</h3>
       <p>Paste something you want to read, such as a news story, a post or the lore of a game. The same text becomes a mission with questions.</p>
@@ -42,7 +43,7 @@ function renderShelf() {
     busy = true; err.textContent = "";
     const label = btn.textContent; btn.disabled = true; btn.textContent = "Opening the gate… (up to a minute)";
     try {
-      const data = toStory(await ctx.story(body), body.action === "mission");
+      const data = toStory(await ctx.story({ ...body, level: englishLevel(ctx.getStats()) }), body.action === "mission");
       if (btn.isConnected) begin({ id: null, data }, data);
       else { // salió de la pantalla mientras se escribía: queda guardada para luego
         if (!stories.run) { stories.run = freshRun({ id: null, data }, data); ctx.save(); }

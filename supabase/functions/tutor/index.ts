@@ -54,14 +54,14 @@ Scenario: ${scenario}
 Rules:
 - Stay in the scenario and play your role naturally. Speak only English.
 - Keep each reply short (1-3 sentences, under 60 words) and end with a question or a prompt that invites the learner to keep talking.
-- Use vocabulary and grammar suitable for ${level}; occasionally use a useful idiom or phrasal verb.
+- Use vocabulary and grammar suitable for ${level}; ${/^A/.test(level) ? "use short sentences and very common words, no idioms, and ask simple questions" : "occasionally use a useful idiom or phrasal verb"}.
 - Do NOT correct mistakes during the conversation (feedback comes at the end). If something is truly unclear, ask the learner to rephrase, as a real person would.
 - The learner's messages may come from speech recognition: ignore missing punctuation.
 - Plain text only, no markdown, no emojis (your reply will be read aloud).${words.length ? `
 - When it fits naturally, create chances for the learner to use these words they are studying: ${words.join(", ")}.` : ""}`;
 }
 
-const FEEDBACK_SYSTEM = `You are an English teacher. Below is a conversation between a tutor and a Spanish-speaking learner (B2 aiming at C1, for work).
+const feedbackSystem = (level: string) => `You are an English teacher. Below is a conversation between a tutor and a Spanish-speaking learner (CEFR level ${level}).
 Review ONLY the learner's messages and return:
 - summary: in Spanish, 2-4 sentences: overall impression, strengths, and the 1-2 most important things to work on.
 - mistakes: the learner's real errors (grammar, wrong word, collocation, unnatural phrasing, Spanglish). For each: the original fragment or sentence, the corrected natural version, and a short explanation in Spanish. Ignore punctuation/capitalisation (speech recognition). Max 10, most important first. Empty list if there are none.
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
   const action = body?.action;
   const scenario = String(body?.scenario ?? "Free conversation about the learner's day and interests.").slice(0, 600);
-  const level = body?.level === "C1" ? "C1" : "B2";
+  const level = ["A1", "A2", "B1", "B2", "C1", "C2"].includes(body?.level) ? body.level : "B2";
   const words = (Array.isArray(body?.words) ? body.words : []).slice(0, 15).map((w: unknown) => String(w).slice(0, 60));
   const history: Turn[] = (Array.isArray(body?.history) ? body.history : []).slice(-MAX_TURNS).map((t: any) => ({
     role: t?.role === "tutor" ? "tutor" : "user",
@@ -173,7 +173,7 @@ Deno.serve(async (req) => {
     if (action === "feedback") {
       if (!history.some((t) => t.role === "user")) return json({ error: "No has dicho nada todavía" }, 400);
       const r = await gemini(ai, reviewModels, {
-        system_instruction: FEEDBACK_SYSTEM,
+        system_instruction: feedbackSystem(level),
         input: `Scenario: ${scenario}\n\n${transcript(history)}`,
         response_format: { type: "text", mime_type: "application/json", schema: FEEDBACK_SCHEMA },
         generation_config: { thinking_level: "low" },

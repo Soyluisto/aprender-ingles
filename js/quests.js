@@ -1,6 +1,7 @@
 // Objetivos a medio plazo (sin DOM): misiones del día, reto semanal y maestría por tema.
 // Se guardan en stats.rpg. Para añadir una misión basta con otra entrada en MISSIONS y emitir su evento con track().
 import { shuffled } from "./quiz.js";
+import { weaknessTable } from "./levels.js";
 
 export const MISSION_REWARD = { xp: 40, shards: 2 }, ALL_REWARD = { xp: 60, shards: 5 };
 export const WEEK = { days: 5, xp: 250, shards: 10 };
@@ -14,10 +15,9 @@ export const MISSIONS = {
   foes: { n: 5, text: () => "Defeat 5 enemies", href: "#/aventura" },
   boss: { n: 1, text: () => "Defeat a boss", href: "#/aventura" },
   story: { n: 1, text: () => "Finish a story", href: "#/leer" },
-  topic: { n: 5, text: (m) => `Get 5 right in ${m.topic}`, href: "#/practicar?cat=grammar", when: (s) => !!weakest(s) },
+  topic: { n: 5, text: (m) => `Get 5 right in ${m.topic}`, href: (m) => `#/practicar?topic=${encodeURIComponent(m.topic)}`, when: (s) => !!weakest(s) },
 };
-const weakest = (stats) => Object.entries(stats.topics || {}).filter(([, t]) => t.total >= 4 && t.ok / t.total < 0.85)
-  .sort((a, b) => a[1].ok / a[1].total - b[1].ok / b[1].total)[0]?.[0];
+const weakest = (stats) => weaknessTable(stats.topics).find((x) => x.n >= 4 && x.rate < 0.85)?.name;
 
 /** Las tres misiones de hoy; se sortean la primera vez que se piden cada día. */
 export function dailyMissions(stats, day, rnd = Math.random) {

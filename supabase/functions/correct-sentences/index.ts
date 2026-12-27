@@ -41,14 +41,15 @@ const SCHEMA = {
   },
 };
 
-const SYSTEM = `You are an English teacher helping a Spanish-speaking adult learner at B2 level who wants to reach fluency for work.
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const systemFor = (level: string) => `You are an English teacher helping a Spanish-speaking adult learner at CEFR level ${level}.
 For each item the learner wrote a sentence in English using a target word or expression (with its Spanish meaning as context).
 Evaluate each sentence:
 - verdict: "correct" if it is grammatical, natural and uses the target with the right meaning; "minor" if the meaning is right but there are small mistakes (grammar, spelling, collocation, register, unnatural phrasing); "wrong" if the target word is used with the wrong meaning, is missing, or the sentence has serious errors.
 - meaning_ok: true if the target word/expression is used with the intended meaning.
 - corrected: the learner's sentence with the minimum changes needed to make it correct and natural. If it was already correct, an empty string.
 - explanation: in Spanish, short and concrete (1-3 sentences): what was wrong and why, or why it is good. Mention the rule when useful.
-- better (optional): a more natural or more advanced (C1) alternative, only when it adds value.
+- better (optional): a more natural alternative, or one a level above ${level}, only when it adds value.
 Sentences may come from speech recognition: ignore missing punctuation and capitalisation, but do flag words that are clearly wrong.
 Return one result per item, using the same index.`;
 
@@ -67,7 +68,7 @@ Deno.serve(async (req) => {
   if (allowErr || !allowed) return json({ error: "Tu cuenta no está autorizada" }, 403);
 
   // 2) Validar entrada
-  let body: { items?: unknown };
+  let body: { items?: unknown; level?: unknown };
   try { body = await req.json(); } catch { return json({ error: "JSON no válido" }, 400); }
   if (!Array.isArray(body.items) || !body.items.length) return json({ error: "No hay frases" }, 400);
   const items = body.items.slice(0, MAX_ITEMS).map((it: any, index: number) => ({
@@ -82,7 +83,8 @@ Deno.serve(async (req) => {
   if (!geminiKey && !anthropicKey) return json({ error: "Falta configurar la clave de la IA (GEMINI_API_KEY) en Supabase" }, 500);
 
   try {
-    const results = geminiKey ? await withGemini(geminiKey, items) : await withClaude(anthropicKey!, items);
+    const system = systemFor(LEVELS.includes(body.level as string) ? body.level as string : "B2");
+    const results = geminiKey ? await withGemini(geminiKey, system, items) : await withClaude(anthropicKey!, system, items);
     return json({ results });
   } catch (e) {
     if (e instanceof AiError) return json({ error: e.message }, e.status);
@@ -121,12 +123,12 @@ class AiError extends Error {
 type Item = { index: number; word: string; meaning: string; sentence: string };
 
 // Gemini (Google AI Studio). Modelo configurable con el secret GEMINI_MODEL.
-async function withGemini(apiKey: string, items: Item[]) {
+async function withGemini(apiKey: string, system: string, items: Item[]) {
   const ai = new GoogleGenAI({ apiKey });
   // El ligero primero: hace el mismo trabajo en el combate, cuesta menos y su cuota diaria es mucho mayor.
   const models = ["gemini-3.5-flash-lite", Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash"];
   const interaction = await gemini(ai, models, {
-    system_instruction: SYSTEM,
+    system_instruction: system,
     input: JSON.stringify(items),
     response_format: { type: "text", mime_type: "application/json", schema: SCHEMA },
     generation_config: { thinking_level: "low" },
@@ -138,7 +140,7 @@ async function withGemini(apiKey: string, items: Item[]) {
 }
 
 // Claude (Anthropic), de pago.
-async function withClaude(apiKey: string, items: Item[]) {
+async function withClaude(apiKey: string, system: string, items: Item[]) {
   const client = new Anthropic({ apiKey });
   const response = await client.beta.messages.create({
     model: "claude-opus-5-5",
@@ -146,7 +148,7 @@ async function withClaude(apiKey: string, items: Item[]) {
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
     output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-    system: SYSTEM,
+    system,
     messages: [{ role: "user", content: JSON.stringify(items) }],
   });
   if (response.stop_reason === "refusal") throw new AiError("La IA no ha podido corregir estas frases");

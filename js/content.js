@@ -1,11 +1,12 @@
 // Banco de ejercicios incluido en la app.
-// level: "B2" (intermedio) o "C1" (difícil)
+// level: de "A1" a "C2". Aquí están los de B2 y C1; los demás, en bank-*.js
 // type: "mc" (opción múltiple), "gap" (huecos), "transform" (key word transformation),
 //       "wordform" (formación de palabras), "error" (corrige el error)
 // answer: lista de respuestas aceptadas (sin distinguir mayúsculas).
 
 import { GRAMMAR_B2 } from "./grammar-b2.js";
 import { GRAMMAR_C1 } from "./grammar-c1.js";
+import { BANK, LEVEL_DECKS, TOP_DECKS } from "./bank.js";
 
 export const CATEGORIES = {
   grammar: "Grammar",
@@ -122,7 +123,7 @@ export const EXERCISES = [
     q: "We're going to ___ the website redesigned by an agency.", answer: ["have", "get"],
     explain: "Causativo: have/get something done." },
 
-  ...GRAMMAR_B2, ...GRAMMAR_C1,
+  ...GRAMMAR_B2, ...GRAMMAR_C1, ...BANK,
 
   // ---------------- USE OF ENGLISH ----------------
   // Key word transformations
@@ -223,6 +224,7 @@ export const EXERCISES = [
 
 // Vocabulario incluido (mazos predefinidos). front = inglés, back = español.
 export const BUILTIN_DECKS = {
+  ...LEVEL_DECKS,
   "Business English (B2)": [
     ["deadline", "fecha límite", "We can't miss the deadline again."],
     ["to follow up", "hacer seguimiento", "I'll follow up with an email tomorrow."],
@@ -289,9 +291,9 @@ export const BUILTIN_DECKS = {
     ["career", "carrera profesional", "She has a long career in finance."],
     ["embarrassed", "avergonzado", "I was so embarrassed."],
   ],
+  ...TOP_DECKS,
 };
-
-// Fuentes de lectura recomendadas (nivel B2-C1, foco en trabajo y actualidad).
+export const deckLevel = (name) => name.match(/[ABC][12]/)?.[0] || "B1";
 
 // Ideas de práctica diaria (para escribir o hablar con tu profesor).
 export const WRITING_PROMPTS = [

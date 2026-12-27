@@ -2,6 +2,8 @@
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
 import { closeWord } from "./lookup.js";
+import { englishLevel, hasLevel } from "./levels.js";
+import { scrambleBody } from "./scramble.js";
 import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
 
 const rnd = Math.random;
@@ -22,16 +24,16 @@ export function renderAdventure(context) {
   if (rpg.run && location.hash.includes("sala=1")) return renderRun();
   renderCamp();
 }
-const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, topicStats: ctx.getStats().topics, words: ctx.words(), rnd });
+const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, topicStats: ctx.getStats().topics, skillStats: ctx.getStats().skills, level: englishLevel(ctx.getStats()), words: ctx.words(), rnd });
 const enterRun = () => { location.hash = "#/aventura?sala=1"; };
 /** Objeto o pieza de equipo como casilla. */
 export const itemSlot = (id) => { const it = itemInfo(id); return `<div class="slot">${itemBody(id, it)}</div>`; };
 const itemBody = (id, it = itemInfo(id), plus = 0) => `${sprite(id, 48)}<b>${it.name}${plus ? ` +${plus}` : ""}</b>${it.slot ? `${rarityTag(it)}<small>${bonus(it, plus)}</small>` : `<small>${it.desc}</small>`}`;
 
 /** Resumen para la portada. */
-export function heroBanner(rpg) {
+export function heroBanner({ rpg, ...stats }) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
-  const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : "Enter a dungeon";
+  const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : hasLevel(stats) ? "Enter a dungeon" : "Take the level test";
   return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
     ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("golden", 64)}
     <span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span>
@@ -53,7 +55,8 @@ function renderHeroPicker() {
 // ---------------------------------------------------------------- campamento
 function renderCamp() {
   ctx.forgeExercises();
-  const rpg = ctx.getStats().rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
+  const stats = ctx.getStats(), placed = hasLevel(stats), english = englishLevel(stats);
+  const rpg = stats.rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
   const gear = (slot) => rpg.gear.filter((g) => R.GEAR[g].slot === slot).map((g) => {
     const it = R.GEAR[g], on = rpg[slot] === g;
     return `<button class="slot ${on ? "on" : ""}" data-gear="${g}" aria-pressed="${on}">${itemBody(g, it, rpg.forge[g])}${on ? `<small class="worn">Equipped</small>` : ""}</button>`;
@@ -69,8 +72,8 @@ function renderCamp() {
     const locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
     return `<div class="rpg panel gate-card ${locked ? "locked" : ""}">${sprite(d.gate, 64)}
       <div class="grow"><h3 class="pix">${esc(d.name)} <span class="rank small" title="${id === "exam" ? "Rank you can reach" : "Suggested rank"}">${id === "exam" ? exam : R.rankAt(d.level)}</span></h3>
-        <p>${esc(d.intro)}</p><p><small>Trains ${esc(d.trains)}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
-        ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
+        <p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
+        ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
   $app.innerHTML = `
     <div class="rpg panel hero-card">
@@ -80,9 +83,12 @@ function renderCamp() {
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
         <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
         <p class="stats"><span>❤️ ${h.maxHp} health</span><span>⚔️ ${Math.round(h.atk)} attack</span></p>
-        <button class="btn small" id="change-hero">Change hero</button>
+        ${placed ? `<p class="stats"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" id="change-hero">Change hero</button>
       </div>
     </div>
+    ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
+      <p>${run ? "After this expedition the gates close" : "The gates stay closed"} until the System knows how much English you speak. It is a five-minute test, and your hunter keeps the level they have.</p>
+      <a class="btn ${run ? "" : "primary"}" href="#/nivel">Take the level test</a></div></div>`}
     ${run ? `<div class="rpg panel gate-card active">${sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
       <p>Room ${run.step + 1} of ${run.steps.length}, ${run.hp} health left.</p>
       <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
@@ -205,22 +211,7 @@ function drawQuestion() {
     const opts = { fuzzy: true, optionalTo: true };
     wireForm(p, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
   }
-  if (q.kind === "scramble") {
-    const chosen = [];
-    p.insertAdjacentHTML("beforeend", `<div class="prompt built" id="built" aria-live="polite"></div><div class="chunks">${q.chunks.map((c, i) => `<button class="opt" data-i="${i}">${esc(c)}</button>`).join("")}</div>
-      <button class="btn small" id="undo">↩ Undo</button>`);
-    const paint = () => {
-      document.getElementById("built").innerHTML = [q.first, ...chosen.map((i) => q.chunks[i])].map((c) => `<span>${esc(c)}</span>`).join(" ");
-      p.querySelectorAll("[data-i]").forEach((b) => (b.disabled = chosen.includes(+b.dataset.i)));
-      document.getElementById("undo").disabled = !chosen.length;
-    };
-    p.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => {
-      chosen.push(+b.dataset.i); paint();
-      if (chosen.length === q.chunks.length) { const s = [q.first, ...chosen.map((i) => q.chunks[i])].join(" "); answer(s === q.sentence || !!ctx.reviewed(`s:${ex.id}`, s)?.valid, s); }
-    }));
-    document.getElementById("undo").onclick = () => { chosen.pop(); paint(); };
-    paint();
-  }
+  if (q.kind === "scramble") scrambleBody(p, q, esc, (ok, s) => answer(ok || !!ctx.reviewed(`s:${ex.id}`, s)?.valid, s));
 }
 function startTimer() {
   const end = Date.now() + R.TRAP_SECONDS * 1000, bar = document.getElementById("timer");
@@ -264,10 +255,10 @@ function answer(ok, input, alt = false) {
   };
   settle(last, () => {
     if (q.word) {
-      const points = ctx.recordAnswer("vocab", ok, null, last.xp), undo = ctx.reviewWord(q.word, !ok ? 0 : alt ? 1 : 2);
+      const points = ctx.recordAnswer("vocab", ok, null, last.xp, { skill: "recall" }), undo = ctx.reviewWord(q.word, !ok ? 0 : alt ? 1 : 2);
       if (missed) missed.points = (xp) => { points(xp); undo?.(); };
     } else { // acertar un verdadero o falso puede ser suerte: no borra el fallo pendiente
-      const points = ctx.recordAnswer(ex.cat, ok, ok && q.kind === "judge" ? null : ex.id, last.xp);
+      const points = ctx.recordAnswer(ex.cat, ok, ok && q.kind === "judge" ? null : ex.id, last.xp, { ex, skill: { scramble: "order", judge: "judge" }[q.kind] });
       if (missed) missed.points = points;
     }
   });
@@ -351,7 +342,7 @@ function drawCast() {
     if (w.example && plain(text) === plain(w.example)) { err.textContent = "That's the example on your card. Write one of your own."; return; }
     btn.disabled = ta.disabled = true; btn.textContent = "The rune is judging your sentence…";
     let r;
-    try { r = await ctx.judge({ word: w.front, meaning: w.back, sentence: text, needs: cast.needs || "" }); } catch (e) {
+    try { r = await ctx.judge({ level: englishLevel(ctx.getStats()), word: w.front, meaning: w.back, sentence: text, needs: cast.needs || "" }); } catch (e) {
       if (!btn.isConnected) return;
       btn.disabled = ta.disabled = false; btn.textContent = "⚔️ Try again";
       err.textContent = `The rune is silent: ${e.message}`; return;
@@ -360,8 +351,8 @@ function drawCast() {
     const verdict = r.verdict === "correct" && cast.needs && !r.structure_ok ? "minor" : r.verdict;
     const last = R.resolveCast(rpg, verdict, text, rnd);
     last.judge = r;
-    if (!btn.isConnected) { ctx.recordAnswer("vocab", last.ok, null, last.xp); milestones(run); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); return ctx.save(); }
-    settle(last, () => { ctx.recordAnswer("vocab", last.ok, null, last.xp); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); });
+    if (!btn.isConnected) { ctx.recordAnswer("vocab", last.ok, null, last.xp, { skill: "write" }); milestones(run); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); return ctx.save(); }
+    settle(last, () => { ctx.recordAnswer("vocab", last.ok, null, last.xp, { skill: "write" }); ctx.reviewWord(w, { correct: 3, minor: 2, wrong: 0 }[verdict]); });
     castFx(last);
   };
 }
