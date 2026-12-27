@@ -1,4 +1,4 @@
-# Solo English Leveling
+# Dungeon of Tongues
 
 App web para practicar inglés, de A1 a C2.
 
