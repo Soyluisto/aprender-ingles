@@ -81,7 +81,7 @@ export function createScene(canvas) {
     b.fillStyle = shade; b.fillRect(0, 56, W, 16);
   }
   // Figura a doble tamaño, apoyada en el suelo. white = destello al recibir un golpe.
-  function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0 } = {}) {
+  function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0, flip = false } = {}) {
     const boss = isBoss(layers[0]) && bossImage(layers[0]);
     if (boss && !boss.naturalWidth) return; // aún se está descargando
     const w = boss ? BOSS : 64, h = boss ? BOSS : (ATLAS[layers[0]][2] || 1) * 64;
@@ -94,7 +94,10 @@ export function createScene(canvas) {
     g.globalAlpha = alpha * 0.45; g.fillStyle = "#000";
     g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 2, boss ? 38 : 22, 5, 0, 0, 7); g.fill();
     g.globalAlpha = alpha;
-    g.drawImage(tmp, 0, 0, w, h, Math.round(x - w / 2 + dx), Math.round(FLOOR_Y - h + squash + dy), w, h - squash);
+    const left = Math.round(x - w / 2 + dx), top = Math.round(FLOOR_Y - h + squash + dy);
+    if (flip) { g.save(); g.translate(left * 2 + w, 0); g.scale(-1, 1); }
+    g.drawImage(tmp, 0, 0, w, h, left, top, w, h - squash);
+    if (flip) g.restore();
     g.globalAlpha = 1;
   }
   function glow(x, y, r, color, a) {
@@ -117,6 +120,7 @@ export function createScene(canvas) {
 
     const bob = (off) => (still ? 0 : Math.sin(now / 320 + off) > 0 ? 1 : 0) * 2;
     const swing = (who) => { const t = p("lunge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 26; };
+    const dodge = (who) => { const t = p("dodge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 22; };
     const flash = (who) => { const t = p("flash", who); return t === null ? 0 : 0.85 * (1 - t); };
 
     if (state.prop === "camp") {
@@ -126,12 +130,12 @@ export function createScene(canvas) {
     } else if (state.prop) tile(g, state.prop, FOE_X - 32, FLOOR_Y - 60, 2);
 
     if (state.foe) {
-      const d = p("die");
+      const d = p("die"), duel = Array.isArray(state.foe), layers = [].concat(state.foe); // en la Arena el rival es otro personaje por capas, mirando al héroe
       if (state.rage) glow(FOE_X, 68, 70, "#ff2a1a", 0.35 + (still ? 0 : Math.sin(now / 200) * 0.1));
-      if (d !== null) figure([state.foe], FOE_X, { alpha: 1 - d, white: 1 - d, squash: d * 40 });
-      else if (!state.dead) figure([state.foe], FOE_X, { dx: -swing("foe"), squash: bob(1.5), white: flash("foe") });
+      if (d !== null) figure(layers, FOE_X, { flip: duel, alpha: 1 - d, white: 1 - d, squash: d * 40 });
+      else if (!state.dead) figure(layers, FOE_X, { flip: duel, dx: dodge("foe") - swing("foe"), squash: bob(1.5), white: flash("foe") });
     }
-    if (state.hero.length) figure(state.hero, HERO_X, { dx: swing("hero") - (p("dodge") === null || still ? 0 : Math.sin(p("dodge") * Math.PI) * 22), squash: state.down ? 40 : bob(0), white: flash("hero"), alpha: state.down ? 0.5 : 1 });
+    if (state.hero.length) figure(state.hero, HERO_X, { dx: swing("hero") - dodge("hero"), squash: state.down ? 40 : bob(0), white: flash("hero"), alpha: state.down ? 0.5 : 1 });
 
     for (const f of fx) {
       const t = (now - f.t0) / f.ms;
@@ -140,8 +144,8 @@ export function createScene(canvas) {
         g.strokeStyle = f.crit ? "#ffd84a" : "#fff"; g.lineWidth = f.crit ? 4 : 2; g.globalAlpha = 1 - t;
         g.beginPath(); g.arc(f.x - 26, 62, 38, -0.9 + t * 0.6, -0.9 + t * 0.6 + 1.5); g.stroke(); g.globalAlpha = 1;
       }
-      if (f.kind === "orb" && !still) { const x = HERO_X + 20 + (FOE_X - HERO_X - 20) * t; glow(x, 66, 26, f.color, 0.9); g.fillStyle = "#fff"; g.fillRect(Math.round(x) - 3, 63, 6, 6); }
-      if (f.kind === "burst") glow(FOE_X, 66, 30 + t * 50, f.color, (1 - t) * 0.9);
+      if (f.kind === "orb" && !still) { const way = f.back ? -1 : 1, from = (f.back ? FOE_X : HERO_X) + 20 * way, x = from + ((f.back ? HERO_X : FOE_X) - from) * t; glow(x, 66, 26, f.color, 0.9); g.fillStyle = "#fff"; g.fillRect(Math.round(x) - 3, 63, 6, 6); }
+      if (f.kind === "burst") glow(f.back ? HERO_X : FOE_X, 66, 30 + t * 50, f.color, (1 - t) * 0.9);
       if (f.kind === "beam" && !still) { // columna de luz del golpe final
         g.globalAlpha = (1 - t) * 0.9; g.fillStyle = "#fff3c4"; const w = 46 * (1 - t); g.fillRect(FOE_X - w / 2, 0, w, H); g.globalAlpha = 1;
       }
@@ -179,7 +183,7 @@ export function createScene(canvas) {
     },
     foeHits(dmg, blocked, dodged) {
       add("lunge", 320, { who: "foe" });
-      if (dodged) { add("dodge", 420); return text(HERO_X, 48, "Dodged!", "#7be0c8", 14); }
+      if (dodged) { add("dodge", 420, { who: "hero" }); return text(HERO_X, 48, "Dodged!", "#7be0c8", 14); }
       if (blocked) return text(HERO_X, 48, "Blocked!", "#8fd0ff", 14);
       add("slash", 320, { x: HERO_X + 24 }); add("flash", 380, { who: "hero" }); add("shake", 300);
       text(HERO_X, 48, `-${dmg}`, "#ff6b5e", 20);
@@ -188,6 +192,27 @@ export function createScene(canvas) {
       fx.push({ kind: "orb", t0: performance.now() + 260, ms: 420, color }, { kind: "burst", t0: performance.now() + 660, ms: 520, color });
       text(W / 2, 96, name, color, 15, 260, 1700); text(FOE_X, 78, `-${dmg}`, color, 22, 680);
       if (heal) text(HERO_X, 48, `+${heal}`, "#7be08a", 18, 680);
+    },
+    /** Un suceso de un combate de la Arena (ver fight en arena.js). who = 1 es el rival; last = golpe que decide. */
+    duel({ who, kind, dmg, crit, heal, name, color }, last) {
+      const [me, it, mine, theirs] = who ? ["foe", "hero", FOE_X, HERO_X] : ["hero", "foe", HERO_X, FOE_X], hurt = who ? "#ff6b5e" : "#fff";
+      if (kind === "spell") {
+        const t0 = performance.now(), back = !!who;
+        fx.push({ kind: "orb", t0, ms: 380, color, back }, { kind: "burst", t0: t0 + 360, ms: 480, color, back }, { kind: "flash", t0: t0 + 360, ms: 380, who: it });
+        text(W / 2, 40, name, color, 16, 0, 1300); text(theirs, 56, `-${dmg}`, color, 24, 360, 1000);
+      } else {
+        add("lunge", 320, { who: me });
+        if (kind === "dodge") { add("dodge", 420, { who: it }); text(theirs, 48, "Dodged!", "#7be0c8", 14, 0, 900); }
+        if (kind === "block") text(theirs, 48, "Blocked!", "#8fd0ff", 14, 0, 900);
+        if (kind === "hit") {
+          add("slash", 320, { x: who ? theirs + 24 : theirs, crit }); add("flash", 380, { who: it });
+          if (crit) { add("shake", 300); text(theirs, 34, "CRITICAL!", "#ffd84a", 13, 0, 900); }
+          text(theirs, 56, `-${dmg}`, crit ? "#ffd84a" : hurt, crit ? 24 : 18, 0, 900);
+        }
+      }
+      if (heal) text(mine, 74, `+${heal}`, "#7be08a", 15, 100, 900);
+      if (last && who) state.down = true;
+      if (last && !who) { state.dead = true; add("die", 700); }
     },
     fatality() {
       add("lunge", 420, { who: "hero" }); add("shake", 900); add("beam", 900); add("flash", 700, { who: "foe" });

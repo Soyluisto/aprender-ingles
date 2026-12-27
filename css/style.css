@@ -274,3 +274,18 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .drops { margin: 6px 0; font-size: .85rem; } .drops summary { cursor: pointer; color: var(--accent); } .drops ul { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } .drops li { text-align: center; line-height: 1.15; } .drops li small { display: block; font-size: .7rem; } .drops .none .spr { filter: grayscale(1) brightness(.6); }
 .meter.mana { height: 7px; margin-top: 3px; } .hud .meter.mana { height: 8px; } .meter.mana i { background: #4f8cff; }
 @media (max-width: 480px) { .gslot { width: 46px; height: 46px; } .paper { gap: 4px; } }
+/* Arena */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.astats { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 6px 0; font-size: .9rem; } .arena-me p { margin: 6px 0; }
+.rivals { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.rpg.panel.rival { display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 14px; } .rpg.panel.rival h3 { margin: 0; font-size: 1.45rem; line-height: 1.15; }
+.rival.beaten { --corner: var(--good); } .rpg small.won { color: var(--good); }
+.searching { padding: 60px 18px; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; margin: 6px 0 8px; } .fighter { min-width: 0; } .fighter.foe { text-align: right; }
+.fighter .pix { display: block; font-size: 1.3rem; line-height: 1.1; } .fighter .meter { height: 18px; margin-top: 4px; } .fighter .meter.mana { height: 7px; }
+.fighter.foe .meter i { margin-left: auto; }
+.pace { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; } .pace .btn { margin: 0; }
+.say { margin: 0 0 8px; font-style: italic; color: var(--muted); } .blows { list-style: none; margin: 0; padding: 0; min-height: 5em; } .blows li { padding: 2px 0; } .blows li + li { color: var(--muted); font-size: .92rem; }
+.tally { margin: 10px 0 14px; } .tally th, .tally td { padding: 5px 6px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; } .tally th[scope="row"] { text-align: left; color: var(--muted); } .tally thead th, .tally thead td { border-top: 0; vertical-align: bottom; }
+@media (min-width: 641px) { nav a { padding: 8px 4px; font-size: .88rem; } nav a span { margin-left: 2px; } }
+@media (max-width: 640px) { nav { gap: 0; } nav a span { font-size: .58rem; } }
