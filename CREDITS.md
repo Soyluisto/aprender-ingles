@@ -14,6 +14,11 @@ posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de 
 
 Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, con pixen) a partir de descripciones propias.
 
+## Equipo (`img/atlas.png`, `img/uniques.png`)
+
+Las piezas de jefe y parte de las de mazmorra están generadas con IA en PixelLab (originales en `tools/icons`); el resto son tiles de
+Dungeon Crawl, algunos con otro color. Qué usa cada una: [`tools/item_art.py`](tools/item_art.py).
+
 ## Tipografía
 
 [Jersey 15](https://github.com/scfried/soft-type-jersey), licencia SIL Open Font License 1.1 (`fonts/OFL.txt`).

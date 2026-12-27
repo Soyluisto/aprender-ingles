@@ -123,7 +123,7 @@ export const ELEMENTS = {
   human: { name: "Radiant", color: "#ffe28a" }, elf: { name: "Moonlit", color: "#9fc6ff" }, dwarf: { name: "Thunder", color: "#ffd23f" },
   minotaur: { name: "Stone", color: "#d9a066" }, draconian: { name: "Flame", color: "#ff7a3c" },
 };
-export const wornItem = (rpg, slot) => rpg.bag.find((i) => i.id === rpg.worn[slot]) || null;
+export const wornItem = (rpg, slot) => (rpg.worn[slot] && rpg.bag.find((i) => i.id === rpg.worn[slot])) || null;
 export const wornItems = (rpg) => Object.keys(SLOTS).map((s) => wornItem(rpg, s)).filter(Boolean);
 export function styleOf(rpg) {
   const kind = (s) => BASES[wornItem(rpg, s)?.base]?.kind, main = kind("main"), off = kind("off");

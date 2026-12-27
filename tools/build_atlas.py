@@ -6,7 +6,7 @@ Para añadir un sprite: una línea más en TILES y volver a ejecutarlo. El equip
 """
 import colorsys, json, subprocess, sys
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageEnhance
 from item_art import ART, SHORT
 
 SRC, ROOT, COLS, T = Path(sys.argv[1]), Path(__file__).resolve().parent.parent, 24, 32
@@ -67,10 +67,10 @@ for name, path in TILES.items():
 FOLDER = {"head": "head", "chest": "body", "bracers": "gloves", "boots": "boots", "onehand": "hand1", "dagger": "hand1", "great": "hand1", "staff": "hand1", "shield": "hand2"}
 rgb = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) if isinstance(c, str) else c
 def shade(c, f): return tuple(max(0, min(255, round(v * f))) for v in rgb(c))
-def tint(im, color):
-    """Cambia el color y respeta luces, sombras y contorno."""
+def tint(im, color, match=False):
+    """Cambia el color y respeta luces, sombras y contorno. match: también tan claro u oscuro como el color."""
     h, s, v0 = colorsys.rgb_to_hsv(*(v / 255 for v in rgb(color)))
-    out, gain = im.copy(), 0.55 + 0.6 * v0
+    out, gain = im.copy(), max(0.4, v0 * 1.3) if match else 0.55 + 0.6 * v0
     for y in range(im.height):
         for x in range(im.width):
             *c, a = im.getpixel((x, y))
@@ -108,12 +108,12 @@ def clean(im, least=20):
 def palette(im):
     """(color principal, color de adorno) de un icono."""
     counts = {}
-    for r, g, b, a in im.convert("RGBA").getdata():
-        if a > 110 and max(r, g, b) > 55: counts.setdefault((r // 40, g // 40, b // 40), []).append((r, g, b))
+    for r, g, b, a in im.convert("RGBA").get_flattened_data():
+        if a > 110 and max(r, g, b) > 45: counts.setdefault((r // 40, g // 40, b // 40), []).append((r, g, b))
     mean = lambda l: tuple(sum(c[i] for c in l) // len(l) for i in range(3))
-    sat = lambda c: colorsys.rgb_to_hsv(*(v / 255 for v in c))[1]
+    sat = lambda c: (max(c) - min(c)) / 255
     groups = sorted(((len(l), mean(l)) for l in counts.values()), reverse=True)
-    main = max(groups[:6], key=lambda g: g[0] * (0.5 + sat(g[1])))[1]
+    main = max(groups[:6], key=lambda g: g[0] * (0.6 + sat(g[1])))[1]
     far = lambda c: sum(abs(a - b) for a, b in zip(c, main))
     return main, max(groups, key=lambda g: g[0] ** 0.5 * (0.2 + sat(g[1])) * max(g[1]) * min(far(g[1]), 220))[1]
 def dots(points):
@@ -142,6 +142,7 @@ def fit(im, w, h, cx, top=None, bottom=None):
     """Reduce un dibujo a w x h como mucho, con contorno negro, y lo coloca sobre el muñeco."""
     im = im.crop(im.getbbox()); k = min(w / im.width, h / im.height)
     small = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.BOX)
+    small = Image.merge("RGBA", (*ImageEnhance.Contrast(ImageEnhance.Color(small.convert("RGB")).enhance(1.5)).enhance(1.3).split(), small.getchannel("A")))
     out = Image.new("RGBA", (T, T)); x0 = round(cx + 0.5 - small.width / 2); y0 = top if top is not None else bottom + 1 - small.height
     on = {}
     for y in range(small.height):
@@ -157,18 +158,20 @@ def upright(im, turn, length, bottom):
     return fit(big, 13, length, 6, bottom=bottom)
 # Hacia dónde apunta cada arma de jefe en su icono: grados para ponerla de pie.
 TURN = {"scythe": -45, "hadnot_sword": -135, "ossifer_blade": -135, "forge_engine": -135, "golden": -135, "sphinx_dagger": -135, "trident": -135}
-HEADS = {"hadnot_crown": (11, 9, 6), "might_crown": (11, 9, 6), "queen_veil": (14, 14, 13), "khufu_mask": (12, 12, 11)}
+TURN.update({"forge_great2": -45, "vault_onehand3": -135, "deep_dagger1": -135, "library_dagger2": -135, "deep_great2": 0})
+# Ancho, alto y última fila de lo que se lleva en la cabeza; lo normal es un casco que la tapa entera.
+HEADS = {"hadnot_crown": (9, 7, 4), "might_crown": (9, 7, 4), "queen_veil": (14, 14, 13), "khufu_mask": (12, 12, 12), "crypt_head3": (9, 7, 4), "crypt_head4": (12, 6, 4), "desert_head1": (10, 10, 10), "desert_head2": (9, 5, 4), "deep_head3": (10, 5, 4)}
 def worn(name, kind, icon, n):
     main, trim = palette(icon)
     if kind == "belt": return draw_belt(main, trim)
     if kind == "shoulders": return draw_shoulders(main, trim, n)
     if kind == "trinket": return draw_pendant(main, trim, n == 2)
     if kind == "ring": return dots({(7, 17): trim, (7, 16): shade(trim, 1.4)})
-    if kind == "legs": return tint(tile(player_any("legs", ("pants_l_white", "leg_armour02", "leg_armour01")[n])), main)
-    if kind == "bracers": return tint(tile(player("bracers", "glove_white")), main)
-    if kind == "boots": return tint(tile(player("boots", "long_white")), main)
-    if kind == "head": w, h, b = HEADS.get(name, (11, 11, 9)); return fit(icon, w, h, 15.5, bottom=b)
-    if kind == "chest": return fit(icon, 17, 22, 15.5, top=8) if name == "queen_gown" else fit(icon, 15, 14, 15.5, top=8)
+    if kind == "legs": return tint(tile(player_any("legs", ("pants_l_white", "leg_armour02", "leg_armour01")[n])), main, True)
+    if kind == "bracers": return tint(tile(player("bracers", "glove_white")), main, True)
+    if kind == "boots": return tint(tile(player("boots", "long_white")), main, True)
+    if kind == "head": w, h, b = HEADS.get(name, (10, 10, 10)); return fit(icon, w, h, 15.5, bottom=b)
+    if kind == "chest": return fit(icon, 17, 22, 15.5, top=8) if name in ("queen_gown", "crypt_chest4") else fit(icon, 15, 14, 15.5, top=8)
     if kind == "shield": return fit(icon, 11, 13, 25, bottom=24)
     if kind == "pair":
         blade = tile(player("dagger", "scimitar")); out = tint(blade, "#d8304a")
@@ -191,7 +194,8 @@ for name, b in BASES.items():
         look, _, body = (specs.split("|")[i] if specs else "*").partition(">")
         icon = clean(Image.open(ICONS / f"{name}.png").convert("RGBA"), 6) if look[0] == "*" else tile(load(look, lambda p: SRC / "item" / SHORT[p[0]] / f"{p[2:]}.png"))
         imgs[name] = icon
-        doll = tile(player(kind, body)) if body else worn(name, kind, icon, i % 3)
+        # Si el icono es propio, la pieza puesta sale de él; si es de rltiles, tiene su pareja dibujada.
+        doll = tile(player(kind, body)) if body and look[0] != "*" else worn(name, kind, icon, i % 3)
     imgs[f"doll_{name}"] = doll
     if kind == "dagger": imgs[f"doll_{name}_off"] = doll.transpose(Image.FLIP_LEFT_RIGHT)
     if kind == "ring": imgs[f"doll_{name}_2"] = doll.transpose(Image.FLIP_LEFT_RIGHT)

@@ -16,6 +16,7 @@ function bossImage(name) {
 
 // Capas del muñeco, de atrás hacia delante: se ve todo lo que lleva puesto.
 const NAKED = { legs: "pants", boots: "boots" }; // ropa de debajo, para los huecos vacíos
+const CROWNS = ["hadnot_crown", "might_crown", "crypt_head3"].map((c) => `doll_${c}`); // con estas se sigue viendo el pelo
 export function heroLayers(rpg, shield = false) {
   const doll = (slot) => {
     const it = wornItem(rpg, slot), id = it && `doll_${it.base}`;
@@ -23,7 +24,7 @@ export function heroLayers(rpg, shield = false) {
     if (slot === "ring2" && ATLAS[`${id}_2`]) return `${id}_2`;
     return it && ATLAS[id] ? id : NAKED[slot];
   };
-  const hair = HEROES[rpg.hero].hair.filter((h) => h === "beard" || !doll("head"));
+  const hat = doll("head"), hair = HEROES[rpg.hero].hair.filter((h) => h === "beard" || !hat || CROWNS.includes(hat));
   return ["cloak", `base_${rpg.hero}`, doll("legs"), doll("boots"), doll("chest"), doll("belt"), doll("shoulders"), ...hair, doll("head"), doll("trinket"), doll("bracers"),
     doll("main"), doll("off") || (shield && "doll_shield"), doll("ring1"), doll("ring2")].filter(Boolean);
 }
@@ -185,7 +186,7 @@ export function createScene(canvas) {
     },
     spell({ name, color, dmg, heal }) { // la bola sale del héroe después del golpe
       fx.push({ kind: "orb", t0: performance.now() + 260, ms: 420, color }, { kind: "burst", t0: performance.now() + 660, ms: 520, color });
-      text(W / 2, 22, name, color, 15, 260, 1700); text(FOE_X, 78, `-${dmg}`, color, 22, 680);
+      text(W / 2, 96, name, color, 15, 260, 1700); text(FOE_X, 78, `-${dmg}`, color, 22, 680);
       if (heal) text(HERO_X, 48, `+${heal}`, "#7be08a", 18, 680);
     },
     fatality() {

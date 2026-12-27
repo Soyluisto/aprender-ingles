@@ -611,8 +611,9 @@ export const unequip = (rpg, slot) => keepHealth(rpg, () => { delete rpg.worn[sl
 /** Cómo quedarían las stats con esa pieza puesta: { stat: diferencia }. */
 export function compare(rpg, item, slot) {
   const now = heroStats(rpg), copy = structuredClone({ ...rpg, run: null });
-  if (!copy.bag.some((i) => i.id === item.id)) copy.bag.push({ ...item });
-  equip(copy, copy.bag.find((i) => i.id === item.id), slot);
+  const mine = copy.bag.find((i) => i.id === item.id) || { ...item, id: -1 }; // las del cofre aún no son tuyas
+  if (mine.id === -1) copy.bag.push(mine);
+  equip(copy, mine, slot);
   const then = heroStats(copy);
   return Object.fromEntries(["hp", "str", "int", "agi", "def", "focus", "luck"].map((k) => [k, then[k] - now[k]]).filter(([, d]) => d));
 }

@@ -73,7 +73,7 @@ function renderCamp() {
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
         <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
         <p class="stats"><span>❤️ ${h.maxHp}</span><span>⚔️ ${h.str}</span><span>🔮 ${h.int}</span></p>
-        ${placed ? `<p class="stats english-link"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" id="change-hero">Change hero</button>
+        ${placed ? `<p class="stats english-link"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" data-jump="gear">🎒 Equipment</button> <button class="btn small" data-jump="gates">🚪 Gates</button> <button class="btn small" id="change-hero">Change hero</button>
       </div>
     </div>
     ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
@@ -84,7 +84,7 @@ function renderCamp() {
       <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
     ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
     ${gearHtml(rpg)}
-    <h2>Gates</h2>
+    <h2 id="gates">Gates</h2>
     <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
     <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
     <div class="rpg panel"><h3 class="pix">Supplies</h3>
@@ -95,6 +95,7 @@ function renderCamp() {
   wireGear($app, rpg, () => { ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); });
   $app.querySelectorAll("[data-depth]").forEach((s) => (s.onchange = () => { s.nextElementSibling.textContent = R.depthNote(+s.value); }));
   $app.querySelectorAll("[data-enter]").forEach((b) => (b.onclick = () => { R.startRun(rpg, b.dataset.enter, env(), +$app.querySelector(`[data-depth="${b.dataset.enter}"]`)?.value || 1); ctx.save(); enterRun(); }));
+  $app.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: "smooth" })));
   document.getElementById("change-hero").onclick = renderHeroPicker;
   if (run) {
     document.getElementById("resume").onclick = enterRun;

@@ -21,6 +21,7 @@ App web para practicar inglés, de A1 a C2.
 - **Retos de escritura** diarios para llevar a clase.
 - **Aventura** (⚔️): modo RPG. Toda la práctica da XP. Seis mazmorras y una puerta roja con tus puntos débiles; salas, enemigos, presagios y boss cambian en cada expedición. Contra el boss, cada tres rondas escribes una frase con una de tus tarjetas y la IA decide si es crítico, golpe o fallo. Reglas y mazmorras en [`js/rpg.js`](js/rpg.js); tipos de ejercicio en [`js/quiz.js`](js/quiz.js); gráficos en [CREDITS.md](CREDITS.md).
 - **Ejercicios nuevos a medida**: cada día la IA escribe ejercicios sobre tus temas flojos, otra petición los resuelve a ciegas y solo pasan los que coinciden ([`js/fresh.js`](js/fresh.js), función `exercises`).
+- **Stats y equipo**: vida, fuerza, inteligencia, agilidad, defensa, concentración y suerte; 12 huecos; cinco estilos según el arma y un hechizo que se carga con los aciertos. 308 piezas: cada mazmorra tiene las suyas y las épicas y legendarias solo las suelta su jefe. Piezas en [`js/catalog.js`](js/catalog.js), reglas en [`js/items.js`](js/items.js), pantalla en [`js/gearview.js`](js/gearview.js).
 - **Progresión larga**: niveles sin tope cada vez más caros, exámenes de rango (E a SSS), profundidades sin límite en cada mazmorra, forja con fragmentos y sala de trofeos ([`js/rpg.js`](js/rpg.js)); tres misiones al día, reto semanal y estrellas por tema ([`js/quests.js`](js/quests.js)).
 - **Progreso**: racha, % de acierto por categoría y maestría por tema.
 
@@ -39,6 +40,7 @@ Los de A1, A2, B1 y C2 están en `js/bank-a1.js`, `bank-a2.js`, `bank-b1.js` y `
 
 - **Otra mazmorra:** una entrada más en `DUNGEONS` (`js/rpg.js`).
 - **Otro capítulo:** un objeto más en `CHAPTERS` (`js/stories.js`).
+- **Otra pieza de equipo:** al final de su lista en `js/catalog.js` y su dibujo en `tools/item_art.py` (o un PNG en `tools/icons`).
 - **Otro sprite:** una línea en `TILES` (`tools/build_atlas.py`).
 
 ## Desarrollo
