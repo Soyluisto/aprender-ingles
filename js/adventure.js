@@ -184,8 +184,8 @@ function wireForm(p, onAnswer) {
 function bankBody(p, ex, q, onAnswer, label = "Attack") {
   p.insertAdjacentHTML("beforeend", `<div class="prompt">${ctx.fmtPrompt(ex.q)}</div>${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}
     ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : `${typeForm(label)}<small>Typed answers hit harder.</small>`}`);
-  if (q.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => onAnswer(ex.answer.includes(b.textContent), b.textContent)));
-  else wireForm(p, (v) => onAnswer(ctx.check(v, ex.answer) !== "no", v));
+  if (q.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => onAnswer(ctx.check(b.textContent, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", b.textContent)));
+  else wireForm(p, (v) => onAnswer(ctx.check(v, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", v));
 }
 
 function drawQuestion() {
@@ -202,7 +202,8 @@ function drawQuestion() {
     const w = q.word, hidden = ctx.blank(w.example, w.front), gap = hidden.includes("gap") ? hidden : ""; // sin hueco, el ejemplo daría la respuesta
     p.insertAdjacentHTML("beforeend", `<div class="prompt"><b>${esc(w.back)}</b>${gap ? `<br><span class="muted">${gap}</span>` : ""}</div>
       ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}${typeForm("Attack")}`);
-    wireForm(p, (v) => answer(ctx.check(v, [w.front], { fuzzy: true, optionalTo: true }) !== "no", v));
+    const opts = { fuzzy: true, optionalTo: true };
+    wireForm(p, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
   }
   if (q.kind === "scramble") {
     const chosen = [];
@@ -215,7 +216,7 @@ function drawQuestion() {
     };
     p.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => {
       chosen.push(+b.dataset.i); paint();
-      if (chosen.length === q.chunks.length) { const s = [q.first, ...chosen.map((i) => q.chunks[i])].join(" "); answer(s === q.sentence, s); }
+      if (chosen.length === q.chunks.length) { const s = [q.first, ...chosen.map((i) => q.chunks[i])].join(" "); answer(s === q.sentence || !!ctx.reviewed(`s:${ex.id}`, s)?.valid, s); }
     }));
     document.getElementById("undo").onclick = () => { chosen.pop(); paint(); };
     paint();
@@ -231,15 +232,49 @@ function startTimer() {
   }, 100);
 }
 
-function answer(ok, input) {
+// Último fallo, por si la segunda revisión lo acepta: cómo estaba la expedición, cómo repetir el turno y cómo devolver los puntos.
+let missed = null;
+/** Devuelve la expedición a como estaba antes del fallo y resuelve el turno como acierto. */
+function overturn(m, live, reason) {
+  const { rpg } = ctx.getStats();
+  // Si ya se ha seguido jugando, el combate se queda como está, pero los puntos se devuelven.
+  if (!live || missed !== m || rpg.run !== m.run) { m.points(0); return ctx.toast("You were right: points returned"); }
+  missed = null;
+  rpg.run = m.before;
+  const last = m.redo();
+  last.reviewed = reason;
+  settle(last, () => m.points(last.xp));
+  m.fx(last);
+}
+/** Botón de segunda revisión bajo la solución. */
+function secondReview() {
+  const box = document.getElementById("second"), m = missed;
+  if (box && m && m.run === ctx.getStats().rpg.run) ctx.reviewBox(box, { ...m.about, input: m.run.last.input, onValid: (live, reason) => overturn(m, live, reason) });
+}
+
+function answer(ok, input, alt = false) {
   const { rpg } = ctx.getStats(), { run } = rpg, { q } = run, ex = byId(q.id);
   if (run.phase !== "ask") return;
+  const before = ok || q.kind === "judge" ? null : structuredClone(run);
   const last = R.resolveAnswer(rpg, ex, ok, input, rnd);
+  if (ok && alt) last.alt = true;
+  missed = before && {
+    run, before, about: q.word ? { word: q.word } : { ex, ...(q.kind === "scramble" ? { sentence: q.sentence } : {}) },
+    redo: () => R.resolveAnswer(rpg, ex, true, input, rnd), fx: hitFx,
+  };
   settle(last, () => {
-    if (q.word) { ctx.recordAnswer("vocab", ok, null, last.xp); ctx.reviewWord(q.word, ok ? 2 : 0); }
-    // Acertar un verdadero o falso puede ser suerte: no borra el fallo pendiente.
-    else ctx.recordAnswer(ex.cat, ok, ok && q.kind === "judge" ? null : ex.id, last.xp);
+    if (q.word) {
+      const points = ctx.recordAnswer("vocab", ok, null, last.xp), undo = ctx.reviewWord(q.word, !ok ? 0 : alt ? 1 : 2);
+      if (missed) missed.points = (xp) => { points(xp); undo?.(); };
+    } else { // acertar un verdadero o falso puede ser suerte: no borra el fallo pendiente
+      const points = ctx.recordAnswer(ex.cat, ok, ok && q.kind === "judge" ? null : ex.id, last.xp);
+      if (missed) missed.points = points;
+    }
   });
+  hitFx(last);
+}
+function hitFx(last) {
+  const { run } = ctx.getStats().rpg, { ok } = last;
   if (!run.foe) return ok ? null : scene.foeHits(last.dmg, last.blocked);
   if (ok) scene.heroHits(last.dmg, last.crit, run.phase === "slain"); else scene.foeHits(last.dmg, last.blocked);
 }
@@ -258,12 +293,15 @@ function settle(last, record) {
   if (top < 0) scrollBy({ top, behavior: "smooth" });
 }
 
+/** Respuesta distinta de la esperada que también vale, con el porqué de la IA si la ha revisado. */
+const alsoRight = (l) => (l.alt || l.reviewed ? `<div>“${esc(l.input)}” is right too.</div>${l.reviewed ? `<p class="explain">🤖 ${esc(l.reviewed.en)}</p>` : ""}` : "");
 const lootList = (ids) => `<div class="loot">${ids.map(itemSlot).join("")}</div>`;
 
 function solution(q, ex, l) {
-  if (q.kind === "recall") return `<div><b>${esc(q.word.front)}</b>: ${esc(q.word.back)}</div>${q.word.example ? `<p class="explain"><i>${esc(q.word.example)}</i></p>` : ""}`;
+  const also = alsoRight(l);
+  if (q.kind === "recall") return `${also}${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}<div><b>${esc(q.word.front)}</b>: ${esc(q.word.back)}</div>${q.word.example ? `<p class="explain"><i>${esc(q.word.example)}</i></p>` : ""}`;
   if (q.kind === "judge") return `<div>${q.right ? "The sentence was correct" : "The right version"}: <b>${esc(q.fixed)}</b></div>${ctx.explain(ex)}`;
-  return `<div>Answer: <b>${esc(q.kind === "scramble" ? q.sentence : ex.answer[0])}</b></div>${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}`;
+  return `<div>Answer: <b>${esc(q.kind === "scramble" ? q.sentence : ex.answer[0])}</b></div>${also}${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}`;
 }
 function drawFeedback() {
   const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
@@ -273,11 +311,12 @@ function drawFeedback() {
   panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
     <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}</b>
       ${solution(q, ex, l)}
-      ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}</div>
+      ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}<div id="second"></div></div>
     ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
     ${slain ? `<h3 class="pix">${esc(st.name)} defeated! +${l.xp} XP${l.shards ? `, +${l.shards} rune shard` : ""}</h3>${l.loot.length ? lootList(l.loot) : ""}` : ""}
     <button class="btn primary" id="next">${more} ↵</button>`);
   go("next", slain || run.trap?.done ? nextRoom : nextTurn);
+  secondReview();
 }
 
 // ---------------------------------------------------------------- golpe con frase propia
@@ -287,8 +326,10 @@ function drawCast() {
     const ex = byId(cast.ex), p = panel(`<h3 class="pix ${cast.finisher ? "gold" : ""}">${cast.finisher ? "Final blow" : "Power strike"}</h3>${questionHead({ kind: "bank" }, ex)}`);
     return bankBody(p, ex, { kind: "bank" }, (ok, input) => {
       if (run.phase !== "cast") return;
-      const last = R.resolveCast(rpg, ok ? "minor" : "wrong", input, rnd);
-      settle(last, () => ctx.recordAnswer(ex.cat, ok, ex.id, last.xp)); castFx(last);
+      const before = ok ? null : structuredClone(run), last = R.resolveCast(rpg, ok ? "minor" : "wrong", input, rnd);
+      missed = before && { run, before, about: { ex }, redo: () => R.resolveCast(rpg, "minor", input, rnd), fx: castFx };
+      settle(last, () => { const points = ctx.recordAnswer(ex.cat, ok, ex.id, last.xp); if (missed) missed.points = points; });
+      castFx(last);
     }, "Strike");
   }
   const p = panel(`<h3 class="pix ${cast.finisher ? "gold" : ""}">${cast.finisher ? `Final blow: finish ${esc(st.name)}` : `${esc(st.name)} is stunned. Strike with your own words!`}</h3>
@@ -333,7 +374,7 @@ function castFx(l) {
 /** Lo que dice la IA de la frase, con la corrección siempre a la vista. */
 function verdictBox(l, cast) {
   const r = l.judge, ex = cast.ex && byId(cast.ex);
-  if (ex) return `<div class="feedback ${l.ok ? "good" : "bad"}"><div>Answer: <b>${esc(ex.answer[0])}</b></div>${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}</div>`;
+  if (ex) return `<div class="feedback ${l.ok ? "good" : "bad"}"><div>Answer: <b>${esc(ex.answer[0])}</b></div>${alsoRight(l)}${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}<div id="second"></div></div>`;
   return `<div class="feedback ${l.verdict === "correct" ? "good" : l.ok ? "soft" : "bad"}">
     <div>${l.verdict === "correct" ? "" : `<s>${esc(l.input)}</s><br>`}<b>${esc(r.corrected || l.input)}</b></div>
     <p class="explain">${esc(r.explanation)}</p>${cast.needs && !r.structure_ok ? `<p class="explain">Missing: ${esc(cast.needs)}.</p>` : ""}
@@ -348,6 +389,7 @@ function drawVerdict() {
     ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
     <button class="btn primary" id="next">${l.staggered ? "⚔️ Prepare the final blow" : "Next"} ↵</button>`);
   go("next", nextTurn);
+  secondReview();
 }
 
 // ---------------------------------------------------------------- salas especiales
@@ -393,7 +435,8 @@ function drawVictory() {
 function drawDefeat() {
   const { run } = ctx.getStats().rpg, l = run.last;
   panel(`<div class="center"><h2 class="pix">You have fallen</h2><p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
-    ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}</div>`}${summary(run)}
+    ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
     <div class="center"><button class="btn primary" id="leave">Back to camp</button></div>`);
   go("leave", leave);
+  secondReview();
 }

@@ -95,13 +95,18 @@ export function agree(e: Exercise, solved: any): Exercise | null {
   return all.length > 6 ? null : { ...e, answer: all }; // demasiadas respuestas posibles: la pregunta es vaga
 }
 
-async function ask(ai: GoogleGenAI, system: string, input: unknown, schema: unknown) {
+/** Deja en los registros de Supabase lo que ha gastado cada petición, sin su contenido. */
+const logUsage = (what: string, model: string, r: any) => console.log(JSON.stringify({ ai: what, model, in: r.usage?.total_input_tokens, out: r.usage?.total_output_tokens, thought: r.usage?.total_thought_tokens }));
+
+async function ask(ai: GoogleGenAI, what: string, system: string, input: unknown, schema: unknown) {
   let last: unknown;
   for (const model of MODELS) {
     try {
       const r = await ai.interactions.create({
         model, system_instruction: system, input: JSON.stringify(input), response_format: { type: "text", mime_type: "application/json", schema },
+        generation_config: { thinking_level: "low" }, // pensar se paga como texto escrito, y por defecto piensa bastante más
       } as any, { timeout_ms: 34000, retries: { strategy: "none" } } as any);
+      logUsage(what, model, r);
       if (!r.output_text) throw new AiError("The AI sent an empty answer");
       return JSON.parse(r.output_text);
     } catch (e) {
@@ -120,10 +125,10 @@ export async function handle(ai: GoogleGenAI, body: Record<string, any>) {
   if (!topics.length) throw new AiError("There are no topics", 400);
   const examples = (Array.isArray(body.examples) ? body.examples : []).slice(0, 10)
     .map((e: any) => ({ topic: text(e?.topic, 60), type: text(e?.type, 12), q: text(e?.q, 320), options: list(e?.options, 4, 80), answer: list(e?.answer, 4, 220) }));
-  const written = await ask(ai, WRITE, { topics: topics.map((t) => ({ topic: t, types: typesOf(t) })), examples, sentences_to_avoid: list(body.avoid, 40, 160) }, WRITE_SCHEMA);
+  const written = await ask(ai, "write", WRITE, { topics: topics.map((t) => ({ topic: t, types: typesOf(t) })), examples, sentences_to_avoid: list(body.avoid, 15, 160) }, WRITE_SCHEMA);
   const drafts = (written?.exercises ?? []).slice(0, COUNT + 4).map((e: unknown) => clean(e, topics)).filter(Boolean) as Exercise[];
   if (!drafts.length) throw new AiError("The AI sent no usable exercises");
-  const solved = await ask(ai, SOLVE, drafts.map(({ type, q, options }, n) => ({ n, type, q, ...(options.length ? { options } : {}) })), SOLVE_SCHEMA);
+  const solved = await ask(ai, "solve", SOLVE, drafts.map(({ type, q, options }, n) => ({ n, type, q, ...(options.length ? { options } : {}) })), SOLVE_SCHEMA);
   const by = new Map((solved?.results ?? []).map((r: any) => [r?.n, r]));
   const exercises = drafts.map((e, n) => agree(e, by.get(n))).filter(Boolean);
   console.log(`exercises: ${drafts.length} drafts, ${exercises.length} approved`);
