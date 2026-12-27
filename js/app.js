@@ -177,7 +177,7 @@ function renderLogin() {
   $app.innerHTML = `
     <div class="card narrow center login">
       ${sprite("ui_home", 96, "pulse")}
-      <h2>Solo English Leveling</h2>
+      <h2>Dungeon of Tongues</h2>
       <p class="muted">The portal only opens for authorised accounts.</p>
       <form id="login">
         <label>Email <input name="email" type="email" required autocomplete="username"></label>

@@ -1,4 +1,4 @@
--- Esquema de Solo English Leveling (ya aplicado en el proyecto english-gym).
+-- Esquema de Dungeon of Tongues (ya aplicado en el proyecto english-gym).
 -- Para un proyecto nuevo: Supabase → SQL Editor → New query → pega esto → Run.
 
 create table if not exists public.cards (
