@@ -1,0 +1,4 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "es.dungeonoftongues.app", "sha256_cert_fingerprints": ["7A:60:3E:35:BF:22:34:9E:4A:DF:2C:B0:A4:A1:AA:23:DD:E5:71:D5:8B:45:F5:E4:91:AB:C4:ED:9A:BC:D3:E4"] }
+}]
