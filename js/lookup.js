@@ -5,7 +5,13 @@ const SKIP = "button, a, input, textarea, summary, label, .es, .gap, .muted";
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let ctx, sheet = null;
-const known = new Map(); // búsquedas ya hechas, para no gastar otra petición
+// Búsquedas ya hechas, para no gastar otra petición aunque se cierre la app.
+const LS_KNOWN = "ai_lookups";
+const known = new Map((() => { try { return JSON.parse(localStorage.getItem(LS_KNOWN)) || []; } catch { return []; } })());
+function learn(key, r) {
+  known.set(key, r);
+  try { localStorage.setItem(LS_KNOWN, JSON.stringify([...known].slice(-200))); } catch { /* sin sitio: queda solo en memoria */ }
+}
 
 /** context = { define(items), findCard(front), addCard(fields) } */
 export function installLookup(context) {
@@ -68,8 +74,8 @@ function openWord(word, sentence, meaning = "", el = null) {
     look.disabled = true; note.textContent = "Looking it up…";
     try {
       const key = `${q}|${sentence}`, r = known.get(key) || (await ctx.define([{ word: q, sentence }]))[0];
-      known.set(key, r);
       if (!r.es) throw new Error("no meaning found");
+      learn(key, r);
       front.value = r.base || q; back.value = r.es; note.textContent = r.en; example ||= r.example;
     } catch (e) { note.textContent = `Couldn't look it up (${e.message}). You can write the meaning yourself.`; }
     look.disabled = false; mark();

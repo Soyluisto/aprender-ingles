@@ -42,12 +42,17 @@ function add(stats, table, key, ok, max = RECENT) {
   const t = ((stats[table] ||= {})[key] ||= { ok: 0, total: 0 });
   t.total++; if (ok) t.ok++;
   push(t, ok, max);
+  const seen = t.total;
+  return () => { // la respuesta puede haber quedado atrás, o fuera de las recientes
+    const i = t.r.length - 1 - (t.total - seen);
+    t.ok++;
+    if (i >= 0) t.r = `${t.r.slice(0, i)}1${t.r.slice(i + 1)}`;
+  };
 }
-/** Apunta una respuesta en las tablas de temas, formas de responder y niveles. */
+/** Apunta una respuesta en las tablas de temas, formas de responder y niveles. Devuelve cómo convertir ese fallo en acierto. */
 export function recordStats(stats, ok, { topic, skill, level }) {
-  if (topic) add(stats, "topics", topic, ok);
-  if (skill) add(stats, "skills", skill, ok);
-  if (level) add(stats, "levels", level, ok, RECENT_LEVEL);
+  const undo = [topic && add(stats, "topics", topic, ok), skill && add(stats, "skills", skill, ok), level && add(stats, "levels", level, ok, RECENT_LEVEL)];
+  return () => undo.forEach((fn) => fn && fn());
 }
 const right = (r) => [...r].filter((c) => c === "1").length;
 /** { n, rate } de lo más reciente; si aún hay poco, de todo lo guardado. */
