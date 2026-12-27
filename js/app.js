@@ -12,6 +12,7 @@ import { accepted, cardKey, check, overlaps, reviewed, sameMeaning } from "./ans
 import { reviewBox } from "./review.js";
 import { mount, refill, unseen } from "./fresh.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
+import { renderArena } from "./arena-view.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
 import { closeWord, installLookup } from "./lookup.js";
@@ -200,7 +201,7 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
-  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx),
+  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
