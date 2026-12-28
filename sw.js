@@ -1,13 +1,13 @@
 // Service worker de Dungeon of Tongues: permite instalar la app y abrirla sin conexión.
 // Estrategia "network first": si hay red se usa siempre la última versión publicada
 // (y se guarda en caché); sin red se sirve la copia guardada.
-const CACHE = "dungeon-of-tongues-v8";
+const CACHE = "dungeon-of-tongues-v9";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/store.js", "./js/content.js", "./js/grammar-b2.js", "./js/config.js", "./js/pwa.js", "./js/lessons.js",
   "./js/rpg.js", "./js/items.js", "./js/catalog.js", "./js/gearview.js", "./js/arena.js", "./js/arena-view.js", "./js/quests.js", "./js/fresh.js", "./js/scene.js", "./js/atlas.js", "./js/adventure.js", "./js/quiz.js", "./js/answers.js", "./js/review.js", "./js/story.js", "./js/lookup.js", "./js/stories.js", "./js/explain-en.js", "./js/grammar-c1.js",
   "./js/levels.js", "./js/placement.js", "./js/scramble.js", "./js/bank.js", "./js/bank-a1.js", "./js/bank-a2.js", "./js/bank-b1.js", "./js/bank-c2.js", "./js/lessons-basic.js",
-  "./img/atlas.png", "./img/uniques.png", "./fonts/jersey-15.woff2",
+  "./img/atlas.png", "./img/uniques.png", "./img/campfire.png", "./fonts/jersey-15.woff2",
   ...["archivist", "asmodeus", "dragon", "faceless", "forge", "hours", "idiom", "iron", "khufu", "might", "sphinx", "voice"].flatMap((b) => [`./img/bosses/boss_${b}.png`, `./img/bosses/boss_${b}_2.png`]),
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-64.png",
 ];

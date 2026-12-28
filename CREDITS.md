@@ -14,6 +14,10 @@ posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de 
 
 Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, con pixen) a partir de descripciones propias.
 
+## Hoguera (`img/campfire.png`)
+
+Generada con IA en PixelLab (modelo pixen) a partir de una descripción propia.
+
 ## Equipo (`img/atlas.png`, `img/uniques.png`)
 
 Las piezas de jefe y parte de las de mazmorra están generadas con IA en PixelLab (originales en `tools/icons`); el resto son tiles de
