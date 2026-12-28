@@ -5,15 +5,22 @@ const SKIP = "button, a, input, textarea, summary, label, .es, .gap, .muted";
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let ctx, sheet = null;
-// Búsquedas ya hechas, para no gastar otra petición aunque se cierre la app.
-const LS_KNOWN = "ai_lookups";
-const known = new Map((() => { try { return JSON.parse(localStorage.getItem(LS_KNOWN)) || []; } catch { return []; } })());
-function learn(key, r) {
-  known.set(key, r);
-  try { localStorage.setItem(LS_KNOWN, JSON.stringify([...known].slice(-200))); } catch { /* sin sitio: queda solo en memoria */ }
+/** Memoria de búsquedas ya hechas en este dispositivo, para no volver a pedirlas aunque se cierre la app. */
+function memory(name, max) {
+  let map;
+  try { map = new Map(JSON.parse(localStorage.getItem(name)) || []); } catch { map = new Map(); }
+  return {
+    get: (key) => map.get(key),
+    set(key, value) {
+      map.set(key, value);
+      try { localStorage.setItem(name, JSON.stringify([...map].slice(-max))); } catch { /* sin sitio: queda solo en memoria */ }
+    },
+  };
 }
+const translated = memory("word_translations", 2000); // palabra → traducción, sin IA
+const explained = memory("ai_lookups", 200);          // palabra|frase → explicación de la IA
 
-/** context = { define(items), findCard(front), addCard(fields) } */
+/** context = { translate(word), define(items), findCard(front), addCard(fields) } */
 export function installLookup(context) {
   ctx = context;
   document.addEventListener("click", (e) => {
@@ -63,32 +70,52 @@ function openWord(word, sentence, meaning = "", el = null) {
   box.innerHTML = `<button class="close" aria-label="Close">✕</button>
     <form><div class="look-row"><input name="front" class="pix" value="${esc(word)}" aria-label="Word or phrase" autocapitalize="off" required><button class="btn" type="button" id="look">🔍 Look up</button></div>
       <p id="look-note" role="status"></p>
+      <button class="btn" type="button" id="look-explain">✨ Explain in context</button>
       <div class="look-row"><input name="back" aria-label="Meaning" placeholder="Meaning in Spanish" required><button class="btn primary" id="look-save">➕ Save</button></div></form>`;
   document.body.appendChild(box);
-  const form = box.querySelector("form"), { front, back } = form.elements, note = box.querySelector("#look-note"), save = box.querySelector("#look-save"), look = box.querySelector("#look");
+  const form = box.querySelector("form"), { front, back } = form.elements, note = box.querySelector("#look-note"), save = box.querySelector("#look-save"), look = box.querySelector("#look"), ask = box.querySelector("#look-explain");
   let example = sentence.includes("__") ? "" : sentence; // una frase con hueco no sirve de ejemplo
   const mark = () => { const has = !!ctx.findCard(front.value.trim()); save.disabled = has; save.textContent = has ? "✓ Saved" : "➕ Save"; };
+  const aiKey = (q) => `${q}|${sentence}`;
+  const busy = (on) => { look.disabled = ask.disabled = on; };
+  const showExplained = (q, r) => { front.value = r.base || q; back.value = r.es; note.textContent = r.en; example ||= r.example; };
+  // Lo normal: traducción de la palabra suelta, sin gastar IA.
   const search = async () => {
+    const q = front.value.trim(), key = q.toLowerCase();
+    if (!q) return;
+    busy(true); note.textContent = "Looking it up…";
+    try {
+      let es = translated.get(key);
+      if (!es) translated.set(key, (es = await ctx.translate(q)));
+      back.value = es;
+      note.textContent = es.toLowerCase() === key ? "The translation is the same word. If that looks wrong, ask for an explanation." : "Quick translation. It may not fit this sentence.";
+    } catch (e) { note.textContent = `Couldn't translate it (${e.message}). Ask for an explanation or write the meaning yourself.`; }
+    busy(false); mark();
+  };
+  // Solo si se pide: la IA mira la frase y reconoce phrasal verbs y expresiones.
+  const explain = async () => {
     const q = front.value.trim();
     if (!q) return;
-    look.disabled = true; note.textContent = "Looking it up…";
+    busy(true); note.textContent = "Reading the sentence…";
     try {
-      const key = `${q}|${sentence}`, r = known.get(key) || (await ctx.define([{ word: q, sentence }]))[0];
+      const r = explained.get(aiKey(q)) || (await ctx.define([{ word: q, sentence }]))[0];
       if (!r.es) throw new Error("no meaning found");
-      learn(key, r);
-      front.value = r.base || q; back.value = r.es; note.textContent = r.en; example ||= r.example;
-    } catch (e) { note.textContent = `Couldn't look it up (${e.message}). You can write the meaning yourself.`; }
-    look.disabled = false; mark();
+      explained.set(aiKey(q), r);
+      if (r.base) explained.set(aiKey(r.base), r); // el campo pasa a la forma base: pulsar otra vez no gasta
+      showExplained(q, r);
+    } catch (e) { note.textContent = `Couldn't explain it (${e.message}). You can write the meaning yourself.`; }
+    busy(false); mark();
   };
   box.querySelector(".close").onclick = closeWord;
   look.onclick = search;
+  ask.onclick = explain;
   front.oninput = mark;
   form.onsubmit = async (e) => {
     e.preventDefault(); save.disabled = true;
     try { await ctx.addCard({ front: front.value, back: back.value, example }); mark(); } catch { save.disabled = false; }
   };
-  const own = ctx.findCard(word);
-  if (meaning || own) { back.value = meaning || own.back; mark(); } else search();
+  const own = ctx.findCard(word), before = explained.get(aiKey(word));
+  if (meaning || own) { back.value = meaning || own.back; mark(); } else if (before) { showExplained(word, before); mark(); } else search();
 }
 
 // ---------------------------------------------------------------- texto con palabras que se pueden tocar

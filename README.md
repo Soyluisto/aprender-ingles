@@ -7,7 +7,7 @@ App web para practicar inglés, de A1 a C2.
 ## Qué incluye
 
 - **Tarjetas propias** con mazos, edición, alta masiva (pegar desde Excel) e importar/exportar CSV.
-- **Buscar palabras**: tocas una palabra en una historia, un combate, un ejercicio o el tutor, ves su significado y la guardas. Si creas una tarjeta sin significado, la IA lo busca.
+- **Buscar palabras**: tocas una palabra en una historia, un combate, un ejercicio o el tutor, ves su traducción y la guardas. La traducción es de [MyMemory](https://mymemory.translated.net/doc/usagelimits.php), sin IA ni clave (5.000 caracteres al día), y solo recibe la palabra; cada una se recuerda en el dispositivo. Si no encaja, **Explain in context** pide a la IA el significado en esa frase. Si creas una tarjeta sin significado, la IA lo busca.
 - **Repetición espaciada**: las tarjetas que fallas vuelven antes; las que dominas, más tarde.
 - **Frases con corrección IA**: en las flashcards escribes o dictas una frase con cada palabra y, al terminar, una IA (Gemini gratis, o Claude) te las corrige y explica los fallos (requiere una clave, ver SETUP.md).
 - **Tutor de conversación** (🗣️ Talk): role-plays de trabajo (entrevista, cliente, negociación, small talk…) o tema propio. Modo chat (escribes o grabas) o modo **llamada** en tiempo real con Gemini Live. Al terminar: correcciones, resumen y vocabulario que puedes guardar como tarjetas.

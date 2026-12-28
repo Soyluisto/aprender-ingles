@@ -97,6 +97,23 @@ export function saveStats(stats) {
   }, 800);
 }
 
+// ---------- Traducción sin IA (MyMemory) ----------
+/** Traduce una palabra suelta al español. Gratis y sin clave, con un límite diario por conexión. Solo se envía la palabra. */
+export async function translateWord(word) {
+  let res, data;
+  try {
+    res = await fetch(`https://api.mymemory.translated.net/get?${new URLSearchParams({ q: word, langpair: "en|es" })}`, { signal: AbortSignal.timeout(8000) });
+    data = await res.json();
+  } catch { if (!res || res.ok) throw new Error("the translator is not answering"); }
+  // El límite puede llegar como código 429 o como un aviso escrito en el sitio de la traducción.
+  const raw = data?.responseData?.translatedText || "", status = Number(data?.responseStatus) || res.status;
+  if (status === 429 || data?.quotaFinished || /^MYMEMORY WARNING/i.test(raw)) throw new Error("today's free translations are used up");
+  if (status !== 200) throw new Error(`the translator returned an error, ${status}`);
+  const es = new DOMParser().parseFromString(raw, "text/html").body.textContent.trim();
+  if (!es) throw new Error("no translation found");
+  return es;
+}
+
 // ---------- IA (Supabase Edge Functions) ----------
 async function callFn(name, body) {
   if (!sb) throw new Error("this needs the signed-in version (it does not work in local mode)");
