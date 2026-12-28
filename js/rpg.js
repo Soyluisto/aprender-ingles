@@ -298,6 +298,10 @@ export function dismantle(rpg, items) {
   const gone = items.filter((i) => !isWorn(rpg, i)), shards = gone.reduce((n, i) => n + scrapValue(i), 0);
   rpg.bag = rpg.bag.filter((i) => !gone.includes(i));
   rpg.shards += shards;
+  if (rpg.trip?.out) { // lo que se saca de piezas encontradas en la misión se pierde con ella
+    const found = [...rpg.trip.got, ...(rpg.run?.zone ? rpg.run.loot : [])].map((i) => i.id);
+    rpg.trip.shards += gone.filter((i) => found.includes(i.id)).reduce((n, i) => n + scrapValue(i), 0);
+  }
   return shards;
 }
 /** Reparte un punto de nivel (freePoints en items.js dice cuántos quedan). */

@@ -477,7 +477,7 @@ function drawDefeat() {
   const { run } = ctx.getStats().rpg, l = run.last;
   const rec = run.floor && towerRecord(ctx.getStats().rpg, today()), done = run.floor - 1;
   panel(`<div class="center"><h2 class="pix">You have fallen</h2>${rec ? `<p class="rage pix gold">${done ? `You cleared ${done} ${done === 1 ? "floor" : "floors"}` : "The first floor was too much this time"}</p>
-      <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>You keep your XP and items. What you got wrong will come looking for you.</p>${outside(run) && !ctx.getStats().rpg.trip?.won ? "<p>The mission starts again from the beginning.</p>" : ""}</div>
+      <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>${outside(run) && !ctx.getStats().rpg.trip?.won ? "You keep your XP, but you lose what you found on this mission, and it starts again from the beginning." : "You keep your XP and items."} What you got wrong will come looking for you.</p></div>
     ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
     <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to camp"}</button></div>`);
   go("leave", leave);

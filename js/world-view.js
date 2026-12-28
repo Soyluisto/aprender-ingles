@@ -91,10 +91,10 @@ function gateHtml() {
   const rpg = rpgNow(), { trip } = rpg, left = W.triesLeft(trip), q = QUESTS[trip.quest];
   const news = trip.won ? `<p class="feedback good"><b>${esc(q.title)}: done.</b> Odo stamps your envelope. “Tomorrow there will be another one.”</p>`
     : trip.left ? `<p class="feedback bad">You turned back. What you had found stayed on the road, and the mission starts again from the beginning.</p>`
-    : trip.fell ? `<p class="feedback bad">You wake up in Vell with a headache. What you found is still in your bag, but the mission starts again from the beginning.</p>` : "";
+    : trip.fell ? `<p class="feedback bad">You wake up in Vell with a headache. What you had found is gone, and the mission starts again from the beginning.</p>` : "";
   if (trip.won) return news;
   if (!left) return `${news}<p><b>No attempts left today.</b> Odo shuts the gate. “Come back tomorrow. It will be a different envelope.”</p>`;
-  const tries = `<p><b>${left} of ${W.TRIES} attempts left today.</b> If you fall, or if you turn back, the mission starts again from the beginning.</p>`;
+  const tries = `<p><b>${left} of ${W.TRIES} attempts left today.</b> If you fall, or if you turn back, you lose what you have found and the mission starts again from the beginning.</p>`;
   const envelope = trip.n ? `<p>Today's mission: <b class="pix">${esc(q.title)}</b> <small>${esc(`${q.code} · ${q.kind}`)}</small></p>` : `<p>“Here is yours,” says Odo. The envelope is sealed. You can open it on the other side of the gate, and not before.</p>`;
   const bag = `<p class="supplies">${["potion", "scroll", "aegis"].map((id) => `<span>${sprite(id, 24)} ${ITEMS[id].name} ×${rpg.items[id]}</span>`).join("")}</p>`;
   return `${news}${envelope}${tries}<p class="muted">Out there nothing heals you except potions, and there is nowhere to buy them. You are carrying:</p>${bag}

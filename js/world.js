@@ -16,7 +16,6 @@ const DAILY = { foe: 45, chest: 15, event: 25, shrine: 5, quiet: 10 }; // lo que
 export const TRIES = 3;          // intentos por misión y día
 export const TURNS = 6;          // mensajes por conversación
 export const PASS = 2;           // objetivos que bastan para que salga bien
-const POWER = 1.8, POWER_UP = 0.15;    // los enemigos de fuera frente a los de la primera mazmorra, y lo que crece cada pelea de la misma salida
 const EVENT_HURT = 12, SHOP = { potion: 5, scroll: 4, aegis: 6 }, OFFER = 0.6, ELITE_BACK = 0.35; // ELITE_BACK = probabilidad de que vuelva un semijefe vencido
 
 /** Azar repetible: con la misma semilla sale lo mismo en todos tus dispositivos. */
@@ -114,10 +113,10 @@ export const triesLeft = (trip) => (trip.won ? 0 : TRIES - trip.n);
 export function depart(rpg) {
   const { trip } = rpg, w = stateOf(rpg, trip.zone), { start } = zoneOf(w), wins = w.quests[trip.quest]?.wins || (finished(w, trip.quest) ? 1 : 0);
   for (const k of ["day", "talk", "found", "note", "quest", "fell"]) delete w[k];
-  Object.assign(w, { at: start, passed: [start], done: [], hp: 100, fights: 0, seed: Math.random().toString(36).slice(2, 10) });
+  Object.assign(w, { at: start, passed: [start], done: [], hp: 100, seed: Math.random().toString(36).slice(2, 10) });
   for (const q in w.quests) if (!w.quests[q].done) delete w.quests[q];
   for (const k of ["fell", "left"]) delete trip[k];
-  Object.assign(trip, { n: trip.n + 1, out: true, before: structuredClone(w), got: [], shards: 0, spent: 0, given: trip.given || [], dog: false });
+  Object.assign(trip, { n: trip.n + 1, out: true, before: structuredClone(w), worn: { ...rpg.worn }, got: [], shards: 0, spent: 0, given: trip.given || [], dog: false });
   w.quests[trip.quest] = { step: 0, stars: 0, wins };
   return w;
 }
@@ -132,24 +131,29 @@ function home(rpg) {
   if (!trip.won) undo(rpg);
   delete worldOf(rpg).talk;
   trip.out = false; rpg.vell = "gate"; rpg.run = null;
-  delete trip.before;
+  delete trip.before; delete trip.worn;
 }
-/** Caer: despiertas en Vell y la misión empieza de nuevo si quedan intentos. Se conserva lo ganado y se devuelve lo que pagaste dentro de la misión. */
+/** La misión se queda a medias: se pierde todo lo encontrado fuera y se devuelve lo que pagaste en ella. Si llevabas puesto algo de lo perdido, vuelves con el equipo con el que saliste. */
+function lose(rpg) {
+  const { trip } = rpg;
+  for (const it of trip.got) if (typeof it === "string") rpg.items[it] = Math.max(0, rpg.items[it] - 1);
+  const lost = trip.got.filter((it) => typeof it !== "string").map((it) => it.id);
+  rpg.bag = rpg.bag.filter((i) => !lost.includes(i.id));
+  if (Object.values(rpg.worn).some((id) => lost.includes(id))) rpg.worn = Object.fromEntries(Object.entries(trip.worn || rpg.worn).filter(([, id]) => rpg.bag.some((i) => i.id === id)));
+  rpg.shards = Math.max(0, rpg.shards - trip.shards + trip.spent);
+}
+/** Caer: despiertas en Vell sin lo encontrado y la misión empieza de nuevo si quedan intentos. */
 function fall(rpg) {
-  if (!rpg.trip.won) rpg.shards += rpg.trip.spent;
+  if (!rpg.trip.won) lose(rpg);
   rpg.trip.fell = true;
   home(rpg);
 }
-/** Volver a Vell. Con la misión sin terminar se pierde lo avanzado y todo lo que has encontrado. */
+/** Volver a Vell. Con la misión sin terminar se pierde lo mismo que al caer. */
 export function goHome(rpg) {
   const { trip } = rpg;
   if (!trip.won) {
     if (rpg.run?.zone) pocket(rpg);
-    for (const it of trip.got) if (typeof it === "string") rpg.items[it] = Math.max(0, rpg.items[it] - 1);
-    const lost = trip.got.filter((it) => typeof it !== "string").map((it) => it.id);
-    for (const slot in rpg.worn) if (lost.includes(rpg.worn[slot])) delete rpg.worn[slot];
-    rpg.bag = rpg.bag.filter((i) => !lost.includes(i.id));
-    rpg.shards = Math.max(0, rpg.shards - trip.shards + trip.spent);
+    lose(rpg);
     trip.left = true;
   }
   home(rpg);
@@ -317,8 +321,7 @@ export function focusOf({ exercises, level, topicStats }) {
 /** Sale del mapa a pelear o a una prueba, con las mismas salas y reglas que las mazmorras. goal = para qué: { quest } | { prep } | { elite } | { lair } | nada (lo del día). */
 function go(rpg, w, what, goal, env) {
   const zone = zoneOf(w), { weak, all } = focusOf(env);
-  if (what.foes) w.fights = (w.fights || 0) + 1;
-  startOuting(rpg, what, { zone: zoneId(w), at: w.at, goal, home: zone.dungeon, theme: zone.theme, topics: weak.length ? weak : all, tailored: true, omen: planOf(rpg, w).omen, health: w.hp / 100, power: goal?.power || (what.elite || what.trial ? 1 : POWER + POWER_UP * (w.fights || 0)), length: goal?.length }, env);
+  startOuting(rpg, what, { zone: zoneId(w), at: w.at, goal, home: zone.dungeon, theme: zone.theme, topics: weak.length ? weak : all, tailored: true, omen: planOf(rpg, w).omen, health: w.hp / 100, power: goal?.power || 1, length: goal?.length }, env);
 }
 export function startPoint(rpg, w, plan, env) {
   const here = plan.points[w.at];
