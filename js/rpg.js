@@ -52,10 +52,11 @@ export function levelReward(rpg, from, to) {
 export const QUEST_XP = 50; // premio por cumplir el objetivo diario
 
 // ---------------------------------------------------------------- consumibles y héroes
+// max = cuántos se pueden llevar a la vez; sin max no hay tope
 export const ITEMS = {
-  potion: { name: "Health potion", desc: "Restores 40% of your health." },
-  scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts." },
-  aegis: { name: "Rune shield", desc: "Blocks the next hit completely." },
+  potion: { name: "Health potion", desc: "Restores 40% of your health.", max: 4 },
+  scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts.", max: 5 },
+  aegis: { name: "Rune shield", desc: "Blocks the next hit completely.", max: 2 },
   amulet: { name: "Streak amulet", desc: "Used automatically: saves your streak if you miss a day." },
 };
 export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.js)
@@ -520,7 +521,7 @@ function slay(rpg, rnd) {
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
   }
   rpg.shards += last.shards;
-  last.loot.forEach((l) => gain(rpg, l));
+  last.loot = last.loot.map((l) => gain(rpg, l));
 }
 
 /** En la torre cada piso superado se apunta, da un respiro y paga más cuanto más alto. Lo épico y lo legendario siguen siendo de los jefes de mazmorra. */
@@ -534,7 +535,7 @@ function slayInTower(rpg, rnd) {
   const breath = Math.min(max - run.hp, Math.round(max * BREATH));
   run.hp += breath; last.heal = (last.heal || 0) + breath;
   rpg.shards += last.shards;
-  last.loot.forEach((l) => gain(rpg, l));
+  last.loot = last.loot.map((l) => gain(rpg, l));
 }
 
 /** Resuelve el turno tras responder. La XP extra (last.xp) la suma recordAnswer. */
@@ -621,10 +622,14 @@ function bossLoot(rpg, rnd) {
   return [...loot, "amulet"];
 }
 export const BAG_MAX = 120;
-/** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. */
+/** ¿Llevas ya el máximo de este consumible? Quien tenía más de antes los conserva, pero no suma otros hasta gastarlos. */
+export const isFull = (rpg, id) => rpg.items[id] >= (ITEMS[id].max ?? Infinity);
+/** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. Devuelve lo guardado, o { left: id } si no cabía. */
 export function gain(rpg, it) {
-  if (typeof it === "string") rpg.items[it]++;
-  else {
+  if (typeof it === "string") {
+    if (isFull(rpg, it)) return { left: it };
+    rpg.items[it]++;
+  } else {
     it.id = rpg.nextId++;
     rpg.bag.push(it);
     if (!rpg.found.includes(it.base)) { rpg.found.push(it.base); it.fresh = true; }
@@ -636,6 +641,7 @@ export function gain(rpg, it) {
     }
   }
   rpg.run?.loot.push(typeof it === "string" ? it : { ...it });
+  return it;
 }
 const twoHanded = (rpg) => { const w = wornItem(rpg, "main"); return !!w && !!KINDS[BASES[w.base].kind].both; };
 // Más vida máxima también suma a la vida actual; menos, la recorta.

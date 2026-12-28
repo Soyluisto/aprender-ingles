@@ -109,7 +109,7 @@ function drawNode() {
     ${node.end ? ending(rpg, story, node) : chosen
       ? `<div class="panel lookup">${node.question ? `<p class="muted">${esc(node.question)}</p>` : ""}<p>➤ ${esc(chosen.text)}</p>
           <div class="feedback ${chosen.ok === false ? "bad" : chosen.ok ? "good" : "soft"}">${verdict}<p>${esc(chosen.result)}</p></div>
-          ${chosen.item ? `<div class="loot">${itemSlot(chosen.item)}</div>` : ""}<button class="btn primary" id="on">Read on ↵</button></div>`
+          ${chosen.item ? `<div class="loot">${itemSlot(run.gift || chosen.item)}</div>` : ""}<button class="btn primary" id="on">Read on ↵</button></div>`
       : `<div class="panel lookup"><p class="ask"><b>${esc(node.question || "What do you do?")}</b></p><div class="options">${node.choices.map((c, i) => `<button class="opt" data-c="${i}">${esc(c.text)}</button>`).join("")}</div></div>`}`;
   box.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => choose(+b.dataset.c)));
   const on = document.getElementById("on");
@@ -129,7 +129,7 @@ function choose(i) {
     run.asked++; if (choice.ok) run.right++; else run.lights = Math.max(0, run.lights - 1);
     ctx.recordAnswer("reading", choice.ok, null, choice.ok ? 5 : 0);
   }
-  if (choice.item && !rpg.stories.done[run.id]) gain(rpg, choice.item);
+  run.gift = choice.item && !rpg.stories.done[run.id] ? gain(rpg, choice.item) : null;
   if (!choice.result) return moveTo(choice.to);
   run.chosen = i; ctx.save(); drawNode();
 }
@@ -141,7 +141,7 @@ function ending(rpg, story, node) {
     const items = again ? [] : [node.item, run.lights === LIGHTS && "amulet", run.lights && "potion"].filter(Boolean);
     run.reward = { xp: again ? 15 : 40 + run.lights * 15, boon: boon && !rpg.boons.includes(boon) ? boon : null, items };
     if (run.reward.boon) rpg.boons.push(run.reward.boon);
-    items.forEach((it) => gain(rpg, it));
+    run.reward.items = items.map((it) => gain(rpg, it));
     if (run.id) stories.done[run.id] = { lights: Math.max(run.lights, again?.lights || 0), date: ctx.today() };
     else { stories.quests = (stories.quests || 0) + 1; stories.titles = [...stories.titles, story.title].slice(-20); }
     ctx.addXp(run.reward.xp);

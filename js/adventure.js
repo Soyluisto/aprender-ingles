@@ -28,9 +28,10 @@ export function renderAdventure(context) {
 }
 export const env = (c = ctx) => ({ exercises: EXERCISES, mistakes: c.getStats().mistakes, topicStats: c.getStats().topics, skillStats: c.getStats().skills, level: englishLevel(c.getStats()), words: c.words(), day: today(), rnd });
 export const enterRun = () => { location.hash = "#/aventura?sala=1"; };
-/** Botín como casilla: un consumible (su id) o una pieza de equipo. */
+/** Botín como casilla: un consumible (su id), una pieza de equipo o { left: id } si el consumible no cabía. */
 export const itemSlot = (it) => `<div class="slot">${lootBody(it)}</div>`;
-const lootBody = (it) => (typeof it === "string" ? `${sprite(it, 48)}<b>${R.ITEMS[it].name}</b><small>${R.ITEMS[it].desc}</small>` : itemBody(it));
+const fullNote = (id) => `You can't carry more than ${R.ITEMS[id].max}, so this one stays behind.`;
+const lootBody = (it) => (it.left ? `<span class="left">${sprite(it.left, 48)}</span><b>${R.ITEMS[it.left].name}</b><small>${fullNote(it.left)}</small>` : typeof it === "string" ? `${sprite(it, 48)}<b>${R.ITEMS[it].name}</b><small>${R.ITEMS[it].desc}</small>` : itemBody(it));
 
 /** Resumen para la portada. */
 export function heroBanner({ rpg, ...stats }) {
@@ -106,7 +107,7 @@ function renderCamp() {
     <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
     <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
     <div class="rpg panel"><h3 class="pix">Supplies</h3>
-      <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}</b><small>${it.desc}</small></div></div>`).join("")}</div>
+      <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}${it.max ? ` <span class="muted">(max ${it.max})</span>` : ""}</b><small>${it.desc}</small></div></div>`).join("")}</div>
     </div>
     <div class="rpg panel"><h3 class="pix">Trophies ${slain.filter((b) => b.n).length}/${slain.length}</h3><p>Every dungeon hides more than one boss.</p>
       <div class="slots">${slain.map((b) => `<div class="slot trophy">${b.n ? `${bossPic(b.sprite)}${rpg.bosses[`${b.sprite}_2`] ? bossPic(`${b.sprite}_2`) : ""}<b>${esc(b.name)}</b><small>Defeated ${b.n} ${b.n === 1 ? "time" : "times"}${rpg.bosses[`${b.sprite}_2`] ? ", true form included" : ""}</small>` : `<span class="unknown pix">?</span><b>Unknown</b><small>${esc(b.from)}</small>`}</div>`).join("")}</div></div>`;
@@ -411,7 +412,7 @@ function drawVerdict() {
 function drawChest() {
   const { rpg } = ctx.getStats();
   const p = panel(`<h3 class="pix">A treasure with no owner</h3><p>You can only take one thing.</p>
-    <div class="slots">${rpg.run.choices.map((it, i) => `<button class="slot" data-pick="${i}">${lootBody(it)}${typeof it === "string" ? "" : diffHtml(rpg, it, bestSlot(rpg, it))}</button>`).join("")}</div>`);
+    <div class="slots">${rpg.run.choices.map((it) => (typeof it === "string" && R.isFull(rpg, it) ? { left: it } : it)).map((it, i) => `<button class="slot" data-pick="${i}" ${it.left ? "disabled" : ""}>${lootBody(it)}${typeof it === "string" || it.left ? "" : diffHtml(rpg, it, bestSlot(rpg, it))}</button>`).join("")}</div>`);
   p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
     if (rpg.run.phase !== "chest") return;
     R.gain(rpg, rpg.run.choices[b.dataset.pick]); nextRoom();

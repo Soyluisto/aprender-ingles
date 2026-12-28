@@ -2,7 +2,7 @@
 // Los combates y cofres usan la pantalla de las mazmorras (adventure.js) y vuelven aquí al terminar.
 import * as W from "./world.js";
 import { EVENTS, QUESTS } from "./world-data.js";
-import { BOONS, ITEMS, OMENS } from "./rpg.js";
+import { BOONS, isFull, ITEMS, OMENS } from "./rpg.js";
 import { enterRun, env, itemSlot, renderAdventure } from "./adventure.js";
 import { englishLevel, hasLevel } from "./levels.js";
 import { closeWord, readable } from "./lookup.js";
@@ -196,9 +196,9 @@ function drawTown(box, w) {
   };
 }
 function drawShop(box, w, plan) {
-  const rpg = rpgNow(), id = plan.sale, cost = W.price(id), done = w.done.includes("market");
+  const rpg = rpgNow(), id = plan.sale, cost = W.price(id), done = w.done.includes("market"), full = isFull(rpg, id);
   box.innerHTML = `<div class="who">${sprite(id, 48)}<div><p><b>${ITEMS[id].name}</b>, ${cost} shards. You have ${rpg.shards}.<br><small>${ITEMS[id].desc}</small></p>
-    ${done ? `<p class="muted">Sold. Silas will have something else tomorrow.</p>` : `<button class="btn" id="buy" ${rpg.shards < cost ? "disabled" : ""}>Buy it</button>`}</div></div>`;
+    ${done ? `<p class="muted">Sold. Silas will have something else tomorrow.</p>` : `<button class="btn" id="buy" ${full || rpg.shards < cost ? "disabled" : ""}>Buy it</button>${full ? `<p class="muted">You already carry as many as you can.</p>` : ""}`}</div></div>`;
   if ($("buy")) $("buy").onclick = () => { W.pay(rpg, cost); W.give(rpg, { items: [id] }); W.finishPoint(w); save(); ctx.toast(`You bought a ${ITEMS[id].name.toLowerCase()}`); renderMap(); showPlace(); };
 }
 
