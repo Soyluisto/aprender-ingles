@@ -28,6 +28,7 @@ import { FAIR, FAIR_EVENTS, FAIR_QUESTS } from "./world-fair.js";
 import { OMEK, OMEK_EVENTS, OMEK_QUESTS } from "./world-omek.js";
 import { SKAR, SKAR_EVENTS, SKAR_QUESTS } from "./world-skar.js";
 import { UMBER, UMBER_EVENTS, UMBER_QUESTS } from "./world-umber.js";
+import { RUSSET, RUSSET_EVENTS, RUSSET_QUESTS } from "./world-russet.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -89,6 +90,7 @@ export const ZONES = {
   omek: OMEK,
   skar: SKAR,
   umber: UMBER,
+  russet: RUSSET,
 };
 
 export const QUESTS = {
@@ -103,6 +105,7 @@ export const QUESTS = {
   ...OMEK_QUESTS,
   ...SKAR_QUESTS,
   ...UMBER_QUESTS,
+  ...RUSSET_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
     about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
@@ -507,4 +510,4 @@ export const EVENTS = [
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
 /** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
-export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS, fair: FAIR_EVENTS, omek: OMEK_EVENTS, skar: SKAR_EVENTS, umber: UMBER_EVENTS })[zone] || EVENTS;
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS, fair: FAIR_EVENTS, omek: OMEK_EVENTS, skar: SKAR_EVENTS, umber: UMBER_EVENTS, russet: RUSSET_EVENTS })[zone] || EVENTS;

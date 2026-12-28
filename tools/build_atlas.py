@@ -79,6 +79,8 @@ TILES = {
     "earth_elemental": "mon/nonliving/earth_elemental", "firedamp_wisp": "mon/demons/smoke_demon", "quarry_troll": "mon/humanoids/iron_troll", "stone_gargoyle": "mon/nonliving/gargoyle", "ore_slime": "mon/amorphous/rockslime",
     # The Unlit Quays of Umberlack
     "rat_pack": "mon/animals/rat", "canal_eel": "mon/aquatic/electric_eel", "vanishing_passenger": "mon/undead/ghost",
+    # The Court of Russet Courtesies
+    "spiteful_pixie": "mon/humanoids/spriggans/spriggan_air_mage", "leshy": "UNUSED/monsters/leshy", "thorn_knight": "mon/humanoids/spriggans/spriggan_defender", "hobgoblin_usurer": "mon/humanoids/hobgoblin", "faun_duelist": "mon/demihumanoids/faun", "changeling": "mon/humanoids/boggart", "vine_stalker": "mon/fungi_plants/vine_stalker", "npc_oak": "mon/fungi_plants/treant",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -93,7 +95,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "grey_orc": ("mon/humanoids/orcs/orc_knight", 215),
     "serpent_guard": ("mon/demihumanoids/naga/naga_warrior", 130), "jade_golem": ("mon/nonliving/guardian_golem", 140),
     "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110),
-    "halfogre_docker": ("mon/humanoids/ogre_mage", 30), "springheel": ("mon/demons/hellion", 215), "quay_banshee": ("mon/undead/flayed_ghost", 150)}
+    "halfogre_docker": ("mon/humanoids/ogre_mage", 30), "springheel": ("mon/demons/hellion", 215), "quay_banshee": ("mon/undead/flayed_ghost", 150),
+    "withered_dryad": ("mon/humanoids/dryad", 20)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -204,10 +207,18 @@ PEOPLE = {
     "npc_arkwell": "base/human_f legs/skirt_red body/shirt_white1 hair/short_white",
     "npc_judge": "base/human3_m body/robe_black_red hair/short_white beard/short_white",
     "npc_keeper": "base/dwarf_m legs/pants_blue boots/short_brown body/shirt_check beard/short_white head/cap_blue",
+    "ford_washer": "base/vampire_f body/robe_gray2 hair/long_white cloak/scarf_red",
+    "npc_quince": "base/elf_f legs/skirt_green body/shirt_white1 hair/elf_white head/bandana_ybrown",
+    "npc_ferry": "base/human3_f legs/skirt_blue body/robe_blue_white hair/long_black cloak/scarf_cyan hand1/quarterstaff",
+    "npc_tansel": "base/gnome_m legs/pants_brown boots/short_brown body/leather_short hair/short_red hand1/hand_axe",
+    "npc_medlar": "base/elf_f body/dress_green hair/elf_red head/crown_gold1 hand1/dagger",
+    "npc_nessa": "base/human_f legs/pants_blue boots/middle_gold body/coat_red hair/short_black head/feather_red hand2/misc/book_white",
+    "npc_tam": "base/human_m legs/pants_brown boots/short_brown body/shirt_check hair/short_brown",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",
-    "npc_mole": "mon/animals/quokka"}
+    "npc_mole": "mon/animals/quokka",
+    "cat_sith": "player/felids/cat1"}
 
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
