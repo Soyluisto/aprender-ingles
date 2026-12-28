@@ -36,6 +36,7 @@ export function renderWorld(context) {
   const w = world();
   if (w.talk && (W.current(w)?.id !== w.talk.quest || W.current(w).state.step !== w.talk.step)) w.talk = null; // la misión ha cambiado desde entonces
   if (w.talk && location.hash.includes("hablar=1")) return renderTalk();
+  if (unread(w)) return renderIntro();
   renderMap();
 }
 
@@ -78,7 +79,7 @@ function renderVell() {
 function drawTown(id, p) {
   const [icon, name] = p.npc, extra = { gate: gateHtml, market: marketHtml, guild: guildHtml, tavern: () => `<p class="feedback soft">${esc(W.rumourOf(ctx.today()))}</p>` }[id]?.() || "";
   $("place").innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${who(icon, name, p.text)}${extra}${p.go ? `<div class="row">${p.go.map(([href, label]) => `<a class="btn primary" href="${href}">${label}</a>`).join(" ")}</div>` : ""}</div>`;
-  if ($("depart")) $("depart").onclick = () => { ctx.forgeExercises(); W.depart(rpgNow()); save(); renderMap(); scrollTo(0, 0); };
+  if ($("depart")) $("depart").onclick = () => { ctx.forgeExercises(); W.depart(rpgNow()); save(); renderIntro(); scrollTo(0, 0); };
   $app.querySelectorAll("[data-buy]").forEach((b) => (b.onclick = () => {
     const rpg = rpgNow(), item = b.dataset.buy;
     W.buy(rpg, item, W.marketOf(rpg, ctx.today()).prices[item]); save();
@@ -109,6 +110,19 @@ function guildHtml() {
   const record = W.recordOf(rpgNow());
   return record.length ? record.map(({ zone, quests }) => `<h4>${esc(zone.name)}</h4><ul class="missions">${quests.map((id) => `<li class="done">✔ <b>${esc(QUESTS[id].title)}</b></li>`).join("")}</ul>`).join("")
     : `<p class="muted">Your page is still blank. Marlow has already sharpened a pencil.</p>`;
+}
+
+// ---------------------------------------------------------------- la carta de la misión
+/** La misión acaba de empezar y todavía no se ha leído la carta. */
+const unread = (w) => { const c = W.current(w); return !!c && !c.state.briefed && c.state.step === 0 && w.passed.length === 1; };
+const letterHtml = (q) => `<div class="scroll-text">${readable(say(q.intro))}</div><p>Marlow, Guild of Vell</p><p><b>Your mission:</b> ${esc(q.about)}</p>`;
+function renderIntro() {
+  const w = world(), zone = W.zoneOf(w), { quest, state } = W.current(w);
+  $app.innerHTML = `<div class="rpg world"><h2>${esc(quest.title)}</h2>
+    <div class="panel"><p class="muted">✉️ Outside the gate, you open the envelope. Touch any word to see what it means.</p><div class="feedback soft">${letterHtml(quest)}</div>
+      <p><b>Where you are going: ${esc(zone.name)}.</b> ${esc(zone.intro)}</p>
+      <button class="btn primary" id="begin">🗺️ Start the mission</button></div></div>`;
+  $("begin").onclick = () => { state.briefed = true; save(); renderMap(); scrollTo(0, 0); };
 }
 
 // ---------------------------------------------------------------- mapa de la expedición
@@ -165,7 +179,7 @@ function tracker(c, w) {
   const head = `<small>Attempt ${trip.n} of ${W.TRIES}</small><p><b class="pix">${esc(q.title)}</b><br>`;
   if (!c) return `${head}<b>Mission complete.</b> ${lair.state === "waiting" ? `Something still has the water, at <b>${esc(W.pointsOf(w)[W.zoneOf(w).lair.at].name)}</b>. You can face it now, or go home and wait for the day it is your turn.` : "You can go home whenever you like."}</p>`;
   const text = c.step.type === "clue" && c.state.read ? "Work out where the postman is hiding, go there and search" : c.step.go;
-  return `${head}${esc(text)}.</p>${c.state.read ? `<button class="btn small" id="reread">Read the clue again</button>` : ""}${rewardHtml(c.quest.reward)}`;
+  return `${head}${esc(text)}.</p>${c.state.read ? `<button class="btn small" id="reread">Read the clue again</button>` : ""}<details class="letter"><summary>✉️ Read the introduction again</summary>${letterHtml(c.quest)}</details>${rewardHtml(c.quest.reward)}`;
 }
 const rewardHtml = ({ xp, shards, items, piece, gear }) => `<p class="reward"><b>Reward:</b> ${xp} XP, ${shards} rune shards ${items.map((i) => `<span title="${esc(ITEMS[i].name)}">${sprite(i, 24)}<span class="sr">${esc(ITEMS[i].name)}</span></span>`).join("")}${piece ? ` <span class="piece">${itemIcon(piece, 24)} <b class="${BASES[piece].rarity}">${esc(BASES[piece].name)}</b> <small>${KINDS[BASES[piece].kind].name.toLowerCase()}, ${RARITY[BASES[piece].rarity].name.toLowerCase()}</small></span>` : gear ? ` and a <b class="${gear}">${RARITY[gear].name.toLowerCase()} piece of gear</b>` : ""}</p>`;
 
@@ -185,8 +199,8 @@ const showPlace = () => $("place").scrollIntoView({ block: "nearest", behavior: 
 // ---------------------------------------------------------------- lo que hay en el punto
 function drawPlace(extra = "") {
   const rpg = rpgNow(), w = world(), p = W.pointsOf(w)[w.at], plan = W.planOf(rpg, w), box = $("place"), c = W.current(w);
-  const text = p.road ? (w.found ? "" : w.passed.includes(w.at) ? "You have already been along here." : "") : W.pointText(w, w.at), begin = w.at === W.zoneOf(w).start && c?.state.step === 0;
-  box.innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${begin ? `<p class="feedback soft">✉️ You open the envelope. <b>${esc(c.quest.title)}.</b></p>${c.quest.recap ? `<p><b>Before this:</b> ${esc(c.quest.recap)}</p>` : ""}<p><b>Your mission:</b> ${esc(c.quest.about)}</p><p>${esc(W.zoneOf(w).intro)}</p>` : ""}${text ? `<p>${esc(text)}</p>` : ""}${foundHtml(w)}${extra}
+  const text = p.road ? (w.found ? "" : w.passed.includes(w.at) ? "You have already been along here." : "") : W.pointText(w, w.at);
+  box.innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${text ? `<p>${esc(text)}</p>` : ""}${foundHtml(w)}${extra}
     <div id="mission"></div><div id="special"></div><div id="today"></div></div>`;
   if ($("reread")) $("reread").onclick = () => { drawClue(c, true); $("mission").scrollIntoView({ block: "center", behavior: "smooth" }); };
   drawMission(c, w);

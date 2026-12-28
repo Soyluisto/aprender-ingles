@@ -11,7 +11,7 @@
 //   by       { opción elegida antes: cambios en el paso }; on = en qué decisión se fija (por defecto "side"); skip = el paso no existe
 //   flag     ayuda para el boss que se consigue si ese paso sale bien        lose = el paso que lo sustituye si sale mal
 //            lair   el boss de la zona (lair); hunt = la misión que solo toca si quedó pendiente
-//   code, kind   solo para nosotros: no salen en pantalla        recap = lo que pasó antes, para quien no se acuerde de la misión anterior
+//   code, kind   solo para nosotros: no salen en pantalla        intro = la carta de Marlow que se lee al salir (quién lo pide, qué se sabe y por dónde empezar, sin adelantar nada); about = la tarea en una frase
 //   after    misiones que hay que haber acabado antes de que pueda tocar esta
 // Cada día toca una sola misión de una sola zona, distinta para cada jugador, y se sale desde Vell (world-vell.js).
 // Las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
@@ -73,7 +73,25 @@ export const QUESTS = {
   ...MOGUN_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
-    about: "Tobias Reed, the postman of Vell, is missing, and every letter in town has lost its last line. Find out where he went.",
+    about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
+    intro: [`Hunter,
+
+Tobias Reed has been our postman for twenty years, and he has never been late. On Monday he went out of the East Gate with a bag full of letters. He was going to come back on Tuesday. It is Friday now, and nobody has seen him.
+
+There is something else. Since that day, every letter that arrives in Vell has lost its last line. We don't know why.
+
+I need somebody to go out, look for signs of him and tell me what happened. It won't be easy to leave: Captain Brannoc closes the East Gate when it gets dark.
+
+Come and see me in the Outer Ward before you go. I have written down everything we know.`,
+      `Hunter,
+
+Tobias Reed has been delivering our post for twenty years and has never once been late. On Monday he left by the East Gate with a full bag, expecting to be back the next day. It is now Friday, and nobody has seen or heard from him.
+
+There is something else. Since the day he left, not one letter has reached Vell with its last line in place. Whether the two things are connected, I couldn't say.
+
+I need somebody to go out there, look for any trace of him and find out what happened. Getting out may be the first problem, as Captain Brannoc has been shutting the East Gate at nightfall.
+
+Come and see me in the Outer Ward before you set off. I've written up what little we know.`],
     steps: [
       { type: "read", at: "town", npc: MARLOW, go: "Read Marlow's notice in the Outer Ward",
         text: [`Marlow gives you a sheet of paper. “Please read all of it,” she says.
@@ -138,8 +156,25 @@ Tuesday. Someone very tall, in a white coat that rustled like paper. I would hav
 
   bag: {
     code: "M00-2", bestAt: 4, title: "A Fair Price", kind: "Trade", minutes: 12, after: ["gate"],
-    recap: "Tobias, the postman, ran away from something and lost his bag. A stranger picked it up and walked off with it, singing.",
-    about: "The bag is now for sale on a market stall. Get it back, and find out where Tobias lost it.",
+    about: "Get the postman's bag back, and find out where he lost it.",
+    intro: [`Hunter,
+
+We are still looking for Tobias, our postman. This is what we know: he was seen on the road on Monday night. He was running, and he didn't have his bag. An hour later, a stranger walked along the same road with it.
+
+Now the bag has appeared. Silas Quill, a merchant, is selling it at the Crossroads Market. He says that he paid for it, and he wants a lot of money.
+
+Talk to him and get the bag for a fair price. Then look inside, and find out who sold it to him. If we learn where Tobias lost it, we will know where to look next.
+
+Silas loves to haggle. Don't accept his first price.`,
+      `Hunter,
+
+We're still looking for Tobias, our postman. What we know so far is this: he was seen on the road on Monday night, running, without his bag. An hour later a stranger strolled down the same road carrying it.
+
+The bag has now turned up. A merchant called Silas Quill has it on his stall at the Crossroads Market. He swears he came by it honestly, and he is asking a ridiculous price.
+
+Get it off him for something reasonable. Then see what's inside, and find out who sold it to him in the first place. Once we know where Tobias lost it, we'll know where to look next.
+
+One word of advice: Silas lives for a good haggle. Never take his first price.`],
     steps: [
       { type: "talk", at: "market", npc: QUILL, go: "Haggle with Silas Quill for the postman's bag at the Crossroads Market", price: 12, lowest: 3,
         scene: "At a market stall at night. The player has recognised the missing postman's bag on the stall and wants to buy it. The asking price is 12 rune shards. The merchant never gives it away for free.",
@@ -207,8 +242,21 @@ I'd meant to go through the letters, only not one of them has an ending. And whe
 
   letter: {
     code: "M00-3", title: "The Letter Without an End", kind: "Rescue", minutes: 12, after: ["bag"],
-    recap: "You got the postman's bag back. Inside there was a letter that he wrote himself, so he is alive.",
-    about: "Tobias is hiding from something. Work out where he is from what he wrote, and bring him home.",
+    about: "Work out where Tobias is hiding, find him and bring him home.",
+    intro: [`Hunter,
+
+Thanks to you, we have the postman's bag. And there was good news inside it: a letter that Tobias wrote himself. He is alive! But he is not coming home, because something is following him, and he is afraid.
+
+He doesn't say where he is. He only describes the place, and the last line of the letter is missing, like all the others. So you will have to be clever: read his words carefully, look at the map and decide which place he is talking about.
+
+When you find him, be kind. He has been alone for days. He won't come with you if he doesn't trust you.`,
+      `Hunter,
+
+Thanks to you we have the postman's bag, and with it some good news: there was a letter inside in Tobias's own hand. He's alive. He is also staying away on purpose, since something is following him and he'd rather it didn't follow him here.
+
+He doesn't say where he is. He describes the place without naming it, and the last line, needless to say, is missing. You'll have to read between the lines he did leave us, compare them with the map and work out which spot he means.
+
+When you do find him, go gently. He has been on his own for days, and he won't take a step with anyone he doesn't trust.`],
     steps: [
       { type: "clue", by: {
         daughter: { at: "camp", target: "cottage", go: "Meet Elsie at the Travellers' Camp", npc: { name: "Elsie Reed", sprite: "npc_scholar" },
@@ -271,8 +319,25 @@ I'd meant to go through the letters, only not one of them has an ending. And whe
 
   endings: {
     code: "M00-4", bestAt: 5, title: "Forty Last Lines", kind: "Delivery", minutes: 14, after: ["letter"],
-    recap: "You brought Tobias home. He told you who steals the last line of every letter: Lord Hadnot, a judge in a coat of paper who lives under the ruined library.",
-    about: "Forty letters in Vell have no last line, so nobody can deliver them. Go to the library, find the forty missing lines and bring them back.",
+    about: "Find the forty missing last lines and bring them back to Vell.",
+    intro: [`Hunter,
+
+Tobias is home, and now I have his letters: forty of them. I can't send them to anybody. Every one has lost its last line.
+
+It sounds like a small problem, but it isn't. One letter says “The doctor thinks that you”, and then nothing. Another says “I will marry you if”. Forty people are waiting to know how their letters end.
+
+Tobias says that the lines were not lost. Somebody took them, and still has them. So this is your job: find out where the lines are, and bring them back.
+
+I have looked at the letters very carefully, and I have found something strange on the paper. Come and see me in the Outer Ward, and I will show you where to start.`,
+      `Hunter,
+
+Tobias is home, and his forty letters are on my floor. I can't deliver a single one of them, because every last line is missing.
+
+That may sound like a small matter. It isn't. One letter breaks off at “The doctor is convinced that you”. Another says “I'll marry you, provided that”. There are forty people out there waiting to hear how their letters end.
+
+According to Tobias, the lines weren't lost. They were taken, and whoever took them has kept them. Your job is to find out where they are and bring them back.
+
+I've been over the letters with a magnifying glass, and there is something odd about the paper. Come and see me in the Outer Ward and I'll show you where I think you should start.`],
     steps: [
       { type: "read", at: "town", npc: MARLOW, go: "Ask Marlow where to look for the missing lines, in the Outer Ward",
         text: [`Marlow has put the forty letters on the floor. Every one of them has lost its last line.
