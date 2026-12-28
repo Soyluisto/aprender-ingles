@@ -59,6 +59,7 @@ export const ITEMS = {
   aegis: { name: "Rune shield", desc: "Blocks the next hit completely.", max: 2 },
   amulet: { name: "Streak amulet", desc: "Used automatically: saves your streak if you miss a day." },
 };
+export const POTION = 0.4; // parte de la vida que devuelve una poción
 export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.js)
   human_m: { name: "Human", hair: ["hair_brown"] }, human_f: { name: "Human", hair: ["hair_long"] },
   elf_m: { name: "Elf", hair: ["hair_elf_m"] }, elf_f: { name: "Elf", hair: ["hair_elf_f"] },
@@ -395,7 +396,7 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   return rpg.run;
 }
 const ELITE = { hp: 6, atk: 3.2 }; // un semijefe frente a un enemigo normal
-/** Salida corta por el mundo (world.js): enemigos seguidos, un semijefe, un boss, una prueba de preguntas sin enemigo o un cofre con trampa.
+/** Pelea o prueba de una expedición (world.js): enemigos seguidos, un semijefe, un boss, una prueba de preguntas sin enemigo o un cofre con trampa.
  *  No gasta las runas guardadas para la próxima mazmorra. */
 export function startOuting(rpg, { foes, elite, boss, trial }, { health, ...where }, env) {
   const fresh = freshRun(rpg);
@@ -547,7 +548,7 @@ function slay(rpg, rnd) {
     if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
   }
-  rpg.shards += last.shards;
+  rpg.shards += last.shards; run.earned = (run.earned || 0) + last.shards;
   last.loot = last.loot.map((l) => gain(rpg, l));
 }
 
@@ -727,7 +728,7 @@ export function useItem(rpg, id, ex, rnd) {
   if (!canUse(rpg, id, ex)) return false;
   const run = rpg.run;
   rpg.items[id]--;
-  if (id === "potion") { const max = heroStats(rpg).maxHp; run.hp = Math.min(max, run.hp + Math.round(max * 0.4)); }
+  if (id === "potion") { const max = heroStats(rpg).maxHp; run.hp = Math.min(max, run.hp + Math.round(max * POTION)); }
   if (id === "aegis") run.shield = true;
   if (id === "scroll") {
     const { q } = run;

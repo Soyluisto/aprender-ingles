@@ -1,7 +1,8 @@
-// Pantallas del mundo (#/mundo): el mapa, lo que hay en cada punto y las conversaciones de las misiones.
+// Pantallas del mundo (#/mundo): la ciudad de Vell, el mapa de la expedición, lo que hay en cada punto y las conversaciones de las misiones.
 // Los combates y cofres usan la pantalla de las mazmorras (adventure.js) y vuelven aquí al terminar.
 import * as W from "./world.js";
-import { QUESTS, ZONES } from "./world-data.js";
+import { QUESTS } from "./world-data.js";
+import { VELL } from "./world-vell.js";
 import { BOONS, isFull, ITEMS, OMENS } from "./rpg.js";
 import { enterRun, env, itemSlot, renderAdventure } from "./adventure.js";
 import { BASES, KINDS, RARITY } from "./items.js";
@@ -13,7 +14,7 @@ import { bossPic, createScene, heroLayers, itemIcon, sprite } from "./scene.js";
 
 let ctx, $app, esc, waiting = null; // waiting = conversación que espera la respuesta de la IA
 const $ = (id) => document.getElementById(id);
-const rpgNow = () => ctx.getStats().rpg, world = () => W.worldOf(rpgNow(), ctx.today());
+const rpgNow = () => ctx.getStats().rpg, world = () => W.worldOf(rpgNow());
 const easy = () => ["A1", "A2", "B1"].includes(englishLevel(ctx.getStats()));
 /** Texto en la versión que toca al nivel de inglés. */
 const say = (t) => (Array.isArray(t) ? t[easy() ? 0 : 1] : t);
@@ -29,99 +30,177 @@ export function renderWorld(context) {
     $app.innerHTML = `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3><p>The people out there will speak to you at your level, so take the five-minute test first.</p><a class="btn primary" href="#/nivel">Take the level test</a></div></div>`;
     return;
   }
+  const before = rpgNow().trip, trip = W.tripOf(rpgNow(), ctx.today());
+  if (trip !== before) save(); // el sobre de hoy es el mismo en todos tus dispositivos
+  if (!trip.out) return renderVell();
   const w = world();
   if (w.talk && (W.current(w)?.id !== w.talk.quest || W.current(w).state.step !== w.talk.step)) w.talk = null; // la misión ha cambiado desde entonces
   if (w.talk && location.hash.includes("hablar=1")) return renderTalk();
   renderMap();
 }
 
-// ---------------------------------------------------------------- mapa
-const DAILY_LOOK = { chest: ["gold", "A locked chest"], event: ["ui_talk", "Something unexpected"], shrine: ["shrine", "A silent shrine"] };
+// ---------------------------------------------------------------- Vell
+const at = ({ x, y }) => `left:${x}%;top:${y}%`;
+const walker = (style) => `<span class="walker" id="walker" style="${style}">${sprite(heroLayers(rpgNow()), 32)}</span>`;
+let walking = false;
+/** Mueve al héroe por una lista de posiciones. Devuelve false si se ha cambiado de pantalla por el camino. */
+async function walk(stops) {
+  const el = $("walker"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  walking = true;
+  for (const p of stops) {
+    if (!el.isConnected) break;
+    el.style.cssText = p;
+    if (!calm) await new Promise((r) => setTimeout(r, 330));
+  }
+  walking = false;
+  return el.isConnected;
+}
+function renderVell() {
+  const rpg = rpgNow(), here = (rpg.vell ||= "gate"), { points, hub } = VELL;
+  W.tripOf(rpg, ctx.today()); // si has vuelto pasada la medianoche, ya hay otro sobre
+  $app.innerHTML = `<div class="rpg world">
+    <h2>${VELL.name}</h2>
+    <div class="map"><img src="${VELL.map}" width="384" height="512" alt="Map of the town of ${VELL.name}">
+      ${Object.entries(points).map(([id, p]) => `<button class="spot town ${id === "gate" && W.triesLeft(rpg.trip) ? "goal" : ""}" style="${at(p)}" data-go="${id}" aria-label="${esc(p.name)}${here === id ? ": you are here" : ""}">${sprite(p.icon, 32)}<span class="label">${esc(p.name)}</span></button>`).join("")}${walker(at(points[here]))}</div>
+    <div id="place"></div></div>`;
+  $app.querySelectorAll("[data-go]").forEach((b) => (b.onclick = async () => {
+    const id = b.dataset.go;
+    if (walking) return;
+    if (id !== here) {
+      if (!(await walk([`left:${hub[0]}%;top:${hub[1]}%`, at(points[id])]))) return;
+      rpg.vell = id; save();
+      const y = scrollY; renderVell(); scrollTo(0, y);
+    }
+    showPlace();
+  }));
+  drawTown(here, points[here]);
+}
+function drawTown(id, p) {
+  const [icon, name] = p.npc, extra = { gate: gateHtml, market: marketHtml, guild: guildHtml, tavern: () => `<p class="feedback soft">${esc(W.rumourOf(ctx.today()))}</p>` }[id]?.() || "";
+  $("place").innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${who(icon, name, p.text)}${extra}${p.go ? `<div class="row">${p.go.map(([href, label]) => `<a class="btn primary" href="${href}">${label}</a>`).join(" ")}</div>` : ""}</div>`;
+  if ($("depart")) $("depart").onclick = () => { ctx.forgeExercises(); W.depart(rpgNow()); save(); renderMap(); scrollTo(0, 0); };
+  $app.querySelectorAll("[data-buy]").forEach((b) => (b.onclick = () => {
+    const rpg = rpgNow(), item = b.dataset.buy;
+    W.buy(rpg, item, W.marketOf(rpg, ctx.today()).prices[item]); save();
+    ctx.toast(`You bought a ${ITEMS[item].name.toLowerCase()}`);
+    drawTown(id, p);
+  }));
+}
+/** La puerta: un sobre cerrado al día. Hasta que no sales no se sabe ni qué misión es ni dónde. */
+function gateHtml() {
+  const rpg = rpgNow(), { trip } = rpg, left = W.triesLeft(trip), q = QUESTS[trip.quest];
+  const news = trip.won ? `<p class="feedback good"><b>${esc(q.title)}: done.</b> Odo stamps your envelope. “Tomorrow there will be another one.”</p>`
+    : trip.left ? `<p class="feedback bad">You turned back. What you had found stayed on the road, and the mission starts again from the beginning.</p>`
+    : trip.fell ? `<p class="feedback bad">You wake up in Vell with a headache. What you found is still in your bag, but the mission starts again from the beginning.</p>` : "";
+  if (trip.won) return news;
+  if (!left) return `${news}<p><b>No attempts left today.</b> Odo shuts the gate. “Come back tomorrow. It will be a different envelope.”</p>`;
+  const tries = `<p><b>${left} of ${W.TRIES} attempts left today.</b> If you fall, or if you turn back, the mission starts again from the beginning.</p>`;
+  const envelope = trip.n ? `<p>Today's mission: <b class="pix">${esc(q.title)}</b> <small>${esc(`${q.code} · ${q.kind}`)}</small></p>` : `<p>“Here is yours,” says Odo. The envelope is sealed. You can open it on the other side of the gate, and not before.</p>`;
+  const bag = `<p class="supplies">${["potion", "scroll", "aegis"].map((id) => `<span>${sprite(id, 24)} ${ITEMS[id].name} ×${rpg.items[id]}</span>`).join("")}</p>`;
+  return `${news}${envelope}${tries}<p class="muted">Out there nothing heals you except potions, and there is nowhere to buy them. You are carrying:</p>${bag}
+    ${rpg.run ? `<p class="muted">You have a dungeon expedition in progress. Finish it first.</p><a class="btn" href="#/aventura?sala=1">⚔️ Continue the expedition</a>` : `<button class="btn primary" id="depart">🚪 ${trip.n ? "Try again" : "Take the envelope and go"}</button>`}`;
+}
+function marketHtml() {
+  const rpg = rpgNow(), { offer, friend, prices } = W.marketOf(rpg, ctx.today());
+  return `<p>You have <b>${rpg.shards}</b> rune shards.${friend ? " Marn's cousins charge you like family." : ""}</p><div class="slots">${Object.entries(prices).map(([id, n]) => `<div class="slot">${sprite(id, 48)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].desc}</small><small>You carry ${rpg.items[id]} of ${ITEMS[id].max}</small>
+    <button class="btn small" data-buy="${id}" ${isFull(rpg, id) || rpg.shards < n ? "disabled" : ""}>${n} shards${id === offer ? " · today's offer" : ""}</button></div>`).join("")}</div>`;
+}
+function guildHtml() {
+  const record = W.recordOf(rpgNow());
+  return record.length ? record.map(({ zone, quests }) => `<h4>${esc(zone.name)}</h4><ul class="missions">${quests.map((id) => `<li class="done">✔ <b>${esc(QUESTS[id].title)}</b> <small>${esc(about(QUESTS[id]))}</small></li>`).join("")}</ul>`).join("")
+    : `<p class="muted">Your page is still blank. Marlow has already sharpened a pencil.</p>`;
+}
+
+// ---------------------------------------------------------------- mapa de la expedición
+const EVENT_LOOK = { chest: "gold", event: "ui_talk", shrine: "shrine", dog: "dog_hound", item: "potion", shards: "gold", bump: "trap" };
+/** Icono de un punto en el que ya has estado. */
 function look(w, plan, id) {
   const here = plan.points[id], p = W.pointsOf(w)[id], elite = plan.elites.find((e) => e.at === id);
-  if (elite && w.passed.includes(id)) return ["skull_axe", elite.name];
-  if (p.lair) return [W.lairOf(rpgNow(), w).state === "over" ? "well" : p.icon, ""];
-  if (!here) return [p.icon, ""];
-  return here.type === "foe" ? [here.foe[1], here.foe[0]] : DAILY_LOOK[here.type];
+  if (elite) return "skull_axe";
+  if (p.lair) return W.lairOf(rpgNow(), w).state === "over" ? "well" : p.icon;
+  return here?.type === "foe" ? here.foe[1] : p.road || p.fork ? EVENT_LOOK[here?.type] : (!w.done.includes(id) && EVENT_LOOK[here?.type]) || (p.icon === "ui_mistakes" ? "lantern" : p.icon);
 }
-const spot = (w, id) => `left:${W.pointsOf(w)[id].x}%;top:${W.pointsOf(w)[id].y}%`;
+const spot = (w, id) => at(W.pointsOf(w)[id]);
 
 function renderMap() {
-  const rpg = rpgNow(), w = world(), zone = W.zoneOf(w), plan = W.dailyPlan(rpg, w), c = W.current(w), goal = W.questPoint(w), omen = OMENS[plan.omen];
-  const stops = zone.free && c ? W.routeOf(w, c.id) : [];
+  const rpg = rpgNow(), w = world(), zone = W.zoneOf(w), plan = W.planOf(rpg, w), c = W.current(w), goal = W.questPoint(w), omen = OMENS[plan.omen], points = W.pointsOf(w), { trip } = rpg;
+  const been = (id) => w.passed.includes(id) || w.at === id;
   const marker = (id) => {
-    const p = zone.points[id], open = W.canReach(w, id), [icon, what] = look(w, plan, id), done = w.done.includes(id), stop = stops.findIndex((s) => s.id === id);
-    const notes = [open ? what : "not reachable yet", stop >= 0 && `stop ${stop + 1} of your mission`, done && "done for today", goal === id && "your mission", w.at === id && "you are here"].filter(Boolean).join(", ");
-    return `<button class="spot ${open ? "" : "locked"} ${done ? "done" : ""} ${goal === id ? "goal" : ""} ${plan.elites.some((e) => e.at === id) && w.passed.includes(id) ? "elite" : ""}" style="${spot(w, id)}" data-go="${id}" aria-label="${esc(p.name)}${notes ? `: ${esc(notes)}` : ""}">${open ? sprite(icon, 32) : "?"}${stop >= 0 ? `<i class="stop ${stops[stop].state}">${stop + 1}</i>` : ""}</button>`;
+    const p = points[id], seen = been(id), open = W.canReach(w, id), small = p.road || p.fork, icon = seen && look(w, plan, id);
+    const label = [seen ? p.name : small ? "Somewhere on the road, not visited yet" : "Unknown place", !open && "you can't get there yet", goal === id && "your mission goes there", w.at === id && "you are here"].filter(Boolean).join(", ");
+    return `<button class="spot ${small ? "small" : ""} ${open ? "" : "locked"} ${seen ? "seen" : ""} ${goal === id ? "goal" : ""}" style="${spot(w, id)}" data-go="${id}" aria-label="${esc(label)}">${icon ? sprite(icon, small ? 16 : 32) : seen ? "" : "?"}</button>`;
   };
+  const line = ({ a, b, pts }) => `<polyline class="${w.passed.includes(a) && w.passed.includes(b) ? "walked" : W.canReach(w, a) && W.canReach(w, b) && (w.passed.includes(a) || w.passed.includes(b)) ? "open" : ""}" points="${pts.map((p) => p.map((n) => n.toFixed(1)).join()).join(" ")}"/>`;
   $app.innerHTML = `<div class="rpg world">
-    <div class="zones" role="group" aria-label="Lands">${Object.entries(ZONES).map(([id, z]) => `<button class="btn small ${z === zone ? "primary" : ""}" data-zone="${id}" ${z === zone ? `aria-current="true"` : ""}>${esc(z.name)}</button>`).join("")}</div>
-    <h2>${esc(zone.name)}</h2>${zone.free && w.at === zone.start ? `<p>${esc(zone.intro)}</p>` : ""}
+    <h2>${esc(zone.name)}</h2>
     <div class="panel tracker">${tracker(c, w)}</div>
-    <div class="map"><img src="${zone.map}" width="384" height="512" alt="Map of ${esc(zone.name)}">
-      ${Object.keys(zone.points).map(marker).join("")}<span class="walker" id="walker" style="${spot(w, w.at)}">${sprite(heroLayers(rpg), 32)}</span></div>
-    <p class="omen">❤️ ${w.hp}% health. Tonight: <b>${omen.name}.</b> ${omen.desc}</p>${zone.tailored ? `<p class="omen">🎯 ${focusLine()}</p>` : ""}
-    <div id="place"></div></div>`;
+    <div class="map"><img src="${zone.map}" width="384" height="512" alt="Map of ${esc(zone.name)}"><svg viewBox="0 0 384 512" aria-hidden="true">${W.linesOf(w).map(line).join("")}</svg>
+      ${Object.keys(points).map(marker).join("")}${walker(spot(w, w.at))}</div>
+    <div class="vitals"><span class="meter hp" role="img" aria-label="${w.hp}% health"><i style="width:${w.hp}%"></i><em>${w.hp}%</em></span><button class="btn small" id="drink" ${W.canDrink(rpg, w) ? "" : "disabled"}>${sprite("potion", 24)} Drink a potion (${rpg.items.potion})</button></div>
+    <p class="omen">Tonight: <b>${omen.name}.</b> ${omen.desc}${trip.dog ? " 🐾 A dog is walking with you. It will warn you before the next fight on the road." : ""}</p><p class="omen">🎯 ${focusLine()}</p>
+    <div id="place"></div>
+    <div class="leave" id="leave-box"><button class="btn ${trip.won ? "primary" : "ghost"}" id="home">🏠 ${trip.won ? "Return to Vell" : "Turn back to Vell"}</button></div></div>`;
   $app.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => go(b.dataset.go)));
-  $app.querySelectorAll("[data-zone]").forEach((b) => (b.onclick = () => { if (ZONES[b.dataset.zone] === zone || walking) return; W.travel(rpg, b.dataset.zone, ctx.today()); save(); renderMap(); scrollTo(0, 0); }));
-  $app.querySelectorAll("[data-quest]").forEach((b) => (b.onclick = () => { W.chooseQuest(w, b.dataset.quest); w.talk = null; save(); const y = scrollY; renderMap(); scrollTo(0, y); }));
+  $("drink").onclick = () => { W.drink(rpg, w); save(); const y = scrollY; renderMap(); scrollTo(0, y); };
+  $("home").onclick = () => (trip.won ? leaveMap() : warn());
   drawPlace();
+}
+const leaveMap = () => { W.goHome(rpgNow()); save(); renderVell(); scrollTo(0, 0); showPlace(); };
+/** Antes de volver a medias, lo que se pierde. */
+function warn() {
+  const { trip } = rpgNow(), { items, shards } = W.haul(rpgNow()), left = W.triesLeft(trip);
+  const found = [items && `${items} ${items > 1 ? "objects" : "object"}`, shards && `${shards} rune ${shards > 1 ? "shards" : "shard"}`].filter(Boolean).join(" and ");
+  $("leave-box").innerHTML = `<div class="feedback bad" role="alert"><p><b>Turn back now?</b></p><ul><li>You lose all your progress in this mission.</li><li>You lose ${found ? `what you have found out here: ${found}` : "anything you have found out here"}. You keep your XP.</li><li>It uses up this attempt. ${left ? `You will have ${left} left today.` : "It is your last one, so there will be a different mission tomorrow."}</li></ul>
+    <button class="btn primary" id="stay">Keep going</button> <button class="btn" id="sure">Turn back and lose it</button></div>`;
+  $("stay").onclick = () => { const y = scrollY; renderMap(); scrollTo(0, y); };
+  $("sure").onclick = leaveMap;
+  $("leave-box").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function focusLine() {
   const { weak } = W.focusOf(env(ctx));
   return `Questions here are ${englishLevel(ctx.getStats())} level${weak.length ? ` and come mostly from what you get wrong: <b>${weak.map((t) => esc(t.toLowerCase())).join(", ")}</b>.` : ". Once you have made a few mistakes, they will come mostly from those topics."}`;
 }
-const about = (q) => (q.code ? `${q.code} · ${q.kind}` : q.kind);
+const about = (q) => `${q.code} · ${q.kind}`;
 function tracker(c, w) {
-  const zone = W.zoneOf(w), list = zone.free ? `<details class="all-missions"><summary>All the missions here</summary>${questList(w, c)}</details>` : "";
-  const waiting = W.lairOf(rpgNow(), w).state === "waiting" ? ` But something still has the water. It is at <b>${esc(zone.points[zone.lair.at].name)}</b>, and it can wait until you are ready.` : " The roads still change every morning.";
-  if (!c) return `<small>Missions</small><p><b>You have finished every mission here.</b>${waiting}</p>${list}`;
+  const { trip } = rpgNow(), q = QUESTS[trip.quest], lair = W.lairOf(rpgNow(), w);
+  const head = `<small>${esc(about(q))} · attempt ${trip.n} of ${W.TRIES}</small><p><b class="pix">${esc(q.title)}</b><br>`;
+  if (!c) return `${head}<b>Mission complete.</b> ${lair.state === "waiting" ? `Something still has the water, at <b>${esc(W.pointsOf(w)[W.zoneOf(w).lair.at].name)}</b>. You can face it now, or go home and wait for the day it is your turn.` : "You can go home whenever you like."}</p>`;
   const text = c.step.type === "clue" && c.state.read ? "Work out where the postman is hiding, go there and search" : c.step.go;
-  return `<small>${esc(about(c.quest))}</small><p><b class="pix">${esc(c.quest.title)}</b><br>${esc(text)}.</p>${c.state.read ? `<button class="btn small" id="reread">Read the clue again</button>` : ""}
-    ${zone.free ? `${routeHtml(w, c.id)}${rewardHtml(c.quest.reward)}${list}` : ""}`;
+  return `${head}${esc(text)}.</p>${c.state.read ? `<button class="btn small" id="reread">Read the clue again</button>` : ""}${routeHtml(w, c.id)}${rewardHtml(c.quest.reward)}`;
 }
-const routeHtml = (w, id) => `<ol class="route" aria-label="Route">${W.routeOf(w, id).map((s) => `<li class="${s.state}">${esc(W.pointsOf(w)[s.id].name)}</li>`).join("")}</ol>`;
-const rewardHtml = ({ xp, shards, items, piece }) => `<p class="reward"><b>Reward:</b> ${xp} XP, ${shards} rune shards ${items.map((i) => `<span title="${esc(ITEMS[i].name)}">${sprite(i, 24)}<span class="sr">${esc(ITEMS[i].name)}</span></span>`).join("")}${piece ? ` <span class="piece">${itemIcon(piece, 24)} <b class="${BASES[piece].rarity}">${esc(BASES[piece].name)}</b> <small>${KINDS[BASES[piece].kind].name.toLowerCase()}, ${RARITY[BASES[piece].rarity].name.toLowerCase()}</small></span>` : ""}</p>`;
-function questList(w, c) {
-  return `<ul class="missions">${W.zoneOf(w).quests.map((id) => {
-    const q = QUESTS[id], status = W.questStatus(w, id), now = c?.id === id;
-    return `<li class="${status === "done" ? "done" : now ? "now" : status === "locked" ? "later" : ""}">${status === "done" ? "✔" : now ? "◆" : "◇"} <b>${esc(q.title)}</b> <small>${esc(about(q))}, about ${q.minutes} minutes</small><p>${esc(q.about)}</p>${now ? "" : `${routeHtml(w, id)}${rewardHtml(q.reward)}`}
-      ${status === "locked" ? `<small>🔒 Finish the other missions first.</small>` : status === "open" && !now ? `<button class="btn small" data-quest="${id}">Follow this mission</button>` : ""}</li>`;
-  }).join("")}</ul>`;
-}
+/** Paradas de la misión: las que faltan salen sin nombre. */
+const routeHtml = (w, id) => `<ol class="route" aria-label="Route">${W.routeOf(w, id).map((s) => `<li class="${s.state}">${s.state === "done" || w.passed.includes(s.id) || w.at === s.id ? esc(W.pointsOf(w)[s.id].name) : "?"}</li>`).join("")}</ol>`;
+const rewardHtml = ({ xp, shards, items, piece, gear }) => `<p class="reward"><b>Reward:</b> ${xp} XP, ${shards} rune shards ${items.map((i) => `<span title="${esc(ITEMS[i].name)}">${sprite(i, 24)}<span class="sr">${esc(ITEMS[i].name)}</span></span>`).join("")}${piece ? ` <span class="piece">${itemIcon(piece, 24)} <b class="${BASES[piece].rarity}">${esc(BASES[piece].name)}</b> <small>${KINDS[BASES[piece].kind].name.toLowerCase()}, ${RARITY[BASES[piece].rarity].name.toLowerCase()}</small></span>` : gear ? ` and a <b class="${gear}">${RARITY[gear].name.toLowerCase()} piece of gear</b>` : ""}</p>`;
 
-let walking = false;
 async function go(id) {
-  const w = world();
+  const w = world(), rpg = rpgNow();
   if (walking) return;
   if (id === w.at) return showPlace();
+  if (W.cornered(rpg, w)) { ctx.toast("Something is standing in your way. You have to fight it"); return showPlace(); }
   const path = W.canReach(w, id) ? W.pathTo(w, id) : null;
-  if (!path) return ctx.toast("You can't get there yet. Clear the points on the way first");
-  const el = $("walker"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  walking = true;
-  for (const p of path) {
-    if (!el.isConnected) break;
-    el.style.cssText = spot(w, p);
-    if (!calm) await new Promise((r) => setTimeout(r, 330));
-  }
-  walking = false;
-  if (!el.isConnected) return; // se ha cambiado de pantalla por el camino
-  W.arrive(w, id); save();
+  if (!path) return ctx.toast("You can only follow the roads, one point at a time");
+  if (!(await walk(path.map((p) => spot(w, p))))) return; // se ha cambiado de pantalla por el camino
+  W.arrive(rpg, w, id); save();
   const y = scrollY; renderMap(); scrollTo(0, y); showPlace();
 }
 const showPlace = () => $("place").scrollIntoView({ block: "nearest", behavior: "smooth" });
 
 // ---------------------------------------------------------------- lo que hay en el punto
 function drawPlace(extra = "") {
-  const rpg = rpgNow(), w = world(), p = W.pointsOf(w)[w.at], plan = W.dailyPlan(rpg, w), box = $("place"), c = W.current(w);
-  const fell = w.fell ? `<p class="feedback soft">${esc(W.zoneOf(w).wake)}</p>` : "";
-  if (w.fell) { delete w.fell; save(); }
-  box.innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${fell}<p>${esc(W.pointText(w, w.at))}</p>${extra}
+  const rpg = rpgNow(), w = world(), p = W.pointsOf(w)[w.at], plan = W.planOf(rpg, w), box = $("place"), c = W.current(w);
+  const text = p.road ? (w.found ? "" : w.passed.includes(w.at) ? "You have already been along here." : "") : W.pointText(w, w.at), begin = w.at === W.zoneOf(w).start && c?.state.step === 0;
+  box.innerHTML = `<div class="panel"><h3 class="pix">${esc(p.name)}</h3>${begin ? `<p class="feedback soft">✉️ You open the envelope. <b>${esc(c.quest.title)}.</b> ${esc(c.quest.about)}</p><p>${esc(W.zoneOf(w).intro)}</p>` : ""}${text ? `<p>${esc(text)}</p>` : ""}${foundHtml(w)}${extra}
     <div id="mission"></div><div id="special"></div><div id="today"></div></div>`;
   if ($("reread")) $("reread").onclick = () => { drawClue(c, true); $("mission").scrollIntoView({ block: "center", behavior: "smooth" }); };
   drawMission(c, w);
   drawSpecial(w, plan, c);
   drawToday(w, p, plan);
+}
+/** Lo que ha pasado solo al llegar: un hallazgo, un tropiezo o nada. */
+function foundHtml({ found }) {
+  if (!found) return "";
+  const got = [found.shards && `+${found.shards} rune ${found.shards > 1 ? "shards" : "shard"}`, found.type === "bump" && "You lose some health"].filter(Boolean).join("");
+  return `<p>${esc(found.text)}</p>${got ? `<p class="${found.type === "bump" ? "error" : "xp-gain"}">${got}</p>` : ""}${found.items?.length ? `<div class="loot">${found.items.map(itemSlot).join("")}</div>` : ""}`;
 }
 const running = `<p class="muted">You have an expedition in progress. Finish it first.</p><a class="btn" href="#/aventura?sala=1">⚔️ Continue the expedition</a>`;
 /** Botón que sale del mapa a pelear o a una prueba. */
@@ -136,7 +215,7 @@ function failNote(w, text) { if (w.note !== false) return ""; delete w.note; sav
 
 /** Lo que no es ni la misión ni lo del día: el semijefe, el boss de la zona y las ayudas que faltan contra él. */
 function drawSpecial(w, plan, c) {
-  const rpg = rpgNow(), box = $("special"), busy = c?.step.at === w.at, lair = W.lairOf(rpg, w), prep = W.prepHere(rpg, w), elite = plan.elites.find((e) => e.at === w.at);
+  const rpg = rpgNow(), box = $("special"), busy = W.busyAt(w, w.at), lair = W.lairOf(rpg, w), prep = W.prepHere(rpg, w), elite = w.passed.includes(w.at) && plan.elites.find((e) => e.at === w.at);
   let html = "";
   if (elite && !busy) html += `<div class="feedback soft">${who(elite.sprite, elite.name, elite.text)}<p class="muted">Optional fight. Much tougher than a normal enemy, and it always drops a rare piece.</p>${outingButton("elite", "⚔️ Fight", (e) => W.startElite(rpg, w, elite, e))}</div>`;
   if (prep) html += `${failNote(w, prep.lost)}<div class="feedback soft"><p>${esc(prep.text)}</p>${outingButton("prep", `🎯 ${esc(prep.again)} (3 questions)`, (e) => W.startPrep(rpg, w, prep, e))}</div>`;
@@ -149,14 +228,14 @@ function drawSpecial(w, plan, c) {
   box.innerHTML = html;
 }
 function drawFate(w, end) {
-  question($("fate"), end, (choice) => { w[end.save] = choice.id; const gift = W.give(rpgNow(), choice.gift); save(); return prizeHtml(gift); });
+  question($("fate"), end, (choice) => { w[end.save] = choice.id; const gift = W.give(rpgNow(), choice.gift), hunt = W.current(w)?.step.type === "lair", prize = hunt && W.advanceQuest(rpgNow(), w, 0); if (prize) ctx.addXp(prize.xp); save(); return prizeHtml(gift) + (prize ? questEnd(prize) : ""); });
 }
 
 function drawMission(c, w) {
   if (!c) return;
   const { step, state } = c, box = $("mission");
   if (step.type === "clue" && state.read) {
-    if (!w.passed.includes(w.at) || w.at === step.at) return;
+    if (!w.passed.includes(w.at) || w.at === step.at || W.pointsOf(w)[w.at].road || W.pointsOf(w)[w.at].fork) return;
     box.innerHTML = `<div class="feedback soft"><p>Is this where the postman is hiding?</p><button class="btn primary" id="search">🔎 Search here</button></div>`;
     $("search").onclick = () => {
       if (w.at === step.target) { W.advanceQuest(rpgNow(), w, state.missed ? 0 : 1); save(); renderMap(); return drawPlace(`<p class="feedback good"><b>✅ You found him.</b> ${esc(step.solved)}</p>`); }
@@ -165,7 +244,7 @@ function drawMission(c, w) {
     };
     return;
   }
-  if (w.at !== step.at) return;
+  if (w.at !== step.at || step.type === "lair") return;
   if (step.type === "clue") return drawClue(c);
   if (step.type === "fight" || step.type === "trial") return drawStep(box, w, c);
   if (step.type === "talk") {
@@ -179,7 +258,7 @@ function drawMission(c, w) {
     if (step.save) w[step.save] = choice.id;
     if (step.flag && choice.ok) W.setFlag(w, step.flag);
     if (choice.cost) W.pay(rpg, choice.cost);
-    const gift = choice.gift && W.give(rpg, choice.gift), prize = W.advanceQuest(rpg, w, choice.ok && W.zoneOf(w).free ? 1 : 0);
+    const gift = W.giftOf(rpg, w, choice), prize = W.advanceQuest(rpg, w, choice.ok ? 1 : 0);
     if (prize) ctx.addXp(prize.xp);
     save();
     return (gift ? prizeHtml(gift) : "") + (prize ? questEnd(prize) : "");
@@ -205,7 +284,7 @@ function drawClue({ step, state }, again = false) {
   const box = $("mission");
   box.innerHTML = `<div class="feedback soft"><div class="who">${sprite(step.npc.sprite, 48)}<b>${esc(step.npc.name)}</b></div><div class="scroll-text">${readable(say(step.text))}</div>
     ${again || state.read ? "" : `<p><b>Where is he? Go to that point on the map and search it.</b></p><button class="btn primary" id="got">I'll find him</button>`}</div>`;
-  if ($("got")) $("got").onclick = () => { state.read = true; save(); renderMap(); $app.querySelector(".map").scrollIntoView({ behavior: "smooth" }); };
+  if ($("got")) $("got").onclick = () => { state.read = true; W.finishPoint(world()); save(); renderMap(); $app.querySelector(".map").scrollIntoView({ behavior: "smooth" }); };
 }
 /** Texto con una pregunta. onPick guarda lo elegido y devuelve el HTML del premio. */
 function question(box, { npc, prop, title, text, question: ask, choices }, onPick) {
@@ -226,23 +305,22 @@ const prizeHtml = ({ xp, shards, items, boon }) => {
 const questEnd = (prize) => `<h3 class="pix gold">Mission complete: ${esc(QUESTS[prize.quest].title)}</h3>${prize.epilogue ? `<p>${esc(prize.epilogue)}</p>` : ""}${prize.best ? "<p>You did it brilliantly, so there is something extra.</p>" : ""}${prizeHtml(prize)}`;
 
 function drawToday(w, p, plan) {
-  const rpg = rpgNow(), here = plan.points[w.at], done = w.done.includes(w.at), run = rpg.run;
-  let box = $("today");
-  if (w.at === "town") return drawTown(box, w);
-  if (p.camp) {
-    box.innerHTML = w.hp >= 100 ? `<p class="muted">You are fully rested.</p>` : done && p.camp !== "always" ? `<p class="muted">You have already rested here today.</p>` : `<button class="btn primary" id="rest">🔥 Rest by the fire</button>`;
-    if ($("rest")) $("rest").onclick = () => { W.rest(w); save(); renderMap(); showPlace(); };
-  }
-  if (W.shopAt(w, w.at)) { box.innerHTML = `<div id="shop"></div><div id="daily"></div>`; drawShop($("shop"), w, plan, W.shopAt(w, w.at)); box = $("daily"); }
-  if (p.dungeon) { box.innerHTML = `<a class="btn primary" href="#/aventura">⚔️ Go to the dungeon gates</a>`; }
-  if (!here || (W.zoneOf(w).free && W.questPoint(w) === w.at)) return; // primero, lo de la misión
-  if (done) { box.innerHTML = `<p class="muted">Nothing else here today. It will be different tomorrow.</p>`; return; }
+  const rpg = rpgNow(), here = plan.points[w.at], box = $("today");
+  if (!here || w.found || W.busyAt(w, w.at) || w.done.includes(w.at)) return; // primero, lo de la misión
   if (here.type === "event") {
     const e = here.event;
     return question(box, e, (c) => {
       ctx.recordAnswer("reading", c.ok, null, c.ok ? 10 : 0);
       const got = c.ok ? W.give(rpg, e.prize) : null;
       if (!c.ok) W.hurt(w);
+      W.finishPoint(w); save();
+      return got ? prizeHtml(got) : `<p class="error">You lose some health.</p>`;
+    });
+  }
+  if (here.type === "dog") {
+    return question(box, here.event, (c) => {
+      if (c.join) rpg.trip.dog = true;
+      const got = c.prize && W.give(rpg, c.prize);
       W.finishPoint(w); save();
       return got ? prizeHtml(got) : "";
     });
@@ -254,28 +332,7 @@ function drawToday(w, p, plan) {
     return;
   }
   const foe = here.type === "foe";
-  box.innerHTML = `<div class="who">${sprite(foe ? here.foe[1] : "gold", 48)}<p>${foe ? `<b>${esc(here.foe[0])}</b> blocks the way.` : "<b>A chest</b>, and a very suspicious floor around it."}</p></div>
-    ${run ? `<p class="muted">You have an expedition in progress. Finish it first.</p><a class="btn" href="#/aventura?sala=1">⚔️ Continue the expedition</a>` : `<button class="btn primary" id="fight">${foe ? "⚔️ Fight" : "🗝️ Cross the trap and open it"}</button>`}`;
-  if ($("fight")) $("fight").onclick = () => { ctx.forgeExercises(); W.startPoint(rpg, w, plan, env(ctx)); save(); enterRun(); };
-}
-function drawTown(box, w) {
-  const tile = (icon, title, text, attr) => `<${attr.startsWith("href") ? "a" : "button"} class="slot" ${attr}>${sprite(icon, 48)}<b>${title}</b><small>${text}</small></${attr.startsWith("href") ? "a" : "button"}>`;
-  box.innerHTML = `<div class="slots">
-    ${tile("ui_type", "Guild board", "Your missions", `id="board"`)}
-    ${tile("ui_sword", "Forge", "Equip and improve your gear", `href="#/aventura?equipo=1"`)}
-    ${tile("ui_talk", "Tavern", "Practise a conversation with the tutor", `href="#/hablar"`)}
-    ${tile("fire0", "Inn", w.hp >= 100 ? "You are fully rested" : "Sleep and recover your health", `id="inn" ${w.hp >= 100 || w.done.includes("town") ? "disabled" : ""}`)}</div><div id="log"></div>`;
-  $("inn").onclick = () => { W.rest(w); save(); renderMap(); showPlace(); };
-  $("board").onclick = () => {
-    const now = W.current(w)?.id;
-    $("log").innerHTML = `<ul class="missions">${W.zoneOf(w).quests.map((id) => { const q = QUESTS[id], done = w.quests[id]?.done; return `<li class="${done ? "done" : id === now ? "now" : "later"}">${done ? "✔" : id === now ? "◆" : "◇"} <b>${done || id === now ? esc(q.title) : "???"}</b> <small>${esc(q.kind)}, about ${q.minutes} minutes</small></li>`; }).join("")}</ul>`;
-  };
-}
-function drawShop(box, w, plan, { seller, friend }) {
-  const rpg = rpgNow(), id = plan.sale, cost = W.price(id, friend), sold = `shop:${w.at}`, done = w.done.includes(sold) || w.done.includes("market"), full = isFull(rpg, id);
-  box.innerHTML = `<div class="who">${sprite(id, 48)}<div><p><b>${ITEMS[id].name}</b>, ${cost} shards. You have ${rpg.shards}.<br><small>${ITEMS[id].desc}</small></p>
-    ${done ? `<p class="muted">Sold. ${esc(seller)} will have something else tomorrow.</p>` : `<button class="btn" id="buy" ${full || rpg.shards < cost ? "disabled" : ""}>Buy it</button>${full ? `<p class="muted">You already carry as many as you can.</p>` : ""}`}</div></div>`;
-  if ($("buy")) $("buy").onclick = () => { W.pay(rpg, cost); W.give(rpg, { items: [id] }); w.done.push(sold); save(); ctx.toast(`You bought a ${ITEMS[id].name.toLowerCase()}`); renderMap(); showPlace(); };
+  box.innerHTML = `<div class="who">${sprite(foe ? here.foe[1] : "gold", 48)}<p>${foe ? `<b>${esc(here.foe[0])}</b> blocks the way. There is no way round.${rpg.trip.dog ? " Your dog heard it first, so you are ready: the first blow won't touch you." : ""}` : "<b>A chest</b>, and a very suspicious floor around it."}</p></div>${outingButton("fight", foe ? "⚔️ Fight" : "🗝️ Cross the trap and open it", (e) => W.startPoint(rpg, w, plan, e))}`;
 }
 
 // ---------------------------------------------------------------- conversación
@@ -287,7 +344,7 @@ function renderTalk() {
     <ul class="goals" id="goals" aria-label="Goals of the conversation"></ul>
     <div class="msgs" id="msgs" aria-live="polite"></div><div id="reply"></div></div>`;
   scene = createScene($("scene"));
-  scene.set({ hero: heroLayers(rpg), foe: step.npc.sprite, theme: W.zoneOf(w).tailored ? W.zoneOf(w).theme : w.at === "camp" || W.pointsOf(w)[w.at].daily ? "wild" : "town" });
+  scene.set({ hero: heroLayers(rpg), foe: step.npc.sprite, theme: ["town", "gate", "market"].includes(w.at) ? "town" : W.zoneOf(w).theme });
   drawTalk();
 }
 function drawTalk(draft = "", error = "") {
@@ -324,7 +381,7 @@ const showEnd = () => ($("reply")?.lastElementChild)?.scrollIntoView({ block: "e
 
 /** En las zonas a medida, el personaje intenta que uses lo que peor llevas. */
 function practice(w) {
-  const topic = W.zoneOf(w).tailored && W.focusOf(env(ctx)).weak.find((t) => !UOE.includes(t));
+  const topic = W.focusOf(env(ctx)).weak.find((t) => !UOE.includes(t));
   return topic ? ` If it fits naturally, the character's questions should make the player use: ${topic.toLowerCase()}.` : "";
 }
 async function send(w, step, text) {

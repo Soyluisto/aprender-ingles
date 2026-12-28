@@ -59,6 +59,8 @@ TILES = {
     # desierto de Mogun Okro
     "gnoll": "mon/humanoids/gnoll", "scorpion": "mon/animals/emperor_scorpion", "wight": "mon/undead/wight", "shop": "dngn/shops/shop_general",
     "well_dry": "dngn/dry_fountain", "well": "dngn/sparkling_fountain", "mural": "dngn/vaults/gravestone_writing1", "skull_axe": "dngn/statues/statue_axe",
+    # caminos entre puntos del mundo
+    "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
 # El mismo tile en otro tono: (tile, grado de color)
 HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/worm", 35), "salt_basilisk": ("mon/animals/basilisk", 45),

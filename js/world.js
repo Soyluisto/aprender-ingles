@@ -1,72 +1,176 @@
-// Reglas del mundo explorable (sin DOM). El contenido está en world-data.js y el estado en stats.rpg.world (primera zona)
-// y stats.rpg.zones (las demás), así que se sincroniza con el resto de la partida y empieza de nuevo con ella.
-import { DUNGEONS, gain, heroStats, levelOf, OMENS, startOuting } from "./rpg.js";
+// Reglas del mundo explorable (sin DOM). El contenido está en world-data.js, world-vell.js y world-road.js, y el estado en stats.rpg:
+//   trip    la misión de hoy: { day, quest, zone, n: intentos gastados, out: está fuera de Vell, won, before: cómo estaba la zona al salir,
+//           got y shards: lo ganado fuera, spent: lo pagado, given: regalos de la misión ya dados, dog }
+//   world   la zona de las Marches y zones, las demás: lo que se recuerda (misiones y decisiones) y por dónde vas en esta salida
+// Todo se sincroniza con el resto de la partida y empieza de nuevo con ella.
+import { DUNGEONS, gain, heroStats, levelOf, OMENS, POTION, startOuting } from "./rpg.js";
 import { BASES, makeItem, pickBase } from "./items.js";
 import { topicsNear, weakSpots } from "./levels.js";
 import { shuffled } from "./quiz.js";
 import { eventsOf, QUESTS, ZONES } from "./world-data.js";
+import { DOGS, FINDS, ROAD, roadLines } from "./world-road.js";
+import { VELL } from "./world-vell.js";
 
 const HOME = "marches";
-const DAILY = ["foe", "foe", "foe", "chest", "event", "shrine"]; // lo que se reparte cada día entre los puntos con daily; si hay más puntos, lo demás son enemigos
+const DAILY = { foe: 45, chest: 15, event: 25, shrine: 5, quiet: 10 }; // lo que puede haber en un punto con daily que no sea de la misión, en %
+export const TRIES = 3;          // intentos por misión y día
 export const TURNS = 6;          // mensajes por conversación
 export const PASS = 2;           // objetivos que bastan para que salga bien
-const EVENT_HURT = 15, FALL_HEALTH = 40, SHOP = { potion: 5, scroll: 4, aegis: 6 }, FRIEND_PRICE = 0.6, ELITE_BACK = 0.35; // probabilidad diaria de que vuelva un semijefe vencido
+const POWER = 1.8, POWER_UP = 0.15;    // los enemigos de fuera frente a los de la primera mazmorra, y lo que crece cada pelea de la misma salida
+const EVENT_HURT = 12, SHOP = { potion: 5, scroll: 4, aegis: 6 }, OFFER = 0.6, ELITE_BACK = 0.35; // ELITE_BACK = probabilidad de que vuelva un semijefe vencido
 
-/** Azar repetible: con la misma semilla (el día) sale lo mismo en todos tus dispositivos. */
+/** Azar repetible: con la misma semilla sale lo mismo en todos tus dispositivos. */
 function seeded(text) {
   let a = 0;
   for (const c of text) a = (Math.imul(a, 31) + c.charCodeAt(0)) | 0;
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
+/** Elige una clave de { clave: peso en % }; lo que falte hasta 100 es "quiet". */
+function draw(weights, rnd) {
+  let n = rnd() * 100;
+  for (const [k, w] of Object.entries(weights)) if ((n -= w) < 0) return k;
+  return "quiet";
+}
+const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
+
+// ---------------------------------------------------------------- mapa de cada zona
+/** Une los puntos de una zona con sus caminos: { points, near, lines }. Cada camino [a, b, paradas, trazado en px] añade puntos pequeños (road). */
+function chart({ points, roads }) {
+  const all = { ...points }, near = Object.fromEntries(Object.keys(points).map((id) => [id, []])), lines = [];
+  for (const [a, b, stops, via = []] of roads) {
+    const px = ({ x, y }) => [x * 3.84, y * 5.12], line = [px(points[a]), ...via, px(points[b])];
+    const long = line.slice(1).map(([x, y], i) => Math.hypot(x - line[i][0], y - line[i][1])), total = long.reduce((s, n) => s + n, 0);
+    let last = a, piece = [line[0]], walked = 0, k = 1;
+    const link = (id, end) => { near[last].push(id); (near[id] ||= []).push(last); lines.push({ a: last, b: id, pts: [...piece, end] }); piece = [end]; last = id; };
+    long.forEach((len, i) => {
+      for (; k <= stops && (total * k) / (stops + 1) <= walked + len; k++) {
+        const t = ((total * k) / (stops + 1) - walked) / len, at = [0, 1].map((j) => line[i][j] + (line[i + 1][j] - line[i][j]) * t), id = `${a}~${b}~${k}`;
+        all[id] = { name: "The road", x: at[0] / 3.84, y: at[1] / 5.12, road: true };
+        link(id, at);
+      }
+      walked += len;
+      if (i < long.length - 1) piece.push(line[i + 1]);
+    });
+    link(b, line.at(-1));
+  }
+  return { points: all, near, lines };
+}
+const CHARTS = Object.fromEntries(Object.entries(ZONES).map(([id, z]) => [id, chart(z)]));
 
 const zoneId = (w) => w.zone || HOME;
 export const zoneOf = (w) => ZONES[zoneId(w)];
-export const pointsOf = (w) => zoneOf(w).points;
-const newZone = (zone) => ({ zone, at: ZONES[zone].start, passed: [ZONES[zone].start], day: "", done: [], hp: 100, quests: {}, talk: null });
-const stateOf = (rpg, zone) => (zone === HOME ? (rpg.world ||= newZone(zone)) : ((rpg.zones ||= {})[zone] ||= newZone(zone)));
-/** Estado de la zona en la que estás, al día. passed = puntos superados alguna vez; done = lo ya hecho hoy; hp = % de vida. */
-export function worldOf(rpg, day) {
-  const w = stateOf(rpg, ZONES[rpg.zone] ? rpg.zone : HOME);
-  if (w.day !== day) Object.assign(w, { day, done: [], hp: 100 });
+export const pointsOf = (w) => CHARTS[zoneId(w)].points;
+export const linesOf = (w) => CHARTS[zoneId(w)].lines;
+const near = (w, id) => CHARTS[zoneId(w)].near[id];
+const stateOf = (rpg, zone) => {
+  const w = zone === HOME ? (rpg.world ||= { zone, quests: {} }) : ((rpg.zones ||= {})[zone] ||= { zone, quests: {} });
+  w.zone = zone;
   return w;
-}
-/** Cambia de zona. La vida viaja contigo. */
-export function travel(rpg, zone, day) {
-  const { hp } = worldOf(rpg, day);
-  rpg.zone = zone;
-  worldOf(rpg, day).hp = hp;
-}
-/** Lo que hay hoy en cada punto: { cross: { type: "foe", foe }, … , omen, elites: semijefes a la vista }. */
-export function dailyPlan(rpg, w) {
-  const zone = zoneOf(w), { points } = zone, rnd = seeded(`${zoneId(w)} ${w.day}`), ids = Object.keys(points).filter((id) => points[id].daily);
-  const kinds = shuffled([...DAILY, ...Array(Math.max(0, ids.length - DAILY.length)).fill("foe")], rnd), foes = shuffled(DUNGEONS[zone.dungeon].foes, rnd), events = eventsOf(zoneId(w)), event = shuffled(events, rnd)[0], plan = {};
-  ids.forEach((id, i) => {
-    const type = kinds[i % kinds.length], own = points[id].foes;
-    plan[id] = { type, ...(type === "foe" ? { foe: own ? own[Math.floor(rnd() * own.length)] : foes[i % foes.length] } : type === "event" ? { event } : {}) };
-  });
-  const omens = Object.keys(OMENS), items = Object.keys(SHOP), omen = omens[Math.floor(rnd() * omens.length)], sale = items[Math.floor(rnd() * items.length)];
-  // Un semijefe espera en su sitio hasta que lo vences; después solo vuelve algunos días.
+};
+/** Estado de la zona de la expedición. passed = puntos superados; done = lo ya hecho; hp = % de vida; found = lo que acabas de encontrar. */
+export const worldOf = (rpg) => stateOf(rpg, rpg.trip.zone);
+
+/** Lo que hay en cada punto en esta salida: { cross: { type: "foe", foe }, …, omen, elites }. Solo se enseña al llegar. */
+export function planOf(rpg, w) {
+  const zone = zoneOf(w), rnd = seeded(`${zoneId(w)} ${w.seed}`), foes = DUNGEONS[zone.dungeon].foes, all = Object.values(zone.points).flatMap((p) => p.foes || []), plan = {};
+  const events = shuffled(eventsOf(zoneId(w)), rnd), dogs = shuffled(DOGS, rnd);
+  for (const [id, p] of Object.entries(pointsOf(w))) {
+    if (!p.daily && !p.road) continue;
+    const type = draw(p.road ? ROAD : DAILY, rnd), here = (plan[id] = { type });
+    if (type === "foe") here.foe = pick(p.foes || (all.length ? all : foes), rnd);
+    if (type === "event") { here.event = events.shift(); if (!here.event) here.type = "quiet"; }
+    if (type === "dog") { here.event = dogs.shift(); if (!here.event) here.type = "quiet"; }
+    if (type === "item") here.item = pick(FINDS, rnd);
+    if (type === "shards") here.shards = 1 + Math.floor(rnd() * 3);
+    if (["quiet", "item", "shards", "bump"].includes(here.type)) here.text = pick(roadLines(zoneId(w), here.type), rnd);
+  }
+  const omen = pick(Object.keys(OMENS), rnd);
+  // Un semijefe espera en su sitio hasta que lo vences; después solo vuelve algunas veces.
   const elites = (zone.elites || []).filter((e) => { const back = rnd() < ELITE_BACK; return !w.done.includes(e.sprite) && (back || !rpg.bosses[e.sprite]); });
-  return { points: plan, omen, sale, elites };
+  return { points: plan, omen, elites };
 }
-export const price = (id, friend) => (friend ? Math.ceil(SHOP[id] * FRIEND_PRICE) : SHOP[id]);
 /** Texto de un punto, que puede cambiar con lo que decidiste. */
 export const pointText = (w, id) => pointsOf(w)[id].later?.findLast(([key, value]) => w[key] === value)?.[2] || pointsOf(w)[id].text;
-/** Quién vende hoy en este punto, si vende alguien: { seller, friend }. */
-export function shopAt(w, id) {
-  const { shop, friend } = pointsOf(w)[id];
-  if (friend && w[friend[0]] === friend[1]) return { seller: "Marn", friend: true };
-  return shop && w.verdict !== "blame" && !(shop.closed && current(w)?.id === shop.closed) ? shop : null;
+
+// ---------------------------------------------------------------- Vell: la misión del día, salir y volver
+const finished = (w, q) => !!(w.quests[q]?.wins || w.quests[q]?.done);
+const zoneOfQuest = (q) => Object.keys(ZONES).find((z) => ZONES[z].quests.includes(q));
+/** Misiones que podrían tocar: las que faltan y ya se pueden hacer; con todo hecho, cualquiera. Nunca la última que salió. */
+function choices(rpg) {
+  const all = Object.keys(ZONES).flatMap((z) => { const w = stateOf(rpg, z); return ZONES[z].quests.map((id) => ({ id, w })); }).filter(({ id }) => id !== rpg.trip?.quest);
+  const open = all.filter(({ id, w }) => (QUESTS[id].after || []).every((q) => finished(w, q)) && (!QUESTS[id].hunt || lairOf(rpg, w).state !== "over"));
+  const fresh = open.filter(({ id, w }) => !finished(w, id));
+  return (fresh.length ? fresh : open.filter(({ id }) => !QUESTS[id].hunt)).map(({ id }) => id);
 }
+/** La misión de hoy, distinta para cada jugador. Si sigues fuera desde ayer, sigue siendo aquella hasta que vuelvas. */
+export function tripOf(rpg, day) {
+  if (rpg.trip && (rpg.trip.out || rpg.trip.day === day)) return rpg.trip;
+  rpg.luck ||= Math.random().toString(36).slice(2, 10); // lo que hace que a cada jugador le toque otra cosa
+  const quest = pick(choices(rpg), seeded(`${rpg.luck} ${day}`));
+  return (rpg.trip = { day, quest, zone: zoneOfQuest(quest), n: 0, out: false, won: false });
+}
+export const triesLeft = (trip) => (trip.won ? 0 : TRIES - trip.n);
+/** Sale por la puerta: gasta un intento y la misión empieza desde el principio, con toda la vida. */
+export function depart(rpg) {
+  const { trip } = rpg, w = stateOf(rpg, trip.zone), { start } = zoneOf(w), wins = w.quests[trip.quest]?.wins || (finished(w, trip.quest) ? 1 : 0);
+  for (const k of ["day", "talk", "found", "note", "quest", "fell"]) delete w[k];
+  Object.assign(w, { at: start, passed: [start], done: [], hp: 100, fights: 0, seed: Math.random().toString(36).slice(2, 10) });
+  for (const q in w.quests) if (!w.quests[q].done) delete w.quests[q];
+  for (const k of ["fell", "left"]) delete trip[k];
+  Object.assign(trip, { n: trip.n + 1, out: true, before: structuredClone(w), got: [], shards: 0, spent: 0, given: trip.given || [], dog: false });
+  w.quests[trip.quest] = { step: 0, stars: 0, wins };
+  return w;
+}
+/** Deja la zona como estaba al salir: la misión no ha pasado. */
+function undo(rpg) {
+  const { trip } = rpg, w = worldOf(rpg);
+  for (const k in w) delete w[k];
+  Object.assign(w, trip.before);
+}
+function home(rpg) {
+  const { trip } = rpg;
+  if (!trip.won) undo(rpg);
+  delete worldOf(rpg).talk;
+  trip.out = false; rpg.vell = "gate"; rpg.run = null;
+  delete trip.before;
+}
+/** Caer: despiertas en Vell y la misión empieza de nuevo si quedan intentos. Se conserva lo ganado y se devuelve lo que pagaste dentro de la misión. */
+function fall(rpg) {
+  if (!rpg.trip.won) rpg.shards += rpg.trip.spent;
+  rpg.trip.fell = true;
+  home(rpg);
+}
+/** Volver a Vell. Con la misión sin terminar se pierde lo avanzado y todo lo que has encontrado. */
+export function goHome(rpg) {
+  const { trip } = rpg;
+  if (!trip.won) {
+    if (rpg.run?.zone) pocket(rpg);
+    for (const it of trip.got) if (typeof it === "string") rpg.items[it] = Math.max(0, rpg.items[it] - 1);
+    const lost = trip.got.filter((it) => typeof it !== "string").map((it) => it.id);
+    for (const slot in rpg.worn) if (lost.includes(rpg.worn[slot])) delete rpg.worn[slot];
+    rpg.bag = rpg.bag.filter((i) => !lost.includes(i.id));
+    rpg.shards = Math.max(0, rpg.shards - trip.shards + trip.spent);
+    trip.left = true;
+  }
+  home(rpg);
+}
+/** Apunta en la expedición lo ganado en una pelea. */
+function pocket({ trip, run }) { trip.got.push(...run.loot.filter((it) => !it.left)); trip.shards += run.earned || 0; }
+/** Lo encontrado fuera que se perdería al volver ahora: { items, shards }. */
+export const haul = ({ trip, run }) => ({ items: trip.got.length + (run?.zone ? run.loot.length : 0), shards: trip.shards + (run?.zone ? run.earned || 0 : 0) });
+
+/** El mercado de Vell: { potion: precio, … }, con una oferta al día. Marn vende más barato a sus amigos. */
+export function marketOf(rpg, day) {
+  const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = rpg.zones?.mogun?.goat === "win";
+  return { offer, friend, prices: Object.fromEntries(Object.entries(SHOP).map(([id, n]) => [id, Math.ceil(n * (id === offer ? OFFER : friend ? 0.8 : 1))])) };
+}
+export function buy(rpg, id, cost) { rpg.shards -= cost; gain(rpg, id); }
+export const rumourOf = (day) => pick(VELL.rumours, seeded(`tavern ${day}`));
+/** Lo que has terminado en cada zona: [{ zone, quests: [id], … }]. Lo demás no se enseña. */
+export const recordOf = (rpg) => Object.keys(ZONES).map((z) => ({ zone: ZONES[z], quests: ZONES[z].quests.filter((q) => finished(stateOf(rpg, z), q)) })).filter((z) => z.quests.length);
 
 // ---------------------------------------------------------------- moverse
-const NEIGHBOURS = Object.fromEntries(Object.entries(ZONES).map(([zone, { points }]) => {
-  const near = Object.fromEntries(Object.keys(points).map((id) => [id, []]));
-  for (const [id, p] of Object.entries(points)) for (const to of p.to) { near[id].push(to); near[to].push(id); }
-  return [zone, near];
-}));
-const near = (w, id) => NEIGHBOURS[zoneId(w)][id];
-/** Se puede ir a un punto si está superado o si toca con uno que lo está. */
+/** Se puede ir a un punto ya superado o al siguiente de un camino que sale de uno superado. */
 export const canReach = (w, id) => w.passed.includes(id) || near(w, id).some((n) => w.passed.includes(n));
 /** Camino más corto por puntos superados, sin contar el de salida; null si no se puede llegar. */
 export function pathTo(w, id) {
@@ -80,63 +184,83 @@ export function pathTo(w, id) {
   return null;
 }
 const pass = (w, id) => { if (!w.passed.includes(id)) w.passed.push(id); };
-/** ¿Hay algo que superar antes de seguir desde aquí? */
-export const blocked = (w, id) => !w.passed.includes(id);
-export function arrive(w, id) {
-  w.at = id;
-  const p = pointsOf(w)[id];
-  if (!p.daily && !(p.needs && !w.quests[p.needs]?.done)) pass(w, id);
+/** ¿La misión tiene algo pendiente en este punto? */
+export const busyAt = (w, id) => { const c = current(w); return !!c && c.step.at === id && c.step.type !== "lair" && !(c.step.type === "clue" && c.state.read); };
+/** ¿Hay un enemigo delante? Entonces no se puede ir a ningún sitio sin pelear. */
+export function cornered(rpg, w) {
+  if (rpg.run?.zone) return true;
+  if (busyAt(w, w.at)) { const { step, state } = current(w); return step.type === "fight" && !state.won; }
+  return planOf(rpg, w).points[w.at]?.type === "foe" && !w.passed.includes(w.at);
 }
-/** Marca como hecho lo de hoy en el punto actual y abre el camino. */
+/** Llega a un punto. Lo que pasa solo (un hallazgo, un tropiezo, nada) se resuelve aquí y queda en w.found. */
+export function arrive(rpg, w, id) {
+  w.at = id;
+  delete w.found;
+  if (w.passed.includes(id) || busyAt(w, id)) return;
+  const here = planOf(rpg, w).points[id];
+  if (!here) return pass(w, id);
+  if (!here.text) return; // hay que hacer algo antes de seguir
+  w.found = { type: here.type, text: here.text };
+  if (here.type === "item") w.found.items = give(rpg, { items: [here.item] }).items;
+  if (here.type === "shards") w.found.shards = give(rpg, { shards: here.shards }).shards;
+  if (here.type === "bump") hurt(w);
+  finishPoint(w);
+}
+/** Marca como hecho lo del punto actual y abre el camino. */
 export function finishPoint(w) { if (!w.done.includes(w.at)) w.done.push(w.at); pass(w, w.at); }
 
 // ---------------------------------------------------------------- misiones
-/** Estado de una misión: "done", "open" o "locked". */
-export function questStatus(w, id) {
-  const { quests, free } = zoneOf(w), done = (q) => !!w.quests[q]?.done;
-  if (done(id)) return "done";
-  return (free ? (QUESTS[id].after || []).every(done) : quests.find((q) => !done(q)) === id) ? "open" : "locked";
-}
 const stepAt = (w, id, n, failed) => {
   const raw = QUESTS[id].steps[n];
   if (!raw) return null;
   const step = raw.by ? { ...raw, ...(raw.by[w[raw.on || "side"]] || raw.by.other || Object.values(raw.by)[0]) } : raw;
   return failed && step.lose ? { at: step.at, on: step.on, ...step.lose } : step;
 };
-/** Misión en curso, con su paso ya adaptado a lo que elegiste antes: la que has marcado o la primera disponible. */
+/** Misión de la expedición, con su paso ya adaptado a lo que elegiste antes, o null si está terminada. */
 export function current(w) {
-  const open = zoneOf(w).quests.filter((q) => questStatus(w, q) === "open"), id = open.includes(w.quest) ? w.quest : open[0];
-  if (!id) return null;
-  const state = (w.quests[id] ||= { step: 0, stars: 0 });
-  return { id, quest: QUESTS[id], state, step: stepAt(w, id, state.step, state.failed) };
+  const id = Object.keys(w.quests).find((q) => !w.quests[q].done && w.quests[q].step !== undefined);
+  return id ? { id, quest: QUESTS[id], state: w.quests[id], step: stepAt(w, id, w.quests[id].step, w.quests[id].failed) } : null;
 }
-export function chooseQuest(w, id) { if (questStatus(w, id) === "open") w.quest = id; }
 /** Punto del mapa al que lleva la misión, o null si hay que deducirlo. */
 export const questPoint = (w) => { const c = current(w); return !c ? null : c.step.type === "clue" && c.state.read ? null : c.step.at; };
-/** Ruta de una misión: [{ id, state: "done" | "now" | "later" }]. */
+/** Ruta de la misión, según lo que has elegido hasta ahora: [{ id, state: "done" | "now" | "later" }]. */
 export function routeOf(w, id) {
-  const state = w.quests[id], { route } = QUESTS[id], step = state && !state.done && stepAt(w, id, state.step), now = state?.done ? route.length : step ? route.indexOf(step.at) : 0;
-  return route.map((p, i) => ({ id: p, state: i < now ? "done" : i === now ? "now" : "later" }));
+  const { step, done } = w.quests[id], stops = [];
+  QUESTS[id].steps.forEach((_, n) => {
+    const s = stepAt(w, id, n);
+    if (s.skip) return;
+    if (stops.at(-1)?.id !== s.at) stops.push({ id: s.at, from: n });
+    stops.at(-1).to = n;
+  });
+  return stops.map((s) => ({ id: s.id, state: done || s.to < step ? "done" : s.from <= step ? "now" : "later" }));
 }
 
 const merge = (a, b = {}) => ({ xp: a.xp + (b.xp || 0), shards: a.shards + (b.shards || 0), items: [...a.items, ...(b.items || [])] });
 /** Entrega { xp, shards, items } y lo devuelve; la XP la suma quien llama, que es quien avisa de subidas de nivel. */
 export function give(rpg, prize) {
-  const got = merge({ xp: 0, shards: 0, items: [] }, prize);
+  const got = merge({ xp: 0, shards: 0, items: [] }, prize), { trip } = rpg;
   rpg.shards += got.shards;
   got.items = got.items.map((i) => gain(rpg, i));
+  if (trip?.out) { trip.shards += got.shards; trip.got.push(...got.items.filter((i) => !i.left)); }
   return got;
+}
+/** Regalo de una decisión de la misión. En los intentos siguientes ya no se repite. */
+export function giftOf(rpg, w, choice) {
+  const { id, state } = current(w), key = `${id}:${state.step}`;
+  if (!choice.gift || rpg.trip.given.includes(key)) return null;
+  rpg.trip.given.push(key);
+  return give(rpg, choice.gift);
 }
 /** Pasa al paso siguiente. Si era el último, cierra la misión y devuelve el premio. */
 export function advanceQuest(rpg, w, stars = 0, rnd = Math.random) {
-  const { quest, state, id } = current(w), { needs } = pointsOf(w)[w.at];
+  const { quest, state, id } = current(w);
   state.stars += stars;
   do state.step++; while (stepAt(w, id, state.step)?.skip);
   for (const k of ["read", "won", "failed", "missed"]) delete state[k];
-  if (!needs) pass(w, w.at); // resolver un paso de misión también abre el camino
+  finishPoint(w); // resolver un paso de misión también abre el camino
   if (state.step < quest.steps.length) return null;
-  state.done = true;
-  if (id === needs) pass(w, w.at);
+  state.done = true; state.wins = (state.wins || 0) + 1;
+  rpg.trip.won = true;
   const { reward } = quest, best = state.stars >= (quest.bestAt || 3), items = [...reward.items, ...(best ? reward.best : [])], level = levelOf(rpg.xp);
   if (reward.gear) items.push(makeItem(pickBase(reward.gear, zoneOf(w).dungeon, null, rnd), reward.gear, level, rnd));
   if (reward.piece) items.push(makeItem(reward.piece, BASES[reward.piece].rarity, level, rnd));
@@ -177,25 +301,29 @@ export function scriptLine(talk, step) {
     : { say: line.no.replace("{price}", now[0]?.toUpperCase() + now.slice(1)), price: priceOf(talk, step) };
 }
 /** Cobra lo acordado. Si no te llega, el resto queda en nada: nadie se queda atascado por fragmentos. */
-export function pay(rpg, amount) { const paid = Math.min(rpg.shards, amount); rpg.shards -= paid; return paid; }
+export function pay(rpg, amount) { const paid = Math.min(rpg.shards, amount); rpg.shards -= paid; if (rpg.trip?.out) rpg.trip.spent += paid; return paid; }
 
 // ---------------------------------------------------------------- salidas y vida
 const heal = (w, hp) => { w.hp = Math.max(5, Math.min(100, hp)); };
-export const rest = (w) => { w.hp = 100; finishPoint(w); };
+/** En una expedición solo curan las pociones. */
+export const canDrink = (rpg, w) => rpg.items.potion > 0 && w.hp < 100 && !rpg.run;
+export function drink(rpg, w) { if (canDrink(rpg, w)) { rpg.items.potion--; heal(w, Math.round(w.hp + POTION * 100)); } }
 export const hurt = (w) => heal(w, w.hp - EVENT_HURT);
-/** De qué salen las preguntas de una zona a medida: { weak: los temas que peor llevas, all: todos los de tu nivel }. */
+/** De qué salen las preguntas de una expedición: { weak: los temas que peor llevas, all: todos los de tu nivel }. */
 export function focusOf({ exercises, level, topicStats }) {
   const all = topicsNear(exercises, level);
   return { weak: weakSpots(topicStats, all), all };
 }
 /** Sale del mapa a pelear o a una prueba, con las mismas salas y reglas que las mazmorras. goal = para qué: { quest } | { prep } | { elite } | { lair } | nada (lo del día). */
 function go(rpg, w, what, goal, env) {
-  const zone = zoneOf(w), { weak, all } = focusOf(env), topics = !zone.tailored ? DUNGEONS[zone.dungeon].topics : weak.length ? weak : all;
-  startOuting(rpg, what, { zone: zoneId(w), at: w.at, goal, home: zone.dungeon, theme: zone.theme, topics, tailored: zone.tailored, omen: dailyPlan(rpg, w).omen, health: w.hp / 100, power: goal?.power, length: goal?.length }, env);
+  const zone = zoneOf(w), { weak, all } = focusOf(env);
+  if (what.foes) w.fights = (w.fights || 0) + 1;
+  startOuting(rpg, what, { zone: zoneId(w), at: w.at, goal, home: zone.dungeon, theme: zone.theme, topics: weak.length ? weak : all, tailored: true, omen: planOf(rpg, w).omen, health: w.hp / 100, power: goal?.power || (what.elite || what.trial ? 1 : POWER + POWER_UP * (w.fights || 0)), length: goal?.length }, env);
 }
 export function startPoint(rpg, w, plan, env) {
   const here = plan.points[w.at];
   go(rpg, w, here.type === "foe" ? { foes: [here.foe] } : { chest: true }, null, env);
+  if (here.type === "foe" && rpg.trip.dog) { rpg.run.shield = rpg.run.barked = true; rpg.trip.dog = false; } // el perro avisa a tiempo y se va
 }
 export const startElite = (rpg, w, elite, env) => go(rpg, w, { elite }, { elite: elite.sprite }, env);
 const trial = ({ of = 3, need = 2, npc }) => ({ of, need, ...(npc ? { name: npc.name, sprite: npc.sprite } : {}) });
@@ -208,7 +336,7 @@ export function startStep(rpg, w, env) {
 /** El boss de la zona: { state: "hidden" | "waiting" | "beaten" | "over", prep: [{ id, has, text }] }. */
 export function lairOf(rpg, w) {
   const { lair } = zoneOf(w);
-  if (!lair || !w.quests[lair.after]?.done) return { state: "hidden" };
+  if (!lair || !finished(w, lair.after)) return { state: "hidden" };
   const has = { ...w.flags, drum: ["trick", "keep"].includes(w.drum) };
   return { ...lair, state: w[lair.end.save] ? "over" : w.flags?.beaten ? "beaten" : "waiting", has, prep: Object.entries(lair.prep).map(([id, p]) => ({ id, has: !!has[id], text: has[id] ? p.yes : p.no })) };
 }
@@ -229,13 +357,13 @@ export function startLair(rpg, w, env) {
 }
 
 export const setFlag = (w, id) => { (w.flags ||= {})[id] = true; };
-/** Al volver de una salida. Caer no cuesta nada ganado: despiertas en la entrada de la zona con poca vida. */
+/** Al volver de una pelea o una prueba. Caer es volver a empezar la misión. */
 export function endOuting(rpg) {
-  const { run } = rpg;
-  if (!run) return;
-  const w = stateOf(rpg, run.zone || HOME), { goal } = run;
-  if (run.phase === "lost") { w.at = zoneOf(w).start; w.hp = FALL_HEALTH; w.fell = true; return; }
-  if (run.at) w.at = run.at; // por si te has movido con la salida a medias
+  const { run, trip } = rpg;
+  if (!run || !trip?.out || run.zone !== trip.zone) return;
+  const w = worldOf(rpg), { goal } = run;
+  pocket(rpg);
+  if (run.phase === "lost") return fall(rpg);
   heal(w, Math.round((run.hp / heroStats(rpg).maxHp) * 100));
   const passed = !run.trap?.calm || run.ok >= run.steps.at(-1).need, flag = (id) => setFlag(w, id);
   if (!goal) return finishPoint(w);

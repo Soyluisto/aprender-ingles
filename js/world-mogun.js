@@ -43,36 +43,46 @@ const FOES = {
 const { gnoll, scorpion, robber, guard, devil, worm, wight, basilisk, orc, lamia } = FOES;
 
 export const MOGUN = {
-  name: "The Desert of Mogun Okro", dungeon: "desert", level: 1, map: "img/world-mogun.png", theme: "desert", start: "last_signpost", free: true, tailored: true,
-  wake: "You wake up under the Last Signpost with sand in your mouth. Nothing is lost. The Khule will let you rest by their fire.", people: "the desert",
+  name: "The Desert of Mogun Okro", dungeon: "desert", level: 1, map: "img/world-mogun.png", theme: "desert", start: "last_signpost",
   intro: "A sea of dunes on top of a city that lent water to everybody and kept count. Now there is one well left, and for ten nights nobody has come back from it.",
   points: {
-    last_signpost: { name: "The Last Signpost", icon: "ui_home", x: 49.5, y: 91, to: ["traders_rest", "petrified_grove"], text: "Twelve arrows. Eleven of them point to places that are no longer there." },
-    traders_rest: { name: "Trader's Rest", icon: "shop", x: 17, y: 89, to: ["khule_camp", "salt_flats"], shop: { seller: "Yusk" }, text: "Awnings, gossip and unfair prices. The camels look down on everybody equally.",
+    last_signpost: { name: "The Last Signpost", icon: "ui_home", x: 49.5, y: 93, text: "Twelve arrows. Eleven of them point to places that are no longer there." },
+    traders_rest: { name: "Trader's Rest", icon: "shop", x: 17, y: 89, text: "Awnings, gossip and unfair prices. The camels look down on everybody equally.",
       later: [["verdict", "blame", "Awnings and gossip. The best stall is closed, and there is a paler square on the ground where Yusk's carpet used to be."]] },
-    khule_camp: { name: "Khule Camp", icon: "fire0", x: 17, y: 67, to: ["broken_aqueduct", "singing_dunes"], camp: "always", text: "Woven tents, a good fire and a long row of empty jars. The Khule will always share the fire. The water is another matter.",
+    khule_camp: { name: "Khule Camp", icon: "fire0", x: 17, y: 67, text: "Woven tents, a good fire and a long row of empty jars. The Khule will always share the fire. The water is another matter.",
       later: [["fate", "seal", "Woven tents and full jars. Every evening someone picks up a drum or clears their throat, and nobody jokes about it."], ["fate", "free", "Woven tents and full jars. The children have learnt to swim, which nobody here had ever needed to do."]] },
-    petrified_grove: { name: "The Petrified Grove", icon: "ui_mistakes", x: 83, y: 86, to: ["diggers_camp", "sunken_streets"], daily: true, foes: [scorpion, gnoll, orc], text: "Red trees made of stone. When the wind blows, they click." },
-    diggers_camp: { name: "Diggers' Camp", icon: "ui_mistakes", x: 82, y: 66, to: ["vultures_table", "sunken_streets"], daily: true, foes: [robber, guard], text: "Shovels, pulleys and holes. The diggers sell Okro by the kilo.", friend: ["goat", "win"] },
-    vultures_table: { name: "Vulture's Table", icon: "ui_mistakes", x: 85, y: 12, to: ["broken_aqueduct"], daily: true, foes: [scorpion, orc], text: "A flat rock from which you can see the whole desert. So can the vultures." },
-    broken_aqueduct: { name: "The Broken Aqueduct", icon: "ui_mistakes", x: 81, y: 32, to: ["the_well"], daily: true, foes: [basilisk, lamia], text: "It used to carry water to Okro. Now it carries lizards.",
+    petrified_grove: { name: "The Petrified Grove", icon: "ui_mistakes", x: 83, y: 86, daily: true, foes: [scorpion, gnoll, orc], text: "Red trees made of stone. When the wind blows, they click." },
+    diggers_camp: { name: "Diggers' Camp", icon: "ui_mistakes", x: 82, y: 66, daily: true, foes: [robber, guard], text: "Shovels, pulleys and holes. The diggers sell Okro by the kilo." },
+    vultures_table: { name: "Vulture's Table", icon: "ui_mistakes", x: 85, y: 12, daily: true, foes: [scorpion, orc], text: "A flat rock from which you can see the whole desert. So can the vultures." },
+    broken_aqueduct: { name: "The Broken Aqueduct", icon: "ui_mistakes", x: 81, y: 32, daily: true, foes: [basilisk, lamia], text: "It used to carry water to Okro. Now it carries lizards.",
       later: [["fate", "free", "There is water in it. A thin line, but it runs, and it sounds like people talking in another room."]] },
-    sunken_streets: { name: "The Sunken Streets", icon: "ui_mistakes", x: 50, y: 54, to: ["hall_of_jars", "singing_dunes"], daily: true, foes: [robber, wight], text: "What is left of Okro. You go in through the roofs." },
-    hall_of_jars: { name: "The Hall of Jars", icon: "ui_mistakes", x: 50, y: 38, to: ["the_well"], daily: true, foes: [wight, robber], text: "Thousands of jars, each with a name, a date and a debt." },
-    singing_dunes: { name: "The Singing Dunes", icon: "ui_mistakes", x: 25, y: 41, to: ["salt_flats"], daily: true, foes: [devil, worm, gnoll], text: "The sand hums when the wind blows, nearly always out of tune." },
-    salt_flats: { name: "The Salt Flats", icon: "ui_mistakes", x: 14, y: 11, to: ["the_well"], daily: true, foes: [worm, basilisk], text: "White as far as you can see. A footprint here lasts for years." },
-    the_well: { name: "The Well of Okro", icon: "well_dry", x: 50, y: 14, to: [], lair: true, text: "The only well in the desert, at the bottom of a deep hollow. The sand around it is wet, and it should not be.",
+    sunken_streets: { name: "The Sunken Streets", icon: "ui_mistakes", x: 50, y: 54, daily: true, foes: [robber, wight], text: "What is left of Okro. You go in through the roofs." },
+    hall_of_jars: { name: "The Hall of Jars", icon: "ui_mistakes", x: 50, y: 38, daily: true, foes: [wight, robber], text: "Thousands of jars, each with a name, a date and a debt." },
+    singing_dunes: { name: "The Singing Dunes", icon: "ui_mistakes", x: 25, y: 41, daily: true, foes: [devil, worm, gnoll], text: "The sand hums when the wind blows, nearly always out of tune." },
+    salt_flats: { name: "The Salt Flats", icon: "ui_mistakes", x: 14, y: 11, daily: true, foes: [worm, basilisk], text: "White as far as you can see. A footprint here lasts for years." },
+    crossroads: { name: "The Crossroads", x: 50.3, y: 66.2, fork: true, text: "Three roads and no signpost. Whoever planned this had a sense of humour." },
+    aqueduct_fork: { name: "The Eastern Fork", x: 77, y: 45.5, fork: true, text: "One road goes down to the diggers, one goes up to the arches, and one goes into the ruins. All three look like a mistake." },
+    the_well: { name: "The Well of Okro", icon: "well_dry", x: 50, y: 14, lair: true, text: "The only well in the desert, at the bottom of a deep hollow. The sand around it is wet, and it should not be.",
       later: [["fate", "seal", "The stones are back in their place. If you put your ear to the ground you can hear something breathing, very slowly."], ["fate", "free", "An empty hollow and a wide, shining track that goes north. The water comes up on its own now."]] },
   },
-  quests: ["m01_1", "m01_2", "m01_3", "m01_4"],
+  // Caminos: [de, a, puntos pequeños entre medias, trazado en píxeles del mapa de 384x512]. tools/paint_roads.py pinta los que no venían en el dibujo.
+  roads: [
+    ["last_signpost", "crossroads", 1, [[222, 472], [236, 425], [226, 372]]], ["last_signpost", "petrified_grove", 1, [[238, 487], [262, 466]]],
+    ["crossroads", "traders_rest", 1, [[178, 362], [150, 385], [110, 405]]], ["traders_rest", "khule_camp", 1, [[64, 400]]], ["crossroads", "sunken_streets", 0, [[190, 310]]],
+    ["crossroads", "diggers_camp", 1, [[215, 340], [262, 342]]], ["petrified_grove", "diggers_camp", 1, [[340, 412], [338, 380]]], ["diggers_camp", "aqueduct_fork", 1, [[322, 292], [316, 256]]],
+    ["aqueduct_fork", "broken_aqueduct", 0, [[300, 208]]], ["aqueduct_fork", "hall_of_jars", 1, [[262, 236], [228, 226]]], ["broken_aqueduct", "vultures_table", 1, [[298, 138], [306, 112]]],
+    ["sunken_streets", "hall_of_jars", 0], ["hall_of_jars", "the_well", 1, [[188, 160], [192, 118]]], ["khule_camp", "singing_dunes", 1, [[64, 296], [78, 252]]],
+    ["singing_dunes", "salt_flats", 1, [[72, 172], [60, 126]]], ["salt_flats", "the_well", 1, [[96, 72], [128, 58], [150, 62]]], ["singing_dunes", "sunken_streets", 1, [[108, 262], [148, 297]]],
+  ],
+  quests: ["m01_1", "m01_2", "m01_3", "m01_4", "m01_5"],
   elites: [
     { ...DRUSK, at: "diggers_camp", text: "Forewoman Drusk is counting shovels. One is missing, and she is looking at you. You can walk past her or give her a reason to stop counting." },
     { ...KHARZIM, at: "singing_dunes", text: "On top of the highest dune sits a gnoll with a crown made of ribs. He has not finished with the previous owner. You can go round the dune, or you can go up." },
   ],
-  // El boss: aparece al terminar la última misión y es un reto aparte. prep = lo que se consigue en las misiones y ayuda; se puede volver a intentar en su punto.
+  // El boss: aparece al terminar la última misión y es un reto aparte (se puede bajar en ese momento o cuando toque m01_5). prep = lo que se consigue en las misiones y ayuda; se puede volver a intentar en su punto.
   lair: { at: "the_well", after: "m01_4", foe: UMMORA, power: 1.3,
     text: "The hollow is quiet, in the way a room is quiet when somebody has just stopped talking. Whatever has the water is down there.",
-    warning: "This fight is much harder than anything else in the desert, and almost nobody wins the first time. Losing costs you nothing but health.",
+    warning: "This fight is much harder than anything else in the desert, and almost nobody wins the first time. If you fall, you wake up in Vell.",
     prep: {
       salt: { at: "salt_flats", yes: "Coarse salt: it softens whatever armour it has.", no: "You don't have the right salt. Look for it in the Salt Flats.", again: "Look for the right salt", text: "Somewhere in all this white is the coarse salt Idrel told you about. The people who worked here left their questions scratched on the ground.", won: "You fill a bag with salt that crunches. This is the right one.", lost: "It turns to powder in your hand. Not this one." },
       sluice: { at: "broken_aqueduct", yes: "The sluice is open: the hollow can't fill with water.", no: "The sluice is stuck. It can be opened at the Broken Aqueduct.", again: "Try the sluice again", text: "The sluice has three bolts, and each one has a question on it. The engineers of Okro did not trust people who could not read.", won: "The last bolt slides back, and far below a door opens with a long groan.", lost: "The bolts slide back into place, one after another. You could swear they are laughing." },
@@ -99,7 +109,7 @@ It takes you a moment to realise that they are all waiting for you to decide.`],
 
 export const MOGUN_QUESTS = {
   m01_1: {
-    code: "M01-1", bestAt: 4, title: "Where Did Besko Go?", kind: "Rescue", minutes: 12, route: ["khule_camp", "broken_aqueduct", "vultures_table", "diggers_camp", "petrified_grove"],
+    code: "M01-1", bestAt: 4, title: "Where Did Besko Go?", kind: "Rescue", minutes: 12,
     about: "Besko, the most stubborn goatherd of the Khule, went to fetch water with his goat and never came back.",
     steps: [
       { type: "talk", at: "khule_camp", npc: NAHLI, go: "Ask Nahli about her brother at Khule Camp",
@@ -193,7 +203,7 @@ The goat is standing next to Marn, the cook, who is scratching her between the e
         ] },
       { at: "diggers_camp", on: "goat", by: {
         win: { type: "trial", of: 4, need: 3, npc: MARN, go: "Win Duchess back from Marn", text: "Marn counts on his fingers. “Four questions. Three good answers, and she goes with you.”",
-          won: "Marn holds out his hand. “That was a pleasure. Nobody here ever answers me.” The diggers clap. From now on they will let you pass, and Marn will sell you things at a fair price.", lost: "“Close,” says Marn, and gives Duchess another carrot. “I have all day. Have you?”" },
+          won: "Marn holds out his hand. “That was a pleasure. Nobody here ever answers me.” The diggers clap. From now on they will let you pass, and Marn sends word to his cousins in the market of Vell: you are to be charged like family.", lost: "“Close,” says Marn, and gives Duchess another carrot. “I have all day. Have you?”" },
         pay: { skip: true }, night: { skip: true },
       } },
       { at: "petrified_grove", on: "goat", type: "fight", go: "Take Besko and Duchess through the Petrified Grove", by: {
@@ -206,7 +216,7 @@ The goat is standing next to Marn, the cook, who is scratching her between the e
   },
 
   m01_2: {
-    code: "M01-2", title: "The Debt Under the Sand", kind: "Treasure", minutes: 12, route: ["last_signpost", "petrified_grove", "sunken_streets", "hall_of_jars", "diggers_camp"],
+    code: "M01-2", title: "The Debt Under the Sand", kind: "Treasure", minutes: 12,
     about: "A tablet says that Okro hid the most valuable thing it had under its own streets. Ilvane wants to find it before the diggers sell it in pieces.",
     steps: [
       { type: "read", at: "last_signpost", npc: ILVANE, go: "Meet Ilvane at the Last Signpost",
@@ -328,7 +338,7 @@ Ilvane says nothing at all, very loudly.`],
   },
 
   m01_3: {
-    code: "M01-3", bestAt: 7, title: "Three Stories, One Night", kind: "Mystery", minutes: 14, route: ["khule_camp", "traders_rest", "salt_flats", "sunken_streets", "singing_dunes"],
+    code: "M01-3", bestAt: 7, title: "Three Stories, One Night", kind: "Mystery", minutes: 14,
     about: "Idrel's caravan disappeared in one night. Three people swear they saw it, each of them in a different place, and the Khule want to throw out the one who is lying.",
     steps: [
       { type: "talk", at: "khule_camp", npc: AMRI, go: "Question Amri, the sentry, at Khule Camp",
@@ -469,7 +479,7 @@ She pours you what is left of the tea. “They're waiting for an answer down the
   },
 
   m01_4: {
-    code: "M01-4", bestAt: 5, title: "Whoever Holds the Water", kind: "The power in the well", minutes: 14, after: ["m01_1", "m01_2", "m01_3"], route: ["traders_rest", "salt_flats", "broken_aqueduct", "hall_of_jars", "the_well"],
+    code: "M01-4", bestAt: 5, title: "Whoever Holds the Water", kind: "The power in the well", minutes: 14, after: ["m01_1", "m01_2", "m01_3"],
     about: "The Khule have water for two more days. Somebody has to go to the only well and face whatever has taken it.",
     steps: [
       { type: "talk", at: "traders_rest", npc: IDREL, go: "Ask Idrel for advice at Trader's Rest",
@@ -570,6 +580,14 @@ You are still looking at it when it turns round and looks at you.`],
         ] },
     ],
     reward: { xp: 180, shards: 9, items: ["potion", "aegis"], piece: "mogun_shield", best: ["amulet"] },
+  },
+
+  // Solo toca cuando la última misión ha dejado algo pendiente en el pozo.
+  m01_5: {
+    code: "M01-X", hunt: true, title: "Unfinished Business", kind: "Boss hunt", minutes: 15, after: ["m01_4"], bestAt: 9,
+    about: "You know what has the water, and it knows you. The Khule would like it back.",
+    steps: [{ type: "lair", at: "the_well", go: "Go down to the Well of Okro and take the water back" }],
+    reward: { xp: 150, shards: 8, items: ["potion", "amulet"] },
   },
 };
 

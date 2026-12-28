@@ -1,6 +1,7 @@
 // Contenido del mundo (sin DOM): zonas, misiones con personajes y sucesos. Las reglas están en world.js.
 // Un texto puede ser una frase o dos versiones: [fácil (A1-B1), completa (B2-C2)].
-//   points   x, y = posición en el mapa en %; to = puntos vecinos; daily = lo que hay cambia cada día (ver DAILY en world.js)
+//   points   x, y = posición en el mapa en %; daily = lo que hay cambia en cada salida (ver DAILY en world.js); fork = un cruce de caminos
+//   roads    [de, a, puntos pequeños entre medias, trazado]: solo se puede ir por ellos. Lo que pasa en los puntos pequeños está en world-road.js
 //   steps    talk   conversación con un personaje: goals = lo que hay que conseguir, script = la misma escena sin IA
 //            read   un texto con una pregunta        choose  decisión libre; se guarda en `save` y puede cambiar pasos posteriores
 //            clue   un texto que dice a qué punto del mapa ir (target)
@@ -9,8 +10,10 @@
 //   bestAt   objetivos y aciertos que hacen falta para el premio extra (3 si no se dice)
 //   by       { opción elegida antes: cambios en el paso }; on = en qué decisión se fija (por defecto "side"); skip = el paso no existe
 //   flag     ayuda para el boss que se consigue si ese paso sale bien        lose = el paso que lo sustituye si sale mal
-// Zonas con free: las misiones se eligen (after = cuáles hay que acabar antes) y enseñan su código, su ruta y su premio.
-// Zonas con tailored: las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
+//            lair   el boss de la zona (lair); hunt = la misión que solo toca si quedó pendiente
+//   after    misiones que hay que haber acabado antes de que pueda tocar esta
+// Cada día toca una sola misión de una sola zona, distinta para cada jugador, y se sale desde Vell (world-vell.js).
+// Las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
 import { MOGUN, MOGUN_EVENTS, MOGUN_QUESTS } from "./world-mogun.js";
 
 const BRANNOC = {
@@ -26,25 +29,37 @@ const TOBIAS = {
   persona: "The postman of Vell, half faded like a ghost. Something in the ruined library took the last line of every letter he carried, and now he can hardly finish his own sentences: many of them trail off with “…”. Gentle and frightened. He thinks he must not go home without the missing lines. A tall judge in a coat of paper took them.",
 };
 
+const MARLOW = { name: "Marlow, Guild clerk", sprite: "npc_clerk" };
+const PELL = {
+  name: "Pell, the doorkeeper", sprite: "npc_monk",
+  persona: "Doorkeeper of the ruined library. Very old, very polite, a little deaf and extremely fond of complete sentences. Lord Hadnot, the judge, ordered him to let nobody in who cannot say what they want, why they want it and what they will do afterwards. Secretly he is tired of the job and hopes somebody will give him a good reason to open the door.",
+};
+
 export const ZONES = {
   marches: {
-    name: "The Unfinished Marches", dungeon: "crypt", level: 1, map: "img/world-marches.png", theme: "wild", start: "town", wake: "You wake up in Vell with a headache. Nothing is lost. A night at the inn or at the camp will help.", people: "the Marches",
+    name: "The Unfinished Marches", dungeon: "crypt", level: 1, map: "img/world-marches.png", theme: "wild", start: "town",
     intro: "The land around the old library. Here roads stop before they arrive, and letters lose their last line.",
     points: {
-      town: { name: "Vell", icon: "ui_home", x: 24, y: 80, to: ["gate"], text: "The last town with street lights. The Guild has its office here, next to a forge and a tavern that never closes." },
-      gate: { name: "East Gate", icon: "door", x: 43, y: 73, to: ["market"], needs: "gate", text: "The road into the Marches starts here. Captain Brannoc writes down everybody who goes out, and everybody who comes back." },
-      market: { name: "Crossroads Market", icon: "lantern", x: 45, y: 62, to: ["camp", "cross"], shop: { seller: "Silas", closed: "bag" }, text: "One stall, one lamp and one very optimistic merchant." },
-      camp: { name: "Travellers' Camp", icon: "fire0", x: 35, y: 54, to: ["wood"], camp: true, text: "A dry place, a fire, and strangers who share their soup." },
-      cross: { name: "Broken Signpost", icon: "ui_mistakes", x: 58, y: 57, to: ["stones", "tower", "bridge"], daily: true, text: "The sign says “To the”. The rest is missing." },
-      wood: { name: "Whispering Pines", icon: "ui_mistakes", x: 21, y: 48, to: ["stones", "stairs"], daily: true, text: "The trees repeat the beginning of whatever you say." },
-      stones: { name: "Three Stones", icon: "ui_mistakes", x: 46, y: 45, to: [], daily: true, text: "Three old stones. The carving on the last one stops in the middle of a word." },
-      tower: { name: "Watchtower", icon: "ui_mistakes", x: 81, y: 49, to: [], daily: true, text: "Nobody has kept watch here for years, but the stairs are clean." },
-      bridge: { name: "Old Bridge", icon: "ui_mistakes", x: 81, y: 65, to: ["cottage"], daily: true, text: "The river is quiet here. Too quiet for a river." },
-      cottage: { name: "Reed Cottage", icon: "door", x: 86, y: 79, to: [], text: "A small stone house with a red letter box. The door is not locked." },
-      stairs: { name: "Long Stairs", icon: "ui_mistakes", x: 68, y: 33, to: ["library"], daily: true, text: "Ninety steps. You are sure you have climbed more than that." },
-      library: { name: "Ruined Library", icon: "gate", x: 77, y: 15, to: [], dungeon: true, text: "Blue light comes out of the broken door. Below it is the Crypt of the Conditional." },
+      town: { name: "The Outer Ward", icon: "ui_home", x: 24, y: 81, text: "The last houses with street lights, outside the walls of Vell. Marlow keeps a second desk here, for people who can't wait." },
+      gate: { name: "East Gate", icon: "door", x: 41.5, y: 75, text: "The road into the Marches starts here. Captain Brannoc writes down everybody who goes out, and everybody who comes back." },
+      market: { name: "Crossroads Market", icon: "lantern", x: 44, y: 62, text: "One lamp, one table and, when he is here, one very optimistic merchant." },
+      camp: { name: "Travellers' Camp", icon: "fire0", x: 35, y: 54, text: "A dry place and strangers who share their soup. The fire went out hours ago." },
+      cross: { name: "Broken Signpost", icon: "ui_mistakes", x: 58.5, y: 57, daily: true, text: "The sign says “To the”. The rest is missing." },
+      wood: { name: "Whispering Pines", icon: "ui_mistakes", x: 20, y: 49, daily: true, text: "The trees repeat the beginning of whatever you say." },
+      stones: { name: "Three Stones", icon: "ui_mistakes", x: 46, y: 45, daily: true, text: "Three old white stones. The carving on the last one stops in the middle of a word." },
+      tower: { name: "Watchtower", icon: "ui_mistakes", x: 80, y: 52, daily: true, text: "Nobody has kept watch here for years, but the stairs are clean." },
+      bridge: { name: "Old Bridge", icon: "ui_mistakes", x: 84, y: 64, daily: true, text: "The river is quiet here. Too quiet for a river." },
+      cottage: { name: "Reed Cottage", icon: "door", x: 86, y: 80, text: "A small stone house with a red letter box. The door is not locked." },
+      stairs: { name: "Long Stairs", icon: "ui_mistakes", x: 66, y: 32, daily: true, text: "Ninety steps. You are sure you have climbed more than that." },
+      library: { name: "Ruined Library", icon: "gate", x: 77, y: 15, text: "Blue light comes out of the broken door. Below it is the Crypt of the Conditional." },
     },
-    quests: ["gate", "bag", "letter"],
+    roads: [
+      ["town", "gate", 0, [[128, 422]]], ["gate", "cross", 1, [[186, 368], [206, 340], [224, 312]]], ["gate", "market", 1, [[186, 368], [200, 344]]], ["market", "cross", 0, [[205, 318]]],
+      ["cross", "camp", 1, [[196, 270], [166, 258]]], ["cross", "stones", 1, [[196, 268], [172, 250]]], ["camp", "wood", 1, [[142, 246], [118, 226], [84, 238]]], ["stones", "wood", 1, [[150, 236], [124, 222], [88, 236]]],
+      ["stones", "stairs", 1, [[156, 222], [172, 202], [212, 184]]], ["cross", "tower", 1, [[262, 296], [290, 288]]], ["cross", "bridge", 1, [[262, 298], [296, 306]]],
+      ["bridge", "cottage", 1, [[352, 344], [350, 372]]], ["stairs", "library", 1, [[272, 140], [288, 112]]],
+    ],
+    quests: ["gate", "bag", "letter", "endings"],
   },
   mogun: MOGUN,
 };
@@ -52,9 +67,10 @@ export const ZONES = {
 export const QUESTS = {
   ...MOGUN_QUESTS,
   gate: {
-    title: "Nobody Leaves After Dark", kind: "Main story, chapter 1", minutes: 5,
+    code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
+    about: "The postman of Vell has not come back, and since then no letter arrives with its last line.",
     steps: [
-      { type: "read", at: "town", npc: { name: "Marlow, Guild clerk", sprite: "npc_clerk" }, go: "Read Marlow's notice at the Guild in Vell",
+      { type: "read", at: "town", npc: MARLOW, go: "Read Marlow's notice in the Outer Ward",
         text: [`Marlow gives you a sheet of paper. “Please read all of it,” she says.
 
 “MISSING: Tobias Reed, the postman of Vell. He left on Monday with a full bag. He was going to come back on Tuesday. Today is Friday. Since Monday, every letter that arrives in Vell has no last line. The Guild pays the hunter who finds the postman. The Guild does not pay for the letters.”`,
@@ -93,12 +109,31 @@ export const QUESTS = {
         end: ["The captain looks at you for a long time. Then the gate opens, just a little. “Be back before breakfast,” says Brannoc, and writes your name in a big book.",
           "The captain studies you for a long moment, then nods to the guards. The gate opens just wide enough for one person. “Before breakfast,” says Brannoc, writing your name in a very thick book. There are three names above it, and none of them has been crossed out."],
         fail: "“No,” says Brannoc. “Come back when you have something better to say.”" },
+      { type: "fight", at: "cross", foes: [["If-Goblin", "goblin", "fierce"]], go: "Follow the road to the Broken Signpost", text: "Somebody is pulling letters off the signpost and eating them. It has already finished the name of the next town. “If you had come earlier,” it says with its mouth full, “I would have shared.”", won: "The goblin drops three letters: a B, a D and an E. Behind the sign there are footprints, and they go to the Watchtower." },
+      { type: "read", at: "tower", title: "The watchman's book", prop: "ui_read", go: "Follow the footprints to the Watchtower",
+        text: [`There is an open book on the table at the top. The ink is still wet.
+
+“Monday, seven o'clock. The postman passed. He was running. He had no bag.
+Monday, eight o'clock. A man passed with the postman's bag. He was not running. He was singing.
+Tuesday. A tall person in a white coat passed. The coat made a noise, like paper. After that I couldn't finish my`,
+        `The book on the table is open at this week. The ink on the last line has not dried yet.
+
+“Monday, seven. The postman went by as though the road were on fire. No bag.
+Monday, eight. Somebody else went by with the bag, in no hurry at all, singing. If he'd come by it honestly, I'll eat my lantern.
+Tuesday. Someone very tall, in a white coat that rustled like paper. I would have called out, but I found I couldn't get to the end of my`],
+        question: "What happened to the bag?",
+        choices: [
+          { text: "Another man had it after the postman lost it.", ok: true, result: "The postman ran past without it, and an hour later a stranger walked past with it, singing. A man like that will try to sell it. You take the news back to Captain Brannoc, before breakfast, as you promised." },
+          { text: "The postman still had it when he passed.", ok: false, result: "“No bag”, says the book. The stranger who came an hour later had it, and he was singing. A man like that will try to sell it. You take the news back to Captain Brannoc." },
+          { text: "The person in the white coat took it.", ok: false, result: "That one came on Tuesday. The bag went by on Monday, with a man who was singing. A man like that will try to sell it. You take the news back to Captain Brannoc." },
+        ] },
     ],
     reward: { xp: 60, shards: 3, items: ["potion"], best: ["scroll"] },
   },
 
   bag: {
-    title: "A Fair Price", kind: "Side quest", minutes: 5,
+    code: "M00-2", bestAt: 4, title: "A Fair Price", kind: "Trade", minutes: 12, after: ["gate"],
+    about: "The postman's bag has turned up on a market stall, and the man who is selling it swears he paid for it.",
     steps: [
       { type: "talk", at: "market", npc: QUILL, go: "Haggle with Silas Quill for the postman's bag at the Crossroads Market", price: 12, lowest: 3,
         scene: "At a market stall at night. The player has recognised the missing postman's bag on the stall and wants to buy it. The asking price is 12 rune shards. The merchant never gives it away for free.",
@@ -143,12 +178,30 @@ You remember what Marlow told you before you left: “Anything on paper comes to
           { id: "daughter", text: "Give it to Elsie.", result: "She holds it with both hands. “Thank you. I'll read it by the fire at the camp. Come and find me there.” Then she gives you her father's lucky amulet.", gift: { items: ["amulet"] } },
           { id: "guild", text: "Take it to Marlow.", result: "Elsie says nothing, which is worse than shouting. In Vell, the Guild pays you at once and gives you a shield for the road. “Come to my desk,” says Marlow. “I'm already reading it.”", gift: { shards: 8, items: ["aegis"] } },
         ] },
+      { type: "fight", at: "bridge", foes: [["The Singing Thief", "tomb_robber", "fierce"]], go: "Find the man who sold the bag. Silas last saw him at the Old Bridge", text: "You hear him before you see him. He is sitting on the wall of the bridge, singing and counting shards. When he sees the bag on your shoulder, he stops doing both.", won: "He jumps into the river, which is quieter than he is. One of his papers stays behind, under a stone." },
+      { type: "read", at: "bridge", title: "The thief's paper", prop: "ui_read", go: "Read the paper he left behind",
+        text: [`“Things I found: one bag. It was on a branch in the pine wood. I did not steal it. Nobody was holding it!
+I wanted to read the letters, but I stopped. Every letter ends in the middle. Then the trees started to read them to me, and they stopped in the middle too.
+I sold the bag the next day. I don't want to go back there.”`,
+        `“List of things found (FOUND, not stolen): one postman's bag, hanging from a branch among the pines. If it had been anybody's, somebody would have been holding it.
+I'd meant to go through the letters, only not one of them has an ending. And when I read them out loud, the trees joined in, and stopped exactly where I did. I got rid of the thing first thing in the morning. They couldn't pay me to spend another night there.”`],
+        question: "Where was the bag before the thief found it?",
+        choices: [
+          { text: "In a tree in the pine wood.", ok: true, result: "On a branch, as if somebody had hung it there on purpose. The Whispering Pines are on the other side of the road." },
+          { text: "On Silas's stall.", ok: false, result: "That came later. He found it on a branch in the pines and sold it the next day. The Whispering Pines are on the other side of the road." },
+          { text: "In the river.", ok: false, result: "Only the thief is in the river. The bag was on a branch in the pine wood. The Whispering Pines are on the other side of the road." },
+        ] },
+      { type: "trial", at: "wood", of: 4, need: 3, npc: { name: "The Whispering Pines", sprite: "lantern" }, go: "Look for the branch in the Whispering Pines",
+        text: "The trees say the beginning of a sentence, and wait. They have been waiting since Monday. If you give them the right ending, they move their branches and let you see a little more.",
+        won: "The last tree sighs, and a branch comes down with something on it: a postman's cap, and under the cap, scratched into the wood, “I am not lost”. The rest is missing, of course. But it is something to take home.",
+        lost: "The trees repeat your answer to each other, and laugh with their leaves. Then they start again from the beginning." },
     ],
     reward: { xp: 60, shards: 2, items: ["scroll"], best: ["potion"] },
   },
 
   letter: {
-    title: "The Letter Without an End", kind: "Main story, chapter 2", minutes: 5,
+    code: "M00-3", title: "The Letter Without an End", kind: "Rescue", minutes: 12, after: ["bag"],
+    about: "The postman is alive and hiding. The only person who knows where has forgotten to write it down.",
     steps: [
       { type: "clue", by: {
         daughter: { at: "camp", target: "cottage", go: "Meet Elsie at the Travellers' Camp", npc: { name: "Elsie Reed", sprite: "npc_scholar" },
@@ -163,7 +216,7 @@ You remember what Marlow told you before you left: “Anything on paper comes to
 
 “And that's all,” says Elsie. “We moved to Vell when I was seven. Before that… I was so small. Where can he be?”`],
           solved: "A light goes out behind the window. Somebody is in the house where Elsie learnt to read.", miss: "There is no sign of the postman here. Read the letter again: he crosses the water, and he has gone back to an old home." },
-        guild: { at: "town", target: "tower", go: "Go through the postman's papers with Marlow in Vell", npc: { name: "Marlow, Guild clerk", sprite: "npc_clerk" },
+        guild: { at: "town", target: "tower", go: "Go through the postman's papers with Marlow in the Outer Ward", npc: MARLOW,
           text: [`Marlow reads the postman's notes:
 
 “Monday: I was at the bridge, but I heard steps behind me. I did not stay. Tuesday: the camp is full of people, and I don't want them to be in danger. Wednesday: I found a high place. From here I can see the road and the river, and nobody can come up without a noise. I will stay here until”
@@ -203,9 +256,95 @@ You remember what Marlow told you before you left: “Anything on paper comes to
         end: ["“Take me home,” says Tobias. It is a short sentence, but it has an end. He is not so transparent now. He gives you a key made of paper. “The judge is under the library. His name is Hadnot. He has all the last lines.”",
           "“Take me home,” says Tobias, and looks surprised: it is the first sentence he has finished since Monday. There is a little more colour in his hands. He presses a key made of folded paper into yours. “He's under the library, in the crypt. Lord Hadnot. He keeps every last line he has ever taken. If anybody could make him listen to one…”"],
         fail: "Tobias steps back until you can hardly see him. “I'm sorry. I can't… I don't know if I can trust…”" },
+      { type: "fight", at: "gate", foes: [["The Follower", "silent_spectre", "armoured"]], go: "Take Tobias home through the East Gate", text: "Ten steps from the gate, Tobias stops. “It's behind us, isn't it?” It is. It has no mouth, and it is holding a pair of scissors.", won: "It falls into small white pieces, like a letter that somebody has torn up. Tobias picks one up and reads it. “It's mine,” he says. “It's the end of a sentence.”" },
     ],
     reward: { xp: 100, shards: 5, items: ["potion"], gear: "rare", best: ["amulet"], boon: { daughter: "voice", guild: "insight" } },
     epilogue: { daughter: "Elsie is waiting at the gate. Nobody says anything for a while, and for once it is not because the words are missing.", guild: "Marlow writes “FOUND” in the big book. Then she closes the office early, for the first time in eleven years, and walks the postman home." },
+  },
+
+  endings: {
+    code: "M00-4", bestAt: 5, title: "Forty Last Lines", kind: "Delivery", minutes: 14, after: ["letter"],
+    about: "Forty letters are waiting for their endings, and forty people are waiting for their letters.",
+    steps: [
+      { type: "read", at: "town", npc: MARLOW, go: "See what Marlow has found in the Outer Ward",
+        text: [`Marlow has put forty letters on the floor. You can't see the floor.
+
+“Look at this one,” she says. “The paper is cut, but not with a knife. Somebody folded it, and the last line just fell off. And there is dust on it: white dust, from old stones. There is no white stone in Vell. All our walls are grey.
+
+There are three white stones on the road to the library. Start there.”`,
+        `Marlow has laid all forty letters out on the floor and is standing on the only free tile.
+
+“These weren't cut,” she says. “They were folded, very neatly, and the last line simply came away. Now, look at the fold. That's stone dust, and it's white. You won't find white stone anywhere inside the walls: we've never been able to afford it. There are only three of them on the whole of the library road, as far as I know, and nobody goes near them after dark. I'd start there, if I were you. I'm very glad I'm not.”`],
+        question: "Why does Marlow send you to the Three Stones?",
+        choices: [
+          { text: "Because of the dust on the letters.", ok: true, result: "White dust, and no white stone in Vell. She gives you the letters, all forty of them, and holds the door open." },
+          { text: "Because she has seen the last lines there.", ok: false, result: "She hasn't seen them. The dust on the letters is white, like the stones, and there is no white stone in Vell. She gives you the letters and holds the door open." },
+          { text: "Because the letters were written there.", ok: false, result: "She doesn't say so. The clue is the white dust on the paper: there is no white stone in Vell. She gives you the letters and holds the door open." },
+        ] },
+      { type: "fight", at: "stones", foes: [["Ghoul of Regret", "ghoul", "leech"]], go: "Search the Three Stones", text: "Something thin is sitting on the third stone and folding paper. It folds very well. It licks the edge, and the last line falls into its hand. Then it sees that you have thirty-nine more.", won: "Under the stone there is a box, and it is empty. The dust leads away from it, up the Long Stairs, in very small, very neat steps." },
+      { type: "trial", at: "stairs", of: 5, need: 3, npc: { name: "The Long Stairs", sprite: "mural" }, go: "Climb the Long Stairs",
+        text: "Every step has a question carved on it. If you answer well, the step stays where it is. If you don't, it wasn't there.",
+        won: "Ninety. You count them again, looking down, and there are only fifty-two. At the top there is a door, and a very old man on a very small chair.",
+        lost: "A step that was there is not there. You go down much faster than you came up, and the stairs wait politely for you to start again." },
+      { type: "talk", at: "library", npc: PELL, go: "Get past the doorkeeper of the Ruined Library",
+        scene: "At the door of the ruined library. The player carries forty letters whose last lines were stolen, and wants to go in and get the last lines back. Pell must decide whether to open the door.",
+        open: ["“Good evening,” says the old man. “I am Pell. I look after the door. I can only open it for people who finish their sentences. So: what do you want?”",
+          "“Good evening,” says the old man, without getting up. “Pell. I look after the door. My instructions are to admit nobody who can't tell me what they want, why they want it, and what they propose to do afterwards. You'd be surprised how few people manage all three.”"],
+        goals: [
+          { id: "want", text: "Say what you want", rule: "The player has clearly said what they want: to go in, to get the last lines, or to finish the letters." },
+          { id: "reason", text: "Explain why it matters", rule: "The player has given a reason why the letters or the last lines are important to somebody." },
+          { id: "after", text: "Say what you will do afterwards", rule: "The player has said what they will do after getting the last lines, for example deliver the letters, come back, or help Pell." },
+        ],
+        script: [
+          { say: ["“So. What do you want?”", "“Let us begin with the easy one. What do you want?”"], options: {
+            easy: [
+              { text: "“I want to find the last lines of these letters.”", ok: true, why: "“Want to” + base verb. Short, clear and finished." },
+              { text: "“I want find the last lines.”", ok: false, why: "“Want” needs “to”: “I want to find…”" },
+              { text: "“I want that you open the door.”", ok: false, why: "“Want” + person + “to”: “I want you to open the door.”" }],
+            full: [
+              { text: "“I'd like you to let me in, so that I can finish these letters.”", ok: true, why: "“I'd like you to…” is polite, and “so that I can” gives the purpose." },
+              { text: "“I'd like that you let me in for finishing these letters.”", ok: false, why: "“I'd like you to let me in”, and for a purpose use “to finish” or “so that I can finish”." },
+              { text: "“I'm interested to enter in the library.”", ok: false, why: "“Interested in entering”, and “enter” takes no preposition: “enter the library”." }] } },
+          { say: ["“Letters! And why are they important?”", "“Letters. I used to get letters. And what makes these so important?”"], options: {
+            easy: [
+              { text: "“Because forty people are waiting for them.”", ok: true, why: "“People” is plural, so “are”, and “wait” takes “for”." },
+              { text: "“Because forty people is waiting them.”", ok: false, why: "“People are”, and “wait for”: “forty people are waiting for them”." },
+              { text: "“Because are important.”", ok: false, why: "English needs a subject: “Because they are important.” And it is not much of a reason." }],
+            full: [
+              { text: "“One of them ends at ‘I have always loved’, and nobody knows whom.”", ok: true, why: "A concrete example is worth ten adjectives, and “whom” is the object of “loved”." },
+              { text: "“Because without the last line they have no sense.”", ok: false, why: "“No tener sentido” is “make no sense”: “they make no sense”." },
+              { text: "“Because it depends of them the happiness of many people.”", ok: false, why: "“Depend on”, and the subject goes first: “many people's happiness depends on them”." }] } },
+          { say: ["“Oh dear. And what will you do after that?”", "“Oh dear, oh dear. And once you have them, what then?”"], options: {
+            easy: [
+              { text: "“I'll take every letter to the right person.”", ok: true, why: "“Will” for a promise, and “take… to” for a delivery." },
+              { text: "“I will to give the letters.”", ok: false, why: "“Will” goes without “to”: “I will give the letters to the people.”" },
+              { text: "“I go home and I sleep.”", ok: false, why: "For a decision you are making now, use “will”: “I'll go home”. And Pell hoped for something better." }],
+            full: [
+              { text: "“By tomorrow evening, all forty will have been delivered.”", ok: true, why: "Future perfect passive with “by”: the job will be finished before that moment." },
+              { text: "“Until tomorrow evening I will have delivered all of them.”", ok: false, why: "For a deadline use “by”, not “until”: “By tomorrow evening I will have delivered them all.”" },
+              { text: "“As soon as I will have them, I'll deliver them.”", ok: false, why: "No “will” after “as soon as”: “As soon as I have them, I'll deliver them.”" }] } },
+        ],
+        end: ["Pell takes out a key as long as his arm. “Three questions, three whole sentences,” he says. “Do you know how long I have waited for that?” The door opens. Behind it, on the floor, in very neat lines, there are hundreds of small strips of paper.",
+          "Pell produces a key as long as his forearm. “Three questions and three complete sentences,” he says, and has to blow his nose. “You have no idea.” Behind the door, laid out on the floor in perfect rows, are hundreds upon hundreds of narrow strips of paper."],
+        fail: "“I'm so sorry,” says Pell, and he does look sorry. “I'm afraid I didn't hear the end of that.”" },
+      { type: "choose", at: "library", save: "strips", go: "Find the forty last lines", title: "The last lines", prop: "ui_read",
+        text: [`You find thirty-nine of your last lines. It takes most of the night.
+
+The last one belongs to the postman's own letter. “Dear Elsie,” it starts. “Please don't”, it ends. And here is the strip: “tell your mother that I sold the piano.”
+
+Pell reads it over your shoulder. “Oh dear,” he says.`,
+        `It takes you most of the night to match thirty-nine strips to thirty-nine letters.
+
+The fortieth is the postman's own. It is to Elsie, and it breaks off at “Whatever you do, don't”. Marlow and Elsie have had several theories. And here is the strip: “let your mother find out that I've sold the piano.”
+
+Pell reads it over your shoulder. “Ah,” he says. “One does wonder whether some of these weren't better off here.”`],
+        question: "What do you do with the last strip?",
+        choices: [
+          { id: "whole", text: "Put it back. It is his letter, not yours.", result: "Tobias reads it at his desk, goes red, and then laughs for the first time since Monday. Elsie has known about the piano for a year. He gives you his second-best amulet.", gift: { items: ["amulet"] } },
+          { id: "kept", text: "Give it to Tobias in private and let him decide.", result: "He folds it twice and puts it in his pocket. “Thank you,” he says. “I think I'll tell her myself.” The next morning there is a small bag of shards under your door.", gift: { shards: 6 } },
+        ] },
+    ],
+    reward: { xp: 150, shards: 8, items: ["potion", "scroll"], gear: "rare", best: ["amulet"] },
   },
 };
 
