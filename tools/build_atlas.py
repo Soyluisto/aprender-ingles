@@ -61,13 +61,16 @@ TILES = {
     "well_dry": "dngn/dry_fountain", "well": "dngn/sparkling_fountain", "mural": "dngn/vaults/gravestone_writing1", "skull_axe": "dngn/statues/statue_axe",
     # campos de Tenthsheaf
     "grain_thief": "mon/humanoids/kobold", "plague_rat": "mon/animals/green_rat", "carrion_crow": "UNUSED/monsters/raven", "grave_sign": "dngn/vaults/gravestone_blank",
+    # Shortchange Isles
+    "cliff_siren": "mon/demihumanoids/merfolk/merfolk_siren", "harpooner": "mon/demihumanoids/merfolk/merfolk_javelineer", "young_kraken": "mon/aquatic/kraken_head",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
 # El mismo tile en otro tono: (tile, grado de color)
 HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/worm", 35), "salt_basilisk": ("mon/animals/basilisk", 45),
     "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35),
-    "blood_boar": ("mon/animals/hell_hog", 0)}
+    "blood_boar": ("mon/animals/hell_hog", 0),
+    "press_ganger": ("mon/humanoids/ogre", 200), "reef_crab": ("mon/animals/fire_crab", 15), "powder_goblin": ("mon/humanoids/goblin", 200), "sea_serpent": ("mon/animals/sea_snake", 190)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -90,6 +93,17 @@ PEOPLE = {
     "pumpkin_reaper": "cloak/black base/human_m legs/pants_black body/robe_black head/pumpkin hand1/scythe",
     "lady_noon": "base/human_f body/dress_white hair/long_white hand1/sickle",
     "lantern_procession": "base/human_m body/robe_white head/hood_white hand1/staff_mage",
+    "npc_marta": "base/human2_f legs/pants_brown boots/middle_brown body/shirt_vest hair/short_red cloak/scarf_white",
+    "npc_percy": "base/human_m legs/pants_l_white boots/middle_gold body/robe_red_gold hair/short_yellow head/feather_white",
+    "npc_tull": "base/human3_m legs/pants_black boots/middle_gray body/coat_black hair/short_white head/cap_black1",
+    "npc_latch": "base/halfling_m legs/pants_orange body/shirt_hawaii hair/short_brown beard/stubble_black",
+    "npc_garrow": "base/human3_f legs/pants_l_white boots/middle_brown3 body/coat_red hair/short_black head/hat_black hand1/scimitar2",
+    "npc_pook": "base/human_m legs/pants_blue boots/short_brown2 body/robe_yellow beard/full_white head/hood_ybrown",
+    "npc_fenn": "base/human_f legs/skirt_blue body/robe_blue_white hair/fem_white hand1/staff_plain",
+    "npc_jory": "base/human_m legs/pants_short_brown body/shirt_check hair/short_brown",
+    "buccaneer": "base/human_m legs/pants_blue body/shirt_white1 beard/short_black head/bandana_ybrown hand1/scimitar2",
+    "smuggler": "base/human2_m legs/pants_brown body/coat_black head/hat_black hand1/triple_crossbow",
+    "deckhand": "../mon/undead/skeletons/skeleton_humanoid_medium head/bandana_ybrown hand1/scimitar",
 }
 GREY = {"barghest": "mon/animals/doom_hound"}  # casi negro, sin color
 

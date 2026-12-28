@@ -36,6 +36,20 @@ MAPS = {
         ],
         "colors": ((226, 190, 126), (214, 174, 108), (140, 84, 60)), "width": 12, "join": True,  # se une a los caminos del dibujo sin pintar su borde encima
     },
+    "isles": {  # rutas por el agua: una fila de piedras
+        "roads": [
+            [(190, 480), (190, 380), (184, 326)],
+            [(112, 392), (190, 384), (262, 392)],
+            [(42, 352), (34, 308)],
+            [(26, 218), (24, 196), (38, 174)],
+            [(234, 192), (250, 166)],
+            [(334, 346), (352, 322), (356, 298)],
+            [(356, 170), (350, 144), (346, 134)],
+            [(330, 96), (300, 112)],
+            [(248, 112), (228, 96), (206, 84)],
+        ],
+        "stones": ((226, 232, 232), (160, 172, 178), (18, 44, 58)),
+    },
 }
 
 
@@ -50,7 +64,28 @@ def smooth(pts, n=12):
     return [*out, pts[-1]]
 
 
+def stones(zone, src, dst):
+    """Piedras sueltas sobre el agua cada pocos píxeles."""
+    img, rnd = Image.open(src).convert("RGB"), random.Random(7)
+    px, (top, side, dark), out = img.load(), MAPS[zone]["stones"], img.copy()
+    o, (w, h) = out.load(), img.size
+    water = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][2] > px[x, y][0] + 25 and px[x, y][1] > px[x, y][0] + 15
+    for road in MAPS[zone]["roads"]:
+        pts, gone = smooth(road, 40), 0
+        for (x0, y0), (x, y) in zip(pts, pts[1:]):
+            gone += ((x - x0) ** 2 + (y - y0) ** 2) ** 0.5
+            if gone < 13: continue
+            gone, cx, cy, rx = 0, round(x), round(y), rnd.choice((3, 4, 4))
+            shape = {(i, j) for i in range(-rx, rx + 1) for j in range(-2, 3) if (i / (rx + 0.4)) ** 2 + (j / 2.4) ** 2 <= 1}
+            if not all(water(cx + i, cy + j) for i in range(-rx - 1, rx + 2) for j in range(-3, 5)): continue
+            for i, j in shape: o[cx + i, cy + j + 2] = dark
+            for i, j in shape: o[cx + i, cy + j + 1] = side
+            for i, j in shape: o[cx + i, cy + j] = top
+    out.save(dst)
+
+
 def main(zone, src, dst):
+    if "stones" in MAPS[zone]: return stones(zone, src, dst)
     roads, (fill, shade, edge), width = (MAPS[zone][k] for k in ("roads", "colors", "width"))
     img, rnd = Image.open(src).convert("RGB"), random.Random(7)
     mask = Image.new("L", img.size, 0)

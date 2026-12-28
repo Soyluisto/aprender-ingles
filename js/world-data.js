@@ -19,6 +19,7 @@
 // Las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
 import { MOGUN, MOGUN_EVENTS, MOGUN_QUESTS } from "./world-mogun.js";
 import { TENTH, TENTH_EVENTS, TENTH_QUESTS } from "./world-tenth.js";
+import { ISLES, ISLES_EVENTS, ISLES_QUESTS } from "./world-isles.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -71,11 +72,13 @@ export const ZONES = {
   },
   mogun: MOGUN,
   tenth: TENTH,
+  isles: ISLES,
 };
 
 export const QUESTS = {
   ...MOGUN_QUESTS,
   ...TENTH_QUESTS,
+  ...ISLES_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
     about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
@@ -480,4 +483,4 @@ export const EVENTS = [
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
 /** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
-export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS })[zone] || EVENTS;
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS })[zone] || EVENTS;

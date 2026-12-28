@@ -173,7 +173,7 @@ function pocket({ trip, run }) { trip.got.push(...run.loot.filter((it) => !it.le
 export const haul = ({ trip, run }) => ({ items: trip.got.length + (run?.zone ? run.loot.length : 0), shards: trip.shards + (run?.zone ? run.earned || 0 : 0) });
 
 /** Decisiones que abaratan el mercado: [zona, decisión, valor, lo que se lee]. */
-const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family."], ["tenth", "supper", "village", "The farmers of Umberwick charge you like family."]];
+const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family."], ["tenth", "supper", "village", "The farmers of Umberwick charge you like family."], ["isles", "deal", "garrow", "The sailors of Halfprice Harbour charge you like family."]];
 /** El mercado de Vell: { potion: precio, … }, con una oferta al día. friend = quién te vende más barato, si alguien lo hace. */
 export function marketOf(rpg, day) {
   const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = FRIENDS.find(([zone, key, value]) => rpg.zones?.[zone]?.[key] === value)?.[3];

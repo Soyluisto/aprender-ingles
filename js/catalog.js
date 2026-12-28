@@ -131,6 +131,9 @@ export const UNIQUES = {
   boss_garner: [
     ["garner_ring", "Ring of the Second Helping", "ring", "luck", { xp: 3 }], ["garner_belt", "Belt of Nine and One", "belt", "hp", { heal: 1 }], ["garner_mantle", "Mantle of Unpaid Harvests", "shoulders", "int", { cast: 1.15 }],
     ["garner_crown", "The Empty Chair's Guest", "head", "def", { taken: 0.88, heal: 2 }], ["garner_sickle", "Enough", "onehand", "str", { dmg: 1.2, crit: 1 }]],
+  boss_candlemaw: [
+    ["maw_belt", "Belt of the Last Anchor", "belt", "def", { taken: 0.92 }], ["maw_boots", "Boots of the Deep End", "boots", "agi", { dodge: 4 }], ["maw_shield", "The Hull It Didn't Finish", "shield", "def", { ward: true }],
+    ["maw_lamp", "A Window in the Dark", "trinket", "int", { cast: 1.3, mana: 1.2 }], ["maw_harpoon", "One Bite Too Many", "great", "str", { dmg: 1.2, boss: 0.9 }]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -140,6 +143,9 @@ export const QUEST_GEAR = {
   tenth: [
     ["tenth_vest", "Quilted Strawguard", "chest", "hp", "uncommon"], ["tenth_ladle", "Ladle of Second Helpings", "onehand", "str", "uncommon"],
     ["tenth_ring", "Fair-Weight Ring", "ring", "focus", "rare"], ["tenth_staff", "The Last Sheaf", "staff", "int", "epic", { cast: 1.3 }]],
+  isles: [
+    ["isles_charm", "Tidebell Charm", "trinket", "luck", "uncommon"], ["isles_coat", "Nevermind Greatcoat", "chest", "agi", "rare"],
+    ["isles_ring", "Chartmaker's Ring", "ring", "int", "rare"], ["isles_blade", "Saltglass, the Strait Opener", "great", "str", "epic", { dmg: 1.12 }]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

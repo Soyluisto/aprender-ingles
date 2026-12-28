@@ -12,7 +12,7 @@ posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de 
 
 ## Jefes (`img/bosses`)
 
-Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, y los del desierto de Mogun Okro y los campos de Tenthsheaf, con pixen) a partir de descripciones propias.
+Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, y los de los mapas del mundo, con pixen) a partir de descripciones propias.
 
 ## Torre Infinita (`img/tower.png`)
 
@@ -23,9 +23,9 @@ Generada con IA en PixelLab (modelo pixen).
 Las piezas de jefe y parte de las de mazmorra están generadas con IA en PixelLab (originales en `tools/icons`); el resto son tiles de
 Dungeon Crawl, algunos con otro color. Qué usa cada una: [`tools/item_art.py`](tools/item_art.py).
 
-## Mapas del mundo (`img/world-vell.png`, `img/world-marches.png`, `img/world-mogun.png`, `img/world-tenth.png`)
+## Mapas del mundo (`img/world-vell.png`, `img/world-marches.png`, y los demás `img/world-*.png`)
 
-Generados con IA en PixelLab (modelo pixen) a partir de descripciones propias. Parte de los caminos del desierto y de los campos están pintados después con `tools/paint_roads.py`.
+Generados con IA en PixelLab (modelo pixen) a partir de descripciones propias. Parte de los caminos están pintados después con `tools/paint_roads.py`.
 
 ## Tipografía
 
