@@ -154,6 +154,10 @@ export const UNIQUES = {
     ["encore_gloves", "The Slow Applause", "bracers", "int", {"cast": 1.15}], ["encore_belt", "Belt of the Front Row", "belt", "luck", {"xp": 3}],
     ["encore_shoes", "Shoes for Leaving Early", "boots", "agi", {"dodge": 4}], ["encore_hat", "The Unforgettable Hat", "head", "luck", {"xp": 5, "spell": 1.25}],
     ["encore_cane", "One More Time", "staff", "int", {"cast": 1.4, "mana": 1.2}]],
+  boss_ottomaq: [
+    ["otto_gloves", "Hands That Dug the Lakes", "bracers", "str", {"dmg": 1.08}], ["otto_ring", "Ring of Nine Thousand Steps", "ring", "agi", {"dodge": 3}],
+    ["otto_belt", "Belt of Small Orders", "belt", "int", {"spell": 1.12}], ["otto_chest", "The Top of the Pyramid", "chest", "def", {"taken": 0.86, "heal": 1}],
+    ["otto_shovel", "Do Not Dig", "great", "str", {"dmg": 1.25, "ward": true}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -181,6 +185,9 @@ export const QUEST_GEAR = {
   fair: [
     ["fair_ring", "Ring-Tosser's Band", "ring", "luck", "uncommon"], ["fair_slippers", "Netless Walker's Slippers", "boots", "agi", "rare"],
     ["fair_stub", "Seat Thirteen Stub", "trinket", "focus", "rare"], ["fair_mantle", "Mantle of the Settled Debt", "shoulders", "def", "epic", {"taken": 0.92}]],
+  omek: [
+    ["omek_boots", "Dry-Season Boots", "boots", "agi", "uncommon"], ["omek_band", "Stairwarden's Headband", "head", "int", "rare"],
+    ["omek_ladle", "Ladle of Plain Speaking", "trinket", "focus", "rare"], ["omek_staff", "Last Word of Omekutal", "staff", "int", "epic", {"cast": 1.15}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
