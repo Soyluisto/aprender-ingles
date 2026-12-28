@@ -60,6 +60,10 @@ const OWN = {
     quiet: ["Somewhere a barrel organ plays half a tune, stops, and starts again from the beginning. It has never got to the end.", "A green lamp follows you for a while, at a polite distance. Then it finds somebody more interesting.", "A poster says “TONIGHT ONLY”. There are eleven more posters under it, and they all say the same.", "You pass a man who is guessing the weight of a cake. The cake looks worried."],
     item: ["It is hanging from a string between two tents, with a label: “If you can reach it, it's yours.” You can reach it."], bump: ["You put your foot on a rake. Four people clap."],
   },
+  omek: {
+    quiet: ["A staircase goes up through the trees and stops in the air. On the last step there is a frog, looking at the view.", "A parrot follows you from branch to branch. “DON'T,” it says, from time to time. It doesn't say what.", "Somebody has swept this path this morning. A single leaf comes down, and you find that you want to pick it up.", "A small stone in the grass says “STAY”. A snail is sitting on it. It is doing very well."],
+    item: ["It is lying on a stone that says “TAKE ONLY ONE”. There is only one."], bump: ["The sign said “MIND THE STEP”. It was right behind the step."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
