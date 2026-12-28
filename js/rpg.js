@@ -2,7 +2,7 @@
 // Todo el progreso vive en stats.rpg, así que se sincroniza como el resto de estadísticas.
 import { canJudge, pickQuestion, shuffled } from "./quiz.js";
 import { starsOf } from "./quests.js";
-import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SECOND_DROP, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
+import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
 import { LEGACY } from "./catalog.js";
 import { mixLevels, near, skillWeights, strength, topicsNear, weakTopics } from "./levels.js";
 
@@ -73,9 +73,15 @@ export const TRAITS = {
   armoured: { name: "Armoured", desc: "Only typed answers do full damage", hp: 0.9, atk: 1, armour: 0.6 },
   leech: { name: "Leech", desc: "Heals when it hits you", hp: 1, atk: 0.9, leech: true },
 };
+// Longitud de cada mazmorra. El premio del boss (xp, shards, second = segunda pieza, twice = la mejor de dos tiradas) va con lo que cuesta llegar a él.
+export const LENGTHS = {
+  short: { name: "Short", rooms: "5 rooms", xp: 0.7, shards: -1, second: 0 },
+  medium: { name: "Medium", rooms: "7 or 8 rooms", xp: 1, shards: 0, second: 0.35 },
+  long: { name: "Long", rooms: "11 or 12 rooms", xp: 1.6, shards: 3, second: 0.75, twice: true, note: "Two campfires and a richer boss." },
+};
 export const DUNGEONS = {
   crypt: {
-    name: "Crypt of the Conditional", level: 1, power: 1, theme: "crypt", gate: "gate",
+    name: "Crypt of the Conditional", level: 1, power: 1, length: "short", theme: "crypt", gate: "gate",
     intro: "Beneath the old library something keeps repeating: “If I had known…”. Nobody has come back to finish the sentence.",
     trains: "conditionals, wishes and inversion", topics: ["Conditionals", "Mixed conditionals", "Wishes", "Verb to be", "There is / there are"],
     foes: [["If-Goblin", "goblin", "fierce"], ["Remorseful Skeleton", "skelet"], ["Ghoul of Regret", "ghoul", "leech"], ["Impatient Orc", "orc_warrior", "tough"],
@@ -90,7 +96,7 @@ export const DUNGEONS = {
     ],
   },
   desert: {
-    name: "Temple of Hours", level: 1, power: 1, theme: "desert", gate: "gate_desert",
+    name: "Temple of Hours", level: 1, power: 1, length: "medium", theme: "desert", gate: "gate_desert",
     intro: "In this temple yesterday has not finished and tomorrow has already happened. The guards only respect people who use the right tense.",
     trains: "narrative, perfect and future tenses", topics: ["Narrative tenses", "Present perfect", "Past perfect", "Future forms", "Used to / would", "Present simple", "Present continuous", "Past simple"],
     foes: [["Unfinished Mummy", "mummy"], ["Guardian of Yesterday", "guardian_mummy", "tough"], ["Clockwork Scarab", "death_scarab", "armoured"], ["Pharaoh's Ant", "pharaoh_ant", "fierce"],
@@ -105,7 +111,7 @@ export const DUNGEONS = {
     ],
   },
   forge: {
-    name: "The Word Forge", level: 2, power: 1.05, theme: "forge", gate: "gate_forge",
+    name: "The Word Forge", level: 2, power: 1.05, length: "medium", theme: "forge", gate: "gate_forge",
     intro: "Here sentences are hammered into shape. One loose article, one bent preposition, and the whole blade breaks.",
     trains: "gerunds, relatives, articles, linkers and word order",
     topics: ["Gerund vs infinitive", "Relative clauses", "Articles", "Quantifiers", "Comparatives", "Word order", "Linking words", "Common errors", "Participle clauses", "Nouns and plurals"],
@@ -121,7 +127,7 @@ export const DUNGEONS = {
     ],
   },
   vault: {
-    name: "Hall of the Faceless", level: 4, power: 1.1, theme: "vault", gate: "gate_vault",
+    name: "Hall of the Faceless", level: 4, power: 1.1, length: "short", theme: "vault", gate: "gate_vault",
     intro: "Mistakes were made here, and nobody says by whom. Everything is reported, everything is passive, and no one shows a face.",
     trains: "passive, reported speech, causative and emphasis", topics: ["Passive", "Reported speech", "Causative", "Cleft sentences", "Subjunctive", "Questions", "Pronouns and possessives", "Ellipsis and substitution"],
     foes: [["Shadow of the Agent", "shadow"], ["Reported Phantom", "phantom", "leech"], ["Flayed Informant", "flayed_ghost", "fierce"], ["Silent Spectre", "silent_spectre", "armoured"],
@@ -136,7 +142,7 @@ export const DUNGEONS = {
     ],
   },
   deep: {
-    name: "The Oracle's Depths", level: 6, power: 1.15, theme: "deep", gate: "gate_deep",
+    name: "The Oracle's Depths", level: 6, power: 1.15, length: "long", theme: "deep", gate: "gate_deep",
     intro: "The Oracle never says yes or no. It might, it must, it can't have been. Those who guess without evidence stay below.",
     trains: "modals, deduction and question tags", topics: ["Modals", "Modals of deduction", "Question tags", "Everyday vocabulary"],
     foes: [["Drowned Maybe", "drowned_soul"], ["Serpent of Must-Not", "guardian_serpent", "fierce"], ["Harpy of Tags", "harpy", "leech"], ["Crystal Certainty", "crystal_guardian", "armoured"],
@@ -151,7 +157,7 @@ export const DUNGEONS = {
     ],
   },
   library: {
-    name: "The Shifting Library", level: 8, power: 1.2, theme: "library", gate: "gate_library",
+    name: "The Shifting Library", level: 8, power: 1.2, length: "long", theme: "library", gate: "gate_library",
     intro: "Every book here says the same thing in different words. The Archivist collects readers who cannot tell the difference.",
     trains: "Use of English: transformations, word formation, collocations and phrasal verbs",
     topics: ["Key word transformation", "Word formation", "Open cloze", "Collocations", "Phrasal verbs", "Idioms", "Prepositions"],
@@ -168,10 +174,10 @@ export const DUNGEONS = {
   },
 };
 // La puerta roja se construye cada vez: temas que peor llevas y criaturas de cualquier sitio.
-export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, gate: "gate_red", trains: "whatever you get wrong most",
+export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, length: "short", gate: "gate_red", trains: "whatever you get wrong most",
   intro: "It opens somewhere different every day, and it knows your weak spots. The first clear of the day pays extra." };
 // Examen de ascenso: mezcla tus temas flojos con un boss de cualquier mazmorra y pega más fuerte en cada rango.
-export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
+export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, length: "medium", gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
   intro: "The System wants proof. Win this expedition and your rank goes up. If you fall, you can try again whenever you like." };
 export const dungeonOf = (id) => DUNGEONS[id] || (id === "exam" ? EXAM : RED_GATE);
 
@@ -305,6 +311,7 @@ export function mods(rpg) {
 // Los enemigos crecen al ritmo del héroe y dan por hecho un equipo normal: la ventaja la dan las piezas buenas y acertar.
 const FOE_GROWTH = 0.1, FOE_HP = 1.28, FOE_ATK = 1.15;
 const depthOf = (run) => run.depth || 1;
+const lengthOf = (run) => LENGTHS[dungeonOf(run.dungeon).length];
 /** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
 export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
 export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
@@ -325,18 +332,27 @@ export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max 
 const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia contra el boss
 export const TRAP_SECONDS = 15;
 
-// Salas de una expedición: siempre hay tres o cuatro enemigos, un cofre, una sorpresa, la hoguera y el boss.
-function layout(foes, boss, rnd, depth) {
+// Salas antes de la última hoguera y el boss. ramp = cuánto se endurece cada enemigo respecto al anterior.
+const PLANS = {
+  short: (rnd) => ({ ramp: 2, kinds: ["foe", pick(["chest", "shrine", "trap"], rnd), "foe"] }),
+  medium: (rnd) => {
+    const [first, ...others] = shuffled(["chest", pick(["shrine", "trap"], rnd), ...(rnd() < 0.4 ? ["foe"] : [])], rnd);
+    return { ramp: 1, kinds: ["foe", first, "foe", ...others, "foe"] };
+  },
+  long: (rnd) => {
+    const [a, b, c] = shuffled(["chest", "shrine", "trap"], rnd);
+    return { ramp: 0.6, kinds: ["foe", a, "foe", b, "foe", "camp", "foe", c, "foe", ...(rnd() < 0.4 ? ["foe"] : [])] };
+  },
+};
+function layout(foes, boss, rnd, depth, length) {
   const anyTrait = () => pick(Object.keys(TRAITS), rnd);
-  const beasts = shuffled(foes, rnd), extras = shuffled(["chest", pick(["shrine", "trap"], rnd), ...(rnd() < 0.4 ? ["foe"] : [])], rnd);
-  const kinds = ["foe", extras[0], "foe", ...extras.slice(1), "foe"], hp = [18, 23, 28, 32];
+  const beasts = shuffled(foes, rnd), { ramp, kinds } = PLANS[length](rnd);
   let n = 0;
   const rooms = kinds.map((type) => {
     if (type !== "foe") return { type };
     const [name, sprite, own] = beasts[n % beasts.length], trait = own || (depth >= 3 ? anyTrait() : undefined), t = TRAITS[trait] || { hp: 1, atk: 1 };
-    const room = { type, name, sprite, trait, hp: Math.round(hp[n] * t.hp), atk: Math.round((9 + n * 1.5) * t.atk) };
-    n++;
-    return room;
+    const grown = ramp * n++;
+    return { type, name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
   });
   const trait = depth >= 5 ? anyTrait() : undefined, t = TRAITS[trait] || { hp: 1, atk: 1 };
   return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: Math.round(92 * t.hp), atk: Math.round(14 * t.atk), trait, ...boss }];
@@ -346,7 +362,7 @@ function layout(foes, boss, rnd, depth) {
 export function startRun(rpg, dungeon, env, depth = 1) {
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics;
-  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth);
+  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).length);
   const omen = pick(Object.keys(OMENS), rnd), warded = wornItems(rpg).some((i) => BASES[i.base].perk?.ward);
   rpg.run = {
     dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, mana: 0, combo: 0, shield: warded || !!OMENS[omen].shield,
@@ -463,9 +479,9 @@ function slay(rpg, rnd) {
   }
   if (st.boss) for (const k in rpg.dry) rpg.dry[k] = last.loot.some((i) => rarityRank(i.rarity) >= rarityRank(k)) ? 0 : rpg.dry[k] + 1;
   if (last.fatality) last.loot.push("potion");
-  const depth = depthOf(run), exam = run.dungeon === "exam";
-  last.xp += Math.round((st.boss ? 100 + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
-  last.shards = st.boss ? 3 + depth : rnd() < 0.4 ? 1 : 0;
+  const depth = depthOf(run), exam = run.dungeon === "exam", length = lengthOf(run);
+  last.xp += Math.round((st.boss ? 100 * length.xp + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
+  last.shards = st.boss ? 3 + depth + length.shards : rnd() < 0.4 ? 1 : 0;
   if (st.boss) {
     rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
     for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
@@ -553,10 +569,10 @@ function drop(rpg, source, rnd, twice = false, atLeast = null) {
   return makeItem(pickBase(rarity, run.home, boss, rnd, fav), rarity, level + 2 * (depthOf(run) - 1), rnd);
 }
 function bossLoot(rpg, rnd) {
-  const { run } = rpg, source = secondForm(run) ? "trueBoss" : "boss";
+  const { run } = rpg, source = secondForm(run) ? "trueBoss" : "boss", length = lengthOf(run);
   const sure = ["legendary", "epic"].find((r) => rpg.dry[r] + 1 >= PITY[r]);
-  const loot = [drop(rpg, source, rnd, false, sure)];
-  if (run.last.fatality || rnd() < SECOND_DROP) loot.push(drop(rpg, source, rnd));
+  const loot = [drop(rpg, source, rnd, length.twice, sure)];
+  if (run.last.fatality || rnd() < length.second) loot.push(drop(rpg, source, rnd));
   return [...loot, "amulet"];
 }
 export const BAG_MAX = 120;
