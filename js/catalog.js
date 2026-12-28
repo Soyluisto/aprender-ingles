@@ -150,6 +150,10 @@ export const UNIQUES = {
     ["oat_bridle", "The Bridle Nobody Holds", "belt", "str", {"dmg": 1.08}], ["oat_boots", "Boots of the Charge", "boots", "agi", {"dodge": 4}],
     ["oat_pauldrons", "Pauldrons of the Burning Mane", "shoulders", "str", {"crit": 1}], ["oat_helm", "The Marshal Who Wasn't There", "head", "def", {"taken": 0.88, "dodge": 4}],
     ["oat_sword", "You Said That You Would", "great", "str", {"dmg": 1.2, "boss": 0.88}]],
+  boss_encore: [
+    ["encore_gloves", "The Slow Applause", "bracers", "int", {"cast": 1.15}], ["encore_belt", "Belt of the Front Row", "belt", "luck", {"xp": 3}],
+    ["encore_shoes", "Shoes for Leaving Early", "boots", "agi", {"dodge": 4}], ["encore_hat", "The Unforgettable Hat", "head", "luck", {"xp": 5, "spell": 1.25}],
+    ["encore_cane", "One More Time", "staff", "int", {"cast": 1.4, "mana": 1.2}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -174,6 +178,9 @@ export const QUEST_GEAR = {
   steppe: [
     ["steppe_belt", "Twin-Knot Belt", "belt", "hp", "uncommon"], ["steppe_boots", "Long Ride Boots", "boots", "agi", "rare"],
     ["steppe_ring", "Reed-Rider's Ring", "ring", "int", "rare"], ["steppe_lance", "Lance of the Kept Word", "great", "str", "epic", {"dmg": 1.12}]],
+  fair: [
+    ["fair_ring", "Ring-Tosser's Band", "ring", "luck", "uncommon"], ["fair_slippers", "Netless Walker's Slippers", "boots", "agi", "rare"],
+    ["fair_stub", "Seat Thirteen Stub", "trinket", "focus", "rare"], ["fair_mantle", "Mantle of the Settled Debt", "shoulders", "def", "epic", {"taken": 0.92}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
