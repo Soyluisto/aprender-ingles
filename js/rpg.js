@@ -319,11 +319,11 @@ export function mods(rpg) {
 // Los enemigos crecen al ritmo del héroe y dan por hecho un equipo normal: la ventaja la dan las piezas buenas y acertar.
 const FOE_GROWTH = 0.1, FOE_HP = 1.28, FOE_ATK = 1.15;
 const depthOf = (run) => run.depth || 1;
-const lengthOf = (run) => LENGTHS[dungeonOf(run.dungeon).length];
+const lengthOf = (run) => LENGTHS[run.length || dungeonOf(run.dungeon).length];
 /** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
 export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
 export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
-const scale = (rpg) => (1 + FOE_GROWTH * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
+const scale = (rpg) => (1 + FOE_GROWTH * (levelOf(rpg.xp) - 1)) * (rpg.run.power || dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
 export function protectStreak(stats, dayKey) {
@@ -336,7 +336,9 @@ export function protectStreak(stats, dayKey) {
 // ---------------------------------------------------------------- expedición
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 export const stepOf = (run) => run.steps[run.step];
-export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max / 2;
+export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max * (stepOf(run).rage.at || 0.5);
+/** Fase de un boss que cambia durante el combate (phases: [{ at: parte de vida con la que empieza, text, shell?, flood? }]). */
+const NO_PHASE = {}, phaseOf = (run) => stepOf(run).phases?.findLast((p) => run.foe.hp <= run.foe.max * p.at) || NO_PHASE;
 const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia contra el boss
 export const TRAP_SECONDS = 15;
 
@@ -392,9 +394,16 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   advance(rpg, env);
   return rpg.run;
 }
-/** Salida corta por el mundo (world.js): un enemigo o un cofre con trampa. No gasta las runas guardadas para la próxima mazmorra. */
-export function startOuting(rpg, { foe }, { health, ...where }, env) {
-  const steps = foe ? [foeRoom(foe)] : [{ type: "trap" }, { type: "chest" }], fresh = freshRun(rpg);
+const ELITE = { hp: 6, atk: 3.2 }; // un semijefe frente a un enemigo normal
+/** Salida corta por el mundo (world.js): enemigos seguidos, un semijefe, un boss, una prueba de preguntas sin enemigo o un cofre con trampa.
+ *  No gasta las runas guardadas para la próxima mazmorra. */
+export function startOuting(rpg, { foes, elite, boss, trial }, { health, ...where }, env) {
+  const fresh = freshRun(rpg);
+  let steps = [{ type: "trap" }, { type: "chest" }];
+  if (foes) steps = foes.map((f, i) => foeRoom(f, i));
+  if (elite) { const room = foeRoom([elite.name, elite.sprite, elite.trait]); steps = [{ ...room, elite: true, hp: Math.round(room.hp * ELITE.hp), atk: Math.round(room.atk * ELITE.atk) }]; }
+  if (boss) steps = [{ type: "foe", boss: true, ...boss }];
+  if (trial) steps = [{ type: "trial", ...trial }];
   rpg.run = { dungeon: "world", depth: 1, steps, ...where, ...fresh, boons: [], shield: fresh.shield || !!OMENS[where.omen].shield, hp: Math.max(1, Math.round(fresh.hp * health)) };
   advance(rpg, env);
   return rpg.run;
@@ -420,6 +429,9 @@ export function advance(rpg, env) {
   } else if (st.type === "trap") {
     run.trap = { n: 0, of: 3 };
     nextQuestion(rpg, env);
+  } else if (st.type === "trial") { // una prueba: sin tiempo y sin golpes, pero hay que acertar unas cuantas
+    run.trap = { n: 0, of: st.of, calm: true };
+    nextQuestion(rpg, env);
   } else if (st.type === "landing") {
     run.phase = "landing"; // las frases propias no salen en la torre, así que su runa tampoco
     run.choices = ["rest", ...shuffled(Object.keys(BOONS).filter((b) => b !== "voice" && !run.boons.includes(b)), env.rnd).slice(0, 2)];
@@ -434,10 +446,16 @@ export function nextTurn(rpg, env) {
   else nextQuestion(rpg, env);
 }
 
+/** Preguntas a medida: de cada diez, unas seis de los temas que peor llevas, dos de fallos sin arreglar y dos de lo demás. */
+function tailored(run, exercises, { mistakes, rnd }) {
+  const fresh = exercises.filter((e) => !run.used.includes(e.id)), old = (e) => mistakes.includes(e.id), weak = (e) => run.topics.includes(e.topic);
+  const lanes = [fresh.filter((e) => weak(e) && !old(e)), fresh.filter(old), fresh.filter((e) => !weak(e) && !old(e))], roll = rnd();
+  return [lanes[roll < 0.6 ? 0 : roll < 0.8 ? 1 : 2], ...lanes, exercises].find((l) => l.length);
+}
 export function nextQuestion(rpg, env) {
   const run = rpg.run, { mistakes, words, level, topicStats = {}, rnd } = env, exercises = near(env.exercises, level);
   const topics = run.foe && enraged(run) ? stepOf(run).rage.topics : run.topics;
-  let pool = exercises.filter((e) => topics.includes(e.topic));
+  let pool = run.tailored && topics === run.topics ? tailored(run, exercises, env) : exercises.filter((e) => topics.includes(e.topic));
   // Fase del boss con pocas preguntas: cuando se gastan, vuelve a valer toda la mazmorra.
   if (pool.every((e) => run.used.includes(e.id))) pool = exercises.filter((e) => run.topics.includes(e.topic));
   // Lo que salió en expediciones recientes descansa, salvo que esté pendiente de arreglar.
@@ -449,13 +467,14 @@ export function nextQuestion(rpg, env) {
   if (hard && typed.length >= 6 && rnd() < hard * 0.6) pool = typed;
   pool = mixLevels(pool.filter((e) => !run.used.includes(e.id)), level, rnd, hard).concat(pool.filter((e) => run.used.includes(e.id)));
   let weights = mods(rpg).weights;
-  if (run.trap) {
+  if (run.trap?.calm) weights = { ...weights, recall: 0 };
+  else if (run.trap) {
     const judge = pool.filter((e) => canJudge(e) && !run.used.includes(e.id));
     pool = judge.length ? judge : exercises.filter(canJudge);
     weights = { bank: 0, scramble: 0, recall: 0, judge: 1 };
   }
-  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap ? null : run.q, weights,
-    boost: run.trap ? {} : skillWeights(env.skillStats), strengthOf: (e) => strength(topicStats[e.topic]), rnd });
+  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap && !run.trap.calm ? null : run.q, weights,
+    boost: run.trap && !run.trap.calm ? {} : skillWeights(env.skillStats), strengthOf: (e) => strength(topicStats[e.topic]), rnd });
   run.cast = null; run.last = null; run.phase = "ask";
   if (run.q.id && !run.used.includes(run.q.id)) { run.used.push(run.q.id); rpg.recent = [...rpg.recent.filter((id) => id !== run.q.id), run.q.id].slice(-120); }
   if (run.q.word) run.usedWords.push(run.q.word.front);
@@ -468,12 +487,17 @@ const roll = (n, rnd) => Math.max(1, Math.round(n * (0.9 + rnd() * 0.2)));
 
 // El boss nunca muere de un golpe normal: se queda a 1 y pide el golpe final.
 function strike(rpg, dmg, mana, rnd) {
-  const run = rpg.run, st = stepOf(run), was = enraged(run);
-  run.last.dmg = dmg;
-  const magic = charge(rpg, mana, rnd);
+  const run = rpg.run, st = stepOf(run), was = enraged(run), phase = phaseOf(run);
+  dmg = run.last.dmg = Math.round(dmg * (phase.shell || 1)); // coraza: mientras dure, todo le hace menos
+  const magic = Math.round(charge(rpg, mana, rnd) * (phase.shell || 1));
+  if (run.last.spell) run.last.spell.dmg = magic;
   run.foe.hp = Math.max(st.boss ? 1 : 0, run.foe.hp - dmg - magic);
   if (st.boss && run.foe.hp === 1 && !run.finish) run.finish = run.last.staggered = true;
   run.last.rage = !was && !run.finish && enraged(run);
+  if (phaseOf(run) !== phase && !run.finish) {
+    if (!run.last.rage) run.last.turn = phaseOf(run).text;
+    if (st.stun) run.guard = run.last.stun = true; // aturdido: su próximo golpe no llega
+  }
 }
 // Cada acierto carga maná. Al llenarse, el mismo golpe lanza el hechizo de tu arma con el elemento de tu raza.
 export const MANA = 100;
@@ -510,11 +534,13 @@ function slay(rpg, rnd) {
     if (rnd() < LOOT[source].chance) last.loot.push(drop(rpg, source, rnd, run.clean));
     if (rnd() < 0.5) last.loot.push(pick(["potion", "potion", "scroll", "aegis"], rnd));
   }
+  if (st.elite) last.loot = [drop(rpg, "elite", rnd, true, "rare"), pick(["potion", "scroll", "aegis"], rnd)];
   if (st.boss) for (const k in rpg.dry) rpg.dry[k] = last.loot.some((i) => rarityRank(i.rarity) >= rarityRank(k)) ? 0 : rpg.dry[k] + 1;
   if (last.fatality) last.loot.push("potion");
   const depth = depthOf(run), exam = run.dungeon === "exam", length = lengthOf(run);
-  last.xp += Math.round((st.boss ? 100 * length.xp + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
-  last.shards = st.boss ? 3 + depth + length.shards : rnd() < 0.4 ? 1 : 0;
+  last.xp += Math.round((st.boss ? 100 * length.xp + (last.fatality ? 50 : 0) : st.elite ? 60 : 10) * (1 + (depth - 1) * DEPTH.xp));
+  last.shards = st.boss ? 3 + depth + length.shards : st.elite ? 4 : rnd() < 0.4 ? 1 : 0;
+  if (st.elite) rpg.bosses[st.sprite] = (rpg.bosses[st.sprite] || 0) + 1;
   if (st.boss) {
     rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
     for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
@@ -557,8 +583,10 @@ export function resolveAnswer(rpg, ex, ok, input, rnd) {
     }
   } else {
     if (q.id && !run.failed.includes(q.id)) run.failed.push(q.id);
-    getHit(rpg, run.trap ? 9 : st.atk, rnd);
+    if (run.trap?.calm) run.combo = 0;
+    else getHit(rpg, run.trap ? 9 : st.atk, rnd);
   }
+  if (run.foe && phaseOf(run).flood && run.hp > 1) { last.flood = Math.min(run.hp - 1, Math.round(heroStats(rpg).maxHp * phaseOf(run).flood)); run.hp -= last.flood; }
   run.phase = "answered";
   if (run.hp <= 0) run.phase = "lost";
   else if (run.trap) { if (++run.trap.n >= run.trap.of) run.trap.done = true; }

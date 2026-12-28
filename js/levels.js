@@ -73,9 +73,11 @@ export function statusOf(t) {
 export const weaknessTable = (table = {}) => Object.entries(table).map(([name, t]) => ({ name, ...form(t), status: statusOf(t), s: strength(t) }))
   .filter((x) => x.n).sort((a, b) => (a.status === "none") - (b.status === "none") || a.s - b.s);
 
+/** Los temas que peor llevas de los permitidos, cuatro como mucho; vacío si aún no se sabe. */
+export const weakSpots = (topicStats = {}, allowed) => weaknessTable(topicStats).filter((x) => (x.status === "weak" || x.status === "mid") && allowed.includes(x.name)).map((x) => x.name).slice(0, 4);
 /** Hasta siete temas para practicar: primero los que peor llevas y, si faltan, otros de tu nivel al azar. */
 export function weakTopics(topicStats = {}, rnd, allowed) {
-  const known = weaknessTable(topicStats).filter((x) => (x.status === "weak" || x.status === "mid") && allowed.includes(x.name)).map((x) => x.name).slice(0, 4);
+  const known = weakSpots(topicStats, allowed);
   const rest = allowed.filter((t) => !known.includes(t)).map((t) => [rnd(), t]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   return [...known, ...rest].slice(0, 7);
 }
