@@ -152,5 +152,5 @@ function ending(rpg, story, node) {
   return `<div class="panel center"><h2 class="pix gold">The end</h2><p>You understood ${run.right} of ${run.asked} clues and kept ${run.lights} ${run.lights === 1 ? "light" : "lights"}. +${r.xp} XP</p>
     ${r.boon ? `<p>You carry the <b>${BOONS[r.boon].name}</b> into your next expedition: ${BOONS[r.boon].desc}</p>` : ""}
     ${r.items.length ? `<div class="loot">${r.items.map(itemSlot).join("")}</div>` : ""}
-    <button class="btn primary" id="finish">Close the book</button> <a class="btn" href="#/aventura">⚔️ To the dungeons</a></div>`;
+    <button class="btn primary" id="finish">Close the book</button> <a class="btn" href="#/mundo">🏘️ Go to Vell</a></div>`;
 }

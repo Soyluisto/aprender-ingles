@@ -2,7 +2,8 @@
 // Los sucesos con pregunta son los de la zona (eventsOf en world-data.js).
 
 /** Reparto en %. Lo que falta hasta 100 es un tramo tranquilo, con una frase. */
-export const ROAD = { foe: 10, item: 10, dog: 5, shards: 8, event: 8, chest: 4, bump: 5 };
+export const ROAD = { foe: 10, item: 10, dog: 5, shards: 8, event: 8, choice: 10, chest: 4, bump: 5 };
+export const FORK = 60; // en un cruce, probabilidad de que haya una decisión (CHOICES); si no, lo mismo que en un tramo
 export const FINDS = ["potion", "potion", "scroll", "aegis"];
 
 const ANY = {
@@ -48,4 +49,53 @@ export const DOGS = [
     question: "What do you do?",
     choices: [{ text: "Open the trap, slowly.", join: true, result: "It could bite you now. It doesn't. It walks beside you as if that had been the plan all along." },
       { text: "Look for the person who set the trap.", prize: { items: ["potion"] }, result: "You find his camp, but not him. You take a potion, go back and open the trap with a long stick. The wolf leaves without saying goodbye." }] },
+];
+
+/** Decisiones del camino. Cada opción tiene su resultado: { prize }, { hurt: true } (cuesta algo de vida), { join: true } (te acompaña un perro) o nada. */
+export const CHOICES = [
+  { title: "Two paths", npc: "npc_guide", text: ["The road divides for a few metres. The left path is short and dark. The right path is long and has lamps. An old guide says: “The short one is quicker, but look where you put your feet.”", "The road splits for a stretch: a short cut through the dark on the left, and the long way round, with lamps, on the right. “The short one's quicker,” says an old guide, “provided you look where you're putting your feet.”"],
+    question: "Which way do you go?",
+    choices: [{ text: "The short, dark path.", prize: { shards: 3 }, hurt: true, result: "You fall into a hole. At the bottom you find the purse of the last person who fell into it." },
+      { text: "The long path with lamps.", result: "It takes longer, but nothing happens to you. That is what the lamps are for." }] },
+  { title: "A box with a lock", prop: "gold", text: ["There is a small box on the ground. Something inside it is moving. A label says: “Do not open before you get home.”", "A small locked box is lying on the ground, and something inside it is shifting about. The label says: “On no account to be opened before you get home.”"],
+    question: "What do you do with it?",
+    choices: [{ text: "Open it now.", hurt: true, result: "The thing inside was angry, and now it is outside. It bites your hand and runs away." },
+      { text: "Leave it where it is.", result: "You walk away. Behind you, somebody very small says “Thank you”." },
+      { text: "Shake it, and listen.", prize: { items: ["scroll"] }, result: "The thing inside pushes a scroll out under the lid, so that you stop shaking it." }] },
+  { title: "A wounded bandit", npc: "tomb_robber", text: ["A bandit is sitting against a rock with a bad cut on his leg. “Help me,” he says. “I won't rob you. I can't even stand up.”", "A bandit is propped against a rock, pressing his hand to a nasty cut on his leg. “Give me a hand,” he says. “I'm hardly in a position to rob you.”"],
+    question: "What do you do?",
+    choices: [{ text: "Clean the cut and tie it up.", prize: { items: ["potion"] }, result: "He really can't rob you, so he pays you instead, with a potion that he stole from somebody else." },
+      { text: "Take his bag and go.", prize: { shards: 2 }, result: "You find two shards and a drawing of his children. The road feels longer after that." },
+      { text: "Walk past without a word.", result: "He shouts something about your mother. You have heard worse." }] },
+  { title: "A bridge with a hole", prop: "trap", text: ["A small wooden bridge crosses a stream. One board is missing in the middle, and the others don't look much better.", "A small wooden bridge crosses a stream. There is a board missing in the middle, and the rest look as if they were thinking of following it."],
+    question: "How do you cross?",
+    choices: [{ text: "Jump over the hole.", hurt: true, result: "You clear the hole. The board on the other side does not hold you." },
+      { text: "Walk through the water.", prize: { shards: 2 }, result: "It is cold, but only up to your knees. Two rune shards are shining between the stones." }] },
+  { title: "Cards by the road", npc: "npc_thief", text: ["A man has three cards on a box. “Find the queen,” he says. “If you win, I pay you. If you lose, my brother hits you.” His brother is very big.", "A man is moving three cards about on top of a box. “Find the queen and I pay up,” he says. “Lose, and my brother has a word with you.” The brother has clearly had a lot of words with people."],
+    question: "Do you play?",
+    choices: [{ text: "Play, and watch his hands.", hurt: true, result: "You watch his hands so carefully that you don't see the card in his sleeve. His brother does his job." },
+      { text: "Play, and watch his brother's eyes.", prize: { shards: 3 }, result: "His brother always looks at the queen. You point at it, and the man pays you without a smile." },
+      { text: "Say “No, thanks” and go on.", result: "“Clever,” says the brother. He sounds disappointed." }] },
+  { title: "Somebody is crying", npc: "npc_witch", text: ["You hear a woman crying behind the rocks. The old stories say that you should never follow that sound at night.", "Somewhere behind the rocks a woman is crying. Every story you were told as a child says the same thing about following that sound at night."],
+    question: "What do you do?",
+    choices: [{ text: "Go and see if she needs help.", prize: { items: ["aegis"] }, result: "It is only a witch with toothache. You pull the tooth out, and she draws a shield on your hand." },
+      { text: "Cover your ears and walk faster.", result: "The crying stops. “Rude,” says a voice." }] },
+  { title: "A stranger's fire", prop: "fire0", text: ["A stranger is cooking over a small fire. The soup smells wonderful. The stranger has no shadow.", "A stranger is stirring a pot over a small fire. The soup smells wonderful. The fire is bright, and the stranger casts no shadow at all."],
+    question: "What do you do?",
+    choices: [{ text: "Sit down and accept a bowl.", hurt: true, result: "The soup is excellent. An hour later you find out what was in it." },
+      { text: "Say no, but offer some of your bread.", prize: { items: ["potion"] }, result: "“Nobody has offered me anything for ninety years,” says the stranger, and gives you a small red bottle." },
+      { text: "Go round the fire, very quietly.", result: "The stranger lifts a hand to say goodbye, without turning round." }] },
+  { title: "Footprints", npc: "dog_hound", text: ["There are two lines of footprints. One is from a big dog. The other is from somebody who was running away from it.", "Two sets of footprints cross the road: a large dog's, and those of somebody who was plainly in a hurry to get away from it."],
+    question: "Which ones do you follow?",
+    choices: [{ text: "The dog's.", join: true, result: "You find a big, happy dog with half a boot in its mouth. It decides that you are its friend." },
+      { text: "The person's.", prize: { shards: 3 }, result: "They end at a tree. The person is gone, but three shards fell out of a pocket on the way up." }] },
+  { title: "A very old well-wisher", npc: "skelet", text: ["A skeleton is sitting by the road with its hand out. A sign around its neck says: “Please give. It has been a bad century.”", "A skeleton is sitting at the roadside with its hand out and a sign round its neck: “Please give generously. It has been a difficult century.”"],
+    question: "What do you do?",
+    choices: [{ text: "Shake its hand.", prize: { items: ["scroll"] }, result: "The hand comes off, with a scroll in it. The skeleton says you can keep both, but you only take the scroll." },
+      { text: "Say you have nothing.", result: "“Me neither,” says the skeleton, and moves over in case you want to sit down." }] },
+  { title: "The bell", prop: "lantern", text: ["A small bell hangs from a post. A sign says: “Ring for help.” Somebody has added: “Don't.”", "A small bell is hanging from a post. The sign says: “Ring for assistance.” Underneath, in a different hand and in some haste: “Don't.”"],
+    question: "Do you ring it?",
+    choices: [{ text: "Ring it.", hurt: true, result: "Something comes. It is not help. You get away, but not quickly enough." },
+      { text: "Take the bell out and ring nothing.", prize: { shards: 2 }, result: "There are two shards inside the bell. That is why it sounded so strange." },
+      { text: "Leave it alone.", result: "You follow the advice of a stranger with terrible handwriting. It was good advice." }] },
 ];

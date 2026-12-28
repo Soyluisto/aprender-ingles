@@ -480,6 +480,7 @@ She pours you what is left of the tea. “They're waiting for an answer down the
 
   m01_4: {
     code: "M01-4", bestAt: 5, title: "Whoever Holds the Water", kind: "The power in the well", minutes: 14, after: ["m01_1", "m01_2", "m01_3"],
+    recap: "Something in the Well of Okro is taking the water of the whole desert, and people disappear near it at night.",
     about: "The Khule have water for two more days. Somebody has to go to the only well and face whatever has taken it.",
     steps: [
       { type: "talk", at: "traders_rest", npc: IDREL, go: "Ask Idrel for advice at Trader's Rest",
@@ -585,7 +586,8 @@ You are still looking at it when it turns round and looks at you.`],
   // Solo toca cuando la última misión ha dejado algo pendiente en el pozo.
   m01_5: {
     code: "M01-X", hunt: true, title: "Unfinished Business", kind: "Boss hunt", minutes: 15, after: ["m01_4"], bestAt: 9,
-    about: "You know what has the water, and it knows you. The Khule would like it back.",
+    recap: "You found out what is living in the Well of Okro, but it is still there.",
+    about: "Go back to the well, fight it and give the Khule their water back.",
     steps: [{ type: "lair", at: "the_well", go: "Go down to the Well of Okro and take the water back" }],
     reward: { xp: 150, shards: 8, items: ["potion", "amulet"] },
   },
