@@ -56,6 +56,10 @@ const OWN = {
     quiet: ["The wind goes over the grass, and for a moment the whole steppe looks like the back of a sleeping animal.", "A horse without a rider walks next to you for a while. It doesn't say why.", "You find a row of stones on the ground. They say “I WAS HERE”. Another hand has added “We know. We heard you.”", "Far away somebody is singing. The wind only brings you the bad parts."],
     item: ["It is hanging from a stick with a note: “I told him that I would come back for this.” The note is thirty years old."], bump: ["There was a hole in the grass. A rabbit looks out of it. It had told you."],
   },
+  fair: {
+    quiet: ["Somewhere a barrel organ plays half a tune, stops, and starts again from the beginning. It has never got to the end.", "A green lamp follows you for a while, at a polite distance. Then it finds somebody more interesting.", "A poster says “TONIGHT ONLY”. There are eleven more posters under it, and they all say the same.", "You pass a man who is guessing the weight of a cake. The cake looks worried."],
+    item: ["It is hanging from a string between two tents, with a label: “If you can reach it, it's yours.” You can reach it."], bump: ["You put your foot on a rake. Four people clap."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

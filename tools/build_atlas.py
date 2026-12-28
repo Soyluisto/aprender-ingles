@@ -71,6 +71,8 @@ TILES = {
     "fungal_stalker": "mon/fungi_plants/wandering_mushroom", "deathcap_brute": "mon/fungi_plants/deathcap", "deep_dwarf": "mon/humanoids/deep_dwarf", "boulder_beetle": "mon/animals/boulder_beetle", "acid_ooze": "mon/amorphous/acid_blob", "pale_elf": "mon/humanoids/elves/deep_elf_blademaster", "cave_bat": "mon/animals/bat",
     # The Long Grass of Tarn Ovoy
     "steppe_worg": "mon/animals/warg", "centaur_raider": "mon/demihumanoids/taurs/centaur_warrior-melee", "necrophage": "mon/undead/necrophage", "crag_wyvern": "mon/dragons/wyvern", "war_minotaur": "mon/demihumanoids/minotaur", "standard_bearer": "mon/undead/phantasmal_warrior", "yaktaur": "mon/demihumanoids/taurs/yaktaur",
+    # The Fair of Hollow Penny
+    "phantom_clown": "mon/humanoids/humans/killer_klown_blue", "cleaver_clown": "mon/humanoids/humans/killer_klown_red", "debt_imp": "mon/demons/white_imp", "chained_bear": "mon/animals/black_bear", "manticore": "mon/animals/manticore", "satyr_piper": "mon/demihumanoids/satyr", "two_headed_ogre": "mon/humanoids/two_headed_ogre",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -155,6 +157,14 @@ PEOPLE = {
     "npc_borric": "base/human_m body/robe_brown2 beard/full_white head/hood_red",
     "npc_ilka": "base/human3_f legs/pants_brown boots/middle_brown body/leather_green hair/pigtails_brown cloak/scarf_cyan",
     "npc_holl": "base/human2_m legs/pants_black boots/middle_brown3 body/leather_metal hair/short_white beard/short_white",
+    "knife_thrower": "base/human_f legs/pants_red boots/middle_brown body/mesh_black head/ninja_black hand1/dagger hand2/misc/dagger",
+    "possessed_doll": "base/halfling_f body/dress_white hair/ribbons_black hand1/knife",
+    "fortune_teller": "base/human2_f body/robe_purple head/turban_purple hand1/staff_skull",
+    "npc_tobin": "base/human_m legs/pants_brown boots/middle_brown3 body/coat_black hair/short_brown beard/short_brown cloak/scarf_green",
+    "npc_mercer": "base/human_m legs/pants_black boots/short_brown body/robe_black_gold beard/garibaldi_white head/hat_black",
+    "npc_zella": "base/human_f legs/pants_l_white boots/mesh_white body/china_red hair/pigtail_red",
+    "npc_ossery": "base/human2_f legs/pants_black body/robe_of_night hair/fem_black cloak/magenta head/hat_black",
+    "npc_pim": "base/halfling_m legs/pants_short_darkbrown body/shirt_vest hair/short_red head/cap_black1",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

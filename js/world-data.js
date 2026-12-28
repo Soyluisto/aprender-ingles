@@ -24,6 +24,7 @@ import { KNEE, KNEE_EVENTS, KNEE_QUESTS } from "./world-knee.js";
 import { FJORD, FJORD_EVENTS, FJORD_QUESTS } from "./world-fjord.js";
 import { GILL, GILL_EVENTS, GILL_QUESTS } from "./world-gill.js";
 import { STEPPE, STEPPE_EVENTS, STEPPE_QUESTS } from "./world-steppe.js";
+import { FAIR, FAIR_EVENTS, FAIR_QUESTS } from "./world-fair.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -81,6 +82,7 @@ export const ZONES = {
   fjord: FJORD,
   gill: GILL,
   steppe: STEPPE,
+  fair: FAIR,
 };
 
 export const QUESTS = {
@@ -91,6 +93,7 @@ export const QUESTS = {
   ...FJORD_QUESTS,
   ...GILL_QUESTS,
   ...STEPPE_QUESTS,
+  ...FAIR_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
     about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
@@ -495,4 +498,4 @@ export const EVENTS = [
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
 /** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
-export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS })[zone] || EVENTS;
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS, fair: FAIR_EVENTS })[zone] || EVENTS;
