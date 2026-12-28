@@ -81,7 +81,7 @@ export const LOOT = {
   boss: { chance: 1, odds: { uncommon: 40, rare: 40, epic: 17, legendary: 3 } },
   trueBoss: { chance: 1, odds: { uncommon: 20, rare: 45, epic: 29, legendary: 6 } },
 };
-export const SECOND_DROP = 0.35;                // segunda pieza de un jefe (segura con fatality)
+// La segunda pieza de un jefe depende de lo larga que sea la mazmorra (LENGTHS en rpg.js); con fatality es segura.
 export const PITY = { epic: 8, legendary: 30 }; // jefes seguidos sin ver una hasta que cae seguro
 const roll = (list, weight, rnd) => { let r = rnd() * list.reduce((s, x) => s + weight(x), 0); return list.find((x) => (r -= weight(x)) < 0) ?? list.at(-1); };
 

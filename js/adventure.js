@@ -59,10 +59,10 @@ function renderCamp() {
   const exam = R.examFor(rpg), slain = Object.values(R.DUNGEONS).flatMap((d) => d.bosses.map((b) => ({ ...b, from: d.name, n: rpg.bosses[b.sprite] || 0 })));
   const depthPick = (id) => { const max = R.DUNGEONS[id] ? R.maxDepth(rpg, id) : 1; return max < 2 ? "" : `<label class="depth">Depth <select data-depth="${id}">${Array.from({ length: max }, (_, i) => `<option ${i + 1 === max ? "selected" : ""}>${i + 1}</option>`).join("")}</select> <small>${R.depthNote(max)}</small></label>`; };
   const gate = (id, d) => {
-    const locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
+    const length = R.LENGTHS[d.length], locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
     return `<div class="rpg panel gate-card ${locked ? "locked" : ""}">${sprite(d.gate, 64)}
       <div class="grow"><h3 class="pix">${esc(d.name)} <span class="rank small" title="${id === "exam" ? "Rank you can reach" : "Suggested rank"}">${id === "exam" ? exam : R.rankAt(d.level)}</span></h3>
-        <p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
+        <p class="length"><b>${length.name}</b> · ${length.rooms}${length.note ? `. ${length.note}` : ""}</p><p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
         ${R.DUNGEONS[id] ? dropsHtml(rpg, id) : ""}
         ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
@@ -407,9 +407,9 @@ function drawShrine() {
   }));
 }
 function drawCampfire() {
-  const { rpg } = ctx.getStats(), boss = rpg.run.steps[rpg.run.step + 1];
-  panel(`<h3 class="pix">A campfire before the end</h3><p>You rest and recover half your health. Behind the door you hear: “${esc(boss.door)}”</p>
-    <button class="btn primary" id="rest">🔥 Rest and face the boss</button>`);
+  const { rpg } = ctx.getStats(), next = rpg.run.steps[rpg.run.step + 1]; // en las largas hay otra hoguera a mitad de camino
+  panel(`<h3 class="pix">${next.boss ? "A campfire before the end" : "A campfire halfway down"}</h3><p>You rest and recover half your health. ${next.boss ? `Behind the door you hear: “${esc(next.door)}”` : "The way ahead is still long."}</p>
+    <button class="btn primary" id="rest">🔥 ${next.boss ? "Rest and face the boss" : "Rest and go on"}</button>`);
   go("rest", () => { const { hp } = rpg.run; R.rest(rpg); const healed = rpg.run.hp - hp; nextRoom(); if (healed) scene.heal(healed); });
 }
 
