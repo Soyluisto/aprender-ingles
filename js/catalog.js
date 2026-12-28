@@ -142,6 +142,10 @@ export const UNIQUES = {
     ["hearken_beard", "Three Hundred Winters' Beard", "shoulders", "def", {"taken": 0.92}], ["hearken_ring", "Somebody Else's Summer", "ring", "focus", {"xp": 3}],
     ["hearken_boots", "Boots That Have Never Left", "boots", "hp", {"heal": 1}], ["hearken_heart", "A Thousand Borrowed Lives", "trinket", "int", {"heal": 2, "mana": 1.25}],
     ["hearken_staff", "Tell Me Another", "staff", "int", {"cast": 1.4, "xp": 5}]],
+  boss_makeroom: [
+    ["makeroom_belt", "Belt of One More Room", "belt", "hp", {"heal": 1}], ["makeroom_ring", "Ring with a Light On", "ring", "luck", {"xp": 3}],
+    ["makeroom_legs", "Legs of the Foundations", "legs", "def", {"taken": 0.94}], ["makeroom_shield", "The Door Is Always Open", "shield", "hp", {"taken": 0.86, "ward": true}],
+    ["makeroom_mace", "A Roof over Your Head", "great", "str", {"dmg": 1.25, "heal": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -160,6 +164,9 @@ export const QUEST_GEAR = {
   fjord: [
     ["fjord_compass", "Pathfinder's Bone Compass", "trinket", "focus", "uncommon"], ["fjord_mittens", "Long Night Mittens", "bracers", "hp", "uncommon"],
     ["fjord_hood", "Keeper's Storm Hood", "head", "def", "rare"], ["fjord_harpoon", "Oathkeeper's Harpoon", "great", "str", "epic", {"dmg": 1.12}]],
+  gill: [
+    ["gill_boots", "Surveyor's Mudproof Boots", "boots", "agi", "uncommon"], ["gill_bracers", "Waxguard Bracers", "bracers", "def", "uncommon"],
+    ["gill_ring", "Ring of the Second Impression", "ring", "focus", "rare"], ["gill_mantle", "Mantle of the Deep Hollow", "shoulders", "hp", "epic", {"taken": 0.92}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
