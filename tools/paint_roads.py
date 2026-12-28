@@ -53,6 +53,16 @@ MAPS = {
 }
 
 
+MAPS['knee'] = {  # piedras con musgo sobre el agua quieta
+    "roads": [
+        [(236, 436), (200, 420), (166, 388)], [(96, 398), (76, 352), (60, 312)], [(262, 318), (262, 336), (318, 362)], [(316, 362), (272, 306), (274, 258), (290, 232)],
+        [(58, 300), (66, 210)], [(66, 210), (124, 184), (130, 130), (128, 96)], [(66, 210), (132, 214), (168, 192)], [(290, 232), (246, 204), (212, 176)],
+        [(290, 232), (334, 192)], [(334, 192), (306, 156), (308, 112), (340, 82)], [(340, 82), (286, 88), (230, 74)], [(198, 160), (230, 74)],
+    ],
+    "stones": ((150, 164, 120), (92, 108, 78), (18, 38, 30)), "water": (37, 68, 51),
+}
+
+
 def smooth(pts, n=12):
     """Curva Catmull-Rom que pasa por todos los puntos."""
     p, out = [pts[0], *pts, pts[-1]], []
@@ -69,7 +79,9 @@ def stones(zone, src, dst):
     img, rnd = Image.open(src).convert("RGB"), random.Random(7)
     px, (top, side, dark), out = img.load(), MAPS[zone]["stones"], img.copy()
     o, (w, h) = out.load(), img.size
-    water = lambda x, y: 0 <= x < w and 0 <= y < h and px[x, y][2] > px[x, y][0] + 25 and px[x, y][1] > px[x, y][0] + 15
+    wet = MAPS[zone].get("water")  # color del suelo que se cruza con piedras; si falta, cualquier azul verdoso
+    like = (lambda c: max(abs(c[i] - wet[i]) for i in range(3)) < 22) if wet else (lambda c: c[2] > c[0] + 25 and c[1] > c[0] + 15)
+    water = lambda x, y: 0 <= x < w and 0 <= y < h and like(px[x, y])
     for road in MAPS[zone]["roads"]:
         pts, gone = smooth(road, 40), 0
         for (x0, y0), (x, y) in zip(pts, pts[1:]):

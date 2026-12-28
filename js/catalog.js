@@ -134,6 +134,10 @@ export const UNIQUES = {
   boss_candlemaw: [
     ["maw_belt", "Belt of the Last Anchor", "belt", "def", { taken: 0.92 }], ["maw_boots", "Boots of the Deep End", "boots", "agi", { dodge: 4 }], ["maw_shield", "The Hull It Didn't Finish", "shield", "def", { ward: true }],
     ["maw_lamp", "A Window in the Dark", "trinket", "int", { cast: 1.3, mana: 1.2 }], ["maw_harpoon", "One Bite Too Many", "great", "str", { dmg: 1.2, boss: 0.9 }]],
+  boss_poorly: [
+    ["poorly_ring", "Ring of the Third Relapse", "ring", "hp", {"heal": 1}], ["poorly_belt", "Belt of Loosened Rules", "belt", "def", {"taken": 0.92}],
+    ["poorly_cap", "The Patient's Nightcap", "head", "int", {"mana": 1.15}], ["poorly_bell", "What the Doctor Found", "trinket", "hp", {"heal": 3, "spell": 1.2}],
+    ["poorly_mace", "Take Twice Daily", "onehand", "str", {"dmg": 1.2, "heal": 2}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -146,6 +150,9 @@ export const QUEST_GEAR = {
   isles: [
     ["isles_charm", "Tidebell Charm", "trinket", "luck", "uncommon"], ["isles_coat", "Nevermind Greatcoat", "chest", "agi", "rare"],
     ["isles_ring", "Chartmaker's Ring", "ring", "int", "rare"], ["isles_blade", "Saltglass, the Strait Opener", "great", "str", "epic", { dmg: 1.12 }]],
+  knee: [
+    ["knee_belt", "Mender's Bottle Belt", "belt", "hp", "uncommon"], ["knee_boots", "Sprott's Unasked-For Boots", "boots", "agi", "uncommon"],
+    ["knee_ring", "Ring of the Second Opinion", "ring", "focus", "rare"], ["knee_staff", "Thrush's Bedside Manner", "staff", "int", "epic", {"heal": 2}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
