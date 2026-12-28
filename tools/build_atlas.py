@@ -59,12 +59,15 @@ TILES = {
     # desierto de Mogun Okro
     "gnoll": "mon/humanoids/gnoll", "scorpion": "mon/animals/emperor_scorpion", "wight": "mon/undead/wight", "shop": "dngn/shops/shop_general",
     "well_dry": "dngn/dry_fountain", "well": "dngn/sparkling_fountain", "mural": "dngn/vaults/gravestone_writing1", "skull_axe": "dngn/statues/statue_axe",
+    # campos de Tenthsheaf
+    "grain_thief": "mon/humanoids/kobold", "plague_rat": "mon/animals/green_rat", "carrion_crow": "UNUSED/monsters/raven", "grave_sign": "dngn/vaults/gravestone_blank",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
 # El mismo tile en otro tono: (tile, grado de color)
 HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/worm", 35), "salt_basilisk": ("mon/animals/basilisk", 45),
-    "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35)}
+    "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35),
+    "blood_boar": ("mon/animals/hell_hog", 0)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -76,7 +79,19 @@ PEOPLE = {
     "npc_idrel": "base/human_f legs/pants_brown boots/middle_ybrown body/coat_red hair/fem_white cloak/scarf_white",
     "tomb_robber": "base/human_m legs/pants_brown body/leather_armour2 head/turban_white hand1/scimitar",
     "caravan_guard": "base/human2_m legs/pants_black body/scalemail head/turban_brown hand1/spear2 hand2/buckler_round",
+    "npc_tibb": "base/human_f legs/skirt_blue boots/middle_brown body/shirt_check hair/short_brown cloak/scarf_white hand1/quarterstaff",
+    "npc_hal": "base/human2_m legs/pants_short_darkbrown boots/short_brown body/shirt_vest beard/full_white head/straw",
+    "npc_crouch": "base/human_m legs/pants_l_white boots/middle_gray body/shirt_white1 beard/garibaldi_white head/cap_blue",
+    "npc_hettie": "base/human_f legs/skirt_blue body/robe_purple hair/long_white cloak/scarf_white hand1/staff_plain",
+    "npc_dorrit": "base/human2_f legs/skirt_red boots/middle_brown body/shirt_white2 hair/short_red head/band_white hand1/quarterstaff",
+    "npc_maud": "base/human3_f legs/pants_darkgreen boots/middle_brown3 body/shirt_blue hair/long_black head/straw",
+    "scarecrow": "base/human_m legs/pants_brown body/shirt_check head/straw hand1/sickle",
+    "redcap": "base/gnome_m legs/pants_red body/leather_short head/cone_red hand1/axe_blood",
+    "pumpkin_reaper": "cloak/black base/human_m legs/pants_black body/robe_black head/pumpkin hand1/scythe",
+    "lady_noon": "base/human_f body/dress_white hair/long_white hand1/sickle",
+    "lantern_procession": "base/human_m body/robe_white head/hood_white hand1/staff_mage",
 }
+GREY = {"barghest": "mon/animals/doom_hound"}  # casi negro, sin color
 
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
@@ -93,11 +108,16 @@ def in_hue(im, degrees):
                 out.putpixel((x, y), (*(round(255 * c) for c in colorsys.hsv_to_rgb(degrees / 360, max(0.45, s * 0.9), v)), a))
     return out
 for name, (path, degrees) in HUES.items(): imgs[name] = in_hue(Image.open(SRC / f"{path}.png").convert("RGBA"), degrees)
+for name, path in GREY.items():
+    im = Image.open(SRC / f"{path}.png").convert("RGBA")
+    imgs[name] = Image.merge("RGBA", (*[im.convert("L").point(lambda v: round(v * 0.5))] * 3, im.getchannel("A")))
 for name, layers in PEOPLE.items():
     imgs[name] = Image.new("RGBA", (T, T))
     for layer in layers.split():
         im = Image.open(SRC / f"player/{layer}.png").convert("RGBA")
         imgs[name].alpha_composite(im, ((T - im.width) // 2, T - im.height))
+for name in ("scarecrow",): imgs[name] = in_hue(imgs[name], 45)
+imgs["blood_boar"] = ImageEnhance.Brightness(imgs["blood_boar"]).enhance(0.62)
 
 # ---------------------------------------------------------------- equipo
 # Cada pieza da dos dibujos: su icono y "doll_<id>", la pieza puesta sobre el muñeco de 32x32. Los de jefe salen siempre de su propio icono.

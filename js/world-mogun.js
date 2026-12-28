@@ -31,6 +31,7 @@ export const KHARZIM = { name: "Kharzim the Carrion King", sprite: "boss_kharzim
 const UMMORA = {
   name: "Ummora, the Walking Well", sprite: "boss_ummora", hp: 320, atk: 25,
   phases: [{ at: 1, shell: 0.55 }, { at: 0.67, flood: 0.08, text: "She opens her mouth and the stolen water comes out. The hollow is filling up!", dry: "She opens her mouth and the stolen water comes out, but it runs away through the open sluice. She did not expect that." }, { at: 0.34 }],
+  floodText: "The water rises", stunText: "Someone behind you beats the bronze drum.",
   rage: { at: 0.34, topics: [], text: "She sinks into the sand. Then, all around you, the voices of everyone who ever came down here begin to ask you questions." },
   finishers: ["a question in the past (Did…? What had…?)", "reported speech (they asked me whether…)", "a past perfect (had done)"],
 };
@@ -62,7 +63,7 @@ export const MOGUN = {
     salt_flats: { name: "The Salt Flats", icon: "ui_mistakes", x: 14, y: 11, daily: true, foes: [worm, basilisk], text: "White as far as you can see. A footprint here lasts for years." },
     crossroads: { name: "The Crossroads", x: 50.3, y: 66.2, fork: true, text: "Three roads and no signpost. Whoever planned this had a sense of humour." },
     aqueduct_fork: { name: "The Eastern Fork", x: 77, y: 45.5, fork: true, text: "One road goes down to the diggers, one goes up to the arches, and one goes into the ruins. All three look like a mistake." },
-    the_well: { name: "The Well of Okro", icon: "well_dry", x: 50, y: 14, lair: true, text: "The only well in the desert, at the bottom of a deep hollow. The sand around it is wet, and it should not be.",
+    the_well: { name: "The Well of Okro", icon: "well_dry", over: "well", x: 50, y: 14, lair: true, text: "The only well in the desert, at the bottom of a deep hollow. The sand around it is wet, and it should not be.",
       later: [["fate", "seal", "The stones are back in their place. If you put your ear to the ground you can hear something breathing, very slowly."], ["fate", "free", "An empty hollow and a wide, shining track that goes north. The water comes up on its own now."]] },
   },
   // Caminos: [de, a, puntos pequeños entre medias, trazado en píxeles del mapa de 384x512]. tools/paint_roads.py pinta los que no venían en el dibujo.
@@ -80,13 +81,13 @@ export const MOGUN = {
     { ...KHARZIM, at: "singing_dunes", text: "On top of the highest dune sits a gnoll with a crown made of ribs. He has not finished with the previous owner. You can go round the dune, or you can go up." },
   ],
   // El boss: aparece al terminar la última misión y es un reto aparte (se puede bajar en ese momento o cuando toque m01_5). prep = lo que se consigue en las misiones y ayuda; se puede volver a intentar en su punto.
-  lair: { at: "the_well", after: "m01_4", foe: UMMORA, power: 1.3,
+  lair: { at: "the_well", after: "m01_4", foe: UMMORA, power: 1.3, go: "Go down and fight", pending: "Something still has the water, at",
     text: "The hollow is quiet, in the way a room is quiet when somebody has just stopped talking. Whatever has the water is down there.",
     warning: "This fight is much harder than anything else in the desert, and almost nobody wins the first time. If you fall, you wake up in Vell.",
     prep: {
-      salt: { at: "salt_flats", yes: "Coarse salt: it softens whatever armour it has.", no: "You don't have the right salt. Look for it in the Salt Flats.", again: "Look for the right salt", text: "Somewhere in all this white is the coarse salt Idrel told you about. The people who worked here left their questions scratched on the ground.", won: "You fill a bag with salt that crunches. This is the right one.", lost: "It turns to powder in your hand. Not this one." },
-      sluice: { at: "broken_aqueduct", yes: "The sluice is open: the hollow can't fill with water.", no: "The sluice is stuck. It can be opened at the Broken Aqueduct.", again: "Try the sluice again", text: "The sluice has three bolts, and each one has a question on it. The engineers of Okro did not trust people who could not read.", won: "The last bolt slides back, and far below a door opens with a long groan.", lost: "The bolts slide back into place, one after another. You could swear they are laughing." },
-      drum: { yes: "You have the bronze drum. When it hears it, it forgets to hit back for a moment.", no: "You don't have the drum. There is nothing to be done about that now." },
+      salt: { effect: "shell", at: "salt_flats", yes: "Coarse salt: it softens whatever armour it has.", no: "You don't have the right salt. Look for it in the Salt Flats.", again: "Look for the right salt", text: "Somewhere in all this white is the coarse salt Idrel told you about. The people who worked here left their questions scratched on the ground.", won: "You fill a bag with salt that crunches. This is the right one.", lost: "It turns to powder in your hand. Not this one." },
+      sluice: { effect: "flood", at: "broken_aqueduct", yes: "The sluice is open: the hollow can't fill with water.", no: "The sluice is stuck. It can be opened at the Broken Aqueduct.", again: "Try the sluice again", text: "The sluice has three bolts, and each one has a question on it. The engineers of Okro did not trust people who could not read.", won: "The last bolt slides back, and far below a door opens with a long groan.", lost: "The bolts slide back into place, one after another. You could swear they are laughing." },
+      drum: { effect: "stun", when: ["drum", "trick", "keep"], yes: "You have the bronze drum. When it hears it, it forgets to hit back for a moment.", no: "You don't have the drum. There is nothing to be done about that now." },
     },
     end: { save: "fate", npc: { name: "Ummora, asleep", sprite: "boss_ummora" },
       text: [`Ummora does not die. She coughs, and out come eleven wet, surprised people, two camels and a bucket. Then she puts her head down on the sand.
