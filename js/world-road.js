@@ -64,6 +64,10 @@ const OWN = {
     quiet: ["A staircase goes up through the trees and stops in the air. On the last step there is a frog, looking at the view.", "A parrot follows you from branch to branch. “DON'T,” it says, from time to time. It doesn't say what.", "Somebody has swept this path this morning. A single leaf comes down, and you find that you want to pick it up.", "A small stone in the grass says “STAY”. A snail is sitting on it. It is doing very well."],
     item: ["It is lying on a stone that says “TAKE ONLY ONE”. There is only one."], bump: ["The sign said “MIND THE STEP”. It was right behind the step."],
   },
+  skar: {
+    quiet: ["A drop of water falls. You hear a crystal grow somewhere, very slightly, with interest.", "An empty cart goes past you on the rails, by itself, at walking speed. You wait until it has gone.", "Somebody has written on the wall: “DAYS WITHOUT AN ACCIDENT: 1”. The 1 looks old.", "Three notes come up the shaft, always the same ones. You find that you have been humming the fourth."],
+    item: ["It is in an old lunch box, under a sandwich. You leave the sandwich, due to its age."], bump: ["You hit your head on a low beam. As a result, you see the sign that says “LOW BEAM”."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
