@@ -63,6 +63,8 @@ TILES = {
     "grain_thief": "mon/humanoids/kobold", "plague_rat": "mon/animals/green_rat", "carrion_crow": "UNUSED/monsters/raven", "grave_sign": "dngn/vaults/gravestone_blank",
     # Shortchange Isles
     "cliff_siren": "mon/demihumanoids/merfolk/merfolk_siren", "harpooner": "mon/demihumanoids/merfolk/merfolk_javelineer", "young_kraken": "mon/aquatic/kraken_head",
+    # The Ailing Mangroves of Kneedeep
+    "mangrove_croc": "mon/animals/alligator", "bloodleech": "mon/animals/tyrant_leech", "bog_body": "mon/undead/bog_body", "mudwife": "mon/demihumanoids/fenstrider_witch", "mangrove_viper": "mon/animals/water_moccasin", "bunyip": "mon/animals/bunyip", "fever_mosquito": "mon/animals/vampire_mosquito",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -70,7 +72,8 @@ TILES = {
 HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/worm", 35), "salt_basilisk": ("mon/animals/basilisk", 45),
     "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35),
     "blood_boar": ("mon/animals/hell_hog", 0),
-    "press_ganger": ("mon/humanoids/ogre", 200), "reef_crab": ("mon/animals/fire_crab", 15), "powder_goblin": ("mon/humanoids/goblin", 200), "sea_serpent": ("mon/animals/sea_snake", 190)}
+    "press_ganger": ("mon/humanoids/ogre", 200), "reef_crab": ("mon/animals/fire_crab", 15), "powder_goblin": ("mon/humanoids/goblin", 200), "sea_serpent": ("mon/animals/sea_snake", 190),
+    "swamp_troll": ("mon/humanoids/deep_troll", 95)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -104,6 +107,16 @@ PEOPLE = {
     "buccaneer": "base/human_m legs/pants_blue body/shirt_white1 beard/short_black head/bandana_ybrown hand1/scimitar2",
     "smuggler": "base/human2_m legs/pants_brown body/coat_black head/hat_black hand1/triple_crossbow",
     "deckhand": "../mon/undead/skeletons/skeleton_humanoid_medium head/bandana_ybrown hand1/scimitar",
+    "greenteeth": "base/merfolk_f body/vines hair/green hand1/hook",
+    "plague_doctor": "base/human_m legs/pants_black body/robe_black head/hat_black hand1/dagger",
+    "npc_corvin": "base/human_m legs/pants_brown boots/short_brown body/robe_green hair/short_red",
+    "npc_clay": "base/human3_f legs/skirt_green body/animal_skin hair/long_black hand1/staff_organic",
+    "npc_sprott": "base/human2_m legs/pants_blue boots/middle_brown body/pj beard/full_white head/cap_blue",
+    "npc_posy": "base/human_f legs/skirt_white body/robe_white hair/short_brown head/healer",
+    "npc_mabry": "base/human2_f legs/skirt_red body/shirt_white2 hair/pigtails_brown hand1/knife",
+    "npc_halda": "base/human3_f legs/pants_black body/robe_red_gold hair/fem_white",
+    "npc_hask": "base/human2_m legs/pants_darkgreen boots/middle_brown3 body/jacket2 beard/stubble_black head/hat_explorer hand1/quarterstaff",
+    "npc_oda": "base/human_f legs/skirt_blue body/robe_green_gold hair/long_white cloak/scarf_green",
 }
 GREY = {"barghest": "mon/animals/doom_hound"}  # casi negro, sin color
 

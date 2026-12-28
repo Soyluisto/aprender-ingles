@@ -40,6 +40,10 @@ const OWN = {
     quiet: ["A seagull offers you a fish. When you put out your hand, it changes its mind.", "A bottle floats past with a message in it. The message says: “Never mind.”", "Somebody rows past and tries to sell you the sea. You say that you will think about it.", "The water is so clear that you can see the bottom. The bottom can see you too."],
     item: ["It is tied to a small wooden float, next to somebody's lunch."], bump: ["The stone is wet, and your boots are not as good as you were told."],
   },
+  knee: {
+    quiet: ["A frog tells you to eat more vegetables. No: it was a man behind the frog.", "The water is so still that a dragonfly has fallen asleep on it.", "Somebody has left a sign: “You should turn back.” Under it, somebody else has written: “You should mind your own business.”", "A row of small bottles hangs from a branch. When you walk past, they all lean over to look."],
+    item: ["It is hanging from a root, inside an old medicine bag."], bump: ["The plank was rotten. You find out with your knee."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
