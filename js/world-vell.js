@@ -9,7 +9,7 @@ export const VELL = {
     tavern: { name: "The Last Word", icon: "ui_talk", x: 22, y: 50, npc: ["npc_monk", "Orla, the landlady"], text: "The tavern that never closes. There is always somebody who wants to talk, and somebody else who knows a story.", go: [["#/hablar", "🗣️ Talk to somebody"], ["#/leer", "📖 Listen to a story"]] },
     forge: { name: "The Forge", icon: "aegis", x: 77, y: 50, npc: ["base_dwarf_m", "Brunda and son"], text: "They will fix it, sharpen it or melt it down. The advice is free, and you will get it anyway.", go: [["#/aventura?equipo=1", "🎒 Equip and improve your gear"]] },
     market: { name: "The Market", icon: "shop", x: 25, y: 73, npc: ["npc_thief", "Silas Quill"], text: "Buy what you need before you leave. On the road nobody sells anything, and there is nowhere to rest." },
-    crypt: { name: "The Old Crypt", icon: "gate", x: 75, y: 71, npc: ["npc_guide", "The gravedigger"], text: "The dungeons begin under these stairs. The Endless Tower does too, which nobody has been able to explain.", go: [["#/aventura", "🚪 Go to the dungeon gates"]] },
+    crypt: { name: "The Old Crypt", icon: "gate", x: 75, y: 71, npc: ["npc_guide", "The gravedigger"], text: "The dungeons begin under these stairs. The Endless Tower does too, which nobody has been able to explain.", go: [["#/mazmorras", "🚪 Go down to the dungeons"]] },
     gate: { name: "The Great Gate", icon: "door", x: 50, y: 89, npc: ["caravan_guard", "Odo, the gatekeeper"], text: "The only way out of Vell. Odo gives every hunter one sealed envelope a day, and no two hunters get the same one." },
   },
   // Lo que se oye hoy en la taberna. Pistas de cómo funciona el mundo, sin destripar nada.

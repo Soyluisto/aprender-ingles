@@ -1,4 +1,4 @@
-// Vistas del modo aventura (#/aventura): campamento, mazmorras, combates, salas especiales y boss.
+// Vistas del modo aventura (#/aventura): campamento, combates, salas especiales y boss. Las puertas de las mazmorras van aparte (#/mazmorras) y se llega desde Vell.
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
 import { endOuting } from "./world.js";
@@ -24,6 +24,7 @@ export function renderAdventure(context) {
   const rpg = ctx.getStats().rpg;
   if (!rpg.hero) return renderHeroPicker();
   if (rpg.run && location.hash.includes("sala=1")) return renderRun();
+  if (location.hash.includes("mazmorras")) return renderGates();
   renderCamp();
   if (location.hash.includes("equipo=1")) setTimeout(() => document.getElementById("gear")?.scrollIntoView()); // desde la forja del pueblo
 }
@@ -37,7 +38,7 @@ const lootBody = (it) => (it.left ? `<span class="left">${sprite(it.left, 48)}</
 /** Resumen para la portada. */
 export function heroBanner({ rpg, ...stats }) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
-  const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : hasLevel(stats) ? "Enter a dungeon" : "Take the level test";
+  const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : hasLevel(stats) ? "Go on an adventure" : "Take the level test";
   return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
     ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("ui_sword", 64)}
     <span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span>
@@ -57,12 +58,57 @@ function renderHeroPicker() {
 }
 
 // ---------------------------------------------------------------- campamento
+const towerPic = `<img class="spr" src="img/tower.png" width="96" height="128" alt="">`;
+/** Aviso del test de nivel, si falta, y la expedición en curso, si la hay. */
+const pendingHtml = (run, placed) => `${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
+      <p>${run ? "After this expedition the gates close" : "The gates stay closed"} until the System knows how much English you speak. It is a five-minute test, and your hunter keeps the level they have.</p>
+      <a class="btn ${run ? "" : "primary"}" href="#/nivel">Take the level test</a></div></div>`}
+    ${run ? `<div class="rpg panel gate-card active">${run.floor ? towerPic : sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
+      <p>${run.floor ? "" : `Room ${run.step + 1} of ${run.steps.length}, `}${run.hp} health left.</p>
+      <button class="btn primary" id="resume">⚔️ Continue</button> ${run.zone ? "" : `<button class="btn" id="quit">Abandon</button>`}</div></div>` : ""}`;
+function wirePending(rpg, redraw) {
+  const { run } = rpg;
+  if (!run) return;
+  document.getElementById("resume").onclick = enterRun;
+  const quit = document.getElementById("quit"); // de una pelea fuera de Vell solo se sale volviendo a la ciudad
+  if (quit) quit.onclick = () => { // dos toques, para no perder la expedición sin querer
+    if (!quit.dataset.sure) { quit.dataset.sure = 1; quit.textContent = "Sure? You keep XP and items"; return; }
+    rpg.run = null; ctx.save(); redraw();
+  };
+}
 function renderCamp() {
   ctx.forgeExercises();
   const stats = ctx.getStats(), placed = hasLevel(stats), english = englishLevel(stats);
-  const rpg = stats.rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp), { run } = rpg;
-  const exam = R.examFor(rpg), slain = Object.values(R.DUNGEONS).map((d) => [d.name, d.bosses]).concat(Object.values(ZONES).filter((z) => z.lair).map((z) => [z.name, [...z.elites, z.lair.foe]]))
-    .flatMap(([from, list]) => list.map((b) => ({ ...b, from, n: rpg.bosses[b.sprite] || 0 })));
+  const rpg = stats.rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp);
+  $app.innerHTML = `
+    <div class="rpg panel hero-card">
+      ${sprite(heroLayers(rpg), 96)}
+      <div class="grow">
+        <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
+        <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
+        <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
+        <p class="stats"><span>❤️ ${h.maxHp}</span><span>⚔️ ${h.str}</span><span>🔮 ${h.int}</span></p>
+        ${placed ? `<p class="stats english-link"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" data-jump="gear">🎒 Equipment</button> <button class="btn small" id="change-hero">Change hero</button>
+      </div>
+    </div>
+    ${pendingHtml(rpg.run, placed)}
+    <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Vell</h3>
+      <p>${rpg.trip?.out ? "You are out on a mission, and the road is waiting." : "The town between the dungeons and everything else. There is a market, a tavern and a forge, and at the gate there is one sealed envelope a day with your name on it."}</p><a class="btn primary" href="#/mundo">${rpg.trip?.out ? "🗺️ Back to the map" : "🏘️ Go to Vell"}</a></div></div>
+    ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
+    ${gearHtml(rpg)}
+    <div class="rpg panel"><h3 class="pix">Supplies</h3>
+      <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}${it.max ? ` <span class="muted">(max ${it.max})</span>` : ""}</b><small>${it.desc}</small></div></div>`).join("")}</div>
+    </div>`;
+  wireGear($app, rpg, () => { ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); });
+  $app.querySelector("[data-jump]").onclick = () => document.getElementById("gear").scrollIntoView({ behavior: "smooth" });
+  document.getElementById("change-hero").onclick = renderHeroPicker;
+  wirePending(rpg, renderCamp);
+}
+
+// ---------------------------------------------------------------- puertas de las mazmorras (#/mazmorras)
+function renderGates() {
+  ctx.forgeExercises();
+  const stats = ctx.getStats(), placed = hasLevel(stats), english = englishLevel(stats), { rpg } = stats, h = R.heroStats(rpg), { run } = rpg, exam = R.examFor(rpg);
   const depthPick = (id) => { const max = R.DUNGEONS[id] ? R.maxDepth(rpg, id) : 1; return max < 2 ? "" : `<label class="depth">Depth <select data-depth="${id}">${Array.from({ length: max }, (_, i) => `<option ${i + 1 === max ? "selected" : ""}>${i + 1}</option>`).join("")}</select> <small>${R.depthNote(max)}</small></label>`; };
   const gate = (id, d) => {
     const length = R.LENGTHS[d.length], locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
@@ -72,7 +118,7 @@ function renderCamp() {
         ${R.DUNGEONS[id] ? dropsHtml(rpg, id) : ""}
         ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
-  const towerPic = `<img class="spr" src="img/tower.png" width="96" height="128" alt="">`, floors = (n) => (n ? `floor ${n}` : "none yet");
+  const floors = (n) => (n ? `floor ${n}` : "none yet");
   const tower = () => {
     const rec = towerRecord(rpg, today()), here = run?.dungeon === "tower";
     return `<div class="rpg panel gate-card tower">${towerPic}
@@ -84,48 +130,15 @@ function renderCamp() {
         ${here || run || !placed ? "" : `<button class="btn primary" data-enter="tower">⚔️ Start climbing</button>`}</div></div>`;
   };
   $app.innerHTML = `
-    <div class="rpg panel hero-card">
-      ${sprite(heroLayers(rpg), 96)}
-      <div class="grow">
-        <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
-        <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
-        <small>${xp.into}/${xp.need} XP to level ${h.level + 1}. ${esc(R.nextGoal(rpg))}</small>
-        <p class="stats"><span>❤️ ${h.maxHp}</span><span>⚔️ ${h.str}</span><span>🔮 ${h.int}</span></p>
-        ${placed ? `<p class="stats english-link"><a href="#/progreso">🎓 English level ${english}</a></p>` : ""}<button class="btn small" data-jump="gear">🎒 Equipment</button> <button class="btn small" data-jump="gates">🚪 Gates</button> <button class="btn small" id="change-hero">Change hero</button>
-      </div>
-    </div>
-    ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
-      <p>${run ? "After this expedition the gates close" : "The gates stay closed"} until the System knows how much English you speak. It is a five-minute test, and your hunter keeps the level they have.</p>
-      <a class="btn ${run ? "" : "primary"}" href="#/nivel">Take the level test</a></div></div>`}
-    ${run ? `<div class="rpg panel gate-card active">${run.floor ? towerPic : sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
-      <p>${run.floor ? "" : `Room ${run.step + 1} of ${run.steps.length}, `}${run.hp} health left.</p>
-      <button class="btn primary" id="resume">⚔️ Continue</button> ${run.zone ? "" : `<button class="btn" id="quit">Abandon</button>`}</div></div>` : ""}
-    <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Vell</h3>
-      <p>${rpg.trip?.out ? "You are out on a mission, and the road is waiting." : "The town between the dungeons and everything else. There is a market, a tavern and a forge, and at the gate there is one sealed envelope a day with your name on it."}</p><a class="btn primary" href="#/mundo">${rpg.trip?.out ? "🗺️ Back to the map" : "🏘️ Go to Vell"}</a></div></div>
-    ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
-    ${gearHtml(rpg)}
-    <h2 id="gates">Gates</h2>
+    <div class="session-head"><a href="#/mundo">← Back to Vell</a></div>
+    <h2>The Old Crypt</h2>
+    ${pendingHtml(run, placed)}
     ${tower()}
     <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
-    <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
-    <div class="rpg panel"><h3 class="pix">Supplies</h3>
-      <div class="bag">${Object.entries(R.ITEMS).map(([id, it]) => `<div class="bag-item ${rpg.items[id] ? "" : "none"}">${sprite(id, 48)}<div><b>${it.name} ×${rpg.items[id]}${it.max ? ` <span class="muted">(max ${it.max})</span>` : ""}</b><small>${it.desc}</small></div></div>`).join("")}</div>
-    </div>
-    <div class="rpg panel"><h3 class="pix">Trophies ${slain.filter((b) => b.n).length}/${slain.length}</h3><p>Every dungeon hides more than one boss, and some of them live outside.</p>
-      <div class="slots">${slain.map((b) => `<div class="slot trophy">${b.n ? `${bossPic(b.sprite)}${rpg.bosses[`${b.sprite}_2`] ? bossPic(`${b.sprite}_2`) : ""}<b>${esc(b.name)}</b><small>Defeated ${b.n} ${b.n === 1 ? "time" : "times"}${rpg.bosses[`${b.sprite}_2`] ? ", true form included" : ""}</small>` : `<span class="unknown pix">?</span><b>Unknown</b><small>${esc(b.from)}</small>`}</div>`).join("")}</div></div>`;
-  wireGear($app, rpg, () => { ctx.save(); const y = scrollY; renderCamp(); scrollTo(0, y); });
+    <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>`;
   $app.querySelectorAll("[data-depth]").forEach((s) => (s.onchange = () => { s.nextElementSibling.textContent = R.depthNote(+s.value); }));
   $app.querySelectorAll("[data-enter]").forEach((b) => (b.onclick = () => { R.startRun(rpg, b.dataset.enter, env(), +$app.querySelector(`[data-depth="${b.dataset.enter}"]`)?.value || 1); ctx.save(); enterRun(); }));
-  $app.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: "smooth" })));
-  document.getElementById("change-hero").onclick = renderHeroPicker;
-  if (run) {
-    document.getElementById("resume").onclick = enterRun;
-    const quit = document.getElementById("quit"); // de una pelea fuera de Vell solo se sale volviendo a la ciudad
-    if (quit) quit.onclick = () => { // dos toques, para no perder la expedición sin querer
-      if (!quit.dataset.sure) { quit.dataset.sure = 1; quit.textContent = "Sure? You keep XP and items"; return; }
-      rpg.run = null; ctx.save(); renderCamp();
-    };
-  }
+  wirePending(rpg, renderGates);
 }
 
 // ---------------------------------------------------------------- expedición
@@ -462,14 +475,14 @@ function summary(run) {
 const leave = () => {
   const { rpg } = ctx.getStats(), out = outside(rpg.run);
   if (out) endOuting(rpg);
-  rpg.run = null; ctx.save(); location.hash = out ? "#/mundo" : "#/aventura";
+  rpg.run = null; ctx.save(); location.hash = out ? "#/mundo" : "#/mazmorras";
 };
 
 function drawVictory() {
   const { run } = ctx.getStats().rpg, st = R.stepOf(run), l = run.last;
   panel(`<div class="center"><h2 class="pix gold">${l.fatality ? "Fatality" : "Victory!"}</h2><p>${esc(st.name)} has fallen. +${l.xp} XP${l.daily ? ", with the Red Gate bonus of the day" : ""}, +${l.shards || 0} rune shards</p>
     ${l.rank ? `<p class="rage pix gold">You are now a rank ${l.rank} hunter!</p>` : ""}${l.deeper ? `<p><b>Depth ${l.deeper}</b> is now open in this dungeon.</p>` : ""}</div>
-    ${verdictBox(l, run.cast)}${lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">${outside(run) ? "Back to the map" : "Back to camp with the loot"}</button></div>`);
+    ${verdictBox(l, run.cast)}${lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">${outside(run) ? "Back to the map" : "Back to the crypt with the loot"}</button></div>`);
   go("leave", leave);
   wireLoot(l.loot);
 }
@@ -479,7 +492,7 @@ function drawDefeat() {
   panel(`<div class="center"><h2 class="pix">You have fallen</h2>${rec ? `<p class="rage pix gold">${done ? `You cleared ${done} ${done === 1 ? "floor" : "floors"}` : "The first floor was too much this time"}</p>
       <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>${outside(run) && !ctx.getStats().rpg.trip?.won ? "You keep your XP, but you lose what you found on this mission, and it starts again from the beginning." : "You keep your XP and items."} What you got wrong will come looking for you.</p></div>
     ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
-    <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to camp"}</button></div>`);
+    <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to the crypt"}</button></div>`);
   go("leave", leave);
   secondReview();
 }

@@ -203,13 +203,13 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
-  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx), mundo: () => renderWorld(adventureCtx),
+  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), mazmorras: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx), mundo: () => renderWorld(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (name === "mundo" ? "aventura" : name)));
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (["mundo", "mazmorras", "arena"].includes(name) ? "aventura" : name)));
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
 }
@@ -1198,7 +1198,7 @@ function weakRows(table, label, link) {
   return weaknessTable(table).filter((x) => x.status !== "none").map((x) => `<tr class="${x.status}"><td>${esc(label(x.name))}</td><td><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div></td><td>${Math.round(x.rate * 100)}%</td>
     <td><span class="status">${STATUS[x.status]}</span></td><td>${link(x.name) ? `<a class="btn small" href="${link(x.name)}">Practise</a>` : ""}</td></tr>`).join("");
 }
-const SKILL_LINK = { order: "#/practicar?cat=order", recall: "#/practicar?cat=vocab", type: "#/practicar?cat=uoe", choose: "#/practicar?cat=grammar", fix: "#/practicar?cat=grammar", judge: "#/aventura", write: "#/practicar?cat=vocab" };
+const SKILL_LINK = { order: "#/practicar?cat=order", recall: "#/practicar?cat=vocab", type: "#/practicar?cat=uoe", choose: "#/practicar?cat=grammar", fix: "#/practicar?cat=grammar", judge: "#/mazmorras", write: "#/practicar?cat=vocab" };
 function weaknessCards() {
   const topics = weakRows(stats.topics, (t) => t, (t) => `#/practicar?topic=${encodeURIComponent(t)}`), skills = weakRows(stats.skills, (k) => SKILLS[k], (k) => SKILL_LINK[k]);
   const level = englishLevel(stats), e = stats.english;

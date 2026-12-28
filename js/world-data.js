@@ -1,6 +1,6 @@
 // Contenido del mundo (sin DOM): zonas, misiones con personajes y sucesos. Las reglas están en world.js.
 // Un texto puede ser una frase o dos versiones: [fácil (A1-B1), completa (B2-C2)].
-//   points   x, y = posición en el mapa en %; daily = lo que hay cambia en cada salida (ver DAILY en world.js); fork = un cruce de caminos
+//   points   x, y = posición en el mapa en %; daily = lo que hay cambia en cada salida (ver DAILY en world.js); fork = un cruce de caminos, donde suele haber una decisión. Dos puntos nunca van casi pegados (menos de 38 px)
 //   roads    [de, a, puntos pequeños entre medias, trazado]: solo se puede ir por ellos. Lo que pasa en los puntos pequeños está en world-road.js
 //   steps    talk   conversación con un personaje: goals = lo que hay que conseguir, script = la misma escena sin IA
 //            read   un texto con una pregunta        choose  decisión libre; se guarda en `save` y puede cambiar pasos posteriores
@@ -11,6 +11,7 @@
 //   by       { opción elegida antes: cambios en el paso }; on = en qué decisión se fija (por defecto "side"); skip = el paso no existe
 //   flag     ayuda para el boss que se consigue si ese paso sale bien        lose = el paso que lo sustituye si sale mal
 //            lair   el boss de la zona (lair); hunt = la misión que solo toca si quedó pendiente
+//   code, kind   solo para nosotros: no salen en pantalla        intro = la carta de Marlow que se lee al salir (quién lo pide, qué se sabe y por dónde empezar, sin adelantar nada); about = la tarea en una frase
 //   after    misiones que hay que haber acabado antes de que pueda tocar esta
 // Cada día toca una sola misión de una sola zona, distinta para cada jugador, y se sale desde Vell (world-vell.js).
 // Las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
@@ -50,13 +51,17 @@ export const ZONES = {
       tower: { name: "Watchtower", icon: "ui_mistakes", x: 80, y: 52, daily: true, text: "Nobody has kept watch here for years, but the stairs are clean." },
       bridge: { name: "Old Bridge", icon: "ui_mistakes", x: 84, y: 64, daily: true, text: "The river is quiet here. Too quiet for a river." },
       cottage: { name: "Reed Cottage", icon: "door", x: 86, y: 80, text: "A small stone house with a red letter box. The door is not locked." },
-      stairs: { name: "Long Stairs", icon: "ui_mistakes", x: 66, y: 32, daily: true, text: "Ninety steps. You are sure you have climbed more than that." },
+      stairs: { name: "Long Stairs", icon: "ui_mistakes", x: 66, y: 32, daily: true, text: "A long stone stairway goes up the hill to the door of the ruined library." },
+      gate_fork: { name: "Market Corner", x: 50.8, y: 68.4, fork: true, text: "One road goes to the market. The other goes on into the Marches." },
+      river_fork: { name: "River Turn", x: 70.6, y: 57.8, fork: true, text: "You can go up to the watchtower from here, or down to the bridge." },
+      camp_fork: { name: "Torchlight Corner", x: 49.5, y: 52.7, fork: true, text: "There is a torch, a smell of soup from the camp on one side, and three white stones on the other." },
+      wood_fork: { name: "Edge of the Pines", x: 30.7, y: 43.8, fork: true, text: "The trees start here. So does the whispering." },
       library: { name: "Ruined Library", icon: "gate", x: 77, y: 15, text: "Blue light comes out of the broken door. Below it is the Crypt of the Conditional." },
     },
     roads: [
-      ["town", "gate", 0, [[128, 422]]], ["gate", "cross", 1, [[186, 368], [206, 340], [224, 312]]], ["gate", "market", 1, [[186, 368], [200, 344]]], ["market", "cross", 0, [[205, 318]]],
-      ["cross", "camp", 1, [[196, 270], [166, 258]]], ["cross", "stones", 1, [[196, 268], [172, 250]]], ["camp", "wood", 1, [[142, 246], [118, 226], [84, 238]]], ["stones", "wood", 1, [[150, 236], [124, 222], [88, 236]]],
-      ["stones", "stairs", 1, [[156, 222], [172, 202], [212, 184]]], ["cross", "tower", 1, [[262, 296], [290, 288]]], ["cross", "bridge", 1, [[262, 298], [296, 306]]],
+      ["town", "gate", 0, [[128, 422]]], ["gate", "gate_fork", 0, [[186, 368]]], ["gate_fork", "cross", 0, [[206, 338], [224, 312]]], ["gate_fork", "market", 0], ["market", "cross", 0, [[205, 318]]],
+      ["cross", "camp_fork", 0], ["camp_fork", "camp", 0, [[166, 258]]], ["camp_fork", "stones", 0, [[172, 250]]], ["camp", "wood_fork", 0, [[142, 246]]], ["stones", "wood_fork", 0, [[150, 236]]], ["wood_fork", "wood", 0, [[84, 238]]],
+      ["stones", "stairs", 1, [[156, 222], [172, 202], [212, 184]]], ["cross", "river_fork", 0], ["river_fork", "tower", 0, [[290, 288]]], ["river_fork", "bridge", 0, [[296, 306]]],
       ["bridge", "cottage", 1, [[352, 344], [350, 372]]], ["stairs", "library", 1, [[272, 140], [288, 112]]],
     ],
     quests: ["gate", "bag", "letter", "endings"],
@@ -68,7 +73,25 @@ export const QUESTS = {
   ...MOGUN_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
-    about: "The postman of Vell has not come back, and since then no letter arrives with its last line.",
+    about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
+    intro: [`Hunter,
+
+Tobias Reed has been our postman for twenty years, and he has never been late. On Monday he went out of the East Gate with a bag full of letters. He was going to come back on Tuesday. It is Friday now, and nobody has seen him.
+
+There is something else. Since that day, every letter that arrives in Vell has lost its last line. We don't know why.
+
+I need somebody to go out, look for signs of him and tell me what happened. It won't be easy to leave: Captain Brannoc closes the East Gate when it gets dark.
+
+Come and see me in the Outer Ward before you go. I have written down everything we know.`,
+      `Hunter,
+
+Tobias Reed has been delivering our post for twenty years and has never once been late. On Monday he left by the East Gate with a full bag, expecting to be back the next day. It is now Friday, and nobody has seen or heard from him.
+
+There is something else. Since the day he left, not one letter has reached Vell with its last line in place. Whether the two things are connected, I couldn't say.
+
+I need somebody to go out there, look for any trace of him and find out what happened. Getting out may be the first problem, as Captain Brannoc has been shutting the East Gate at nightfall.
+
+Come and see me in the Outer Ward before you set off. I've written up what little we know.`],
     steps: [
       { type: "read", at: "town", npc: MARLOW, go: "Read Marlow's notice in the Outer Ward",
         text: [`Marlow gives you a sheet of paper. “Please read all of it,” she says.
@@ -133,7 +156,25 @@ Tuesday. Someone very tall, in a white coat that rustled like paper. I would hav
 
   bag: {
     code: "M00-2", bestAt: 4, title: "A Fair Price", kind: "Trade", minutes: 12, after: ["gate"],
-    about: "The postman's bag has turned up on a market stall, and the man who is selling it swears he paid for it.",
+    about: "Get the postman's bag back, and find out where he lost it.",
+    intro: [`Hunter,
+
+We are still looking for Tobias, our postman. This is what we know: he was seen on the road on Monday night. He was running, and he didn't have his bag. An hour later, a stranger walked along the same road with it.
+
+Now the bag has appeared. Silas Quill, a merchant, is selling it at the Crossroads Market. He says that he paid for it, and he wants a lot of money.
+
+Talk to him and get the bag for a fair price. Then look inside, and find out who sold it to him. If we learn where Tobias lost it, we will know where to look next.
+
+Silas loves to haggle. Don't accept his first price.`,
+      `Hunter,
+
+We're still looking for Tobias, our postman. What we know so far is this: he was seen on the road on Monday night, running, without his bag. An hour later a stranger strolled down the same road carrying it.
+
+The bag has now turned up. A merchant called Silas Quill has it on his stall at the Crossroads Market. He swears he came by it honestly, and he is asking a ridiculous price.
+
+Get it off him for something reasonable. Then see what's inside, and find out who sold it to him in the first place. Once we know where Tobias lost it, we'll know where to look next.
+
+One word of advice: Silas lives for a good haggle. Never take his first price.`],
     steps: [
       { type: "talk", at: "market", npc: QUILL, go: "Haggle with Silas Quill for the postman's bag at the Crossroads Market", price: 12, lowest: 3,
         scene: "At a market stall at night. The player has recognised the missing postman's bag on the stall and wants to buy it. The asking price is 12 rune shards. The merchant never gives it away for free.",
@@ -201,7 +242,21 @@ I'd meant to go through the letters, only not one of them has an ending. And whe
 
   letter: {
     code: "M00-3", title: "The Letter Without an End", kind: "Rescue", minutes: 12, after: ["bag"],
-    about: "The postman is alive and hiding. The only person who knows where has forgotten to write it down.",
+    about: "Work out where Tobias is hiding, find him and bring him home.",
+    intro: [`Hunter,
+
+Thanks to you, we have the postman's bag. And there was good news inside it: a letter that Tobias wrote himself. He is alive! But he is not coming home, because something is following him, and he is afraid.
+
+He doesn't say where he is. He only describes the place, and the last line of the letter is missing, like all the others. So you will have to be clever: read his words carefully, look at the map and decide which place he is talking about.
+
+When you find him, be kind. He has been alone for days. He won't come with you if he doesn't trust you.`,
+      `Hunter,
+
+Thanks to you we have the postman's bag, and with it some good news: there was a letter inside in Tobias's own hand. He's alive. He is also staying away on purpose, since something is following him and he'd rather it didn't follow him here.
+
+He doesn't say where he is. He describes the place without naming it, and the last line, needless to say, is missing. You'll have to read between the lines he did leave us, compare them with the map and work out which spot he means.
+
+When you do find him, go gently. He has been on his own for days, and he won't take a step with anyone he doesn't trust.`],
     steps: [
       { type: "clue", by: {
         daughter: { at: "camp", target: "cottage", go: "Meet Elsie at the Travellers' Camp", npc: { name: "Elsie Reed", sprite: "npc_scholar" },
@@ -264,28 +319,48 @@ I'd meant to go through the letters, only not one of them has an ending. And whe
 
   endings: {
     code: "M00-4", bestAt: 5, title: "Forty Last Lines", kind: "Delivery", minutes: 14, after: ["letter"],
-    about: "Forty letters are waiting for their endings, and forty people are waiting for their letters.",
+    about: "Find the forty missing last lines and bring them back to Vell.",
+    intro: [`Hunter,
+
+Tobias is home, and now I have his letters: forty of them. I can't send them to anybody. Every one has lost its last line.
+
+It sounds like a small problem, but it isn't. One letter says “The doctor thinks that you”, and then nothing. Another says “I will marry you if”. Forty people are waiting to know how their letters end.
+
+Tobias says that the lines were not lost. Somebody took them, and still has them. So this is your job: find out where the lines are, and bring them back.
+
+I have looked at the letters very carefully, and I have found something strange on the paper. Come and see me in the Outer Ward, and I will show you where to start.`,
+      `Hunter,
+
+Tobias is home, and his forty letters are on my floor. I can't deliver a single one of them, because every last line is missing.
+
+That may sound like a small matter. It isn't. One letter breaks off at “The doctor is convinced that you”. Another says “I'll marry you, provided that”. There are forty people out there waiting to hear how their letters end.
+
+According to Tobias, the lines weren't lost. They were taken, and whoever took them has kept them. Your job is to find out where they are and bring them back.
+
+I've been over the letters with a magnifying glass, and there is something odd about the paper. Come and see me in the Outer Ward and I'll show you where I think you should start.`],
     steps: [
-      { type: "read", at: "town", npc: MARLOW, go: "See what Marlow has found in the Outer Ward",
-        text: [`Marlow has put forty letters on the floor. You can't see the floor.
+      { type: "read", at: "town", npc: MARLOW, go: "Ask Marlow where to look for the missing lines, in the Outer Ward",
+        text: [`Marlow has put the forty letters on the floor. Every one of them has lost its last line.
 
-“Look at this one,” she says. “The paper is cut, but not with a knife. Somebody folded it, and the last line just fell off. And there is dust on it: white dust, from old stones. There is no white stone in Vell. All our walls are grey.
+“Tobias told us who has the lines,” she says. “It is Lord Hadnot, the judge, and he keeps them in the ruined library. But he never comes out, so somebody must cut the letters for him. Look: there is white dust on the paper. We have no white stone in Vell, but there are three white stones on the road to the library. I think his helper works there.
 
-There are three white stones on the road to the library. Start there.”`,
-        `Marlow has laid all forty letters out on the floor and is standing on the only free tile.
+Go to the Three Stones first. Then go on to the library and find our forty lines.”`,
+        `Marlow has laid the forty letters out on the floor. Not one of them still has its last line.
 
-“These weren't cut,” she says. “They were folded, very neatly, and the last line simply came away. Now, look at the fold. That's stone dust, and it's white. You won't find white stone anywhere inside the walls: we've never been able to afford it. There are only three of them on the whole of the library road, as far as I know, and nobody goes near them after dark. I'd start there, if I were you. I'm very glad I'm not.”`],
-        question: "Why does Marlow send you to the Three Stones?",
+“We know who's got them,” she says. “Lord Hadnot, the judge, if Tobias is right, and he keeps them up in the ruined library. What I'd like to know is who does the cutting, since the judge hasn't set foot outside in years. Now, look at the edge of the paper. That dust is white, and there's no white stone anywhere in Vell. There are three of them by the library road, though. I'd bet my pension that's where his helper works.
+
+So: the Three Stones first, and after that the library. I want forty letters with forty last lines.”`],
+        question: "Why does Marlow send you to the Three Stones first?",
         choices: [
-          { text: "Because of the dust on the letters.", ok: true, result: "White dust, and no white stone in Vell. She gives you the letters, all forty of them, and holds the door open." },
-          { text: "Because she has seen the last lines there.", ok: false, result: "She hasn't seen them. The dust on the letters is white, like the stones, and there is no white stone in Vell. She gives you the letters and holds the door open." },
-          { text: "Because the letters were written there.", ok: false, result: "She doesn't say so. The clue is the white dust on the paper: there is no white stone in Vell. She gives you the letters and holds the door open." },
+          { text: "Because of the white dust on the letters.", ok: true, result: "There is no white stone in Vell, so the letters were cut somewhere else. Marlow gives you all forty of them. “Stones first, then the library,” she says." },
+          { text: "Because the judge lives there.", ok: false, result: "The judge lives in the library. It is his helper who works at the stones: the dust on the letters is white, like them. Marlow gives you the forty letters. “Stones first, then the library,” she says." },
+          { text: "Because the missing lines are kept there.", ok: false, result: "The lines are kept in the library. The clue is the white dust: the letters were cut at the stones. Marlow gives you the forty letters. “Stones first, then the library,” she says." },
         ] },
-      { type: "fight", at: "stones", foes: [["Ghoul of Regret", "ghoul", "leech"]], go: "Search the Three Stones", text: "Something thin is sitting on the third stone and folding paper. It folds very well. It licks the edge, and the last line falls into its hand. Then it sees that you have thirty-nine more.", won: "Under the stone there is a box, and it is empty. The dust leads away from it, up the Long Stairs, in very small, very neat steps." },
-      { type: "trial", at: "stairs", of: 5, need: 3, npc: { name: "The Long Stairs", sprite: "mural" }, go: "Climb the Long Stairs",
-        text: "Every step has a question carved on it. If you answer well, the step stays where it is. If you don't, it wasn't there.",
-        won: "Ninety. You count them again, looking down, and there are only fifty-two. At the top there is a door, and a very old man on a very small chair.",
-        lost: "A step that was there is not there. You go down much faster than you came up, and the stairs wait politely for you to start again." },
+      { type: "fight", at: "stones", foes: [["Ghoul of Regret", "ghoul", "leech"]], go: "Look for the judge's helper at the Three Stones", text: "Marlow was right. A ghoul is sitting on the third stone with a letter. It folds the paper, licks the edge, and the last line falls into its hand. Then it sees the forty letters in your bag, and stands up.", won: "The ghoul is dead, but its box is empty: it has already taken your forty lines to the judge. Its white footprints go up the Long Stairs, to the library." },
+      { type: "trial", at: "stairs", of: 5, need: 3, npc: { name: "The Long Stairs", sprite: "mural" }, go: "Climb the Long Stairs to the library",
+        text: "There is a question carved on every step. If you answer it well, the step stays under your feet. If you don't, the step disappears.",
+        won: "The last step holds, and you are at the top of the hill. In front of you is the door of the library. A very old man is sitting next to it, on a very small chair.",
+        lost: "The step disappears under your feet, and you slide all the way down to the bottom. You can try again." },
       { type: "talk", at: "library", npc: PELL, go: "Get past the doorkeeper of the Ruined Library",
         scene: "At the door of the ruined library. The player carries forty letters whose last lines were stolen, and wants to go in and get the last lines back. Pell must decide whether to open the door.",
         open: ["“Good evening,” says the old man. “I am Pell. I look after the door. I can only open it for people who finish their sentences. So: what do you want?”",
@@ -324,26 +399,32 @@ There are three white stones on the road to the library. Start there.”`,
               { text: "“Until tomorrow evening I will have delivered all of them.”", ok: false, why: "For a deadline use “by”, not “until”: “By tomorrow evening I will have delivered them all.”" },
               { text: "“As soon as I will have them, I'll deliver them.”", ok: false, why: "No “will” after “as soon as”: “As soon as I have them, I'll deliver them.”" }] } },
         ],
-        end: ["Pell takes out a key as long as his arm. “Three questions, three whole sentences,” he says. “Do you know how long I have waited for that?” The door opens. Behind it, on the floor, in very neat lines, there are hundreds of small strips of paper.",
-          "Pell produces a key as long as his forearm. “Three questions and three complete sentences,” he says, and has to blow his nose. “You have no idea.” Behind the door, laid out on the floor in perfect rows, are hundreds upon hundreds of narrow strips of paper."],
+        end: ["Pell takes out a key as long as his arm. “Three questions, three whole sentences,” he says. “Do you know how long I have waited for that?” The door opens. Behind it, on the floor, in very neat lines, there are hundreds of small strips of paper: all the last lines that the judge has stolen.",
+          "Pell produces a key as long as his forearm. “Three questions and three complete sentences,” he says, and has to blow his nose. “You have no idea.” Behind the door, laid out on the floor in perfect rows, are hundreds upon hundreds of narrow strips of paper: every last line the judge has ever stolen."],
         fail: "“I'm so sorry,” says Pell, and he does look sorry. “I'm afraid I didn't hear the end of that.”" },
-      { type: "choose", at: "library", save: "strips", go: "Find the forty last lines", title: "The last lines", prop: "ui_read",
-        text: [`You find thirty-nine of your last lines. It takes most of the night.
+      { type: "choose", at: "library", save: "strips", go: "Find the forty last lines in the library", title: "The last lines", prop: "ui_read",
+        text: [`Every strip of paper is the last line of a letter. You look for yours all night, and you find thirty-nine.
 
-The last one belongs to the postman's own letter. “Dear Elsie,” it starts. “Please don't”, it ends. And here is the strip: “tell your mother that I sold the piano.”
+The last letter is from Tobias, the postman, to his daughter Elsie. It ends with the words “Please don't”. Everybody was afraid of what came next. Now you find the missing line:
 
-Pell reads it over your shoulder. “Oh dear,” he says.`,
-        `It takes you most of the night to match thirty-nine strips to thirty-nine letters.
+“tell your mother that I sold the piano.”
 
-The fortieth is the postman's own. It is to Elsie, and it breaks off at “Whatever you do, don't”. Marlow and Elsie have had several theories. And here is the strip: “let your mother find out that I've sold the piano.”
+So that was his terrible secret. Elsie hasn't seen this line yet.`,
+        `Every strip of paper is the last line of somebody's letter. It takes you most of the night to match thirty-nine of them to yours.
 
-Pell reads it over your shoulder. “Ah,” he says. “One does wonder whether some of these weren't better off here.”`],
-        question: "What do you do with the last strip?",
+The fortieth letter is the one Tobias, the postman, wrote to his daughter Elsie. It breaks off at “Whatever you do, don't”, and everybody in Vell has feared the worst. And here, at last, is how it goes on:
+
+“let your mother find out that I've sold the piano.”
+
+So much for the terrible secret. Elsie, of course, hasn't seen this line yet.`],
+        question: "What do you do with the last line of Tobias's letter?",
         choices: [
-          { id: "whole", text: "Put it back. It is his letter, not yours.", result: "Tobias reads it at his desk, goes red, and then laughs for the first time since Monday. Elsie has known about the piano for a year. He gives you his second-best amulet.", gift: { items: ["amulet"] } },
-          { id: "kept", text: "Give it to Tobias in private and let him decide.", result: "He folds it twice and puts it in his pocket. “Thank you,” he says. “I think I'll tell her myself.” The next morning there is a small bag of shards under your door.", gift: { shards: 6 } },
+          { id: "whole", text: "Put it back in the letter, so that Elsie can read it all.", result: "Elsie reads it and laughs until she cries. She has known about the piano for a year. Tobias goes very red, and gives you his second-best amulet.", gift: { items: ["amulet"] } },
+          { id: "kept", text: "Give it to Tobias in private, and let him decide.", result: "He folds it twice and puts it in his pocket. “Thank you,” he says. “I'll tell them myself.” The next morning there is a small bag of shards under your door.", gift: { shards: 6 } },
         ] },
     ],
+    epilogueOn: "strips",
+    epilogue: { whole: "The next morning Tobias delivers forty letters, and every one of them has its last line. The judge is still under the library, but he has forty lines fewer.", kept: "The next morning Tobias delivers thirty-nine letters with their last lines, and reads the other one to his family himself. The judge is still under the library, but he has forty lines fewer." },
     reward: { xp: 150, shards: 8, items: ["potion", "scroll"], gear: "rare", best: ["amulet"] },
   },
 };

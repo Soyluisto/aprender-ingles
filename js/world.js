@@ -8,7 +8,7 @@ import { BASES, makeItem, pickBase } from "./items.js";
 import { topicsNear, weakSpots } from "./levels.js";
 import { shuffled } from "./quiz.js";
 import { eventsOf, QUESTS, ZONES } from "./world-data.js";
-import { DOGS, FINDS, ROAD, roadLines } from "./world-road.js";
+import { CHOICES, DOGS, FINDS, FORK, ROAD, roadLines } from "./world-road.js";
 import { VELL } from "./world-vell.js";
 
 const HOME = "marches";
@@ -67,18 +67,27 @@ const stateOf = (rpg, zone) => {
   return w;
 };
 /** Estado de la zona de la expedición. passed = puntos superados; done = lo ya hecho; hp = % de vida; found = lo que acabas de encontrar. */
-export const worldOf = (rpg) => stateOf(rpg, rpg.trip.zone);
+export function worldOf(rpg) {
+  const w = stateOf(rpg, rpg.trip.zone), points = pointsOf(w);
+  if (w.at && !points[w.at]) { // el mapa ha cambiado con la expedición en marcha: vuelve al último punto que sigue existiendo
+    w.passed = w.passed.filter((id) => points[id]);
+    w.at = w.passed.at(-1) || zoneOf(w).start;
+    delete w.found;
+  }
+  return w;
+}
 
 /** Lo que hay en cada punto en esta salida: { cross: { type: "foe", foe }, …, omen, elites }. Solo se enseña al llegar. */
 export function planOf(rpg, w) {
   const zone = zoneOf(w), rnd = seeded(`${zoneId(w)} ${w.seed}`), foes = DUNGEONS[zone.dungeon].foes, all = Object.values(zone.points).flatMap((p) => p.foes || []), plan = {};
-  const events = shuffled(eventsOf(zoneId(w)), rnd), dogs = shuffled(DOGS, rnd);
+  const events = shuffled(eventsOf(zoneId(w)), rnd), dogs = shuffled(DOGS, rnd), doubts = shuffled(CHOICES, rnd);
   for (const [id, p] of Object.entries(pointsOf(w))) {
-    if (!p.daily && !p.road) continue;
-    const type = draw(p.road ? ROAD : DAILY, rnd), here = (plan[id] = { type });
+    if (!p.daily && !p.road && !p.fork) continue;
+    const type = p.fork && rnd() * 100 < FORK ? "choice" : draw(p.daily ? DAILY : ROAD, rnd), here = (plan[id] = { type });
     if (type === "foe") here.foe = pick(p.foes || (all.length ? all : foes), rnd);
     if (type === "event") { here.event = events.shift(); if (!here.event) here.type = "quiet"; }
     if (type === "dog") { here.event = dogs.shift(); if (!here.event) here.type = "quiet"; }
+    if (type === "choice") { here.event = doubts.shift(); if (!here.event) here.type = "quiet"; }
     if (type === "item") here.item = pick(FINDS, rnd);
     if (type === "shards") here.shards = 1 + Math.floor(rnd() * 3);
     if (["quiet", "item", "shards", "bump"].includes(here.type)) here.text = pick(roadLines(zoneId(w), here.type), rnd);
@@ -227,17 +236,6 @@ export function current(w) {
 }
 /** Punto del mapa al que lleva la misión, o null si hay que deducirlo. */
 export const questPoint = (w) => { const c = current(w); return !c ? null : c.step.type === "clue" && c.state.read ? null : c.step.at; };
-/** Ruta de la misión, según lo que has elegido hasta ahora: [{ id, state: "done" | "now" | "later" }]. */
-export function routeOf(w, id) {
-  const { step, done } = w.quests[id], stops = [];
-  QUESTS[id].steps.forEach((_, n) => {
-    const s = stepAt(w, id, n);
-    if (s.skip) return;
-    if (stops.at(-1)?.id !== s.at) stops.push({ id: s.at, from: n });
-    stops.at(-1).to = n;
-  });
-  return stops.map((s) => ({ id: s.id, state: done || s.to < step ? "done" : s.from <= step ? "now" : "later" }));
-}
 
 const merge = (a, b = {}) => ({ xp: a.xp + (b.xp || 0), shards: a.shards + (b.shards || 0), items: [...a.items, ...(b.items || [])] });
 /** Entrega { xp, shards, items } y lo devuelve; la XP la suma quien llama, que es quien avisa de subidas de nivel. */

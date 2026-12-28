@@ -248,7 +248,6 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 .tower .stats { flex-wrap: wrap; gap: 0 14px; } .tower .stats span { white-space: nowrap; }
 .gate-card .length { color: var(--accent); font-size: .9rem; }
 .depth { display: block; margin-top: 8px; } .depth select { width: auto; padding: 4px 8px; margin: 0 4px; } .gate-card .depth + .btn { margin-top: 10px; }
-.trophy .unknown { display: grid; place-items: center; width: 96px; height: 96px; font-size: 3rem; color: var(--muted); }
 .mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; } .mastery div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; } .mastery small { grid-column: 1 / -1; }
 .stars { color: var(--gold); white-space: nowrap; } .stars i { font-style: normal; color: var(--line); }
 /* Nivel de inglés y puntos débiles */
@@ -304,7 +303,6 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .spot.town { border-color: var(--gold); } .spot .label { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); padding: 1px 6px; border-radius: 3px; background: rgba(7, 11, 26, .85); color: var(--fg); font-size: 1.05rem; line-height: 1.15; white-space: nowrap; }
 .vitals { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: 512px; margin: 10px auto 0; } .vitals .meter { flex: 1; min-width: 140px; height: 20px; } .vitals .btn { margin: 0; } .vitals .spr, .supplies .spr { vertical-align: middle; }
 .supplies { display: flex; flex-wrap: wrap; gap: 4px 16px; } .leave { margin-top: 12px; } .leave ul { margin: 6px 0; padding-left: 20px; }
-.route { list-style: none; counter-reset: stop; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0; padding: 0; font-size: .88rem; } .route li { counter-increment: stop; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); } .route li::before { content: counter(stop) ". "; } .route .now { border-color: var(--gold); color: var(--fg); } .route .done { color: var(--good); } .route .done::before { content: "✔ "; }
 .reward { font-size: .92rem; } .reward .spr { vertical-align: middle; } .reward .piece { white-space: normal; } #special > * { margin-bottom: 12px; } .prep { list-style: none; padding: 0; margin: 8px 0; color: var(--muted); } .prep .has { color: var(--good); }
 .walker { position: absolute; z-index: 2; transform: translate(-50%, -128%); transition: left .32s linear, top .32s linear; pointer-events: none; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 5px #fff8); }
 .who { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .who p { margin: 0 0 4px; } .rpg .world .slot, .world a.slot { text-decoration: none; }

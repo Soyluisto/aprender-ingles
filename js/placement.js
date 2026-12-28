@@ -57,7 +57,7 @@ function finish(test, before) {
     <p>${LEVEL_INFO[level].can}</p><p class="muted">${ok} right out of ${test.log.length}. It is an estimate for choosing your exercises, not an official certificate.</p>
     ${good.length ? `<p><b>You did well in:</b> ${esc(good.join(", "))}.</p>` : ""}${bad.length ? `<p><b>To train:</b> ${esc(bad.join(", "))}.</p>` : ""}
     <p>${first ? `Your hunter is level ${levelOf(stats.rpg.xp)}. ` : ""}From now on most exercises are ${level}, with a few easier and a few harder.</p>
-    <a class="btn primary" href="#/aventura">⚔️ To the gates</a> <a class="btn" href="#/progreso">See my weak spots</a>
+    <a class="btn primary" href="#/mundo">🏘️ Go to Vell</a> <a class="btn" href="#/progreso">See my weak spots</a>
     ${wrong.length ? `<details><summary>See the ${wrong.length} I missed</summary><ul class="review">${wrong.map((e) => `<li><span class="tag">${e.level} · ${esc(e.topic)}</span> ${ctx.fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b></li>`).join("")}</ul></details>` : ""}</div>`;
   window.scrollTo(0, 0);
 }

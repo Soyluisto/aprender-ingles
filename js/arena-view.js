@@ -29,6 +29,7 @@ const about = (rpg) => `${HEROES[rpg.hero].name} ${STYLES[styleOf(rpg)].name}, l
 function renderLobby() {
   const { rpg } = ctx.getStats(), rec = A.recordOf(rpg), done = A.RIVALS.filter((r) => rec.beaten[r.id]).length;
   $app.innerHTML = `
+    <div class="session-head"><a href="#/mundo">← Back to Vell</a></div>
     <div class="rpg panel hero-card arena-me">${sprite(heroLayers(rpg), 96)}
       <div class="grow"><h2 class="pix">Arena</h2>
         <p>Fights here are automatic. Your stats, your gear and a little luck decide who wins.</p>

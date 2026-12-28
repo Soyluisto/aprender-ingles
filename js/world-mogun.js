@@ -110,7 +110,25 @@ It takes you a moment to realise that they are all waiting for you to decide.`],
 export const MOGUN_QUESTS = {
   m01_1: {
     code: "M01-1", bestAt: 4, title: "Where Did Besko Go?", kind: "Rescue", minutes: 12,
-    about: "Besko, the most stubborn goatherd of the Khule, went to fetch water with his goat and never came back.",
+    about: "Find Besko and bring him back to his sister.",
+    intro: [`Hunter,
+
+This time you are going to the desert. A people called the Khule live there, in tents, with their goats. They need our help.
+
+One of them, Besko, went out to look for water with his favourite goat, Duchess. He didn't come back. He knows the desert very well, so his family don't think that he is lost. They think that something happened to him.
+
+His sister Nahli is waiting for you at Khule Camp. She was the last person who spoke to him. Ask her good questions: when he left, where he was going, what he had with him. Then follow his steps.
+
+Take water. There isn't much of it there.`,
+      `Hunter,
+
+You're off to the desert this time. The Khule, who live out there in tents with their goats, have asked us for help, and they are not people who ask lightly.
+
+One of them, a goatherd called Besko, set out to fetch water with his favourite goat, Duchess, and never came back. He knows that desert better than anybody, so his family don't believe he has simply lost his way. Something must have happened to him.
+
+His sister Nahli is expecting you at Khule Camp. She was the last person to speak to him, so ask her whatever you need: when he left, where he was heading, what he had with him. After that, it's a matter of following in his footsteps.
+
+Take water with you. There is very little of it to be had out there.`],
     steps: [
       { type: "talk", at: "khule_camp", npc: NAHLI, go: "Ask Nahli about her brother at Khule Camp",
         scene: "At the camp of the Khule. The player has offered to look for Nahli's brother Besko, who has not come back. The player has to ask her questions to find out what happened; she answers with the facts she knows.",
@@ -217,7 +235,25 @@ The goat is standing next to Marn, the cook, who is scratching her between the e
 
   m01_2: {
     code: "M01-2", title: "The Debt Under the Sand", kind: "Treasure", minutes: 12,
-    about: "A tablet says that Okro hid the most valuable thing it had under its own streets. Ilvane wants to find it before the diggers sell it in pieces.",
+    about: "Help Ilvane find what the city of Okro hid, and get it out of the desert.",
+    intro: [`Hunter,
+
+Under the sand of the desert there is an old city called Okro. Nobody has lived there for hundreds of years.
+
+Ilvane, who makes maps, has found a stone tablet from that city. It says that the people of Okro hid the most valuable thing they had under their own streets. It doesn't say what it was. It gives a list of clues, one after another, and each clue takes you to the next place.
+
+She can read the tablet, but she can't go alone. There are also some people, the diggers, who dig up the old city and sell the pieces. They must not find it first.
+
+Meet Ilvane at the Last Signpost. Listen to each clue, and think before you walk.`,
+      `Hunter,
+
+There is an ancient city called Okro buried under the desert. Nobody has set foot in its streets for centuries, except to steal from them.
+
+A mapmaker, Ilvane, has got hold of a tablet from the place. According to her, the people of Okro hid the most valuable thing they owned beneath their own streets. The tablet doesn't say what it was. What it does give is a trail of clues, each of which leads to the next.
+
+She can read it, but she'd be mad to go in alone. The diggers, who make a living out of selling Okro by the kilo, would dearly like to get there first.
+
+Meet Ilvane at the Last Signpost. Take the clues one at a time, and do your thinking before you do your walking.`],
     steps: [
       { type: "read", at: "last_signpost", npc: ILVANE, go: "Meet Ilvane at the Last Signpost",
         text: [`Ilvane, the mapmaker, is standing under the sign with a very old tablet.
@@ -339,7 +375,25 @@ Ilvane says nothing at all, very loudly.`],
 
   m01_3: {
     code: "M01-3", bestAt: 7, title: "Three Stories, One Night", kind: "Mystery", minutes: 14,
-    about: "Idrel's caravan disappeared in one night. Three people swear they saw it, each of them in a different place, and the Khule want to throw out the one who is lying.",
+    about: "Question the three witnesses and find out what happened to Idrel's caravan.",
+    intro: [`Hunter,
+
+A caravan has disappeared in the desert: twelve camels, and their leader, a woman called Idrel. It happened in one night.
+
+Three people say that they saw the caravan that night: Amri, who was guarding the camp of the Khule; Yusk, a merchant who owed Idrel money; and Marn, a cook. The problem is that each of them saw it in a different place. The Khule think that one of the three is lying, and they want to throw that person out into the desert.
+
+Before they do that, find out the truth. Talk to the witnesses, remember what each one says about the time and the place, and look for tracks. Then decide who you believe.
+
+Begin with Amri, at Khule Camp.`,
+      `Hunter,
+
+A whole caravan has vanished in the desert overnight: twelve camels and the woman who led them, Idrel.
+
+Three people claim to have seen it that night. There's Amri, who was on guard at the Khule camp; Yusk, a merchant who happened to owe Idrel money; and Marn, a cook. The trouble is that each of them puts it in a different place. The Khule have concluded that one of the three must be lying, and they mean to drive that person out into the desert.
+
+Get to the truth before they do. Question the witnesses, keep track of what each of them says about times and places, and see whether the ground tells the same story. Only then make up your mind about whom to believe.
+
+Start with Amri, at Khule Camp.`],
     steps: [
       { type: "talk", at: "khule_camp", npc: AMRI, go: "Question Amri, the sentry, at Khule Camp",
         scene: "At Khule Camp. The player is investigating how Idrel's caravan disappeared and is questioning Amri, who was on guard that night. She answers with the facts she knows.",
@@ -480,7 +534,25 @@ She pours you what is left of the tea. “They're waiting for an answer down the
 
   m01_4: {
     code: "M01-4", bestAt: 5, title: "Whoever Holds the Water", kind: "The power in the well", minutes: 14, after: ["m01_1", "m01_2", "m01_3"],
-    about: "The Khule have water for two more days. Somebody has to go to the only well and face whatever has taken it.",
+    about: "Prepare yourself, go down to the Well of Okro and give the Khule their water back.",
+    intro: [`Hunter,
+
+The Khule have water for two more days. After that they will have to leave the desert, or die in it.
+
+There is only one well, the Well of Okro, and something is living in it now. It is taking all the water. We don't know what it is. People who go near the well at night don't come back.
+
+You have helped the Khule before, so they have asked for you. But please don't go straight to the well. First, talk to Idrel at Trader's Rest: she was near that thing for ten nights, and she is still alive. She will tell you how to prepare. Each thing that you prepare will help you at the end.
+
+When you are ready, go down. You don't have to win tonight. You have to come back.`,
+      `Hunter,
+
+The Khule have enough water for two more days. After that they must either leave the desert or be buried in it.
+
+There is only one well out there, the Well of Okro, and something has moved in. Whatever it is, it's draining the place dry, and nobody who goes near it after dark has come back to describe it.
+
+You've helped the Khule before, so it's you they have asked for. What I must ask is that you don't head straight for the well. See Idrel at Trader's Rest first: she spent ten nights within earshot of that thing and lived. She'll tell you how to prepare, and everything you manage to prepare will count in your favour at the end.
+
+Go down when you are ready, and not before. Winning tonight would be nice. Coming back is what I'm asking for.`],
     steps: [
       { type: "talk", at: "traders_rest", npc: IDREL, go: "Ask Idrel for advice at Trader's Rest",
         scene: "At Trader's Rest. The player is about to go to the Well of Okro to face the creature that has taken the water, and wants advice from Idrel, the only person who followed it and came back.",
@@ -585,7 +657,25 @@ You are still looking at it when it turns round and looks at you.`],
   // Solo toca cuando la última misión ha dejado algo pendiente en el pozo.
   m01_5: {
     code: "M01-X", hunt: true, title: "Unfinished Business", kind: "Boss hunt", minutes: 15, after: ["m01_4"], bestAt: 9,
-    about: "You know what has the water, and it knows you. The Khule would like it back.",
+    about: "Go back to the Well of Okro and give the Khule their water back.",
+    intro: [`Hunter,
+
+You know why I am writing. You have already been to the Well of Okro, and the thing that took the water is still down there. The Khule can't wait much longer.
+
+There is no mystery this time, and nobody to question. The road takes you to the well, and then you go down.
+
+But think before you do it. If you didn't get everything you needed the last time, you can still look for it on the way. When you arrive at the well, you will see a list of what you have and what is missing.
+
+Take potions. Good luck.`,
+      `Hunter,
+
+You know perfectly well why I'm writing. You have been to the Well of Okro, and what took the water is still sitting at the bottom of it. The Khule can't hold out much longer.
+
+There's no mystery to solve this time, and nobody to question. You follow the road to the well, and you go down.
+
+Do think it through first, though. If there was anything you failed to get hold of last time, it's still out there, and worth a detour. At the edge of the well you'll see a list of what you have and what you're missing.
+
+Take potions. And good luck.`],
     steps: [{ type: "lair", at: "the_well", go: "Go down to the Well of Okro and take the water back" }],
     reward: { xp: 150, shards: 8, items: ["potion", "amulet"] },
   },
