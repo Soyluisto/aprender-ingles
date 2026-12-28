@@ -23,9 +23,9 @@ Generada con IA en PixelLab (modelo pixen).
 Las piezas de jefe y parte de las de mazmorra están generadas con IA en PixelLab (originales en `tools/icons`); el resto son tiles de
 Dungeon Crawl, algunos con otro color. Qué usa cada una: [`tools/item_art.py`](tools/item_art.py).
 
-## Mapas del mundo (`img/world-marches.png`, `img/world-mogun.png`)
+## Mapas del mundo (`img/world-vell.png`, `img/world-marches.png`, `img/world-mogun.png`)
 
-Generados con IA en PixelLab (modelo pixen) a partir de descripciones propias.
+Generados con IA en PixelLab (modelo pixen) a partir de descripciones propias. Parte de los caminos del desierto están pintados después con `tools/paint_roads.py`.
 
 ## Tipografía
 

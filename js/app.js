@@ -300,7 +300,7 @@ function renderHome() {
       <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "uoe"), level).slice(0, 3).join(", "))}…</span></a>
       <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulary</b><span>Type it, multiple choice, pairs</span></a>
       ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
-      <a class="tile" href="#/mundo">${sprite("ui_home", 64)}<b>Explore the world</b><span>A map, people and missions</span></a>
+      <a class="tile" href="#/mundo">${sprite("ui_home", 64)}<b>Vell</b><span>The town, and one mission a day</span></a>
       <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Talk to the tutor</b><span>Interview, meeting, small talk…</span></a>
       <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Stories</b><span>Read, choose, survive</span></a>
     </div>

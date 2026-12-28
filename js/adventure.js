@@ -99,9 +99,9 @@ function renderCamp() {
       <a class="btn ${run ? "" : "primary"}" href="#/nivel">Take the level test</a></div></div>`}
     ${run ? `<div class="rpg panel gate-card active">${run.floor ? towerPic : sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
       <p>${run.floor ? "" : `Room ${run.step + 1} of ${run.steps.length}, `}${run.hp} health left.</p>
-      <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
-    <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Explore the world</h3>
-      <p>Walk the lands around the dungeons, meet people and talk your way through their missions. In the desert of Mogun Okro there are four of them, and something that has the water.</p><a class="btn primary" href="#/mundo">🗺️ Open the map</a></div></div>
+      <button class="btn primary" id="resume">⚔️ Continue</button> ${run.zone ? "" : `<button class="btn" id="quit">Abandon</button>`}</div></div>` : ""}
+    <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Vell</h3>
+      <p>${rpg.trip?.out ? "You are out on a mission, and the road is waiting." : "The town between the dungeons and everything else. There is a market, a tavern and a forge, and at the gate there is one sealed envelope a day with your name on it."}</p><a class="btn primary" href="#/mundo">${rpg.trip?.out ? "🗺️ Back to the map" : "🏘️ Go to Vell"}</a></div></div>
     ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
     ${gearHtml(rpg)}
     <h2 id="gates">Gates</h2>
@@ -120,8 +120,8 @@ function renderCamp() {
   document.getElementById("change-hero").onclick = renderHeroPicker;
   if (run) {
     document.getElementById("resume").onclick = enterRun;
-    const quit = document.getElementById("quit");
-    quit.onclick = () => { // dos toques, para no perder la expedición sin querer
+    const quit = document.getElementById("quit"); // de una pelea fuera de Vell solo se sale volviendo a la ciudad
+    if (quit) quit.onclick = () => { // dos toques, para no perder la expedición sin querer
       if (!quit.dataset.sure) { quit.dataset.sure = 1; quit.textContent = "Sure? You keep XP and items"; return; }
       rpg.run = null; ctx.save(); renderCamp();
     };
@@ -477,9 +477,9 @@ function drawDefeat() {
   const { run } = ctx.getStats().rpg, l = run.last;
   const rec = run.floor && towerRecord(ctx.getStats().rpg, today()), done = run.floor - 1;
   panel(`<div class="center"><h2 class="pix">You have fallen</h2>${rec ? `<p class="rage pix gold">${done ? `You cleared ${done} ${done === 1 ? "floor" : "floors"}` : "The first floor was too much this time"}</p>
-      <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
+      <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>${outside(run) && !ctx.getStats().rpg.trip?.won ? "You keep your XP, but you lose what you found on this mission, and it starts again from the beginning." : "You keep your XP and items."} What you got wrong will come looking for you.</p></div>
     ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
-    <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up" : "Back to camp"}</button></div>`);
+    <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to camp"}</button></div>`);
   go("leave", leave);
   secondReview();
 }
