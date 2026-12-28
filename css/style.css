@@ -85,10 +85,11 @@ table.cards input { padding: 4px 6px; margin-bottom: 4px; }
 .options { display: grid; gap: 8px; }
 .opt { text-align: left; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; cursor: pointer; }
 .opt:hover:not(:disabled) { border-color: var(--accent); }
-.opt.right, input.right { border-color: var(--good); background: var(--good-soft); }
-.opt.wrong, input.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt.right, :is(input, textarea).right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong, :is(input, textarea).wrong { border-color: var(--bad); background: var(--bad-soft); }
 .opt.sel { border-color: var(--accent); background: var(--accent-soft); }
 form.type { display: flex; gap: 8px; } form.type .btn { margin: 0; }
+form.type.edit { flex-wrap: wrap; align-items: center; } form.type.edit textarea { flex: 1 1 100%; resize: none; overflow: hidden; } form.type.edit small { flex: 1; color: var(--bad); }
 .feedback { margin-top: 16px; padding: 14px; border-radius: 10px; }
 .feedback.good { background: var(--good-soft); } .feedback.bad { background: var(--bad-soft); }
 .explain { margin: 8px 0; font-size: .95rem; }

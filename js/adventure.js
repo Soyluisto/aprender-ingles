@@ -4,6 +4,7 @@ import * as R from "./rpg.js";
 import { closeWord } from "./lookup.js";
 import { englishLevel, hasLevel } from "./levels.js";
 import { scrambleBody } from "./scramble.js";
+import { startOf, typeBody } from "./typebox.js";
 import { bestSlot, diffHtml, dropsHtml, gearHtml, itemBody, wireGear } from "./gearview.js";
 import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
 
@@ -168,18 +169,15 @@ function questionHead(q, ex) {
   const label = q.kind === "bank" ? ctx.typeLabel[ex.type] : { scramble: "Put the sentence back together", judge: "Is this sentence correct?", recall: "Remember your flashcard" }[q.kind];
   return `<span class="tag">${ex ? `${esc(ex.topic)} · ${ex.level} · ` : ""}${label}</span>${q.undead ? ` <span class="tag undead">💀 An old mistake returns</span>` : ""}`;
 }
-const typeForm = (label) => `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"><button class="btn primary">${label}</button></form>`;
-function wireForm(p, onAnswer) {
-  const inp = p.querySelector("input");
-  if (fine()) inp.focus({ preventScroll: true });
-  p.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (inp.value.trim()) onAnswer(inp.value); };
-}
 /** Pregunta del banco, igual en el turno normal y en el plan B del golpe final. */
 function bankBody(p, ex, q, onAnswer, label = "Attack") {
   p.insertAdjacentHTML("beforeend", `<div class="prompt">${ctx.fmtPrompt(ex.q)}</div>${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}
-    ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : `${typeForm(label)}<small>Typed answers hit harder.</small>`}`);
+    ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : ""}`);
   if (q.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => onAnswer(ctx.check(b.textContent, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", b.textContent)));
-  else wireForm(p, (v) => onAnswer(ctx.check(v, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", v));
+  else {
+    typeBody(p, { label, start: startOf(ex), focus: fine() }, (v) => onAnswer(ctx.check(v, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", v));
+    p.insertAdjacentHTML("beforeend", "<small>Typed answers hit harder.</small>");
+  }
 }
 
 function drawQuestion() {
@@ -195,9 +193,9 @@ function drawQuestion() {
   if (q.kind === "recall") {
     const w = q.word, hidden = ctx.blank(w.example, w.front), gap = hidden.includes("gap") ? hidden : ""; // sin hueco, el ejemplo daría la respuesta
     p.insertAdjacentHTML("beforeend", `<div class="prompt"><b>${esc(w.back)}</b>${gap ? `<br><span class="muted">${gap}</span>` : ""}</div>
-      ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}${typeForm("Attack")}`);
+      ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}`);
     const opts = { fuzzy: true, optionalTo: true };
-    wireForm(p, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
+    typeBody(p, { label: "Attack", focus: fine() }, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
   }
   if (q.kind === "scramble") scrambleBody(p, q, esc, (ok, s) => answer(ok || !!ctx.reviewed(`s:${ex.id}`, s)?.valid, s));
 }
