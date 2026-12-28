@@ -162,6 +162,10 @@ export const UNIQUES = {
     ["share_boots", "Boots of the Quiet Majority", "boots", "agi", {"dodge": 4}], ["share_belt", "Silken Dividend", "belt", "luck", {"xp": 3}],
     ["share_ring", "The Controlling Interest", "ring", "focus", {"crit": 1}], ["share_cloak", "Mantle of Perfect Silence", "shoulders", "def", {"taken": 0.88, "dodge": 4}],
     ["share_dagger", "The Final Notice", "dagger", "agi", {"dmg": 1.2, "crit": 1}]],
+  boss_crake: [
+    ["crake_tag", "Number Forty-One", "trinket", "focus", {"xp": 3}], ["crake_gloves", "Gloves for Other People's Pockets", "bracers", "luck", {"crit": 1}],
+    ["crake_belt", "Belt of Small Secrets", "belt", "int", {"spell": 1.12}], ["crake_coat", "The Coat Nobody Came Back For", "chest", "hp", {"taken": 0.88, "dodge": 4}],
+    ["crake_needle", "A Stitch in the Dark", "dagger", "agi", {"dmg": 1.18, "crit": 2}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -195,6 +199,9 @@ export const QUEST_GEAR = {
   skar: [
     ["skar_helm", "Refuge Nine Helmet", "head", "def", "rare"], ["skar_bracers", "Brakeman's Bracers", "bracers", "str", "uncommon"],
     ["skar_ring", "Frayed Cable Ring", "ring", "luck", "rare"], ["skar_maul", "Queen Vein Maul", "great", "str", "epic", {"dmg": 1.12}]],
+  umber: [
+    ["umber_boots", "Softstep Boots", "boots", "agi", "uncommon"], ["umber_pin", "Locke's Lamp Pin", "trinket", "focus", "rare"],
+    ["umber_gavel", "Tidebell Gavel", "onehand", "str", "rare"], ["umber_pole", "Lamplighter's Last Pole", "staff", "int", "epic", {"cast": 1.15}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
