@@ -80,6 +80,10 @@ const OWN = {
     quiet: ["A cloud goes past at the height of your knees. You wait for it, because it was there first.", "Something small falls past you from above. It is a teaspoon. You never find out whose.", "A gull is sitting on nothing at all, about a metre from the edge. It looks surprised that you've noticed.", "The rope under your feet is humming. It takes you some time to work out that it's the same tune that you were humming."],
     item: ["It is tied to a balloon, and the balloon is tired. “IF FOUND, FINISHERS KEEPERS,” says the label, more or less."], bump: ["The wind takes your hat. You run after it. The path doesn't."],
   },
+  kasumine: {
+    quiet: ["A petal goes up past your nose. You watch it until it is a dot. It seems to know where it's going.", "A stone fox has a red scarf round its neck. When you look back, it is wearing it the other way round.", "Two monks go by. They bow to you, and to a tree, and, after a moment's thought, to each other.", "Somewhere above you, a very long way up, somebody sighs. A little snow falls off a branch."],
+    item: ["It is on a flat stone, with a card: “Please take this, if it isn't too much trouble.” You decide that it isn't."], bump: ["You step on a stair that isn't there. The other nine hundred look the other way, out of politeness."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
