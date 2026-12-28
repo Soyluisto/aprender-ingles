@@ -63,6 +63,16 @@ MAPS['knee'] = {  # piedras con musgo sobre el agua quieta
 }
 
 
+MAPS['fjord'] = {  # trozos de hielo sobre el agua negra; las huellas en la nieve van en "fjord_snow"
+    "roads": [[(48, 236), (26, 300), (28, 352), (38, 400)], [(170, 436), (112, 432), (60, 410)], [(190, 232), (236, 288), (290, 318), (340, 318)], [(176, 232), (118, 244), (60, 236)]],
+    "stones": ((206, 230, 242), (120, 172, 204), (22, 44, 70)), "water": (4, 9, 17), "then": "fjord_snow",
+}
+MAPS["fjord_snow"] = {
+    "roads": [[(340, 210), (364, 188), (364, 142), (340, 118)], [(306, 100), (262, 92), (228, 90)], [(182, 70), (150, 52), (124, 40)]],
+    "stones": ((128, 146, 160), (128, 146, 160), (212, 234, 244)), "water": (190, 222, 237),
+}
+
+
 def smooth(pts, n=12):
     """Curva Catmull-Rom que pasa por todos los puntos."""
     p, out = [pts[0], *pts, pts[-1]], []
@@ -94,6 +104,7 @@ def stones(zone, src, dst):
             for i, j in shape: o[cx + i, cy + j + 1] = side
             for i, j in shape: o[cx + i, cy + j] = top
     out.save(dst)
+    if "then" in MAPS[zone]: stones(MAPS[zone]["then"], dst, dst)  # otro suelo, con otro color
 
 
 def main(zone, src, dst):

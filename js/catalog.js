@@ -138,6 +138,10 @@ export const UNIQUES = {
     ["poorly_ring", "Ring of the Third Relapse", "ring", "hp", {"heal": 1}], ["poorly_belt", "Belt of Loosened Rules", "belt", "def", {"taken": 0.92}],
     ["poorly_cap", "The Patient's Nightcap", "head", "int", {"mana": 1.15}], ["poorly_bell", "What the Doctor Found", "trinket", "hp", {"heal": 3, "spell": 1.2}],
     ["poorly_mace", "Take Twice Daily", "onehand", "str", {"dmg": 1.2, "heal": 2}]],
+  boss_hearken: [
+    ["hearken_beard", "Three Hundred Winters' Beard", "shoulders", "def", {"taken": 0.92}], ["hearken_ring", "Somebody Else's Summer", "ring", "focus", {"xp": 3}],
+    ["hearken_boots", "Boots That Have Never Left", "boots", "hp", {"heal": 1}], ["hearken_heart", "A Thousand Borrowed Lives", "trinket", "int", {"heal": 2, "mana": 1.25}],
+    ["hearken_staff", "Tell Me Another", "staff", "int", {"cast": 1.4, "xp": 5}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -153,6 +157,9 @@ export const QUEST_GEAR = {
   knee: [
     ["knee_belt", "Mender's Bottle Belt", "belt", "hp", "uncommon"], ["knee_boots", "Sprott's Unasked-For Boots", "boots", "agi", "uncommon"],
     ["knee_ring", "Ring of the Second Opinion", "ring", "focus", "rare"], ["knee_staff", "Thrush's Bedside Manner", "staff", "int", "epic", {"heal": 2}]],
+  fjord: [
+    ["fjord_compass", "Pathfinder's Bone Compass", "trinket", "focus", "uncommon"], ["fjord_mittens", "Long Night Mittens", "bracers", "hp", "uncommon"],
+    ["fjord_hood", "Keeper's Storm Hood", "head", "def", "rare"], ["fjord_harpoon", "Oathkeeper's Harpoon", "great", "str", "epic", {"dmg": 1.12}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

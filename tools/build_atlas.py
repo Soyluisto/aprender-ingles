@@ -65,6 +65,8 @@ TILES = {
     "cliff_siren": "mon/demihumanoids/merfolk/merfolk_siren", "harpooner": "mon/demihumanoids/merfolk/merfolk_javelineer", "young_kraken": "mon/aquatic/kraken_head",
     # The Ailing Mangroves of Kneedeep
     "mangrove_croc": "mon/animals/alligator", "bloodleech": "mon/animals/tyrant_leech", "bog_body": "mon/undead/bog_body", "mudwife": "mon/demihumanoids/fenstrider_witch", "mangrove_viper": "mon/animals/water_moccasin", "bunyip": "mon/animals/bunyip", "fever_mosquito": "mon/animals/vampire_mosquito",
+    # The Fjord of Tallowmourn
+    "winter_wolf": "mon/animals/wolf", "frost_giant": "mon/humanoids/giants/frost_giant", "rime_drake": "mon/dragons/rime_drake", "cave_bear": "mon/animals/polar_bear", "wendigo": "mon/demons/wendigo",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -73,7 +75,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35),
     "blood_boar": ("mon/animals/hell_hog", 0),
     "press_ganger": ("mon/humanoids/ogre", 200), "reef_crab": ("mon/animals/fire_crab", 15), "powder_goblin": ("mon/humanoids/goblin", 200), "sea_serpent": ("mon/animals/sea_snake", 190),
-    "swamp_troll": ("mon/humanoids/deep_troll", 95)}
+    "swamp_troll": ("mon/humanoids/deep_troll", 95),
+    "draugr": ("mon/undead/ancient_champion", 205), "snow_troll": ("mon/humanoids/troll", 205), "corpse_candle": ("mon/nonliving/will_o_the_wisp", 205)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -117,6 +120,16 @@ PEOPLE = {
     "npc_halda": "base/human3_f legs/pants_black body/robe_red_gold hair/fem_white",
     "npc_hask": "base/human2_m legs/pants_darkgreen boots/middle_brown3 body/jacket2 beard/stubble_black head/hat_explorer hand1/quarterstaff",
     "npc_oda": "base/human_f legs/skirt_blue body/robe_green_gold hair/long_white cloak/scarf_green",
+    "cutrope_axeman": "base/human3_m legs/pants_brown body/animal_skin beard/full_red head/viking_brown1 hand1/axe_double",
+    "ivory_poacher": "base/human_m legs/pants_darkgreen body/leather_heavy head/hood_white hand1/bow",
+    "npc_sanna": "base/human_f legs/pants_blue boots/middle_brown body/coat_black hair/short_yellow head/cap_blue",
+    "npc_osk": "base/human_m legs/pants_brown boots/middle_brown body/jacket3 beard/garibaldi_brown head/bear",
+    "npc_orla": "base/human2_f legs/pants_black boots/middle_brown2 body/shirt_blue hair/fem_white cloak/scarf_magenta",
+    "npc_ketil": "cloak/gray base/human2_m legs/pants_brown body/animal_skin beard/full_white hair/long_white hand1/staff",
+    "npc_edvin": "base/human_m legs/pants_blue boots/short_brown body/shirt_check beard/short_white head/cap_black1",
+    "npc_brenna": "base/human3_f legs/pants_brown boots/middle_brown3 body/animal_skin hair/pigtail_red",
+    "npc_joren": "base/draconian_white_m boots/middle_brown body/shirt_blue head/hood_white cloak/scarf_red",
+    "npc_teacher": "base/human_f legs/skirt_blue body/shirt_white1 hair/part2_red cloak/scarf_green",
 }
 GREY = {"barghest": "mon/animals/doom_hound"}  # casi negro, sin color
 
