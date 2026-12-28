@@ -69,6 +69,8 @@ TILES = {
     "winter_wolf": "mon/animals/wolf", "frost_giant": "mon/humanoids/giants/frost_giant", "rime_drake": "mon/dragons/rime_drake", "cave_bear": "mon/animals/polar_bear", "wendigo": "mon/demons/wendigo",
     # The Soft Hollows of Sombergill
     "fungal_stalker": "mon/fungi_plants/wandering_mushroom", "deathcap_brute": "mon/fungi_plants/deathcap", "deep_dwarf": "mon/humanoids/deep_dwarf", "boulder_beetle": "mon/animals/boulder_beetle", "acid_ooze": "mon/amorphous/acid_blob", "pale_elf": "mon/humanoids/elves/deep_elf_blademaster", "cave_bat": "mon/animals/bat",
+    # The Long Grass of Tarn Ovoy
+    "steppe_worg": "mon/animals/warg", "centaur_raider": "mon/demihumanoids/taurs/centaur_warrior-melee", "necrophage": "mon/undead/necrophage", "crag_wyvern": "mon/dragons/wyvern", "war_minotaur": "mon/demihumanoids/minotaur", "standard_bearer": "mon/undead/phantasmal_warrior", "yaktaur": "mon/demihumanoids/taurs/yaktaur",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -79,7 +81,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "press_ganger": ("mon/humanoids/ogre", 200), "reef_crab": ("mon/animals/fire_crab", 15), "powder_goblin": ("mon/humanoids/goblin", 200), "sea_serpent": ("mon/animals/sea_snake", 190),
     "swamp_troll": ("mon/humanoids/deep_troll", 95),
     "draugr": ("mon/undead/ancient_champion", 205), "snow_troll": ("mon/humanoids/troll", 205), "corpse_candle": ("mon/nonliving/will_o_the_wisp", 205),
-    "carrion_grub": ("mon/animals/elephant_slug", 45), "infested_miner": ("mon/undead/bloated_husk", 95)}
+    "carrion_grub": ("mon/animals/elephant_slug", 45), "infested_miner": ("mon/undead/bloated_husk", 95),
+    "grey_orc": ("mon/humanoids/orcs/orc_knight", 215)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -140,6 +143,18 @@ PEOPLE = {
     "npc_meredith": "base/human_f legs/skirt_green body/dress_green hair/fem_black cloak/scarf_white",
     "npc_albie": "base/halfling_m legs/pants_brown body/shirt_check beard/stubble_black head/hood_green",
     "npc_tamsin": "base/human_f legs/pants_black boots/middle_brown body/coat_black hair/short_black cloak/scarf_red",
+    "oathbreaker_knight": "base/human_m cloak/black legs/leg_armour02 body/plate_black head/full_black hand1/lance hand2/tower_shield_long_red",
+    "hireling_sword": "base/human2_m legs/pants_brown boots/middle_brown body/chainmail head/helm_plume hand1/long_sword_slant",
+    "npc_maelis": "base/human_f legs/skirt_blue boots/middle_brown body/robe_blue hair/long_red cloak/blue head/feather_blue",
+    "npc_corva": "base/human2_f legs/skirt_red body/robe_red2 hair/long_black cloak/red head/crown_gold1",
+    "npc_maro": "base/human3_m legs/pants_brown boots/middle_brown body/shirt_blue beard/full_brown head/band_blue",
+    "npc_wick": "base/halfling_m legs/pants_short_brown body/shirt_white2 hair/short_yellow",
+    "npc_yeva": "base/human_f legs/pants_darkgreen boots/long_red body/leather_jacket hair/ponytail_yellow cloak/scarf_red",
+    "npc_sefa": "base/human_f body/robe_white hair/long_white cloak/white hand1/staff_plain",
+    "npc_kesh": "base/human_m legs/pants_black boots/short_brown body/coat_black hair/short_black beard/garibaldi_black hand2/misc/book_yellow",
+    "npc_borric": "base/human_m body/robe_brown2 beard/full_white head/hood_red",
+    "npc_ilka": "base/human3_f legs/pants_brown boots/middle_brown body/leather_green hair/pigtails_brown cloak/scarf_cyan",
+    "npc_holl": "base/human2_m legs/pants_black boots/middle_brown3 body/leather_metal hair/short_white beard/short_white",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

@@ -176,7 +176,8 @@ export const haul = ({ trip, run }) => ({ items: trip.got.length + (run?.zone ? 
 const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family."], ["tenth", "supper", "village", "The farmers of Umberwick charge you like family."], ["isles", "deal", "garrow", "The sailors of Halfprice Harbour charge you like family."],
   ["knee", "clay", "village", "The people of Kneedeep charge you like family."],
   ["fjord", "brenna", "open", "The people of Cutrope Camp have spoken well of you, and the market charges you like family."],
-  ["gill", "map", "blank", "The people of Tallowhatch tell everybody about the hole in your map, and the market charges you like family."]];
+  ["gill", "map", "blank", "The people of Tallowhatch tell everybody about the hole in your map, and the market charges you like family."],
+  ["steppe", "words", "exact", "On the steppe they sing about somebody who repeats things exactly, and both clans leave the good price on the table for you."]];
 /** El mercado de Vell: { potion: precio, … }, con una oferta al día. friend = quién te vende más barato, si alguien lo hace. */
 export function marketOf(rpg, day) {
   const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = FRIENDS.find(([zone, key, value]) => rpg.zones?.[zone]?.[key] === value)?.[3];
