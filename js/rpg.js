@@ -179,7 +179,9 @@ export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, length: "short
 // Examen de ascenso: mezcla tus temas flojos con un boss de cualquier mazmorra y pega más fuerte en cada rango.
 export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, length: "medium", gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
   intro: "The System wants proof. Win this expedition and your rank goes up. If you fall, you can try again whenever you like." };
-export const dungeonOf = (id) => DUNGEONS[id] || (id === "exam" ? EXAM : RED_GATE);
+// Combates y cofres del mundo explorable (world.js), con la fuerza de la primera mazmorra.
+const WORLD = { name: "Exploring the world", level: 1, power: 1, length: "short", gate: "gate_town" };
+export const dungeonOf = (id) => DUNGEONS[id] || { exam: EXAM, world: WORLD }[id] || RED_GATE;
 
 // Profundidad: vencer al boss abre el piso siguiente, sin límite. Más fuerza, más XP y más fragmentos.
 export const DEPTH = { power: 0.1, xp: 0.2 };
@@ -344,15 +346,19 @@ const PLANS = {
     return { ramp: 0.6, kinds: ["foe", a, "foe", b, "foe", "camp", "foe", c, "foe", ...(rnd() < 0.4 ? ["foe"] : [])] };
   },
 };
+/** Sala con un enemigo [nombre, sprite, rasgo?]. grown = cuánto se ha endurecido respecto al primero. */
+function foeRoom([name, sprite, own], grown = 0, spare) {
+  const trait = own || spare, t = TRAITS[trait] || { hp: 1, atk: 1 };
+  return { type: "foe", name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+}
 function layout(foes, boss, rnd, depth, length) {
   const anyTrait = () => pick(Object.keys(TRAITS), rnd);
   const beasts = shuffled(foes, rnd), { ramp, kinds } = PLANS[length](rnd);
   let n = 0;
   const rooms = kinds.map((type) => {
     if (type !== "foe") return { type };
-    const [name, sprite, own] = beasts[n % beasts.length], trait = own || (depth >= 3 ? anyTrait() : undefined), t = TRAITS[trait] || { hp: 1, atk: 1 };
-    const grown = ramp * n++;
-    return { type, name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+    const beast = beasts[n % beasts.length];
+    return foeRoom(beast, ramp * n++, depth >= 3 ? anyTrait() : undefined);
   });
   const trait = depth >= 5 ? anyTrait() : undefined, t = TRAITS[trait] || { hp: 1, atk: 1 };
   return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: Math.round(92 * t.hp), atk: Math.round(14 * t.atk), trait, ...boss }];
@@ -363,13 +369,19 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics;
   const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).length);
-  const omen = pick(Object.keys(OMENS), rnd), warded = wornItems(rpg).some((i) => BASES[i.base].perk?.ward);
-  rpg.run = {
-    dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, mana: 0, combo: 0, shield: warded || !!OMENS[omen].shield,
-    used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [],
-  };
+  const boons = rpg.boons;
   rpg.boons = [];
-  rpg.run.hp = heroStats(rpg).maxHp;
+  return begin(rpg, { dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen: pick(Object.keys(OMENS), rnd), boons }, env);
+}
+/** Salida corta por el mundo (world.js): un enemigo o un cofre con trampa. No gasta las runas guardadas para la próxima mazmorra. */
+export function startOuting(rpg, { foe }, { health, ...where }, env) {
+  const steps = foe ? [foeRoom(foe)] : [{ type: "trap" }, { type: "chest" }];
+  return begin(rpg, { dungeon: "world", depth: 1, steps, boons: [], ...where }, env, health);
+}
+function begin(rpg, run, env, health = 1) {
+  const warded = wornItems(rpg).some((i) => BASES[i.base].perk?.ward);
+  rpg.run = { ...run, step: -1, hp: 0, mana: 0, combo: 0, shield: warded || !!OMENS[run.omen].shield, used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [] };
+  rpg.run.hp = Math.max(1, Math.round(heroStats(rpg).maxHp * health));
   advance(rpg, env);
   return rpg.run;
 }
