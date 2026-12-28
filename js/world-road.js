@@ -48,6 +48,10 @@ const OWN = {
     quiet: ["Your footprints from this morning are still there. Next to them there are others, a little smaller, that weren't there before.", "The ice makes a long, low sound. Somebody behind you says “Bless you”. There is nobody behind you.", "A lamp is burning on a stone, with a note: “I have gone to find my other lamp.”", "The green light moves across the sky, like a curtain that somebody hasn't closed well."],
     item: ["It has been in the ice for a hundred years, and it still works."], bump: ["The ice has been waiting for somebody like you. You sit down very quickly."],
   },
+  gill: {
+    quiet: ["Green dust falls from the roof, very slowly. A child would call it snow. Your nose calls it something else.", "The tunnel in front of you is a little to the left of where it was a minute ago. You both pretend that nothing has happened.", "A mushroom turns off its light when you walk past, and turns it on again behind you.", "Somebody has written on a rock: “Big cave.” Under it, in red ink: “NO.”"],
+    item: ["It is inside a mushroom, wrapped in a leaf, with a label: “Not a mushroom.”"], bump: ["The ground was a bit lower than you thought. So was the roof."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
