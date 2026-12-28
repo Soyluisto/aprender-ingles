@@ -5,6 +5,7 @@ import { englishLevel, hasLevel, LEVEL_INFO, levelHint, LEVELS, near, nextLevel,
 import { levelPick, renderPlacement } from "./placement.js";
 import { buildScramble, canScramble } from "./quiz.js";
 import { scrambleBody } from "./scramble.js";
+import { startOf, typeBody } from "./typebox.js";
 import { LESSONS, lessonById, recommendLessons } from "./lessons.js";
 import { ensureRpg, examFor, levelOf, levelReward, newGame, protectStreak, QUEST_XP, xpFor } from "./rpg.js";
 import { dailyMissions, MISSION_REWARD, MISSIONS, STARS, starsOf, starWin, track, WEEK, weekDays, weekWin } from "./quests.js";
@@ -555,16 +556,12 @@ function runSession(title, items, onDone) {
         finish(main || alt ? "ok" : "no", b.textContent, alt);
       }));
     } else {
-      ans.innerHTML = `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><button class="btn primary">Check</button></form>`;
-      const f = ans.querySelector("form"), inp = f.querySelector("input"); inp.focus();
-      f.onsubmit = (e) => {
-        e.preventDefault(); if (!inp.value.trim()) return;
-        inp.disabled = true; f.querySelector("button").disabled = true;
-        let r = check(inp.value, it.answers, it.checkOpts), alt = false;
-        if (r === "no" && it.about) { r = check(inp.value, alsoRight(it.about), it.checkOpts); alt = r !== "no"; }
+      typeBody(ans, { label: "Check", start: startOf(it.ex) }, (text, inp) => {
+        let r = check(text, it.answers, it.checkOpts), alt = false;
+        if (r === "no" && it.about) { r = check(text, alsoRight(it.about), it.checkOpts); alt = r !== "no"; }
         inp.classList.add(r === "no" ? "wrong" : "right");
-        finish(r, inp.value.trim(), alt);
-      };
+        finish(r, text, alt);
+      });
     }
   };
   const summary = () => {
@@ -585,7 +582,7 @@ function runSession(title, items, onDone) {
 }
 
 function fmtPrompt(q) { return esc(q).replace(/___/g, '<span class="gap">_____</span>').replace(/\n/g, "<br>"); }
-const TYPE_LABEL = { mc: "Choose the option", gap: "Fill in the gap", transform: "Rewrite using the key word (2-5 words)", wordform: "Form the right word", error: "Fix the mistake and write the whole sentence" };
+const TYPE_LABEL = { mc: "Choose the option", gap: "Fill in the gap", transform: "Rewrite using the key word (2-5 words)", wordform: "Form the right word", error: "Edit to fix the mistake" };
 
 function startExercises(list, { cat, hard, title, order }) {
   const items = list.map((e) => (order ? orderItem(e) : {

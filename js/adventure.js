@@ -4,6 +4,7 @@ import * as R from "./rpg.js";
 import { closeWord } from "./lookup.js";
 import { englishLevel, hasLevel } from "./levels.js";
 import { scrambleBody } from "./scramble.js";
+import { startOf, typeBody } from "./typebox.js";
 import { bestSlot, diffHtml, dropsHtml, gearHtml, itemBody, wireGear } from "./gearview.js";
 import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
 
@@ -58,10 +59,10 @@ function renderCamp() {
   const exam = R.examFor(rpg), slain = Object.values(R.DUNGEONS).flatMap((d) => d.bosses.map((b) => ({ ...b, from: d.name, n: rpg.bosses[b.sprite] || 0 })));
   const depthPick = (id) => { const max = R.DUNGEONS[id] ? R.maxDepth(rpg, id) : 1; return max < 2 ? "" : `<label class="depth">Depth <select data-depth="${id}">${Array.from({ length: max }, (_, i) => `<option ${i + 1 === max ? "selected" : ""}>${i + 1}</option>`).join("")}</select> <small>${R.depthNote(max)}</small></label>`; };
   const gate = (id, d) => {
-    const locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
+    const length = R.LENGTHS[d.length], locked = h.level < d.level, wins = rpg.cleared[id] || 0, paid = id === "red" && rpg.redDay === today();
     return `<div class="rpg panel gate-card ${locked ? "locked" : ""}">${sprite(d.gate, 64)}
       <div class="grow"><h3 class="pix">${esc(d.name)} <span class="rank small" title="${id === "exam" ? "Rank you can reach" : "Suggested rank"}">${id === "exam" ? exam : R.rankAt(d.level)}</span></h3>
-        <p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
+        <p class="length"><b>${length.name}</b> · ${length.rooms}${length.note ? `. ${length.note}` : ""}</p><p>${esc(d.intro)}</p><p><small>Trains ${esc(R.trainsAt(d, EXERCISES, english))}.${wins ? ` Cleared ${wins} ${wins === 1 ? "time" : "times"}.` : ""}${paid ? " Today's bonus is already yours." : ""}</small></p>
         ${R.DUNGEONS[id] ? dropsHtml(rpg, id) : ""}
         ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
@@ -172,18 +173,15 @@ function questionHead(q, ex) {
   const label = q.kind === "bank" ? ctx.typeLabel[ex.type] : { scramble: "Put the sentence back together", judge: "Is this sentence correct?", recall: "Remember your flashcard" }[q.kind];
   return `<span class="tag">${ex ? `${esc(ex.topic)} · ${ex.level} · ` : ""}${label}</span>${q.undead ? ` <span class="tag undead">💀 An old mistake returns</span>` : ""}`;
 }
-const typeForm = (label) => `<form class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer"><button class="btn primary">${label}</button></form>`;
-function wireForm(p, onAnswer) {
-  const inp = p.querySelector("input");
-  if (fine()) inp.focus({ preventScroll: true });
-  p.querySelector("form").onsubmit = (e) => { e.preventDefault(); if (inp.value.trim()) onAnswer(inp.value); };
-}
 /** Pregunta del banco, igual en el turno normal y en el plan B del golpe final. */
 function bankBody(p, ex, q, onAnswer, label = "Attack") {
   p.insertAdjacentHTML("beforeend", `<div class="prompt">${ctx.fmtPrompt(ex.q)}</div>${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}
-    ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : `${typeForm(label)}<small>Typed answers hit harder.</small>`}`);
+    ${q.options ? `<div class="options">${q.options.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>` : ""}`);
   if (q.options) p.querySelectorAll(".opt").forEach((b) => (b.onclick = () => onAnswer(ctx.check(b.textContent, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", b.textContent)));
-  else wireForm(p, (v) => onAnswer(ctx.check(v, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", v));
+  else {
+    typeBody(p, { label, start: startOf(ex), focus: fine() }, (v) => onAnswer(ctx.check(v, [...ex.answer, ...ctx.alsoRight({ ex })]) !== "no", v));
+    p.insertAdjacentHTML("beforeend", "<small>Typed answers hit harder.</small>");
+  }
 }
 
 function drawQuestion() {
@@ -199,9 +197,9 @@ function drawQuestion() {
   if (q.kind === "recall") {
     const w = q.word, hidden = ctx.blank(w.example, w.front), gap = hidden.includes("gap") ? hidden : ""; // sin hueco, el ejemplo daría la respuesta
     p.insertAdjacentHTML("beforeend", `<div class="prompt"><b>${esc(w.back)}</b>${gap ? `<br><span class="muted">${gap}</span>` : ""}</div>
-      ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}${typeForm("Attack")}`);
+      ${q.hint ? `<p class="hint">📜 It starts with: <b>${esc(q.hint)}</b></p>` : ""}`);
     const opts = { fuzzy: true, optionalTo: true };
-    wireForm(p, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
+    typeBody(p, { label: "Attack", focus: fine() }, (v) => { const main = ctx.check(v, [w.front], opts) !== "no"; answer(main || ctx.check(v, ctx.alsoRight({ word: w }), opts) !== "no", v, !main); });
   }
   if (q.kind === "scramble") scrambleBody(p, q, esc, (ok, s) => answer(ok || !!ctx.reviewed(`s:${ex.id}`, s)?.valid, s));
 }
@@ -413,9 +411,9 @@ function drawShrine() {
   }));
 }
 function drawCampfire() {
-  const { rpg } = ctx.getStats(), boss = rpg.run.steps[rpg.run.step + 1];
-  panel(`<h3 class="pix">A campfire before the end</h3><p>You rest and recover half your health. Behind the door you hear: “${esc(boss.door)}”</p>
-    <button class="btn primary" id="rest">🔥 Rest and face the boss</button>`);
+  const { rpg } = ctx.getStats(), next = rpg.run.steps[rpg.run.step + 1]; // en las largas hay otra hoguera a mitad de camino
+  panel(`<h3 class="pix">${next.boss ? "A campfire before the end" : "A campfire halfway down"}</h3><p>You rest and recover half your health. ${next.boss ? `Behind the door you hear: “${esc(next.door)}”` : "The way ahead is still long."}</p>
+    <button class="btn primary" id="rest">🔥 ${next.boss ? "Rest and face the boss" : "Rest and go on"}</button>`);
   go("rest", () => { const { hp } = rpg.run; R.rest(rpg); const healed = rpg.run.hp - hp; nextRoom(); if (healed) scene.heal(healed); });
 }
 
