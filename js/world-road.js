@@ -36,6 +36,10 @@ const OWN = {
     quiet: ["You count the pumpkins by the road. There are eleven. You count them again. There are ten.", "The wind goes through the barley, and for a moment it sounds like people eating.", "Somebody has left an empty chair by the road. You decide not to sit on it.", "A snail is crossing the road with great determination. You wait."],
     item: ["It is inside a pumpkin that somebody has cut open and closed again."], bump: ["You step on a rake. It is an old joke, but it still hurts."],
   },
+  isles: {
+    quiet: ["A seagull offers you a fish. When you put out your hand, it changes its mind.", "A bottle floats past with a message in it. The message says: “Never mind.”", "Somebody rows past and tries to sell you the sea. You say that you will think about it.", "The water is so clear that you can see the bottom. The bottom can see you too."],
+    item: ["It is tied to a small wooden float, next to somebody's lunch."], bump: ["The stone is wet, and your boots are not as good as you were told."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
