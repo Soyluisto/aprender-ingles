@@ -335,14 +335,14 @@ function solution(q, ex, l) {
   return `<div>Answer: <b>${esc(q.kind === "scramble" ? q.sentence : ex.answer[0])}</b></div>${also}${l.ok ? "" : `<div>Your answer: ${esc(l.input)}</div>`}${ctx.explain(ex)}`;
 }
 /** Cambio de fase del boss: se enfurece, saca algo nuevo o está a punto de caer. */
-const phaseText = (l, st) => `${l.rage || l.turn ? `<p class="rage pix">${esc(l.rage ? st.rage.text : l.turn)}</p>` : ""}${l.stun ? `<p class="rage pix gold">Someone behind you beats the bronze drum. ${esc(st.name)} loses the next blow.</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}`;
+const phaseText = (l, st) => `${l.rage || l.turn ? `<p class="rage pix">${esc(l.rage ? st.rage.text : l.turn)}</p>` : ""}${l.stun ? `<p class="rage pix gold">${esc(st.stunText)} ${esc(st.name)} loses the next blow.</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}`;
 function drawFeedback() {
   const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
   const headline = run.trap?.calm ? (l.ok ? "✅ That is right." : "❌ Not quite.") : run.trap ? (l.ok ? "✅ You dodge the spears." : l.dodged ? "💨 Wrong, but you jump aside in time." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
     : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.dodged ? "💨 You missed, but you dodge the counterattack." : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
   const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain && run.floor ? (st.guardian ? "To the landing" : `Climb to floor ${run.floor + 1}`) : slain || run.trap?.done ? (lastRoom(run) ? "Back to the map" : "To the next room") : "Next";
   panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
-    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}${l.flood ? ` The water rises: −${l.flood} health.` : ""}${spellLine(l)}</b>
+    <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}${l.flood ? ` ${esc(st.floodText)}: −${l.flood} health.` : ""}${spellLine(l)}</b>
       ${solution(q, ex, l)}
       ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}<div id="second"></div></div>
     ${phaseText(l, st)}${run.trap?.calm && run.trap.done ? `<h3 class="pix ${run.ok >= st.need ? "gold" : ""}">${run.ok} of ${run.trap.of} right${run.ok >= st.need ? "" : `. You needed ${st.need}`}</h3>` : ""}

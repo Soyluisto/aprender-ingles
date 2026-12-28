@@ -32,6 +32,10 @@ const OWN = {
     quiet: ["You see a lake. It sees you too, and disappears.", "The bones of something enormous make a comfortable seat.", "Your shadow is a little behind you. You wait for it.", "A lizard does three push-ups, looks at you and does another one."],
     item: ["It is half buried in the sand, next to a pair of very old sandals."], bump: ["The sand is deeper than it looks, and hotter."],
   },
+  tenth: {
+    quiet: ["You count the pumpkins by the road. There are eleven. You count them again. There are ten.", "The wind goes through the barley, and for a moment it sounds like people eating.", "Somebody has left an empty chair by the road. You decide not to sit on it.", "A snail is crossing the road with great determination. You wait."],
+    item: ["It is inside a pumpkin that somebody has cut open and closed again."], bump: ["You step on a rake. It is an old joke, but it still hurts."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

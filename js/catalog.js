@@ -128,12 +128,18 @@ export const UNIQUES = {
   boss_ummora: [
     ["ummora_bucket", "The Bucket That Came Back", "head", "def", { taken: 0.92 }], ["ummora_belt", "Belt of the Last Two Days", "belt", "hp", { heal: 1 }], ["ummora_ring", "Ring of the Well Rim", "ring", "int", { spell: 1.2 }],
     ["ummora_chest", "Cuirass of the Long Thirst", "chest", "hp", { taken: 0.86, heal: 2 }], ["ummora_fang", "Lullaby's End", "great", "str", { dmg: 1.2, cast: 1.25 }]],
+  boss_garner: [
+    ["garner_ring", "Ring of the Second Helping", "ring", "luck", { xp: 3 }], ["garner_belt", "Belt of Nine and One", "belt", "hp", { heal: 1 }], ["garner_mantle", "Mantle of Unpaid Harvests", "shoulders", "int", { cast: 1.15 }],
+    ["garner_crown", "The Empty Chair's Guest", "head", "def", { taken: 0.88, heal: 2 }], ["garner_sickle", "Enough", "onehand", "str", { dmg: 1.2, crit: 1 }]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
   mogun: [
     ["mogun_boots", "Goatherd's Stubborn Boots", "boots", "hp", "uncommon"], ["mogun_ring", "Ring of the Honest Debt", "ring", "luck", "rare"],
     ["mogun_bead", "Witness's Bead", "trinket", "focus", "rare"], ["mogun_shield", "Wellkeeper's Bronze Shield", "shield", "def", "epic", { ward: true }]],
+  tenth: [
+    ["tenth_vest", "Quilted Strawguard", "chest", "hp", "uncommon"], ["tenth_ladle", "Ladle of Second Helpings", "onehand", "str", "uncommon"],
+    ["tenth_ring", "Fair-Weight Ring", "ring", "focus", "rare"], ["tenth_staff", "The Last Sheaf", "staff", "int", "epic", { cast: 1.3 }]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

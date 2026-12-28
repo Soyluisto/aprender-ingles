@@ -103,7 +103,7 @@ function gateHtml() {
 }
 function marketHtml() {
   const rpg = rpgNow(), { offer, friend, prices } = W.marketOf(rpg, ctx.today());
-  return `<p>You have <b>${rpg.shards}</b> rune shards.${friend ? " Marn's cousins charge you like family." : ""}</p><div class="slots">${Object.entries(prices).map(([id, n]) => `<div class="slot">${sprite(id, 48)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].desc}</small><small>You carry ${rpg.items[id]} of ${ITEMS[id].max}</small>
+  return `<p>You have <b>${rpg.shards}</b> rune shards.${friend ? ` ${friend}` : ""}</p><div class="slots">${Object.entries(prices).map(([id, n]) => `<div class="slot">${sprite(id, 48)}<b>${ITEMS[id].name}</b><small>${ITEMS[id].desc}</small><small>You carry ${rpg.items[id]} of ${ITEMS[id].max}</small>
     <button class="btn small" data-buy="${id}" ${isFull(rpg, id) || rpg.shards < n ? "disabled" : ""}>${n} shards${id === offer ? " · today's offer" : ""}</button></div>`).join("")}</div>`;
 }
 function guildHtml() {
@@ -131,7 +131,7 @@ const EVENT_LOOK = { chest: "gold", event: "ui_talk", choice: "ui_talk", shrine:
 function look(w, plan, id) {
   const here = plan.points[id], p = W.pointsOf(w)[id], elite = plan.elites.find((e) => e.at === id);
   if (elite) return "skull_axe";
-  if (p.lair) return W.lairOf(rpgNow(), w).state === "over" ? "well" : p.icon;
+  if (p.lair) return W.lairOf(rpgNow(), w).state === "over" ? p.over : p.icon;
   return here?.type === "foe" ? here.foe[1] : p.road || p.fork ? EVENT_LOOK[here?.type] : (!w.done.includes(id) && EVENT_LOOK[here?.type]) || (p.icon === "ui_mistakes" ? "lantern" : p.icon);
 }
 const spot = (w, id) => at(W.pointsOf(w)[id]);
@@ -177,7 +177,7 @@ function focusLine() {
 function tracker(c, w) {
   const { trip } = rpgNow(), q = QUESTS[trip.quest], lair = W.lairOf(rpgNow(), w);
   const head = `<small>Attempt ${trip.n} of ${W.TRIES}</small><p><b class="pix">${esc(q.title)}</b><br>`;
-  if (!c) return `${head}<b>Mission complete.</b> ${lair.state === "waiting" ? `Something still has the water, at <b>${esc(W.pointsOf(w)[W.zoneOf(w).lair.at].name)}</b>. You can face it now, or go home and wait for the day it is your turn.` : "You can go home whenever you like."}</p>`;
+  if (!c) return `${head}<b>Mission complete.</b> ${lair.state === "waiting" ? `${esc(lair.pending)} <b>${esc(W.pointsOf(w)[W.zoneOf(w).lair.at].name)}</b>. You can face it now, or go home and wait for the day it is your turn.` : "You can go home whenever you like."}</p>`;
   const text = c.step.type === "clue" && c.state.read ? "Work out where the postman is hiding, go there and search" : c.step.go;
   return `${head}${esc(text)}.</p>${c.state.read ? `<button class="btn small" id="reread">Read the clue again</button>` : ""}<details class="letter"><summary>✉️ Read the introduction again</summary>${letterHtml(c.quest)}</details>${rewardHtml(c.quest.reward)}`;
 }
@@ -234,7 +234,7 @@ function drawSpecial(w, plan, c) {
   if (W.pointsOf(w)[w.at].lair && lair.state !== "hidden" && !busy) {
     if (lair.state === "beaten") { box.innerHTML = html + `<div id="fate"></div>`; return drawFate(w, lair.end); }
     html += lair.state === "over" ? `<div class="feedback soft"><p>If you want to measure yourself again, the story of that night can still be fought.</p>${outingButton("lair", "👑 Fight it again", (e) => W.startLair(rpg, w, e))}</div>`
-      : `<div class="feedback soft"><p>${esc(lair.text)}</p><p class="muted">${esc(lair.warning)}</p><ul class="prep">${lair.prep.map((p) => `<li class="${p.has ? "has" : ""}">${p.has ? "✔" : "✘"} ${esc(p.text)}</li>`).join("")}</ul>${outingButton("lair", "👑 Go down and fight", (e) => W.startLair(rpg, w, e))}</div>`;
+      : `<div class="feedback soft"><p>${esc(lair.text)}</p><p class="muted">${esc(lair.warning)}</p><ul class="prep">${lair.prep.map((p) => `<li class="${p.has ? "has" : ""}">${p.has ? "✔" : "✘"} ${esc(p.text)}</li>`).join("")}</ul>${outingButton("lair", `👑 ${esc(lair.go)}`, (e) => W.startLair(rpg, w, e))}</div>`;
   }
   box.innerHTML = html;
 }

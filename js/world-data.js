@@ -12,10 +12,13 @@
 //   flag     ayuda para el boss que se consigue si ese paso sale bien        lose = el paso que lo sustituye si sale mal
 //            lair   el boss de la zona (lair); hunt = la misión que solo toca si quedó pendiente
 //   code, kind   solo para nosotros: no salen en pantalla        intro = la carta de Marlow que se lee al salir (quién lo pide, qué se sabe y por dónde empezar, sin adelantar nada); about = la tarea en una frase
+//   lair     el boss: prep = lo que ayuda contra él (se consigue en `at` o con la decisión `when`), effect = qué le quita (shell, flood o stun; ver startLair)
+//   elites   semijefes opcionales; unless = [decisión, valor] con la que ya no están
 //   after    misiones que hay que haber acabado antes de que pueda tocar esta
 // Cada día toca una sola misión de una sola zona, distinta para cada jugador, y se sale desde Vell (world-vell.js).
 // Las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
 import { MOGUN, MOGUN_EVENTS, MOGUN_QUESTS } from "./world-mogun.js";
+import { TENTH, TENTH_EVENTS, TENTH_QUESTS } from "./world-tenth.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -67,10 +70,12 @@ export const ZONES = {
     quests: ["gate", "bag", "letter", "endings"],
   },
   mogun: MOGUN,
+  tenth: TENTH,
 };
 
 export const QUESTS = {
   ...MOGUN_QUESTS,
+  ...TENTH_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
     about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
@@ -475,4 +480,4 @@ export const EVENTS = [
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
 /** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
-export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS })[zone] || EVENTS;
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS })[zone] || EVENTS;

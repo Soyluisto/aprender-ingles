@@ -94,7 +94,7 @@ export function planOf(rpg, w) {
   }
   const omen = pick(Object.keys(OMENS), rnd);
   // Un semijefe espera en su sitio hasta que lo vences; después solo vuelve algunas veces.
-  const elites = (zone.elites || []).filter((e) => { const back = rnd() < ELITE_BACK; return !w.done.includes(e.sprite) && (back || !rpg.bosses[e.sprite]); });
+  const elites = (zone.elites || []).filter((e) => { const back = rnd() < ELITE_BACK; return !w.done.includes(e.sprite) && !(e.unless && w[e.unless[0]] === e.unless[1]) && (back || !rpg.bosses[e.sprite]); });
   return { points: plan, omen, elites };
 }
 /** Texto de un punto, que puede cambiar con lo que decidiste. */
@@ -172,9 +172,11 @@ function pocket({ trip, run }) { trip.got.push(...run.loot.filter((it) => !it.le
 /** Lo encontrado fuera que se perdería al volver ahora: { items, shards }. */
 export const haul = ({ trip, run }) => ({ items: trip.got.length + (run?.zone ? run.loot.length : 0), shards: trip.shards + (run?.zone ? run.earned || 0 : 0) });
 
-/** El mercado de Vell: { potion: precio, … }, con una oferta al día. Marn vende más barato a sus amigos. */
+/** Decisiones que abaratan el mercado: [zona, decisión, valor, lo que se lee]. */
+const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family."], ["tenth", "supper", "village", "The farmers of Umberwick charge you like family."]];
+/** El mercado de Vell: { potion: precio, … }, con una oferta al día. friend = quién te vende más barato, si alguien lo hace. */
 export function marketOf(rpg, day) {
-  const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = rpg.zones?.mogun?.goat === "win";
+  const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = FRIENDS.find(([zone, key, value]) => rpg.zones?.[zone]?.[key] === value)?.[3];
   return { offer, friend, prices: Object.fromEntries(Object.entries(SHOP).map(([id, n]) => [id, Math.ceil(n * (id === offer ? OFFER : friend ? 0.8 : 1))])) };
 }
 export function buy(rpg, id, cost) { rpg.shards -= cost; gain(rpg, id); }
@@ -338,7 +340,8 @@ export function startStep(rpg, w, env) {
 export function lairOf(rpg, w) {
   const { lair } = zoneOf(w);
   if (!lair || !finished(w, lair.after)) return { state: "hidden" };
-  const has = { ...w.flags, drum: ["trick", "keep"].includes(w.drum) };
+  const has = { ...w.flags };
+  for (const [id, { when }] of Object.entries(lair.prep)) if (when) has[id] = when.slice(1).includes(w[when[0]]);
   return { ...lair, state: w[lair.end.save] ? "over" : w.flags?.beaten ? "beaten" : "waiting", has, prep: Object.entries(lair.prep).map(([id, p]) => ({ id, has: !!has[id], text: has[id] ? p.yes : p.no })) };
 }
 /** Ayuda para el boss que aún falta y se puede conseguir en este punto. */
@@ -349,11 +352,12 @@ export function prepHere(rpg, w) {
   return prep && id ? { id, ...zoneOf(w).lair.prep[id] } : null;
 }
 export const startPrep = (rpg, w, prep, env) => go(rpg, w, { trial: trial(prep) }, { prep: prep.id }, env);
-/** El combate contra el boss cambia con lo que llevas: la sal quita la coraza, la compuerta evita la inundación y el tambor lo aturde en cada fase. */
+/** El combate contra el boss cambia con lo que llevas (effect de cada ayuda): shell quita la coraza, flood evita el daño de cada turno y stun lo aturde en cada fase. mood = una decisión que le cambia la vida y el ataque. */
 export function startLair(rpg, w, env) {
-  const { foe, power, has } = lairOf(rpg, w), { weak, all } = focusOf(env);
-  const phases = foe.phases.map(({ shell, flood, dry, ...p }) => ({ ...p, ...(dry && has.sluice ? { text: dry } : {}), ...(shell && !has.salt ? { shell } : {}), ...(flood && !has.sluice ? { flood } : {}) }));
-  const boss = { ...foe, phases, stun: has.drum, rage: { ...foe.rage, topics: (weak.length ? weak : shuffled(all, env.rnd)).slice(0, 3) } };
+  const { foe, power, has } = lairOf(rpg, w), { weak, all } = focusOf(env), { prep } = zoneOf(w).lair;
+  const safe = (effect) => Object.keys(prep).some((id) => prep[id].effect === effect && has[id]), mood = Object.entries(foe.mood || {}).map(([key, by]) => by[w[key]])[0] || {};
+  const phases = foe.phases.map(({ shell, flood, dry, ...p }) => ({ ...p, ...(dry && safe("flood") ? { text: dry } : {}), ...(shell && !safe("shell") ? { shell } : {}), ...(flood && !safe("flood") ? { flood } : {}) }));
+  const boss = { ...foe, hp: Math.round(foe.hp * (mood.hp || 1)), atk: Math.round(foe.atk * (mood.atk || 1)), phases, stun: safe("stun"), rage: { ...foe.rage, topics: (weak.length ? weak : shuffled(all, env.rnd)).slice(0, 3) } };
   go(rpg, w, { boss }, { lair: true, power, length: "long" }, env);
 }
 
