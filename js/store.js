@@ -98,6 +98,19 @@ export function saveStats(stats) {
 }
 
 // ---------- Traducción sin IA (MyMemory) ----------
+const plain = (html) => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim().replace(/[.,;:!]+$/, "");
+/**
+ * Hasta tres traducciones distintas de la palabra. La primera respuesta de MyMemory a veces es rara (gate → limitación)
+ * o de otra frase (hunter's → línea alba), así que solo valen las que traducen exactamente lo que se ha pedido.
+ */
+export function pickTranslations(word, data) {
+  const q = word.toLowerCase(), matches = Array.isArray(data.matches) ? data.matches : [];
+  const exact = matches.filter((m) => plain(m.segment).toLowerCase() === q).map((m) => plain(m.translation));
+  const found = matches.length ? exact : [plain(data.responseData?.translatedText)];
+  const unique = [...new Map(found.filter((t) => t && t.length <= 40).map((t) => [t.toLowerCase(), word === q ? t.toLowerCase() : t])).values()];
+  const other = unique.filter((t) => t.toLowerCase() !== q); // «whisper → Whisper» solo si no hay nada mejor
+  return (other.length ? other : unique).slice(0, 3).join(", ");
+}
 /** Traduce una palabra suelta al español. Gratis y sin clave, con un límite diario por conexión. Solo se envía la palabra. */
 export async function translateWord(word) {
   let res, data;
@@ -109,7 +122,7 @@ export async function translateWord(word) {
   const raw = data?.responseData?.translatedText || "", status = Number(data?.responseStatus) || res.status;
   if (status === 429 || data?.quotaFinished || /^MYMEMORY WARNING/i.test(raw)) throw new Error("today's free translations are used up");
   if (status !== 200) throw new Error(`the translator returned an error, ${status}`);
-  const es = new DOMParser().parseFromString(raw, "text/html").body.textContent.trim();
+  const es = pickTranslations(word, data);
   if (!es) throw new Error("no translation found");
   return es;
 }
