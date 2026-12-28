@@ -180,7 +180,8 @@ const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family
   ["steppe", "words", "exact", "On the steppe they sing about somebody who repeats things exactly, and both clans leave the good price on the table for you."],
   ["fair", "net", "take", "The artists haven't forgotten who ran through the fair with a net on their shoulder. For you there is always an artists' price."],
   ["omek", "recipe", "hornets", "In the camp they know that you helped Nemmi with her best recipe. Everybody laughs when you arrive, and they give you the good price."],
-  ["skar", "pay", "assembly", "At Skarrow everybody has been paid because of you. The price that they give you is the price for members."]];
+  ["skar", "pay", "assembly", "At Skarrow everybody has been paid because of you. The price that they give you is the price for members."],
+  ["umber", "receipt", "drop", "In Umberlack they remember who sent Magnus Threlkeld to make ropes. Everybody gives you the price for friends."]];
 /** El mercado de Vell: { potion: precio, … }, con una oferta al día. friend = quién te vende más barato, si alguien lo hace. */
 export function marketOf(rpg, day) {
   const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = FRIENDS.find(([zone, key, value]) => rpg.zones?.[zone]?.[key] === value)?.[3];

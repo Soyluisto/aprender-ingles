@@ -77,6 +77,8 @@ TILES = {
     "anaconda": "mon/animals/anaconda", "giant_hornet": "mon/animals/hornet", "vampire_bat": "mon/animals/vampire_bat", "tarantula": "mon/animals/tarantella",
     # The Unpaid Depths of Skarrow
     "earth_elemental": "mon/nonliving/earth_elemental", "firedamp_wisp": "mon/demons/smoke_demon", "quarry_troll": "mon/humanoids/iron_troll", "stone_gargoyle": "mon/nonliving/gargoyle", "ore_slime": "mon/amorphous/rockslime",
+    # The Unlit Quays of Umberlack
+    "rat_pack": "mon/animals/rat", "canal_eel": "mon/aquatic/electric_eel", "vanishing_passenger": "mon/undead/ghost",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -90,7 +92,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "carrion_grub": ("mon/animals/elephant_slug", 45), "infested_miner": ("mon/undead/bloated_husk", 95),
     "grey_orc": ("mon/humanoids/orcs/orc_knight", 215),
     "serpent_guard": ("mon/demihumanoids/naga/naga_warrior", 130), "jade_golem": ("mon/nonliving/guardian_golem", 140),
-    "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110)}
+    "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110),
+    "halfogre_docker": ("mon/humanoids/ogre_mage", 30), "springheel": ("mon/demons/hellion", 215), "quay_banshee": ("mon/undead/flayed_ghost", 150)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -187,6 +190,20 @@ PEOPLE = {
     "npc_nell": "base/halfling_f legs/skirt_blue body/shirt_white1 hair/pigtails_yellow hand2/misc/lantern",
     "npc_paskell": "base/human_m legs/pants_black boots/short_brown body/coat_black hair/short_brown beard/short_brown head/hat_black hand2/misc/book_green",
     "npc_greta": "base/human2_f legs/pants_red boots/middle_brown body/leather_red hair/short_yellow cloak/scarf_white hand1/misc/lantern",
+    "hush_cutthroat": "cloak/gray base/human_m legs/pants_black boots/short_brown body/leather_stud head/hood_gray hand1/dagger_slant2",
+    "corrupt_constable": "base/human2_m legs/pants_blue boots/short_brown body/armour_blue_gold head/cap_blue hand1/club_two",
+    "resurrection_man": "base/human3_m legs/pants_brown boots/short_brown body/coat_black beard/stubble_black head/hat_black hand1/pick_axe",
+    "red_mary": "base/human_f body/bloody hair/long_black",
+    "npc_winnie": "base/human2_f legs/skirt_green body/shirt_check hair/short_white cloak/scarf_red head/bandana_ybrown",
+    "npc_thora": "base/dwarf_f legs/pants_brown boots/middle_brown body/leather_heavy hair/fem_red hand1/rod_hammer",
+    "npc_edwina": "base/human_f legs/skirt_blue body/shirt_white2 hair/knot_red hand2/misc/book_blue",
+    "npc_pym": "base/human2_m legs/pants_black boots/short_brown body/coat_red hair/short_black beard/garibaldi_black head/hat_black",
+    "npc_linus": "base/human_m legs/pants_black boots/short_brown body/coat_black hair/short_yellow cloak/scarf_white",
+    "npc_silvan": "base/elf_m legs/pants_brown boots/short_brown body/shirt_vest hair/short_red head/cap_black1 hand1/misc/lantern",
+    "npc_ada": "base/human3_f legs/pants_blue boots/middle_brown body/armour_blue_gold hair/short_black",
+    "npc_arkwell": "base/human_f legs/skirt_red body/shirt_white1 hair/short_white",
+    "npc_judge": "base/human3_m body/robe_black_red hair/short_white beard/short_white",
+    "npc_keeper": "base/dwarf_m legs/pants_blue boots/short_brown body/shirt_check beard/short_white head/cap_blue",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",
