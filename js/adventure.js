@@ -153,7 +153,7 @@ function drawRoom() {
     rage: !!run.foe && run.foe.hp > 0 && R.enraged(run), dead: run.phase === "slain", down: run.phase === "lost",
   });
   if (run.phase === "ask" && run.q.id && !byId(run.q.id)) R.nextQuestion(rpg, env()); // el ejercicio ya no existe
-  const camp = run.phase === "camp" && rpg.hero === CAMP_HERO;
+  const camp = run.phase === "camp" && !!run.steps[run.step + 1]?.boss && rpg.hero === CAMP_HERO; // solo en la antecámara del boss
   document.getElementById("camp").hidden = !camp; document.getElementById("scene").hidden = camp;
   drawHud();
   ({
