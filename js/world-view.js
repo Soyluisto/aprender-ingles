@@ -219,7 +219,7 @@ function drawTalk(draft = "", error = "") {
   if (!$("msgs")) return;
   $("left").textContent = talk.status !== "open" ? "" : `${(talk.script ? step.script.length : W.TURNS) - talk.turns} left`;
   $("goals").innerHTML = step.goals.map((g) => `<li class="${talk.met.includes(g.id) ? "done" : ""}">${talk.met.includes(g.id) ? "✔" : "◇"} ${esc(g.text)}</li>`).join("")
-    + (step.price ? `<li class="price">Price: ${talk.met.length ? `<s>${step.price}</s> ` : ""}<b>${W.priceOf(talk, step)} shards</b></li>` : "");
+    + (step.price ? `<li class="price">${talk.status === "won" ? "Agreed" : "Price"}: ${W.priceOf(talk, step) < step.price ? `<s>${step.price}</s> ` : ""}<b>${W.priceOf(talk, step)} shards</b></li>` : "");
   const note = (n) => (!n ? "" : n.verdict === "correct" ? `<div class="note good">✅ ${n.why ? esc(n.why) : "Good English."}</div>`
     : `<div class="note">${n.better ? `<b>${esc(n.better)}</b><br>` : ""}${esc(n.why)}${n.why_es ? `<details class="es"><summary>🇪🇸 En español</summary><p>${esc(n.why_es)}</p></details>` : ""}</div>`);
   $("msgs").innerHTML = `<div class="msg tutor">${esc(say(step.open))}</div>${talk.history.map((h) => `<div class="msg ${h.role === "user" ? "user" : "tutor"}">${esc(h.text)}</div>${note(h.note)}`).join("")}${busy ? `<div class="msg tutor typing">…</div>` : ""}`;
@@ -233,13 +233,14 @@ function drawTalk(draft = "", error = "") {
   if (talk.script) return drawScript(box, w, step);
   box.innerHTML = `<p class="error" role="alert">${esc(error)}</p>
     <form class="chat-input"><textarea id="line" rows="2" maxlength="400" aria-label="Your message" placeholder="Say it in your own words…" ${busy ? "disabled" : ""}></textarea><button class="btn mic" id="line-mic" type="button" title="Dictate with the microphone" ${busy ? "disabled" : ""}>🎤</button><button class="btn primary" ${busy ? "disabled" : ""}>Send</button></form>
-    <button class="btn small ghost" id="to-script" ${busy ? "disabled" : ""}>Choose from written answers instead</button>`;
+    ${step.price && talk.met.length >= W.PASS ? `<button class="btn small" id="accept" ${busy ? "disabled" : ""}>🤝 Take it for ${W.priceOf(talk, step)} shards</button> ` : ""}<button class="btn small ghost" id="to-script" ${busy ? "disabled" : ""}>Choose from written answers instead</button>`;
   const ta = $("line"), form = box.querySelector("form");
   ta.value = draft;
   if (!busy) ctx.attachMic($("line-mic"), ta);
   if (matchMedia("(pointer: fine)").matches) ta.focus({ preventScroll: true });
   ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };
   form.onsubmit = (e) => { e.preventDefault(); const text = ta.value.trim(); if (text && !waiting) send(w, step, text); };
+  if ($("accept")) $("accept").onclick = () => { if (waiting) return; talk.status = "won"; save(); drawTalk(); showEnd(); };
   $("to-script").onclick = () => { W.startTalk(w, step).script = true; save(); drawTalk(); };
 }
 const showEnd = () => ($("reply")?.lastElementChild)?.scrollIntoView({ block: "end", behavior: "smooth" });
@@ -254,6 +255,7 @@ async function send(w, step, text) {
     r = await ctx.npc({
       level: englishLevel(stats), npc: { name: step.npc.name, persona: step.npc.persona }, scene: step.scene, met: talk.met,
       goals: step.goals.map(({ id, rule }) => ({ id, rule })), history: [{ role: "npc", text: say(step.open) }, ...talk.history.map((h) => ({ role: h.role, text: h.text }))],
+      ...(step.price ? { haggle: { price: W.priceOf(talk, step), lowest: step.lowest, last: talk.turns === W.TURNS - 1 } } : {}),
     });
     if (!r?.reply || !Array.isArray(r.met)) throw new Error("the answer came out broken");
   } catch (e) { error = `${step.npc.name} didn't hear you: ${e.message}. You can try again or choose from written answers.`; }
@@ -263,7 +265,7 @@ async function send(w, step, text) {
   const verdict = ["correct", "minor", "wrong"].includes(r.verdict) ? r.verdict : "minor";
   said.note = { verdict, better: r.better, why: verdict === "correct" ? "" : r.why, why_es: r.why_es };
   talk.history.push({ role: "npc", text: r.reply });
-  W.scoreTurn(talk, step, r.met);
+  W.scoreTurn(talk, step, r.met, W.hearPrice(talk, step, r));
   ctx.recordAnswer("vocab", verdict !== "wrong", null, { correct: 15, minor: 8, wrong: 0 }[verdict], { skill: "write" });
   ctx.progress({ perfect: verdict === "correct" ? 1 : 0 });
   save(); drawTalk(); showEnd();
@@ -271,13 +273,18 @@ async function send(w, step, text) {
 
 /** La misma escena con respuestas escritas: sin IA, sin conexión o para quien prefiera elegir. */
 function drawScript(box, w, step) {
-  const { talk } = w, turn = step.script[talk.turns];
-  box.innerHTML = `<div class="panel"><div class="scroll-text"><p>${esc(turn.say)}</p></div><div class="options">${shuffled(turn.options, Math.random).map((o) => `<button class="opt" data-o="${turn.options.indexOf(o)}">${esc(o.text)}</button>`).join("")}</div></div>`;
+  const { talk } = w, turn = step.script[talk.turns], { say: line } = W.scriptLine(talk, step);
+  box.innerHTML = `<div class="panel"><div class="scroll-text"><p>${esc(line)}</p></div><div class="options">${shuffled(turn.options, Math.random).map((o) => `<button class="opt" data-o="${turn.options.indexOf(o)}">${esc(o.text)}</button>`).join("")}</div></div>`;
   box.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     const o = turn.options[+b.dataset.o];
-    talk.history.push({ role: "npc", text: turn.say }, { role: "user", text: o.text, note: { verdict: o.ok ? "correct" : "wrong", why: o.why } });
+    talk.history.push({ role: "npc", text: line }, { role: "user", text: o.text, note: { verdict: o.ok ? "correct" : "wrong", why: o.why } });
     ctx.recordAnswer("grammar", o.ok, null, o.ok ? 5 : 0, { skill: "choose" });
     W.scoreTurn(talk, step, o.ok ? [step.goals[talk.turns].id] : []);
+    if (step.price && talk.status !== "lost") {
+      const next = W.scriptLine(talk, step);
+      talk.price = next.price;
+      if (talk.status === "won") talk.history.push({ role: "npc", text: next.say });
+    }
     save(); drawTalk(); showEnd();
   }));
 }

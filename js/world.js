@@ -99,16 +99,35 @@ export function advanceQuest(rpg, w, stars = 0, rnd = Math.random) {
 }
 
 // ---------------------------------------------------------------- conversaciones
-export function startTalk(w, step) { w.talk = { at: w.at, history: [], met: [], turns: 0, status: "open", script: null, step: current(w).state.step, quest: current(w).id }; return w.talk; }
-/** Suma los objetivos conseguidos en un mensaje y mira si la conversación ha terminado. */
-export function scoreTurn(talk, step, met) {
+export function startTalk(w, step) { w.talk = { at: w.at, history: [], met: [], turns: 0, status: "open", script: null, price: step.price || 0, step: current(w).state.step, quest: current(w).id }; return w.talk; }
+/** Suma los objetivos conseguidos en un mensaje y mira si la conversación ha terminado. Si hay un precio, termina al cerrar el trato. */
+export function scoreTurn(talk, step, met, deal = false) {
   const fresh = step.goals.map((g) => g.id).filter((id) => met.includes(id) && !talk.met.includes(id));
   talk.met.push(...fresh); talk.turns++;
-  if (talk.met.length === step.goals.length) talk.status = "won";
+  if (step.price ? deal : talk.met.length === step.goals.length) talk.status = "won";
   else if (talk.turns >= (talk.script ? step.script.length : TURNS)) talk.status = talk.met.length >= PASS ? "won" : "lost";
   return fresh;
 }
-export const priceOf = (talk, step) => (step.price ? step.price - step.off * talk.met.length : 0);
+/** Lo último que ha pedido el vendedor o, con el trato cerrado, lo acordado. Es lo que se enseña y lo que se cobra. */
+export const priceOf = (talk, step) => talk.price ?? step.price ?? 0;
+const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** Apunta el precio que ha dicho el personaje. Devuelve si hay trato. */
+export function hearPrice(talk, step, { price, deal, reply }) {
+  if (!step.price) return false;
+  const valid = (n) => Number.isInteger(n) && n > 0 && n <= step.price;
+  // Al cerrar el trato manda lo que se lee en el chat: si la frase nombra una sola cifra, es esa. "One" no cuenta, porque suele ser pronombre.
+  const said = [...new Set((String(reply).toLowerCase().match(/\d+|[a-z]+/g) || []).map((x) => (/\d/.test(x) ? +x : NUMBERS.indexOf(x))).filter((n) => n > 1))];
+  if (deal === true && said.length === 1 && valid(said[0])) talk.price = said[0];
+  else if (valid(price)) talk.price = price;
+  return deal === true;
+}
+/** Frase del personaje en la versión con respuestas escritas, según haya ido la respuesta anterior, y el precio que deja dicho. */
+export function scriptLine(talk, step) {
+  const line = step.script[talk.turns] || step.close, went = !talk.turns || talk.met.includes(step.goals[talk.turns - 1].id);
+  const now = NUMBERS[priceOf(talk, step)] || "";
+  return went || !line.no ? { say: line.say, price: line.price ?? priceOf(talk, step) }
+    : { say: line.no.replace("{price}", now[0]?.toUpperCase() + now.slice(1)), price: priceOf(talk, step) };
+}
 /** Cobra lo acordado. Si no te llega, el resto queda en nada: nadie se queda atascado por fragmentos. */
 export function pay(rpg, amount) { const paid = Math.min(rpg.shards, amount); rpg.shards -= paid; return paid; }
 

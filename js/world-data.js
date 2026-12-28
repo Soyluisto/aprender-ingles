@@ -91,7 +91,7 @@ export const QUESTS = {
   bag: {
     title: "A Fair Price", kind: "Side quest", minutes: 5,
     steps: [
-      { type: "talk", at: "market", npc: QUILL, go: "Haggle with Silas Quill for the postman's bag at the Crossroads Market", price: 12, off: 3,
+      { type: "talk", at: "market", npc: QUILL, go: "Haggle with Silas Quill for the postman's bag at the Crossroads Market", price: 12, lowest: 3,
         scene: "At a market stall at night. The player has recognised the missing postman's bag on the stall and wants to buy it. The asking price is 12 rune shards. The merchant never gives it away for free.",
         open: ["“Good evening, my friend! You like this bag? It is a beautiful bag. A real postman's bag! For you, only twelve shards.”",
           "“Ah, a customer with taste! You've spotted the bag. Genuine postman's leather, hardly used, with a few letters still inside, no extra charge. I couldn't possibly let it go for less than twelve shards.”"],
@@ -105,15 +105,16 @@ export const QUESTS = {
             { text: "“It's a nice bag, but it's got a hole in it, and it has someone else's name on it.”", ok: true, why: "A polite start and two good reasons. That takes the shine off the price." },
             { text: "“It's too much expensive for me.”", ok: false, why: "Say “too expensive” or “much too expensive”, never “too much expensive”." },
             { text: "“Your bag is a rubbish and you are a thief.”", ok: false, why: "“Rubbish” has no “a”, and insults rarely bring a price down." }] },
-          { say: "“A hole? That is ventilation! What would you pay, then?”", options: [
+          { say: "“A hole? That is ventilation! Ten shards, then. What would you pay?”", price: 10, no: "“{price} shards is a gift, my friend! What would you pay, then?”", options: [
             { text: "“Would you take six shards for it?”", ok: true, why: "“Would you take…?” is the natural, polite way to make an offer." },
             { text: "“I give you six shards and point.”", ok: false, why: "“Y punto” is not “and point”. Say “I'll give you six shards, and that's my final offer.”" },
             { text: "“How much you want?”", ok: false, why: "The question needs “do”: “How much do you want?” And you are asking when you should be offering." }] },
-          { say: "“Six? My poor children! I couldn't.”", options: [
+          { say: "“Six? My poor children! Nine shards, and I am robbing myself.”", price: 9, no: "“{price} shards. My poor children have to eat!”", options: [
             { text: "“That's a pity. I'd better be going, then. Good night!”", ok: true, why: "“I'd better be going” is a polite way to leave, and the merchant is already calling you back." },
             { text: "“Then I go. You will regret of this.”", ok: false, why: "“Regret” takes no preposition: “You'll regret this.” It also sounds like a threat." },
             { text: "“OK, OK, twelve shards.”", ok: false, why: "Correct, but you have just lost the haggle. Try showing that you can leave." }] },
         ],
+        close: { say: "“Wait, wait! Come back. Six shards, and the bag is yours.”", price: 6, no: "“{price} shards, as I said. Take it, friend, it's yours.”" },
         end: ["“You are a hard person,” says Silas, but he is smiling. You have the bag. It is heavier than it looks.",
           "“You drive a hard bargain,” sighs Silas, who does not look sad at all. You take the bag. For something with only a few letters in it, it is oddly heavy."],
         fail: "“Twelve shards,” says Silas, polishing the buckle. “I can wait all night. Can you?”" },
