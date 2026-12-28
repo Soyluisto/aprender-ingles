@@ -72,6 +72,10 @@ const OWN = {
     quiet: ["A lamp goes out as you walk past. You stop. It comes on again, as if it had only blinked.", "A boat goes by without anybody in it. It keeps to the left, and it slows down at the corner.", "Somebody whistles a tune in the fog. When you whistle it back, nobody whistles again for a long time.", "You put your hand in your pocket and find a clean handkerchief. You don't remember having one."],
     item: ["It is on a window sill, with a note: “For whoever is out there in this.” That must be you."], bump: ["You walk into a lamp post. You say sorry. The lamp post says nothing, which it must be used to."],
   },
+  russet: {
+    quiet: ["A leaf falls. You wait for it to land. It takes its time, turns over twice, and lies down like somebody going to bed.", "Two trees are talking about you in low voices. When you stop, they start to talk about the weather.", "A small bridge has a sign: “AFTER YOU.” On the other side there is another sign: “NO, AFTER YOU.”", "Somebody has bowed to you from behind a bush. You bow back. It goes on for some time."],
+    item: ["It is lying in the path with a card: “To whom it may concern.” It concerns you, you decide."], bump: ["You hold a door open for somebody. It isn't a door, it's a branch, and there isn't anybody."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

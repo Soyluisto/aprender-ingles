@@ -166,6 +166,10 @@ export const UNIQUES = {
     ["crake_tag", "Number Forty-One", "trinket", "focus", {"xp": 3}], ["crake_gloves", "Gloves for Other People's Pockets", "bracers", "luck", {"crit": 1}],
     ["crake_belt", "Belt of Small Secrets", "belt", "int", {"spell": 1.12}], ["crake_coat", "The Coat Nobody Came Back For", "chest", "hp", {"taken": 0.88, "dodge": 4}],
     ["crake_needle", "A Stitch in the Dark", "dagger", "agi", {"dmg": 1.18, "crit": 2}]],
+  boss_everard: [
+    ["everard_ring", "A Promise With a Hole in It", "ring", "luck", {"crit": 1}], ["everard_boots", "Boots Nobody Looked At", "boots", "agi", {"dodge": 3}],
+    ["everard_crown", "Crown of the Evergreen", "head", "int", {"spell": 1.14}], ["everard_coat", "The Coat of Borrowed Leaves", "chest", "hp", {"taken": 0.88, "xp": 3}],
+    ["everard_broom", "The Sweeper's Other Broom", "great", "str", {"dmg": 1.2, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -202,6 +206,9 @@ export const QUEST_GEAR = {
   umber: [
     ["umber_boots", "Softstep Boots", "boots", "agi", "uncommon"], ["umber_pin", "Locke's Lamp Pin", "trinket", "focus", "rare"],
     ["umber_gavel", "Tidebell Gavel", "onehand", "str", "rare"], ["umber_pole", "Lamplighter's Last Pole", "staff", "int", "epic", {"cast": 1.15}]],
+  russet: [
+    ["russet_ring", "Ring of the Loose Clause", "ring", "luck", "uncommon"], ["russet_boots", "Boots of the Contrary River", "boots", "agi", "rare"],
+    ["russet_cuffs", "Cuffs of Polite Suspicion", "bracers", "focus", "rare"], ["russet_letter", "The Letter of the Law", "great", "str", "epic", {"crit": 3}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
