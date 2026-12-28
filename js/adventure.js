@@ -1,6 +1,7 @@
 // Vistas del modo aventura (#/aventura): campamento, mazmorras, combates, salas especiales y boss.
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
+import { endOuting } from "./world.js";
 import { isGuardianFloor, newWing, towerRecord, WING } from "./tower.js";
 import { closeWord } from "./lookup.js";
 import { englishLevel, hasLevel } from "./levels.js";
@@ -23,9 +24,10 @@ export function renderAdventure(context) {
   if (!rpg.hero) return renderHeroPicker();
   if (rpg.run && location.hash.includes("sala=1")) return renderRun();
   renderCamp();
+  if (location.hash.includes("equipo=1")) setTimeout(() => document.getElementById("gear")?.scrollIntoView()); // desde la forja del pueblo
 }
-const env = () => ({ exercises: EXERCISES, mistakes: ctx.getStats().mistakes, topicStats: ctx.getStats().topics, skillStats: ctx.getStats().skills, level: englishLevel(ctx.getStats()), words: ctx.words(), day: today(), rnd });
-const enterRun = () => { location.hash = "#/aventura?sala=1"; };
+export const env = (c = ctx) => ({ exercises: EXERCISES, mistakes: c.getStats().mistakes, topicStats: c.getStats().topics, skillStats: c.getStats().skills, level: englishLevel(c.getStats()), words: c.words(), day: today(), rnd });
+export const enterRun = () => { location.hash = "#/aventura?sala=1"; };
 /** Botín como casilla: un consumible (su id) o una pieza de equipo. */
 export const itemSlot = (it) => `<div class="slot">${lootBody(it)}</div>`;
 const lootBody = (it) => (typeof it === "string" ? `${sprite(it, 48)}<b>${R.ITEMS[it].name}</b><small>${R.ITEMS[it].desc}</small>` : itemBody(it));
@@ -95,6 +97,8 @@ function renderCamp() {
     ${run ? `<div class="rpg panel gate-card active">${run.floor ? towerPic : sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
       <p>${run.floor ? "" : `Room ${run.step + 1} of ${run.steps.length}, `}${run.hp} health left.</p>
       <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
+    <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Explore the world</h3>
+      <p>Walk the lands around the dungeons, meet people and talk your way through their missions.</p><a class="btn primary" href="#/mundo">🗺️ Open the map</a></div></div>
     ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
     ${gearHtml(rpg)}
     <h2 id="gates">Gates</h2>
@@ -127,7 +131,7 @@ const runName = (run) => R.dungeonOf(run.dungeon).name + (run.floor ? `, floor $
 function renderRun() {
   const { run } = ctx.getStats().rpg;
   $app.innerHTML = `<div class="rpg run">
-    <div class="session-head"><a href="#/aventura">✕ Exit</a><span class="pix">${esc(R.dungeonOf(run.dungeon).name)}</span><span id="room"></span></div>
+    <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(R.dungeonOf(run.dungeon).name)}</span><span id="room"></span></div>
     <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
     <p class="omen" id="omen"></p>
@@ -174,7 +178,8 @@ function drawRoom() {
 }
 const panel = (html) => { const p = document.getElementById("panel"); p.innerHTML = html; return p; };
 const go = (id, fn) => { const b = document.getElementById(id); b.onclick = fn; b.focus({ preventScroll: true }); };
-const nextRoom = () => { const { rpg } = ctx.getStats(); R.advance(rpg, env()); ctx.save(); scene.clear(); drawRoom(); };
+const outside = (run) => run.dungeon === "world", lastRoom = (run) => outside(run) && run.step === run.steps.length - 1;
+const nextRoom = () => { if (lastRoom(ctx.getStats().rpg.run)) return leave(); const { rpg } = ctx.getStats(); R.advance(rpg, env()); ctx.save(); scene.clear(); drawRoom(); };
 const nextTurn = () => { R.nextTurn(ctx.getStats().rpg, env()); ctx.save(); drawRoom(); };
 const fine = () => matchMedia("(pointer: fine)").matches;
 
@@ -315,7 +320,7 @@ function drawFeedback() {
   const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
   const headline = run.trap ? (l.ok ? "✅ You dodge the spears." : l.dodged ? "💨 Wrong, but you jump aside in time." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
     : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.dodged ? "💨 You missed, but you dodge the counterattack." : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
-  const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain && run.floor ? (st.guardian ? "To the landing" : `Climb to floor ${run.floor + 1}`) : slain || run.trap?.done ? "To the next room" : "Next";
+  const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain && run.floor ? (st.guardian ? "To the landing" : `Climb to floor ${run.floor + 1}`) : slain || run.trap?.done ? (lastRoom(run) ? "Back to the map" : "To the next room") : "Next";
   panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
     <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}${spellLine(l)}</b>
       ${solution(q, ex, l)}
@@ -447,7 +452,11 @@ function summary(run) {
   return `<p>${run.ok} right out of ${run.total}.</p>
     ${review.length ? `<h3 class="pix">To review</h3><ul class="review">${review.map((e) => `<li>${ctx.fmtPrompt(e.q)}<br><b>${esc(e.answer[0])}</b></li>`).join("")}</ul>` : ""}`;
 }
-const leave = () => { ctx.getStats().rpg.run = null; ctx.save(); location.hash = "#/aventura"; };
+const leave = () => {
+  const { rpg } = ctx.getStats(), out = outside(rpg.run);
+  if (out) endOuting(rpg);
+  rpg.run = null; ctx.save(); location.hash = out ? "#/mundo" : "#/aventura";
+};
 
 function drawVictory() {
   const { run } = ctx.getStats().rpg, st = R.stepOf(run), l = run.last;
@@ -463,7 +472,7 @@ function drawDefeat() {
   panel(`<div class="center"><h2 class="pix">You have fallen</h2>${rec ? `<p class="rage pix gold">${done ? `You cleared ${done} ${done === 1 ? "floor" : "floors"}` : "The first floor was too much this time"}</p>
       <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
     ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
-    <div class="center"><button class="btn primary" id="leave">Back to camp</button></div>`);
+    <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to camp"}</button></div>`);
   go("leave", leave);
   secondReview();
 }

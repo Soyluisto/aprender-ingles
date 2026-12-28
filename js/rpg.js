@@ -180,10 +180,12 @@ export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, length: "short
 // Examen de ascenso: mezcla tus temas flojos con un boss de cualquier mazmorra y pega más fuerte en cada rango.
 export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, length: "medium", gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
   intro: "The System wants proof. Win this expedition and your rank goes up. If you fall, you can try again whenever you like." };
+// Combates y cofres del mundo explorable (world.js), con la fuerza de la primera mazmorra.
+const WORLD = { name: "Exploring the world", level: 1, power: 1, length: "short", gate: "gate_town" };
 // La Torre Infinita: sus pisos, su dificultad y su récord están en tower.js.
 export const TOWER = { name: "The Endless Tower", power: 1,
   intro: "Nobody knows how many floors it has. Each one is harder than the last, and you only get one life. The record starts again every Monday." };
-export const dungeonOf = (id) => DUNGEONS[id] || { exam: EXAM, tower: TOWER }[id] || RED_GATE;
+export const dungeonOf = (id) => DUNGEONS[id] || { exam: EXAM, tower: TOWER, world: WORLD }[id] || RED_GATE;
 
 // Profundidad: vencer al boss abre el piso siguiente, sin límite. Más fuerza, más XP y más fragmentos.
 export const DEPTH = { power: 0.1, xp: 0.2 };
@@ -348,15 +350,19 @@ const PLANS = {
     return { ramp: 0.6, kinds: ["foe", a, "foe", b, "foe", "camp", "foe", c, "foe", ...(rnd() < 0.4 ? ["foe"] : [])] };
   },
 };
+/** Sala con un enemigo [nombre, sprite, rasgo?]. grown = cuánto se ha endurecido respecto al primero. */
+function foeRoom([name, sprite, own], grown = 0, spare) {
+  const trait = own || spare, t = TRAITS[trait] || { hp: 1, atk: 1 };
+  return { type: "foe", name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+}
 function layout(foes, boss, rnd, depth, length) {
   const anyTrait = () => pick(Object.keys(TRAITS), rnd);
   const beasts = shuffled(foes, rnd), { ramp, kinds } = PLANS[length](rnd);
   let n = 0;
   const rooms = kinds.map((type) => {
     if (type !== "foe") return { type };
-    const [name, sprite, own] = beasts[n % beasts.length], trait = own || (depth >= 3 ? anyTrait() : undefined), t = TRAITS[trait] || { hp: 1, atk: 1 };
-    const grown = ramp * n++;
-    return { type, name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+    const beast = beasts[n % beasts.length];
+    return foeRoom(beast, ramp * n++, depth >= 3 ? anyTrait() : undefined);
   });
   const trait = depth >= 5 ? anyTrait() : undefined, t = TRAITS[trait] || { hp: 1, atk: 1 };
   return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: Math.round(92 * t.hp), atk: Math.round(14 * t.atk), trait, ...boss }];
@@ -381,6 +387,13 @@ export function startRun(rpg, dungeon, env, depth = 1) {
     dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, ...fresh, shield: fresh.shield || !!OMENS[omen].shield,
   };
   rpg.boons = [];
+  advance(rpg, env);
+  return rpg.run;
+}
+/** Salida corta por el mundo (world.js): un enemigo o un cofre con trampa. No gasta las runas guardadas para la próxima mazmorra. */
+export function startOuting(rpg, { foe }, { health, ...where }, env) {
+  const steps = foe ? [foeRoom(foe)] : [{ type: "trap" }, { type: "chest" }], fresh = freshRun(rpg);
+  rpg.run = { dungeon: "world", depth: 1, steps, ...where, ...fresh, boons: [], shield: fresh.shield || !!OMENS[where.omen].shield, hp: Math.max(1, Math.round(fresh.hp * health)) };
   advance(rpg, env);
   return rpg.run;
 }

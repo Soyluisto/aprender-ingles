@@ -292,3 +292,15 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .tally { margin: 10px 0 14px; } .tally th, .tally td { padding: 5px 6px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; } .tally th[scope="row"] { text-align: left; color: var(--muted); } .tally thead th, .tally thead td { border-top: 0; vertical-align: bottom; }
 @media (min-width: 641px) { nav a { padding: 8px 4px; font-size: .88rem; } nav a span { margin-left: 2px; } }
 @media (max-width: 640px) { nav { gap: 0; } nav a span { font-size: .58rem; } }
+/* Mundo: mapa y conversaciones */
+.world, .talk { max-width: 680px; margin: auto; } .world h2 { margin-bottom: 4px; } .rpg .tracker { padding: 12px 16px; } .tracker p { margin: 2px 0 6px; } .tracker .pix { font-size: 1.35rem; }
+.map { position: relative; width: 100%; max-width: 512px; margin: 0 auto; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; line-height: 0; }
+.map img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.spot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 50%; background: rgba(7, 11, 26, .82); color: var(--muted); font: 1.4rem/1 "Jersey 15", system-ui, sans-serif; cursor: pointer; }
+.spot:hover { background: var(--accent-soft); } .spot.locked { width: 28px; height: 28px; border: 1px solid var(--muted); opacity: .75; } .spot.done { border-color: var(--good); } .spot.done .spr { opacity: .4; }
+.spot.goal { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242, 193, 78, .35); } .spot.goal::after { content: "!"; position: absolute; top: -12px; right: -6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #140f00; font-size: 1.2rem; }
+.walker { position: absolute; z-index: 2; transform: translate(-50%, -128%); transition: left .32s linear, top .32s linear; pointer-events: none; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 5px #fff8); }
+.who { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .who p { margin: 0 0 4px; } .rpg .world .slot, .world a.slot { text-decoration: none; }
+.missions { list-style: none; padding: 0; margin: 12px 0 0; } .missions li { padding: 7px 0; border-top: 1px solid var(--line); } .missions .done { color: var(--good); } .missions .later { color: var(--muted); } .missions small { display: block; }
+.goals { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: .92rem; color: var(--muted); } .goals .done { color: var(--good); } .goals .price { color: var(--gold); }
+.talk .msgs { min-height: 0; } .talk .note { align-self: flex-end; max-width: 85%; margin-top: -4px; padding: 6px 12px; font-size: .88rem; border-right: 3px solid var(--warn); color: var(--fg); } .talk .note.good { border-color: var(--good); color: var(--muted); }
