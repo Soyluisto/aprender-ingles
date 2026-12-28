@@ -75,6 +75,8 @@ TILES = {
     "phantom_clown": "mon/humanoids/humans/killer_klown_blue", "cleaver_clown": "mon/humanoids/humans/killer_klown_red", "debt_imp": "mon/demons/white_imp", "chained_bear": "mon/animals/black_bear", "manticore": "mon/animals/manticore", "satyr_piper": "mon/demihumanoids/satyr", "two_headed_ogre": "mon/humanoids/two_headed_ogre",
     # The Nine Thousand Stairs of Omekutal
     "anaconda": "mon/animals/anaconda", "giant_hornet": "mon/animals/hornet", "vampire_bat": "mon/animals/vampire_bat", "tarantula": "mon/animals/tarantella",
+    # The Unpaid Depths of Skarrow
+    "earth_elemental": "mon/nonliving/earth_elemental", "firedamp_wisp": "mon/demons/smoke_demon", "quarry_troll": "mon/humanoids/iron_troll", "stone_gargoyle": "mon/nonliving/gargoyle", "ore_slime": "mon/amorphous/rockslime",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -87,7 +89,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "draugr": ("mon/undead/ancient_champion", 205), "snow_troll": ("mon/humanoids/troll", 205), "corpse_candle": ("mon/nonliving/will_o_the_wisp", 205),
     "carrion_grub": ("mon/animals/elephant_slug", 45), "infested_miner": ("mon/undead/bloated_husk", 95),
     "grey_orc": ("mon/humanoids/orcs/orc_knight", 215),
-    "serpent_guard": ("mon/demihumanoids/naga/naga_warrior", 130), "jade_golem": ("mon/nonliving/guardian_golem", 140)}
+    "serpent_guard": ("mon/demihumanoids/naga/naga_warrior", 130), "jade_golem": ("mon/nonliving/guardian_golem", 140),
+    "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -178,6 +181,12 @@ PEOPLE = {
     "npc_nemmi": "base/human3_f legs/skirt_white body/shirt_white1 hair/fem_black cloak/scarf_red head/healer",
     "npc_selwyn": "base/human_f legs/pants_brown boots/middle_brown body/leather_short hair/short_yellow head/hat_explorer2 hand2/misc/book_red",
     "npc_sault": "base/human_m legs/pants_black boots/short_brown body/coat_red hair/short_black beard/garibaldi_black head/hat_black",
+    "renegade_miner": "base/human_m legs/pants_brown boots/short_brown body/shirt_vest head/helm_gimli hand1/pick_axe",
+    "npc_ila": "base/human3_f legs/pants_darkgreen boots/middle_brown3 body/leather_jacket hair/short_black head/iron1",
+    "npc_bersa": "base/dwarf_f legs/pants_brown boots/middle_brown body/shirt_check hair/pigtail_red head/bandana_ybrown hand1/rod_hammer",
+    "npc_nell": "base/halfling_f legs/skirt_blue body/shirt_white1 hair/pigtails_yellow hand2/misc/lantern",
+    "npc_paskell": "base/human_m legs/pants_black boots/short_brown body/coat_black hair/short_brown beard/short_brown head/hat_black hand2/misc/book_green",
+    "npc_greta": "base/human2_f legs/pants_red boots/middle_brown body/leather_red hair/short_yellow cloak/scarf_white hand1/misc/lantern",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

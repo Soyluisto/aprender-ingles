@@ -158,6 +158,10 @@ export const UNIQUES = {
     ["otto_gloves", "Hands That Dug the Lakes", "bracers", "str", {"dmg": 1.08}], ["otto_ring", "Ring of Nine Thousand Steps", "ring", "agi", {"dodge": 3}],
     ["otto_belt", "Belt of Small Orders", "belt", "int", {"spell": 1.12}], ["otto_chest", "The Top of the Pyramid", "chest", "def", {"taken": 0.86, "heal": 1}],
     ["otto_shovel", "Do Not Dig", "great", "str", {"dmg": 1.25, "ward": true}]],
+  boss_shareholder: [
+    ["share_boots", "Boots of the Quiet Majority", "boots", "agi", {"dodge": 4}], ["share_belt", "Silken Dividend", "belt", "luck", {"xp": 3}],
+    ["share_ring", "The Controlling Interest", "ring", "focus", {"crit": 1}], ["share_cloak", "Mantle of Perfect Silence", "shoulders", "def", {"taken": 0.88, "dodge": 4}],
+    ["share_dagger", "The Final Notice", "dagger", "agi", {"dmg": 1.2, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -188,6 +192,9 @@ export const QUEST_GEAR = {
   omek: [
     ["omek_boots", "Dry-Season Boots", "boots", "agi", "uncommon"], ["omek_band", "Stairwarden's Headband", "head", "int", "rare"],
     ["omek_ladle", "Ladle of Plain Speaking", "trinket", "focus", "rare"], ["omek_staff", "Last Word of Omekutal", "staff", "int", "epic", {"cast": 1.15}]],
+  skar: [
+    ["skar_helm", "Refuge Nine Helmet", "head", "def", "rare"], ["skar_bracers", "Brakeman's Bracers", "bracers", "str", "uncommon"],
+    ["skar_ring", "Frayed Cable Ring", "ring", "luck", "rare"], ["skar_maul", "Queen Vein Maul", "great", "str", "epic", {"dmg": 1.12}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
