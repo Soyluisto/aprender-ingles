@@ -76,6 +76,10 @@ const OWN = {
     quiet: ["A leaf falls. You wait for it to land. It takes its time, turns over twice, and lies down like somebody going to bed.", "Two trees are talking about you in low voices. When you stop, they start to talk about the weather.", "A small bridge has a sign: “AFTER YOU.” On the other side there is another sign: “NO, AFTER YOU.”", "Somebody has bowed to you from behind a bush. You bow back. It goes on for some time."],
     item: ["It is lying in the path with a card: “To whom it may concern.” It concerns you, you decide."], bump: ["You hold a door open for somebody. It isn't a door, it's a branch, and there isn't anybody."],
   },
+  harrow: {
+    quiet: ["A cloud goes past at the height of your knees. You wait for it, because it was there first.", "Something small falls past you from above. It is a teaspoon. You never find out whose.", "A gull is sitting on nothing at all, about a metre from the edge. It looks surprised that you've noticed.", "The rope under your feet is humming. It takes you some time to work out that it's the same tune that you were humming."],
+    item: ["It is tied to a balloon, and the balloon is tired. “IF FOUND, FINISHERS KEEPERS,” says the label, more or less."], bump: ["The wind takes your hat. You run after it. The path doesn't."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

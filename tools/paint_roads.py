@@ -138,6 +138,15 @@ MAPS['russet'] = {  # hojas de otoño: losas claras
 }
 
 
+MAPS['harrow'] = {  # cielo violeta: rocas sueltas que flotan
+    "roads": [
+        [(250, 456), (268, 462), (288, 458)], [(330, 384), (331, 372)], [(112, 180), (134, 179), (150, 179)], [(204, 204), (204, 254)], [(258, 178), (274, 170), (292, 160)], [(334, 134), (334, 108)],
+        [(250, 72), (268, 90), (300, 80)], [(331, 246), (331, 258)],
+    ],
+    "stones": ((222, 186, 96), (138, 92, 58), (44, 32, 66)), "water": (79, 60, 108),
+}
+
+
 def smooth(pts, n=12):
     """Curva Catmull-Rom que pasa por todos los puntos."""
     p, out = [pts[0], *pts, pts[-1]], []

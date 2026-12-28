@@ -81,6 +81,8 @@ TILES = {
     "rat_pack": "mon/animals/rat", "canal_eel": "mon/aquatic/electric_eel", "vanishing_passenger": "mon/undead/ghost",
     # The Court of Russet Courtesies
     "spiteful_pixie": "mon/humanoids/spriggans/spriggan_air_mage", "leshy": "UNUSED/monsters/leshy", "thorn_knight": "mon/humanoids/spriggans/spriggan_defender", "hobgoblin_usurer": "mon/humanoids/hobgoblin", "faun_duelist": "mon/demihumanoids/faun", "changeling": "mon/humanoids/boggart", "vine_stalker": "mon/fungi_plants/vine_stalker", "npc_oak": "mon/fungi_plants/treant",
+    # The Unmoored Isles of Harrowgale
+    "air_elemental": "mon/nonliving/air_elemental", "cloud_drake": "mon/dragons/wind_drake", "sky_beast": "mon/animals/sky_beast", "razor_shrike": "mon/animals/caustic_shrike", "raiju": "mon/animals/raiju",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -96,7 +98,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "serpent_guard": ("mon/demihumanoids/naga/naga_warrior", 130), "jade_golem": ("mon/nonliving/guardian_golem", 140),
     "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110),
     "halfogre_docker": ("mon/humanoids/ogre_mage", 30), "springheel": ("mon/demons/hellion", 215), "quay_banshee": ("mon/undead/flayed_ghost", 150),
-    "withered_dryad": ("mon/humanoids/dryad", 20)}
+    "withered_dryad": ("mon/humanoids/dryad", 20),
+    "storm_harpy": ("mon/demihumanoids/harpy", 215), "gremlin": ("mon/demons/crimson_imp", 110)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -214,6 +217,17 @@ PEOPLE = {
     "npc_medlar": "base/elf_f body/dress_green hair/elf_red head/crown_gold1 hand1/dagger",
     "npc_nessa": "base/human_f legs/pants_blue boots/middle_gold body/coat_red hair/short_black head/feather_red hand2/misc/book_white",
     "npc_tam": "base/human_m legs/pants_brown boots/short_brown body/shirt_check hair/short_brown",
+    "sky_corsair": "cloak/red base/human_m legs/pants_blue boots/short_brown body/jacket2 head/band_red hand1/falchion",
+    "corsair_mage": "base/human2_m body/robe_blue beard/short_white head/wizard_blue hand1/staff_ring_blue",
+    "windward_duelist": "cloak/white base/human_f legs/leg_armour04 boots/mesh_white body/plate2 head/feather_white hand1/rapier",
+    "npc_moll": "base/dwarf_f legs/pants_brown boots/short_brown body/leather_heavy hair/fem_red head/bandana_ybrown hand1/rod_hammer",
+    "npc_bettany": "base/human2_f legs/skirt_red body/shirt_white1 hair/curly_yellow",
+    "npc_perrin": "base/halfling_m legs/pants_darkgreen body/shirt_check hair/short_brown head/straw hand1/quarterstaff",
+    "npc_sabeth": "cloak/red base/human3_f legs/pants_black boots/middle_brown body/coat_black hair/long_black head/hat_black hand1/scimitar",
+    "npc_isaura": "base/human_f legs/pants_blue boots/middle_gold body/coat_red hair/short_white head/cap_blue",
+    "npc_odalind": "base/human2_f legs/skirt_blue body/robe_blue_white hair/long_white cloak/scarf_white hand2/misc/book_blue",
+    "npc_hesper": "base/human3_f legs/skirt_white body/shirt_white2 hair/knot_red head/bandana_ybrown",
+    "npc_villager": "base/human_m legs/pants_brown boots/short_brown body/shirt_blue hair/short_brown cloak/scarf_green",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

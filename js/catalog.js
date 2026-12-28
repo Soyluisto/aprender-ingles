@@ -170,6 +170,10 @@ export const UNIQUES = {
     ["everard_ring", "A Promise With a Hole in It", "ring", "luck", {"crit": 1}], ["everard_boots", "Boots Nobody Looked At", "boots", "agi", {"dodge": 3}],
     ["everard_crown", "Crown of the Evergreen", "head", "int", {"spell": 1.14}], ["everard_coat", "The Coat of Borrowed Leaves", "chest", "hp", {"taken": 0.88, "xp": 3}],
     ["everard_broom", "The Sweeper's Other Broom", "great", "str", {"dmg": 1.2, "crit": 1}]],
+  boss_everaloft: [
+    ["ever_ring", "The Last Link", "ring", "focus", {"xp": 3}], ["ever_belt", "Belt of Dropped Ballast", "belt", "hp", {"taken": 0.93}],
+    ["ever_helm", "Helm of the High Cold", "head", "def", {"taken": 0.92}], ["ever_legs", "Stormscale Trousers", "legs", "agi", {"dodge": 4, "crit": 1}],
+    ["ever_spear", "What Came Down", "great", "str", {"dmg": 1.2, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -209,6 +213,9 @@ export const QUEST_GEAR = {
   russet: [
     ["russet_ring", "Ring of the Loose Clause", "ring", "luck", "uncommon"], ["russet_boots", "Boots of the Contrary River", "boots", "agi", "rare"],
     ["russet_cuffs", "Cuffs of Polite Suspicion", "bracers", "focus", "rare"], ["russet_letter", "The Letter of the Law", "great", "str", "epic", {"crit": 3}]],
+  harrow: [
+    ["harrow_belt", "Margery's Rivet Belt", "belt", "def", "rare"], ["harrow_pendant", "Stormglass Pendant", "trinket", "int", "rare"],
+    ["harrow_bracers", "Signaller's Bracers", "bracers", "agi", "rare"], ["harrow_mantle", "Everhold Mantle", "shoulders", "hp", "epic", {"dodge": 3}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
