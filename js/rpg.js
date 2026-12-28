@@ -238,6 +238,7 @@ export function ensureRpg(stats) {
       for (const id in r.cleared) if (DUNGEONS[id]) r.depth[id] = 2;
     }
     if (!r.bag) convertGear(r);
+    for (const id in ITEMS) if (isFull(r, id)) r.items[id] = ITEMS[id].max; // partidas de antes del tope: lo que sobra se pierde
     return r;
   }
   // Lo que ya se había practicado antes de existir la aventura también cuenta.
@@ -622,7 +623,7 @@ function bossLoot(rpg, rnd) {
   return [...loot, "amulet"];
 }
 export const BAG_MAX = 120;
-/** ¿Llevas ya el máximo de este consumible? Quien tenía más de antes los conserva, pero no suma otros hasta gastarlos. */
+/** ¿Llevas ya el máximo de este consumible? */
 export const isFull = (rpg, id) => rpg.items[id] >= (ITEMS[id].max ?? Infinity);
 /** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. Devuelve lo guardado, o { left: id } si no cabía. */
 export function gain(rpg, it) {
