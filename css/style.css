@@ -245,6 +245,7 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 /* Progresión: misiones, profundidad, trofeos y maestría */
 .quest h3:not(:first-child) { margin: 16px 0 4px; } .mission { padding: 7px 0; color: var(--fg); text-decoration: none; border-top: 1px solid var(--line); } .mission:hover span { color: var(--accent); } .quest .mission.done { color: var(--muted); }
 .quest .bar + .bar, .quest .quest-row + .bar { margin-top: 4px; }
+.tower .stats { flex-wrap: wrap; gap: 0 14px; } .tower .stats span { white-space: nowrap; }
 .gate-card .length { color: var(--accent); font-size: .9rem; }
 .depth { display: block; margin-top: 8px; } .depth select { width: auto; padding: 4px 8px; margin: 0 4px; } .gate-card .depth + .btn { margin-top: 10px; }
 .trophy .unknown { display: grid; place-items: center; width: 96px; height: 96px; font-size: 3rem; color: var(--muted); }
