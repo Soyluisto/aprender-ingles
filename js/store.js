@@ -97,6 +97,36 @@ export function saveStats(stats) {
   }, 800);
 }
 
+// ---------- Traducción sin IA (MyMemory) ----------
+const plain = (html) => new DOMParser().parseFromString(html || "", "text/html").body.textContent.trim().replace(/[.,;:!]+$/, "");
+/**
+ * Hasta tres traducciones distintas de la palabra. La primera respuesta de MyMemory a veces es rara (gate → limitación)
+ * o de otra frase (hunter's → línea alba), así que solo valen las que traducen exactamente lo que se ha pedido.
+ */
+export function pickTranslations(word, data) {
+  const q = word.toLowerCase(), matches = Array.isArray(data.matches) ? data.matches : [];
+  const exact = matches.filter((m) => plain(m.segment).toLowerCase() === q).map((m) => plain(m.translation));
+  const found = matches.length ? exact : [plain(data.responseData?.translatedText)];
+  const unique = [...new Map(found.filter((t) => t && t.length <= 40).map((t) => [t.toLowerCase(), word === q ? t.toLowerCase() : t])).values()];
+  const other = unique.filter((t) => t.toLowerCase() !== q); // «whisper → Whisper» solo si no hay nada mejor
+  return (other.length ? other : unique).slice(0, 3).join(", ");
+}
+/** Traduce una palabra suelta al español. Gratis y sin clave, con un límite diario por conexión. Solo se envía la palabra. */
+export async function translateWord(word) {
+  let res, data;
+  try {
+    res = await fetch(`https://api.mymemory.translated.net/get?${new URLSearchParams({ q: word, langpair: "en|es" })}`, { signal: AbortSignal.timeout(8000) });
+    data = await res.json();
+  } catch { if (!res || res.ok) throw new Error("the translator is not answering"); }
+  // El límite puede llegar como código 429 o como un aviso escrito en el sitio de la traducción.
+  const raw = data?.responseData?.translatedText || "", status = Number(data?.responseStatus) || res.status;
+  if (status === 429 || data?.quotaFinished || /^MYMEMORY WARNING/i.test(raw)) throw new Error("today's free translations are used up");
+  if (status !== 200) throw new Error(`the translator returned an error, ${status}`);
+  const es = pickTranslations(word, data);
+  if (!es) throw new Error("no translation found");
+  return es;
+}
+
 // ---------- IA (Supabase Edge Functions) ----------
 async function callFn(name, body) {
   if (!sb) throw new Error("this needs the signed-in version (it does not work in local mode)");
@@ -123,6 +153,8 @@ export async function defineWords(items, level) {
 export const makeExercises = async (body) => (await callFn("exercises", body)).exercises || [];
 // Historias: { action: "quest" | "mission", … }
 export const storyAI = (body) => callFn("game", body);
+/** Un turno con un personaje del mundo: { level, npc, scene, goals, met, history, words } → { reply, met, verdict, better, why, why_es } */
+export const npcTalk = (body) => callFn("game", { action: "npc", ...body });
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }
 export const tutor = (body) => callFn("tutor", body);
 // ¿Puede este usuario hacer llamadas? El servidor lo vuelve a comprobar al pedir el token.

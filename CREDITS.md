@@ -18,10 +18,18 @@ Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las se
 
 Generada con IA en PixelLab (modelo pixen) a partir de una descripción propia.
 
+## Torre Infinita (`img/tower.png`)
+
+Generada con IA en PixelLab (modelo pixen).
+
 ## Equipo (`img/atlas.png`, `img/uniques.png`)
 
 Las piezas de jefe y parte de las de mazmorra están generadas con IA en PixelLab (originales en `tools/icons`); el resto son tiles de
 Dungeon Crawl, algunos con otro color. Qué usa cada una: [`tools/item_art.py`](tools/item_art.py).
+
+## Mapa del mundo (`img/world-marches.png`)
+
+Generado con IA en PixelLab (modelo pixen) a partir de una descripción propia.
 
 ## Tipografía
 

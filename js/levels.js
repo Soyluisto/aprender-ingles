@@ -23,9 +23,9 @@ export const nextLevel = (level, by = 1) => LEVELS[at(level) + by] || null;
 export const near = (list, level, max = 1) => list.filter((e) => Math.abs(at(e.level) - at(level)) <= max);
 export const topicsNear = (exercises, level) => [...new Set(near(exercises, level).map((e) => e.topic))];
 
-/** Reparte las preguntas: casi todas de tu nivel, algunas del anterior y algunas del siguiente. */
-export function mixLevels(pool, level, rnd) {
-  const roll = rnd(), want = roll < 0.65 ? level : nextLevel(level, roll < 0.82 ? -1 : 1) || level;
+/** Reparte las preguntas: casi todas de tu nivel, algunas del anterior y algunas del siguiente. hard (de 0 a 1) cambia las fáciles por difíciles. */
+export function mixLevels(pool, level, rnd, hard = 0) {
+  const roll = rnd(), own = 0.65 - 0.25 * hard, want = roll < own ? level : nextLevel(level, roll < own + 0.17 * (1 - hard) ? -1 : 1) || level;
   for (const l of [want, level]) { const some = pool.filter((e) => e.level === l); if (some.length >= 3) return some; }
   return pool;
 }

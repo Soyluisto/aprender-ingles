@@ -4,6 +4,7 @@ import { canJudge, pickQuestion, shuffled } from "./quiz.js";
 import { starsOf } from "./quests.js";
 import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
 import { LEGACY } from "./catalog.js";
+import { BREATH, clearFloor, climb, countClimb, hardness, newWing } from "./tower.js";
 import { mixLevels, near, skillWeights, strength, topicsNear, weakTopics } from "./levels.js";
 
 // ---------------------------------------------------------------- niveles
@@ -179,7 +180,12 @@ export const RED_GATE = { name: "Red Gate", level: 1, power: 1.1, length: "short
 // Examen de ascenso: mezcla tus temas flojos con un boss de cualquier mazmorra y pega más fuerte en cada rango.
 export const EXAM = { name: "Rank Exam", level: 1, power: 1.15, length: "medium", gate: "ui_progress", trains: "your weakest topics, against stronger enemies",
   intro: "The System wants proof. Win this expedition and your rank goes up. If you fall, you can try again whenever you like." };
-export const dungeonOf = (id) => DUNGEONS[id] || (id === "exam" ? EXAM : RED_GATE);
+// Combates y cofres del mundo explorable (world.js), con la fuerza de la primera mazmorra.
+const WORLD = { name: "Exploring the world", level: 1, power: 1, length: "short", gate: "gate_town" };
+// La Torre Infinita: sus pisos, su dificultad y su récord están en tower.js.
+export const TOWER = { name: "The Endless Tower", power: 1,
+  intro: "Nobody knows how many floors it has. Each one is harder than the last, and you only get one life. The record starts again every Monday." };
+export const dungeonOf = (id) => DUNGEONS[id] || { exam: EXAM, tower: TOWER, world: WORLD }[id] || RED_GATE;
 
 // Profundidad: vencer al boss abre el piso siguiente, sin límite. Más fuerza, más XP y más fragmentos.
 export const DEPTH = { power: 0.1, xp: 0.2 };
@@ -344,45 +350,64 @@ const PLANS = {
     return { ramp: 0.6, kinds: ["foe", a, "foe", b, "foe", "camp", "foe", c, "foe", ...(rnd() < 0.4 ? ["foe"] : [])] };
   },
 };
+/** Sala con un enemigo [nombre, sprite, rasgo?]. grown = cuánto se ha endurecido respecto al primero. */
+function foeRoom([name, sprite, own], grown = 0, spare) {
+  const trait = own || spare, t = TRAITS[trait] || { hp: 1, atk: 1 };
+  return { type: "foe", name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+}
 function layout(foes, boss, rnd, depth, length) {
   const anyTrait = () => pick(Object.keys(TRAITS), rnd);
   const beasts = shuffled(foes, rnd), { ramp, kinds } = PLANS[length](rnd);
   let n = 0;
   const rooms = kinds.map((type) => {
     if (type !== "foe") return { type };
-    const [name, sprite, own] = beasts[n % beasts.length], trait = own || (depth >= 3 ? anyTrait() : undefined), t = TRAITS[trait] || { hp: 1, atk: 1 };
-    const grown = ramp * n++;
-    return { type, name, sprite, trait, hp: Math.round((18 + 4.8 * grown) * t.hp), atk: Math.round((9 + 1.5 * grown) * t.atk) };
+    const beast = beasts[n % beasts.length];
+    return foeRoom(beast, ramp * n++, depth >= 3 ? anyTrait() : undefined);
   });
   const trait = depth >= 5 ? anyTrait() : undefined, t = TRAITS[trait] || { hp: 1, atk: 1 };
   return [...rooms, { type: "camp" }, { type: "foe", boss: true, hp: Math.round(92 * t.hp), atk: Math.round(14 * t.atk), trait, ...boss }];
 }
 
-/** env = { exercises, mistakes, words, topicStats, skillStats, level, rnd } */
+const freshRun = (rpg) => ({ boons: rpg.boons, step: -1, hp: heroStats(rpg).maxHp, mana: 0, combo: 0, shield: wornItems(rpg).some((i) => BASES[i.base].perk?.ward),
+  used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [] });
+/** env = { exercises, mistakes, words, topicStats, skillStats, level, day, rnd } */
 export function startRun(rpg, dungeon, env, depth = 1) {
+  if (dungeon === "tower") {
+    rpg.run = { dungeon, floor: 0, wings: [], steps: [], ...freshRun(rpg) };
+    rpg.boons = [];
+    countClimb(rpg, env.day);
+    advance(rpg, env);
+    return rpg.run;
+  }
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics;
   const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).length);
-  const omen = pick(Object.keys(OMENS), rnd), warded = wornItems(rpg).some((i) => BASES[i.base].perk?.ward);
+  const omen = pick(Object.keys(OMENS), rnd), fresh = freshRun(rpg);
   rpg.run = {
-    dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, boons: rpg.boons, step: -1, hp: 0, mana: 0, combo: 0, shield: warded || !!OMENS[omen].shield,
-    used: [], usedWords: [], castWords: [], failed: [], ok: 0, total: 0, loot: [],
+    dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, ...fresh, shield: fresh.shield || !!OMENS[omen].shield,
   };
   rpg.boons = [];
-  rpg.run.hp = heroStats(rpg).maxHp;
+  advance(rpg, env);
+  return rpg.run;
+}
+/** Salida corta por el mundo (world.js): un enemigo o un cofre con trampa. No gasta las runas guardadas para la próxima mazmorra. */
+export function startOuting(rpg, { foe }, { health, ...where }, env) {
+  const steps = foe ? [foeRoom(foe)] : [{ type: "trap" }, { type: "chest" }], fresh = freshRun(rpg);
+  rpg.run = { dungeon: "world", depth: 1, steps, ...where, ...fresh, boons: [], shield: fresh.shield || !!OMENS[where.omen].shield, hp: Math.max(1, Math.round(fresh.hp * health)) };
   advance(rpg, env);
   return rpg.run;
 }
 
 /** Pasa a la siguiente sala. */
 export function advance(rpg, env) {
-  const run = rpg.run;
+  const run = rpg.run, held = run.guard;
+  if (run.dungeon === "tower") { run.day = env.day; climb(rpg, env.rnd); }
   Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0, clean: true, guard: false });
   const st = stepOf(run);
   if (st.type === "foe") {
-    const hp = Math.round(st.hp * FOE_HP * scale(rpg) * (st.boss ? mods(rpg).boss : 1));
+    const hp = Math.round(st.hp * FOE_HP * scale(rpg) * (st.boss || st.guardian ? mods(rpg).boss : 1));
     run.foe = { hp, max: hp };
-    run.guard = !!STYLES[styleOf(rpg)].guard;
+    run.guard = !!STYLES[styleOf(rpg)].guard && (!run.floor || newWing(run) || !!held); // en la torre, un bloqueo por ala: con uno por combate no se caería nunca
     nextQuestion(rpg, env);
   } else if (st.type === "chest") {
     run.phase = "chest";
@@ -393,6 +418,9 @@ export function advance(rpg, env) {
   } else if (st.type === "trap") {
     run.trap = { n: 0, of: 3 };
     nextQuestion(rpg, env);
+  } else if (st.type === "landing") {
+    run.phase = "landing"; // las frases propias no salen en la torre, así que su runa tampoco
+    run.choices = ["rest", ...shuffled(Object.keys(BOONS).filter((b) => b !== "voice" && !run.boons.includes(b)), env.rnd).slice(0, 2)];
   } else run.phase = "camp";
 }
 export function takeBoon(run, id) { run.boons.push(id); }
@@ -415,7 +443,9 @@ export function nextQuestion(rpg, env) {
   if (rested.length >= 6) pool = rested;
   // Mazmorra agotada a tu nivel: antes otros temas que repetir.
   if (pool.every((e) => run.used.includes(e.id))) { const other = exercises.filter((e) => !run.used.includes(e.id)); if (other.length) pool = other; }
-  pool = mixLevels(pool.filter((e) => !run.used.includes(e.id)), level, rnd).concat(pool.filter((e) => run.used.includes(e.id)));
+  const hard = hardness(run), typed = pool.filter((e) => e.type !== "mc" && !run.used.includes(e.id));
+  if (hard && typed.length >= 6 && rnd() < hard * 0.6) pool = typed;
+  pool = mixLevels(pool.filter((e) => !run.used.includes(e.id)), level, rnd, hard).concat(pool.filter((e) => run.used.includes(e.id)));
   let weights = mods(rpg).weights;
   if (run.trap) {
     const judge = pool.filter((e) => canJudge(e) && !run.used.includes(e.id));
@@ -471,6 +501,7 @@ function getHit(rpg, atk, rnd) {
 function slay(rpg, rnd) {
   const run = rpg.run, st = stepOf(run), last = run.last;
   run.foe.hp = 0; run.phase = "slain";
+  if (run.dungeon === "tower") return slayInTower(rpg, rnd);
   last.loot = st.boss ? bossLoot(rpg, rnd) : [];
   if (!st.boss) {
     const source = st.trait ? "elite" : "foe";
@@ -488,6 +519,20 @@ function slay(rpg, rnd) {
     if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
   }
+  rpg.shards += last.shards;
+  last.loot.forEach((l) => gain(rpg, l));
+}
+
+/** En la torre cada piso superado se apunta, da un respiro y paga más cuanto más alto. Lo épico y lo legendario siguen siendo de los jefes de mazmorra. */
+function slayInTower(rpg, rnd) {
+  const { run } = rpg, { last } = run, { guardian, trait } = stepOf(run), max = heroStats(rpg).maxHp;
+  const { xp, shards, ...news } = clearFloor(rpg, run.day), source = trait ? "elite" : "foe";
+  last.loot = guardian ? [drop(rpg, "chest", rnd, true)] : rnd() < LOOT[source].chance ? [drop(rpg, source, rnd)] : [];
+  if (rnd() < 0.3) last.loot.push(pick(["potion", "scroll", "aegis"], rnd));
+  last.xp += xp; last.shards = shards || (rnd() < 0.4 ? 1 : 0);
+  Object.assign(last, news);
+  const breath = Math.min(max - run.hp, Math.round(max * BREATH));
+  run.hp += breath; last.heal = (last.heal || 0) + breath;
   rpg.shards += last.shards;
   last.loot.forEach((l) => gain(rpg, l));
 }
@@ -637,7 +682,7 @@ export function compare(rpg, item, slot) {
 export function canUse(rpg, id, ex) {
   const run = rpg.run;
   if (!rpg.items[id] || !["ask", "cast"].includes(run?.phase)) return false;
-  if (id === "potion") return run.hp < heroStats(rpg).maxHp;
+  if (id === "potion") return run.dungeon !== "tower" && run.hp < heroStats(rpg).maxHp;
   if (id === "aegis") return !run.shield;
   const { q } = run;
   if (id === "scroll" && q) return q.kind === "recall" ? !q.hint : q.kind === "bank" && !q.hint && (!q.options || q.options.length > 2) && !!ex;

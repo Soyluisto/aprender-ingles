@@ -7,7 +7,7 @@ App web para practicar inglés, de A1 a C2.
 ## Qué incluye
 
 - **Tarjetas propias** con mazos, edición, alta masiva (pegar desde Excel) e importar/exportar CSV.
-- **Buscar palabras**: tocas una palabra en una historia, un combate, un ejercicio o el tutor, ves su significado y la guardas. Si creas una tarjeta sin significado, la IA lo busca.
+- **Buscar palabras**: tocas una palabra en una historia, un combate, un ejercicio o el tutor, ves su traducción y la guardas. La traducción es de [MyMemory](https://mymemory.translated.net/doc/usagelimits.php), sin IA ni clave (5.000 caracteres al día), y solo recibe la palabra; cada una se recuerda en el dispositivo. Si no encaja, **Explain in context** pide a la IA el significado en esa frase. Si creas una tarjeta sin significado, la IA lo busca.
 - **Repetición espaciada**: las tarjetas que fallas vuelven antes; las que dominas, más tarde.
 - **Frases con corrección IA**: en las flashcards escribes o dictas una frase con cada palabra y, al terminar, una IA (Gemini gratis, o Claude) te las corrige y explica los fallos (requiere una clave, ver SETUP.md).
 - **Tutor de conversación** (🗣️ Talk): role-plays de trabajo (entrevista, cliente, negociación, small talk…) o tema propio. Modo chat (escribes o grabas) o modo **llamada** en tiempo real con Gemini Live. Al terminar: correcciones, resumen y vocabulario que puedes guardar como tarjetas.
@@ -20,6 +20,8 @@ App web para practicar inglés, de A1 a C2.
 - **Historias** (Stories): capítulos en inglés en los que decides qué hacer y entender bien el texto da runas y objetos; misiones distintas cada vez escritas por la IA, y misiones hechas con un texto que pegues. Tocas una palabra, ves su significado y la guardas como tarjeta. Motor en [`js/story.js`](js/story.js), capítulos en [`js/stories.js`](js/stories.js).
 - **Retos de escritura** diarios para llevar a clase.
 - **Aventura** (⚔️): modo RPG. Toda la práctica da XP. Seis mazmorras y una puerta roja con tus puntos débiles; salas, enemigos, presagios y boss cambian en cada expedición. Las hay cortas (5 salas), medias (7 u 8) y largas (11 o 12, con dos hogueras y mejor premio). Contra el boss, cada tres rondas escribes una frase con una de tus tarjetas y la IA decide si es crítico, golpe o fallo. Reglas y mazmorras en [`js/rpg.js`](js/rpg.js); tipos de ejercicio en [`js/quiz.js`](js/quiz.js); gráficos en [CREDITS.md](CREDITS.md).
+- **Mundo explorable** (🗺️, dentro de Adventure): un mapa por zonas alrededor de las mazmorras. La primera tiene un pueblo, 11 puntos y tres misiones en las que convences, regateas o consuelas a un personaje escribiendo en inglés: la IA contesta, decide qué objetivos has cumplido y corrige cada frase. Lo que decides cambia el premio y la misión siguiente. Combates, cofres, sucesos y runas cambian de sitio cada día. Sin IA, cada conversación tiene respuestas escritas para elegir. Contenido en [`js/world-data.js`](js/world-data.js), reglas en [`js/world.js`](js/world.js), pantallas en [`js/world-view.js`](js/world-view.js).
+- **Torre Infinita**: pisos sin fin, cada vez más difíciles, con una sola vida y récord semanal. Cada cinco pisos cambian el ambiente, los enemigos y los temas, y un guardián cierra el paso; al vencerlo se descansa o se elige una runa. No usa la IA. Reglas y dificultad en [`js/tower.js`](js/tower.js).
 - **Arena** (1 contra 1): combates automáticos, sin preguntas, que deciden tus stats, tu equipo y algo de suerte. De momento hay diez rivales del juego, de menos a más. Motor y rivales en [`js/arena.js`](js/arena.js); pantalla en [`js/arena-view.js`](js/arena-view.js).
 - **Ejercicios nuevos a medida**: cada día la IA escribe ejercicios sobre tus temas flojos, otra petición los resuelve a ciegas y solo pasan los que coinciden ([`js/fresh.js`](js/fresh.js), función `exercises`).
 - **Stats y equipo**: vida, fuerza, inteligencia, agilidad, defensa, concentración y suerte; 12 huecos; cinco estilos según el arma y un hechizo que se carga con los aciertos. 308 piezas: cada mazmorra tiene las suyas y las épicas y legendarias solo las suelta su jefe. Piezas en [`js/catalog.js`](js/catalog.js), reglas en [`js/items.js`](js/items.js), pantalla en [`js/gearview.js`](js/gearview.js).
@@ -41,6 +43,7 @@ Los de A1, A2, B1 y C2 están en `js/bank-a1.js`, `bank-a2.js`, `bank-b1.js` y `
 
 - **Otra mazmorra:** una entrada más en `DUNGEONS` (`js/rpg.js`), con su `length`: `short`, `medium` o `long`.
 - **Otro capítulo:** un objeto más en `CHAPTERS` (`js/stories.js`).
+- **Otra misión o suceso del mundo:** una entrada en `QUESTS` (y su id en `quests` de la zona) o en `EVENTS` (`js/world-data.js`).
 - **Otra pieza de equipo:** al final de su lista en `js/catalog.js` y su dibujo en `tools/item_art.py` (o un PNG en `tools/icons`).
 - **Otro sprite:** una línea en `TILES` (`tools/build_atlas.py`).
 

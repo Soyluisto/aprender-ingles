@@ -18,6 +18,7 @@ import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
 import { closeWord, installLookup } from "./lookup.js";
 import { renderStories } from "./story.js";
+import { renderWorld } from "./world-view.js";
 
 // ---------------------------------------------------------------- utilidades
 const $app = document.getElementById("app");
@@ -202,13 +203,13 @@ function renderLogin() {
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
   leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
-  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx),
+  lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx), mundo: () => renderWorld(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + name));
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (name === "mundo" ? "aventura" : name)));
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
 }
@@ -254,13 +255,14 @@ const adventureCtx = {
   reviewBox: (box, opts) => reviewBox(box, { stats, save: () => store.saveStats(stats), ask: mode === "cloud" ? store.reviewAnswer : null, ...opts }),
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
-  explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI,
+  explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI, npc: store.npcTalk,
   reviewWord, addXp, progress, forgeExercises,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
 
 // Tocar una palabra desconocida en cualquier texto la busca y permite guardarla.
 installLookup({
+  translate: store.translateWord,
   define: (items) => store.defineWords(items, englishLevel(stats)),
   findCard: (front) => cards.find((c) => c.front.toLowerCase() === front.toLowerCase()),
   addCard: (f) => persist([store.newCard({ deck: "New words", ...f })]),
@@ -298,6 +300,7 @@ function renderHome() {
       <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "uoe"), level).slice(0, 3).join(", "))}…</span></a>
       <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulary</b><span>Type it, multiple choice, pairs</span></a>
       ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
+      <a class="tile" href="#/mundo">${sprite("ui_home", 64)}<b>Explore the world</b><span>A map, people and missions</span></a>
       <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Talk to the tutor</b><span>Interview, meeting, small talk…</span></a>
       <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Stories</b><span>Read, choose, survive</span></a>
     </div>
