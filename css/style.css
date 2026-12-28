@@ -239,7 +239,7 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 .w.known:hover, .w.known.on { background: var(--accent-soft); }
 .word-sheet { position: fixed; z-index: 15; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(460px, calc(100vw - 24px)); padding: 14px 16px; }
 .word-sheet p { margin: 4px 0 8px; } .word-sheet .close { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--muted); font-size: 1.1rem; padding: 8px; cursor: pointer; }
-.word-sheet form { padding-right: 26px; } .look-row { display: flex; gap: 8px; } .look-row .pix { font-size: 1.4rem; color: var(--accent); } .word-sheet input { flex: 1; min-width: 0; } .word-sheet .btn { margin: 0; white-space: nowrap; }
+.word-sheet form { padding-right: 26px; } .look-row { display: flex; gap: 8px; } .look-row .pix { font-size: 1.4rem; color: var(--accent); } .word-sheet input { flex: 1; min-width: 0; } .word-sheet .btn { margin: 0; white-space: nowrap; } .word-sheet #look-explain { width: 100%; margin-bottom: 8px; }
 @media (max-width: 640px) { .word-sheet { bottom: 76px; } }
 #own { width: 100%; }
 /* Progresión: misiones, profundidad, trofeos y maestría */

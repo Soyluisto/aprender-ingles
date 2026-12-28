@@ -261,6 +261,7 @@ const adventureCtx = {
 
 // Tocar una palabra desconocida en cualquier texto la busca y permite guardarla.
 installLookup({
+  translate: store.translateWord,
   define: (items) => store.defineWords(items, englishLevel(stats)),
   findCard: (front) => cards.find((c) => c.front.toLowerCase() === front.toLowerCase()),
   addCard: (f) => persist([store.newCard({ deck: "New words", ...f })]),
