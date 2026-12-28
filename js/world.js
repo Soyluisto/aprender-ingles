@@ -80,7 +80,7 @@ const merge = (a, b = {}) => ({ xp: a.xp + (b.xp || 0), shards: a.shards + (b.sh
 export function give(rpg, prize) {
   const got = merge({ xp: 0, shards: 0, items: [] }, prize);
   rpg.shards += got.shards;
-  got.items.forEach((i) => gain(rpg, i));
+  got.items = got.items.map((i) => gain(rpg, i));
   return got;
 }
 /** Pasa al paso siguiente. Si era el último, cierra la misión y devuelve el premio. */
