@@ -2,6 +2,7 @@
 import { EXERCISES } from "./content.js";
 import * as R from "./rpg.js";
 import { endOuting } from "./world.js";
+import { isGuardianFloor, newWing, towerRecord, WING } from "./tower.js";
 import { closeWord } from "./lookup.js";
 import { englishLevel, hasLevel } from "./levels.js";
 import { scrambleBody } from "./scramble.js";
@@ -25,7 +26,7 @@ export function renderAdventure(context) {
   renderCamp();
   if (location.hash.includes("equipo=1")) setTimeout(() => document.getElementById("gear")?.scrollIntoView()); // desde la forja del pueblo
 }
-export const env = (c = ctx) => ({ exercises: EXERCISES, mistakes: c.getStats().mistakes, topicStats: c.getStats().topics, skillStats: c.getStats().skills, level: englishLevel(c.getStats()), words: c.words(), rnd });
+export const env = (c = ctx) => ({ exercises: EXERCISES, mistakes: c.getStats().mistakes, topicStats: c.getStats().topics, skillStats: c.getStats().skills, level: englishLevel(c.getStats()), words: c.words(), day: today(), rnd });
 export const enterRun = () => { location.hash = "#/aventura?sala=1"; };
 /** Botín como casilla: un consumible (su id) o una pieza de equipo. */
 export const itemSlot = (it) => `<div class="slot">${lootBody(it)}</div>`;
@@ -68,6 +69,17 @@ function renderCamp() {
         ${R.DUNGEONS[id] ? dropsHtml(rpg, id) : ""}
         ${locked ? `<p class="lock">🔒 Opens at level ${d.level}</p>` : run || !placed ? "" : `${depthPick(id)}<button class="btn primary" data-enter="${id}">⚔️ Enter</button>`}</div></div>`;
   };
+  const towerPic = `<img class="spr" src="img/tower.png" width="96" height="128" alt="">`, floors = (n) => (n ? `floor ${n}` : "none yet");
+  const tower = () => {
+    const rec = towerRecord(rpg, today()), here = run?.dungeon === "tower";
+    return `<div class="rpg panel gate-card tower">${towerPic}
+      <div class="grow"><h3 class="pix">${R.TOWER.name}</h3><p class="length"><b>Endless</b> · one life, weekly record</p><p>${R.TOWER.intro}</p>
+        <p class="stats"><span>🏆 This week: <b>${floors(rec.floor)}</b></span>${rec.last ? `<span>Last week: ${floors(rec.last)}</span>` : ""}<span>Best ever: ${floors(rec.best)}</span></p>
+        <details class="drops"><summary>How it works</summary><p>Every ${WING} floors the place, the enemies and the topics change, and a guardian blocks the stairs. Beat it to rest or choose a rune.</p>
+          <p>Potions don't work here. If you carry a shield, it blocks one hit every ${WING} floors. When you fall, the climb is over, but you keep your XP, your loot and your record.</p>
+          <p>Each guardian pays extra shards the first time you beat it each week.</p></details>
+        ${here || run || !placed ? "" : `<button class="btn primary" data-enter="tower">⚔️ Start climbing</button>`}</div></div>`;
+  };
   $app.innerHTML = `
     <div class="rpg panel hero-card">
       ${sprite(heroLayers(rpg), 96)}
@@ -82,14 +94,15 @@ function renderCamp() {
     ${placed ? "" : `<div class="rpg panel gate-card active">${sprite("ui_progress", 64)}<div class="grow"><h3 class="pix">The Awakening</h3>
       <p>${run ? "After this expedition the gates close" : "The gates stay closed"} until the System knows how much English you speak. It is a five-minute test, and your hunter keeps the level they have.</p>
       <a class="btn ${run ? "" : "primary"}" href="#/nivel">Take the level test</a></div></div>`}
-    ${run ? `<div class="rpg panel gate-card active">${sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
-      <p>Room ${run.step + 1} of ${run.steps.length}, ${run.hp} health left.</p>
+    ${run ? `<div class="rpg panel gate-card active">${run.floor ? towerPic : sprite(R.dungeonOf(run.dungeon).gate, 64)}<div class="grow"><h3 class="pix">Expedition in progress: ${esc(runName(run))}</h3>
+      <p>${run.floor ? "" : `Room ${run.step + 1} of ${run.steps.length}, `}${run.hp} health left.</p>
       <button class="btn primary" id="resume">⚔️ Continue</button> <button class="btn" id="quit">Abandon</button></div></div>` : ""}
     <div class="rpg panel gate-card">${sprite("ui_home", 64)}<div class="grow"><h3 class="pix">Explore the world</h3>
       <p>Walk the lands around the dungeons, meet people and talk your way through their missions.</p><a class="btn primary" href="#/mundo">🗺️ Open the map</a></div></div>
     ${rpg.boons.length ? `<p class="rpg boons">Runes for your next expedition: ${rpg.boons.map((b) => `<b title="${R.BOONS[b].desc}">${R.BOONS[b].name}</b>`).join(", ")}</p>` : ""}
     ${gearHtml(rpg)}
     <h2 id="gates">Gates</h2>
+    ${tower()}
     <p class="muted">Rooms, enemies, omens and bosses change every time you go in.</p>
     <div class="gates">${exam ? gate("exam", R.EXAM) : ""}${gate("red", R.RED_GATE)}${Object.entries(R.DUNGEONS).map(([id, d]) => gate(id, d)).join("")}</div>
     <div class="rpg panel"><h3 class="pix">Supplies</h3>
@@ -114,14 +127,14 @@ function renderCamp() {
 
 // ---------------------------------------------------------------- expedición
 let scene, timer;
-const runName = (run) => R.dungeonOf(run.dungeon).name + (run.depth > 1 ? `, depth ${run.depth}` : "");
+const runName = (run) => R.dungeonOf(run.dungeon).name + (run.floor ? `, floor ${run.floor}` : run.depth > 1 ? `, depth ${run.depth}` : "");
 function renderRun() {
-  const { run } = ctx.getStats().rpg, omen = R.OMENS[run.omen];
+  const { run } = ctx.getStats().rpg;
   $app.innerHTML = `<div class="rpg run">
     <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(R.dungeonOf(run.dungeon).name)}</span><span id="room"></span></div>
     <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
-    <p class="omen" id="omen"><b>${omen.name}.</b> ${omen.desc}<span id="runes"></span></p>
+    <p class="omen" id="omen"></p>
     <div id="bag" class="quick"></div><div id="panel" class="panel"></div></div>`;
   scene = createScene(document.getElementById("scene"));
   drawRoom();
@@ -129,15 +142,16 @@ function renderRun() {
 
 function drawHud() {
   const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run), max = R.heroStats(rpg).maxHp, trait = run.foe && R.TRAITS[st.trait];
-  document.getElementById("room").textContent = `${run.depth > 1 ? `Depth ${run.depth} · ` : "Room "}${run.step + 1}/${run.steps.length}`;
-  document.getElementById("omen").hidden = run.step > 0 && !run.boons.length;
-  document.getElementById("runes").textContent = run.boons.length ? ` Runes: ${run.boons.map((b) => R.BOONS[b].name.replace("Rune of ", "")).join(", ")}.` : "";
+  document.getElementById("room").textContent = `${run.floor ? `Floor ${run.floor}` : `${run.depth > 1 ? `Depth ${run.depth} · ` : "Room "}${run.step + 1}/${run.steps.length}`}`;
+  const omen = R.OMENS[run.omen], line = document.getElementById("omen"); // en la torre el presagio cambia con cada ala
+  line.hidden = !(run.floor ? newWing(run) : run.step === 0) && !run.boons.length;
+  line.innerHTML = `<b>${omen.name}.</b> ${omen.desc}${run.boons.length ? ` Runes: ${run.boons.map((b) => R.BOONS[b].name.replace("Rune of ", "")).join(", ")}.` : ""}`;
   const bar = (v, m, cls) => `<span class="meter ${cls}" role="img" aria-label="${v} of ${m} health"><i style="width:${(v / m) * 100}%"></i><em>${v}/${m}</em></span>`;
-  document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}${trait ? `<small title="${trait.desc}">${trait.name}: ${trait.desc.toLowerCase()}</small>` : ""}` : "";
+  document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss || st.guardian ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}${trait ? `<small title="${trait.desc}">${trait.name}: ${trait.desc.toLowerCase()}</small>` : ""}` : "";
   document.getElementById("me-hud").innerHTML = `${bar(run.hp, max, "hp")}<span class="meter mana" role="img" aria-label="Mana ${Math.min(100, run.mana || 0)}%" title="Mana: at 100% you cast your spell"><i style="width:${Math.min(100, run.mana || 0)}%"></i></span>${run.combo > 1 ? `<b class="pix combo">Combo ×${run.combo}</b>` : ""}`;
   const ex = byId(run.q?.id), bag = document.getElementById("bag");
   bag.innerHTML = run.foe ? ["potion", "scroll", "aegis"].map((id) =>
-    `<button class="slot" data-use="${id}" title="${R.ITEMS[id].desc}" ${R.canUse(rpg, id, ex) ? "" : "disabled"}>${sprite(id, 32)}<span>${{ potion: "Potion", scroll: "Hint", aegis: "Shield" }[id]} ×${rpg.items[id]}</span></button>`).join("") : "";
+    `<button class="slot" data-use="${id}" title="${id === "potion" && run.floor ? "Potions don't work in the tower." : R.ITEMS[id].desc}" ${R.canUse(rpg, id, ex) ? "" : "disabled"}>${sprite(id, 32)}<span>${{ potion: "Potion", scroll: "Hint", aegis: "Shield" }[id]} ×${rpg.items[id]}</span></button>`).join("") : "";
   bag.querySelectorAll("[data-use]").forEach((b) => (b.onclick = () => {
     const field = () => document.querySelector("#panel input, #panel textarea"), before = run.hp, typed = field()?.value;
     if (!R.useItem(rpg, b.dataset.use, ex, rnd)) return;
@@ -159,12 +173,12 @@ function drawRoom() {
   drawHud();
   ({
     ask: drawQuestion, answered: drawFeedback, slain: st.boss ? drawVictory : drawFeedback, lost: drawDefeat,
-    chest: drawChest, shrine: drawShrine, camp: drawCampfire, cast: drawCast, castdone: drawVerdict,
+    chest: drawChest, shrine: drawShrine, landing: drawLanding, camp: drawCampfire, cast: drawCast, castdone: drawVerdict,
   })[run.phase]();
 }
 const panel = (html) => { const p = document.getElementById("panel"); p.innerHTML = html; return p; };
 const go = (id, fn) => { const b = document.getElementById(id); b.onclick = fn; b.focus({ preventScroll: true }); };
-const outside = (run) => run.dungeon === "world", lastRoom = (run) => run.step === run.steps.length - 1;
+const outside = (run) => run.dungeon === "world", lastRoom = (run) => outside(run) && run.step === run.steps.length - 1;
 const nextRoom = () => { if (lastRoom(ctx.getStats().rpg.run)) return leave(); const { rpg } = ctx.getStats(); R.advance(rpg, env()); ctx.save(); scene.clear(); drawRoom(); };
 const nextTurn = () => { R.nextTurn(ctx.getStats().rpg, env()); ctx.save(); drawRoom(); };
 const fine = () => matchMedia("(pointer: fine)").matches;
@@ -261,7 +275,7 @@ function hitFx(last) {
   if (ok) { scene.heroHits(last.dmg, last.crit, run.phase === "slain"); if (last.spell) scene.spell(last.spell); } else scene.foeHits(last.dmg, last.blocked, last.dodged);
 }
 function milestones({ phase, last }) {
-  const slain = phase === "slain", boss = slain && R.stepOf(ctx.getStats().rpg.run).boss;
+  const slain = phase === "slain", st = R.stepOf(ctx.getStats().rpg.run), boss = slain && (st.boss || st.guardian);
   ctx.progress({ foes: slain ? 1 : 0, boss: boss ? 1 : 0, perfect: last.judge && last.verdict === "correct" ? 1 : 0 });
 }
 /** Guarda, repinta y sube la vista para que se vea el golpe. */
@@ -306,13 +320,14 @@ function drawFeedback() {
   const { rpg } = ctx.getStats(), { run } = rpg, { q, last: l } = run, ex = byId(q.id), st = R.stepOf(run), slain = run.phase === "slain", lesson = !l.ok && ex && ctx.lessonFor(ex);
   const headline = run.trap ? (l.ok ? "✅ You dodge the spears." : l.dodged ? "💨 Wrong, but you jump aside in time." : l.blocked ? "🛡️ Wrong, but your shield takes the hit." : `❌ The spears hit you for ${l.dmg}.`)
     : l.ok ? `✅ Correct! ${l.crit ? "Critical hit for" : "You deal"} ${l.dmg} damage.` : l.dodged ? "💨 You missed, but you dodge the counterattack." : l.blocked ? "🛡️ You missed, but your shield takes the hit." : `❌ You missed and lose ${l.dmg} health.`;
-  const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain || run.trap?.done ? (lastRoom(run) ? "Back to the map" : "To the next room") : "Next";
+  const more = st.boss && run.finish ? "⚔️ Prepare the final blow" : st.boss && run.round >= 3 ? "🗣️ Your own words" : slain && run.floor ? (st.guardian ? "To the landing" : `Climb to floor ${run.floor + 1}`) : slain || run.trap?.done ? (lastRoom(run) ? "Back to the map" : "To the next room") : "Next";
   panel(`${q.kind === "bank" ? `<div class="prompt small">${ctx.fmtPrompt(ex.q)}</div>` : q.kind === "judge" ? `<div class="prompt small">${esc(q.shown)}</div>` : ""}
     <div class="feedback ${l.ok ? "good" : "bad"}"><b>${headline}${l.heal ? ` +${l.heal} health.` : ""}${l.leech ? ` It drains ${l.leech} health.` : ""}${spellLine(l)}</b>
       ${solution(q, ex, l)}
       ${lesson ? `<p><a href="#/lecciones?id=${lesson.id}" target="_blank" rel="noopener">📖 Lesson: ${esc(lesson.title)}</a></p>` : ""}<div id="second"></div></div>
     ${l.rage ? `<p class="rage pix">${esc(st.rage.text)}</p>` : ""}${l.staggered ? `<p class="rage pix gold">${esc(st.name)} is on its knees. Finish it with your own words!</p>` : ""}
-    ${slain ? `<h3 class="pix">${esc(st.name)} defeated! +${l.xp} XP${l.shards ? `, +${l.shards} rune shard` : ""}</h3>${l.loot.length ? lootList(l.loot) : ""}` : ""}
+    ${slain && run.floor ? `<p class="rage pix gold">Floor ${run.floor} cleared${l.record ? ". New record!" : isGuardianFloor(run.floor + 1) ? ". A guardian waits upstairs." : ""}</p>` : ""}
+    ${slain ? `<h3 class="pix">${esc(st.name)} defeated! +${l.xp} XP${l.shards ? `, +${l.shards} rune ${l.shards > 1 ? "shards" : "shard"}` : ""}</h3>${l.bonus ? `<p>${l.bonus} of those shards are for beating this guardian for the first time this week.</p>` : ""}${l.loot.length ? lootList(l.loot) : ""}` : ""}
     <button class="btn primary" id="next">${more} ↵</button>`);
   go("next", slain || run.trap?.done ? nextRoom : nextTurn);
   if (slain) wireLoot(l.loot);
@@ -411,6 +426,20 @@ function drawShrine() {
     R.takeBoon(run, b.dataset.pick); nextRoom();
   }));
 }
+/** Rellano de la torre, tras cada guardián: descansar o una runa. */
+function drawLanding() {
+  const { rpg } = ctx.getStats(), { run } = rpg, max = R.heroStats(rpg).maxHp;
+  const p = panel(`<h3 class="pix">A landing on the stairs</h3><p>You have ${run.hp} of ${max} health. There is time for one thing before floor ${run.floor + 1}, and the place will change again.</p>
+    <div class="slots">${run.choices.map((id) => (id === "rest" ? `<button class="slot" data-pick="rest">${sprite("fire0", 48)}<b>Rest</b><small>Recover half your health.</small></button>`
+      : `<button class="slot" data-pick="${id}"><b>${R.BOONS[id].name}</b><small>${id === "insight" ? "Guardians start with 20% less health." : R.BOONS[id].desc}</small></button>`)).join("")}</div><p class="muted">Runes last until you fall.</p>`);
+  p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
+    if (run.phase !== "landing") return;
+    const { hp } = run, id = b.dataset.pick;
+    if (id === "rest") R.rest(rpg); else R.takeBoon(run, id);
+    const healed = run.hp - hp;
+    nextRoom(); if (healed) scene.heal(healed);
+  }));
+}
 function drawCampfire() {
   const { rpg } = ctx.getStats(), next = rpg.run.steps[rpg.run.step + 1]; // en las largas hay otra hoguera a mitad de camino
   panel(`<h3 class="pix">${next.boss ? "A campfire before the end" : "A campfire halfway down"}</h3><p>You rest and recover half your health. ${next.boss ? `Behind the door you hear: “${esc(next.door)}”` : "The way ahead is still long."}</p>
@@ -439,7 +468,9 @@ function drawVictory() {
 }
 function drawDefeat() {
   const { run } = ctx.getStats().rpg, l = run.last;
-  panel(`<div class="center"><h2 class="pix">You have fallen</h2><p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
+  const rec = run.floor && towerRecord(ctx.getStats().rpg, today()), done = run.floor - 1;
+  panel(`<div class="center"><h2 class="pix">You have fallen</h2>${rec ? `<p class="rage pix gold">${done ? `You cleared ${done} ${done === 1 ? "floor" : "floors"}` : "The first floor was too much this time"}</p>
+      <p>${done && done >= rec.floor ? "That is your record this week." : rec.floor ? `Your record this week is floor ${rec.floor}.` : "You can start again whenever you like."}</p>` : ""}<p>You keep your XP and items. What you got wrong will come looking for you.</p></div>
     ${run.cast ? verdictBox(l, run.cast) : `<div class="feedback bad">${solution(run.q, byId(run.q.id), l)}<div id="second"></div></div>`}${summary(run)}
     <div class="center"><button class="btn primary" id="leave">${outside(run) ? "Wake up in Vell" : "Back to camp"}</button></div>`);
   go("leave", leave);
