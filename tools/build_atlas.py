@@ -83,6 +83,8 @@ TILES = {
     "spiteful_pixie": "mon/humanoids/spriggans/spriggan_air_mage", "leshy": "UNUSED/monsters/leshy", "thorn_knight": "mon/humanoids/spriggans/spriggan_defender", "hobgoblin_usurer": "mon/humanoids/hobgoblin", "faun_duelist": "mon/demihumanoids/faun", "changeling": "mon/humanoids/boggart", "vine_stalker": "mon/fungi_plants/vine_stalker", "npc_oak": "mon/fungi_plants/treant",
     # The Unmoored Isles of Harrowgale
     "air_elemental": "mon/nonliving/air_elemental", "cloud_drake": "mon/dragons/wind_drake", "sky_beast": "mon/animals/sky_beast", "razor_shrike": "mon/animals/caustic_shrike", "raiju": "mon/animals/raiju",
+    # The Silent Peaks of Kasumine
+    "tengu_warrior": "mon/demihumanoids/tengu_warrior", "foxfire_spirit": "UNUSED/monsters/fox", "spider_bride": "mon/demihumanoids/jorogumo",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -99,7 +101,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "powder_kobold": ("mon/humanoids/kobold_brigand", 20), "crystal_widow": ("mon/animals/redback", 140), "knocker": ("UNUSED/monsters/gnome", 25), "cuelebre": ("mon/dragons/lindwurm", 110),
     "halfogre_docker": ("mon/humanoids/ogre_mage", 30), "springheel": ("mon/demons/hellion", 215), "quay_banshee": ("mon/undead/flayed_ghost", 150),
     "withered_dryad": ("mon/humanoids/dryad", 20),
-    "storm_harpy": ("mon/demihumanoids/harpy", 215), "gremlin": ("mon/demons/crimson_imp", 110)}
+    "storm_harpy": ("mon/demihumanoids/harpy", 215), "gremlin": ("mon/demons/crimson_imp", 110),
+    "kappa": ("mon/animals/snapping_turtle", 100)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -228,6 +231,19 @@ PEOPLE = {
     "npc_odalind": "base/human2_f legs/skirt_blue body/robe_blue_white hair/long_white cloak/scarf_white hand2/misc/book_blue",
     "npc_hesper": "base/human3_f legs/skirt_white body/shirt_white2 hair/knot_red head/bandana_ybrown",
     "npc_villager": "base/human_m legs/pants_brown boots/short_brown body/shirt_blue hair/short_brown cloak/scarf_green",
+    "slit_mouthed": "base/human_f body/china_red2 hair/long_black head/taiso_white hand1/short_sword_two",
+    "masterless_sword": "base/human_m legs/skirt_blue body/karate2 hair/topknot hand1/katana_slant",
+    "hollow_samurai": "base/shadow legs/leg_armour04 body/dragonarm_red head/iron_red hand1/katana_slant",
+    "vowless_monk": "base/human2_m legs/skirt_red body/monk_black hand1/quarterstaff2",
+    "red_oni": "base/ogre_m legs/loincloth_red head/horns2 hand1/giant_club_spike",
+    "snow_bride": "base/human_f body/robe_white_blue hair/long_white hand1/staff_ring_blue",
+    "npc_goro": "base/human2_m legs/pants_blue body/vest_red hair/short_black beard/short_black head/straw hand1/quarterstaff",
+    "npc_itsue": "base/human3_f legs/pants_brown boots/short_brown body/leather_heavy hair/long_white head/band_red hand1/rod_hammer",
+    "npc_hanae": "base/human2_f legs/skirt_white body/karate hair/long_black hand1/bow",
+    "npc_sayo": "base/human_f body/robe_green hair/fem_white hand2/misc/lantern",
+    "npc_jisen": "base/human_m body/monk_blue beard/full_white hand1/quarterstaff",
+    "npc_ofuji": "base/human2_f legs/skirt_green body/china_red hair/chopsticks",
+    "npc_nao": "base/halfling_m body/monk_blue",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

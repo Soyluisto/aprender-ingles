@@ -174,6 +174,10 @@ export const UNIQUES = {
     ["ever_ring", "The Last Link", "ring", "focus", {"xp": 3}], ["ever_belt", "Belt of Dropped Ballast", "belt", "hp", {"taken": 0.93}],
     ["ever_helm", "Helm of the High Cold", "head", "def", {"taken": 0.92}], ["ever_legs", "Stormscale Trousers", "legs", "agi", {"dodge": 4, "crit": 1}],
     ["ever_spear", "What Came Down", "great", "str", {"dmg": 1.2, "crit": 1}]],
+  boss_ogon: [
+    ["ogon_trinket", "A Very Small Warning", "trinket", "focus", {"xp": 3}], ["ogon_belt", "The Rope That Rang", "belt", "str", {"dmg": 1.08}],
+    ["ogon_helm", "Helm of the Ninth Night", "head", "def", {"taken": 0.92}], ["ogon_chest", "Three Hundred Years of Bronze", "chest", "hp", {"taken": 0.87}],
+    ["ogon_club", "The Missing Tongue", "great", "str", {"dmg": 1.21, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -216,6 +220,9 @@ export const QUEST_GEAR = {
   harrow: [
     ["harrow_belt", "Margery's Rivet Belt", "belt", "def", "rare"], ["harrow_pendant", "Stormglass Pendant", "trinket", "int", "rare"],
     ["harrow_bracers", "Signaller's Bracers", "bracers", "agi", "rare"], ["harrow_mantle", "Everhold Mantle", "shoulders", "hp", "epic", {"dodge": 3}]],
+  kasumine: [
+    ["kasumine_bracers", "Bracers of the Unshot Arrow", "bracers", "agi", "rare"], ["kasumine_charm", "Foxfire Charm", "trinket", "luck", "rare"],
+    ["kasumine_ring", "Ring of Kind Regards", "ring", "int", "rare"], ["kasumine_mantle", "Mantle of the Ninth Night", "shoulders", "def", "epic", {"xp": 4}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
