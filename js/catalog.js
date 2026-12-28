@@ -124,6 +124,16 @@ export const UNIQUES = {
   boss_idiom: [
     ["shadowplate", "Armour of Quiet Shadows", "chest", "agi", { heal: 1 }], ["idiom_boots", "Cold Feet", "boots", "agi", { dodge: 4 }], ["idiom_shoulders", "Chip on the Shoulder", "shoulders", "str", { dmg: 1.08 }],
     ["idiom_legs", "Break a Leg", "legs", "luck", { dmg: 1.12, heal: 2 }], ["idiom_axe", "Axe to Grind", "great", "str", { dmg: 1.25, heal: 2 }]],
+  // jefes de las zonas del mundo (world-data.js)
+  boss_ummora: [
+    ["ummora_bucket", "The Bucket That Came Back", "head", "def", { taken: 0.92 }], ["ummora_belt", "Belt of the Last Two Days", "belt", "hp", { heal: 1 }], ["ummora_ring", "Ring of the Well Rim", "ring", "int", { spell: 1.2 }],
+    ["ummora_chest", "Cuirass of the Long Thirst", "chest", "hp", { taken: 0.86, heal: 2 }], ["ummora_fang", "Lullaby's End", "great", "str", { dmg: 1.2, cast: 1.25 }]],
+};
+/** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
+export const QUEST_GEAR = {
+  mogun: [
+    ["mogun_boots", "Goatherd's Stubborn Boots", "boots", "hp", "uncommon"], ["mogun_ring", "Ring of the Honest Debt", "ring", "luck", "rare"],
+    ["mogun_bead", "Witness's Bead", "trinket", "focus", "rare"], ["mogun_shield", "Wellkeeper's Bronze Shield", "shield", "def", "epic", { ward: true }]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

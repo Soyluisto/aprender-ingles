@@ -4,7 +4,14 @@
 //   steps    talk   conversación con un personaje: goals = lo que hay que conseguir, script = la misma escena sin IA
 //            read   un texto con una pregunta        choose  decisión libre; se guarda en `save` y puede cambiar pasos posteriores
 //            clue   un texto que dice a qué punto del mapa ir (target)
-//   by       { opción elegida antes: cambios en el paso }
+//            fight  pelea antes de seguir: foes (uno tras otro) o elite (un semijefe); flee = cómo evitarla
+//            trial  prueba de `of` preguntas a la medida del jugador; hay que acertar `need` (soft: se sigue aunque falle)
+//   bestAt   objetivos y aciertos que hacen falta para el premio extra (3 si no se dice)
+//   by       { opción elegida antes: cambios en el paso }; on = en qué decisión se fija (por defecto "side"); skip = el paso no existe
+//   flag     ayuda para el boss que se consigue si ese paso sale bien        lose = el paso que lo sustituye si sale mal
+// Zonas con free: las misiones se eligen (after = cuáles hay que acabar antes) y enseñan su código, su ruta y su premio.
+// Zonas con tailored: las preguntas salen del nivel de inglés y de los fallos de cada jugador, no de una lista de temas.
+import { MOGUN, MOGUN_EVENTS, MOGUN_QUESTS } from "./world-mogun.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -21,12 +28,12 @@ const TOBIAS = {
 
 export const ZONES = {
   marches: {
-    name: "The Unfinished Marches", dungeon: "crypt", level: 1, map: "img/world-marches.png", theme: "wild", start: "town",
+    name: "The Unfinished Marches", dungeon: "crypt", level: 1, map: "img/world-marches.png", theme: "wild", start: "town", wake: "You wake up in Vell with a headache. Nothing is lost. A night at the inn or at the camp will help.", people: "the Marches",
     intro: "The land around the old library. Here roads stop before they arrive, and letters lose their last line.",
     points: {
       town: { name: "Vell", icon: "ui_home", x: 24, y: 80, to: ["gate"], text: "The last town with street lights. The Guild has its office here, next to a forge and a tavern that never closes." },
       gate: { name: "East Gate", icon: "door", x: 43, y: 73, to: ["market"], needs: "gate", text: "The road into the Marches starts here. Captain Brannoc writes down everybody who goes out, and everybody who comes back." },
-      market: { name: "Crossroads Market", icon: "lantern", x: 45, y: 62, to: ["camp", "cross"], shop: true, text: "One stall, one lamp and one very optimistic merchant." },
+      market: { name: "Crossroads Market", icon: "lantern", x: 45, y: 62, to: ["camp", "cross"], shop: { seller: "Silas", closed: "bag" }, text: "One stall, one lamp and one very optimistic merchant." },
       camp: { name: "Travellers' Camp", icon: "fire0", x: 35, y: 54, to: ["wood"], camp: true, text: "A dry place, a fire, and strangers who share their soup." },
       cross: { name: "Broken Signpost", icon: "ui_mistakes", x: 58, y: 57, to: ["stones", "tower", "bridge"], daily: true, text: "The sign says “To the”. The rest is missing." },
       wood: { name: "Whispering Pines", icon: "ui_mistakes", x: 21, y: 48, to: ["stones", "stairs"], daily: true, text: "The trees repeat the beginning of whatever you say." },
@@ -39,9 +46,11 @@ export const ZONES = {
     },
     quests: ["gate", "bag", "letter"],
   },
+  mogun: MOGUN,
 };
 
 export const QUESTS = {
+  ...MOGUN_QUESTS,
   gate: {
     title: "Nobody Leaves After Dark", kind: "Main story, chapter 1", minutes: 5,
     steps: [
@@ -245,3 +254,5 @@ export const EVENTS = [
       { text: "“To watch.”", ok: false, result: "“To watch” is to look at something for some time. The word is “to seek”. The goblin takes its payment by kicking you." },
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
+/** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS })[zone] || EVENTS;

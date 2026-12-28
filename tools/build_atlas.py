@@ -56,11 +56,46 @@ TILES = {
     "ui_read": "item/book/light_brown", "ui_progress": "gui/startup/high_scores", "ui_settings": "gui/startup/tutorial",
     "ui_grammar": "dngn/altars/sif_muna1", "ui_lessons": "item/book/metal_blue", "ui_uoe": "dngn/altars/pakellas2", "ui_vocab": "item/misc/misc_crystal",
     "ui_mistakes": "mon/undead/curse_skull", "ui_type": "item/rod/rod05", "ui_match": "item/misc/misc_orb2",
+    # desierto de Mogun Okro
+    "gnoll": "mon/humanoids/gnoll", "scorpion": "mon/animals/emperor_scorpion", "wight": "mon/undead/wight", "shop": "dngn/shops/shop_general",
+    "well_dry": "dngn/dry_fountain", "well": "dngn/sparkling_fountain", "mural": "dngn/vaults/gravestone_writing1", "skull_axe": "dngn/statues/statue_axe",
+}
+# El mismo tile en otro tono: (tile, grado de color)
+HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/worm", 35), "salt_basilisk": ("mon/animals/basilisk", 45),
+    "blood_orc": ("mon/humanoids/orcs/orc_warrior", 0), "lamia": ("mon/demihumanoids/naga/naga_mage", 35)}
+# Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
+PEOPLE = {
+    "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
+    "npc_besko": "base/human3_m legs/pants_short_brown boots/short_brown body/animal_skin beard/short_black head/turban_white hand1/quarterstaff",
+    "npc_marn": "base/human2_m legs/pants_brown boots/middle_brown body/shirt_white1 beard/garibaldi_brown head/bandana_ybrown hand1/knife",
+    "npc_ilvane": "base/elf_f legs/pants_brown boots/middle_ybrown body/leather_green hair/ponytail_yellow head/hat_explorer",
+    "npc_amri": "base/human3_f legs/pants_brown boots/middle_brown body/leather_armour3 hair/short_black cloak/scarf_red hand1/spear2",
+    "npc_yusk": "base/human2_m legs/skirt_red boots/middle_gold body/robe_red_gold beard/full_black head/turban_purple",
+    "npc_idrel": "base/human_f legs/pants_brown boots/middle_ybrown body/coat_red hair/fem_white cloak/scarf_white",
+    "tomb_robber": "base/human_m legs/pants_brown body/leather_armour2 head/turban_white hand1/scimitar",
+    "caravan_guard": "base/human2_m legs/pants_black body/scalemail head/turban_brown hand1/spear2 hand2/buckler_round",
 }
 
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
     imgs[name] = Image.open(SRC / f"{path}.png").convert("RGBA")
+
+def in_hue(im, degrees):
+    """Todo el dibujo en un solo tono, con sus luces y sombras."""
+    out = im.copy()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = im.getpixel((x, y))
+            if a:
+                _, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+                out.putpixel((x, y), (*(round(255 * c) for c in colorsys.hsv_to_rgb(degrees / 360, max(0.45, s * 0.9), v)), a))
+    return out
+for name, (path, degrees) in HUES.items(): imgs[name] = in_hue(Image.open(SRC / f"{path}.png").convert("RGBA"), degrees)
+for name, layers in PEOPLE.items():
+    imgs[name] = Image.new("RGBA", (T, T))
+    for layer in layers.split():
+        im = Image.open(SRC / f"player/{layer}.png").convert("RGBA")
+        imgs[name].alpha_composite(im, ((T - im.width) // 2, T - im.height))
 
 # ---------------------------------------------------------------- equipo
 # Cada pieza da dos dibujos: su icono y "doll_<id>", la pieza puesta sobre el muñeco de 32x32. Los de jefe salen siempre de su propio icono.
@@ -188,6 +223,9 @@ for name, b in BASES.items():
     if b.get("boss"):
         icon = big[name] = clean(Image.open(ICONS / f"{name}.png").convert("RGBA"))
         doll = worn(name, kind, icon, 2)
+    elif b.get("quest"): # premios de misión: icono propio de 32x32
+        icon = imgs[name] = clean(Image.open(ICONS / f"{name}.png").convert("RGBA"), 6)
+        doll = worn(name, kind, icon, 1)
     else:
         i = order[b["dungeon"], kind] = order.get((b["dungeon"], kind), -1) + 1
         specs = ART[b["dungeon"]].get(kind)
