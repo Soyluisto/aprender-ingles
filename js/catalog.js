@@ -190,6 +190,10 @@ export const UNIQUES = {
     ["ocel_ring", "The Note She Stole", "ring", "int", {"mana": 1.2}], ["ocel_crown", "The Borrowed Crown", "head", "luck", {"crit": 2}],
     ["ocel_mantle", "Mantle of a Thousand Eyes", "shoulders", "agi", {"dodge": 4}], ["ocel_chest", "Wax and Good Manners", "chest", "hp", {"taken": 0.87}],
     ["ocel_wand", "Why Not Stop?", "onehand", "int", {"spell": 1.2, "crit": 1}]],
+  boss_residuum: [
+    ["resi_label", "Unclaimed Since Tuesday", "trinket", "focus", {"xp": 4}], ["resi_ring", "A Key to Somebody's Door", "ring", "luck", {"crit": 2}],
+    ["resi_helm", "The Light Left On", "head", "int", {"spell": 1.14}], ["resi_chest", "A Cell With a View", "chest", "def", {"taken": 0.85}],
+    ["resi_keys", "Four Hundred Front Doors", "onehand", "agi", {"dmg": 1.22, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -244,6 +248,9 @@ export const QUEST_GEAR = {
   ozmerell: [
     ["ozme_pauldrons", "Combe's Smoked Pauldrons", "shoulders", "def", "uncommon"], ["ozme_ring", "Ring of the Reluctant Heir", "ring", "luck", "rare"],
     ["ozme_seal", "The Blotted Seal", "trinket", "focus", "rare"], ["ozme_maul", "Humbreaker, the Unpersuaded Maul", "great", "str", "epic", {"dmg": 1.1}]],
+  ombrel: [
+    ["ombrel_lid", "Posset's Spare Lid", "shield", "def", "rare"], ["ombrel_boots", "Lineman's Rubber Boots", "boots", "agi", "rare"],
+    ["ombrel_loupe", "Corrector's Loupe", "trinket", "focus", "rare"], ["ombrel_clause", "The Final Clause", "great", "int", "epic", {"spell": 1.12}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

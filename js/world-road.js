@@ -96,6 +96,10 @@ const OWN = {
     quiet: ["A bee flies past you, in a straight line, carrying a leaf. A minute later it flies past again, with the same leaf. It looks exhausted.", "Somebody has written in the soft wall: “I WAS HERE, AND I COULDN'T STOP BEING HERE.” Below it there's a shoe.", "A drop of resin has been falling for a hundred years, and it has got as far as your shoulder. You step aside, and leave it to its work.", "You catch yourself humming. You stop. You go on for a hundred steps, saying the names of vegetables, to be on the safe side."],
     item: ["It is stuck to a wall, and it doesn't want to come off. You persuade it. It takes some time, and a spoon."], bump: ["You sit down for a moment on a warm yellow stone. It isn't a stone. It gets up, and it has a sting, and it uses it."],
   },
+  ombrel: {
+    quiet: ["A lamp post says good evening to you. You say good evening. It has been practising, and it was worried about the “ing”.", "A machine is feeding pigeons. There haven't been any pigeons here for sixty years. It throws the crumbs, and waits, and sweeps them up again.", "“THIS PLATE HAS BEEN LEFT BLANK ON PURPOSE,” says a plate. You think about that for longer than you'd have liked.", "In a shop window there's a sign: “BACK IN FIVE MINUTES.” The ink has gone brown."],
+    item: ["It is lying on a bench, with a label: “BELONGS TO ANY PERSON WHO NEEDS IT.” You read it twice, and you can't find the catch."], bump: ["“PERSONS WHO WALK HERE DO SO AT THEIR OWN RISK,” says a very small plate at the bottom of a very deep hole."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
