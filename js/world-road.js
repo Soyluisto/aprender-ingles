@@ -84,6 +84,10 @@ const OWN = {
     quiet: ["A petal goes up past your nose. You watch it until it is a dot. It seems to know where it's going.", "A stone fox has a red scarf round its neck. When you look back, it is wearing it the other way round.", "Two monks go by. They bow to you, and to a tree, and, after a moment's thought, to each other.", "Somewhere above you, a very long way up, somebody sighs. A little snow falls off a branch."],
     item: ["It is on a flat stone, with a card: “Please take this, if it isn't too much trouble.” You decide that it isn't."], bump: ["You step on a stair that isn't there. The other nine hundred look the other way, out of politeness."],
   },
+  ommery: {
+    quiet: ["A row of tulips turns to look at you. When you turn round, they are all looking the other way, and one of them is whistling.", "A tap is dripping into a bucket. On the bucket: “IS BEING FILLED.” It has been being filled, you think, for about seven years.", "You are followed for a while by a small pink cloud of steam. At the corner it is called home by a pipe.", "A label is tied to a perfectly ordinary stone. “WAS THROWN,” it says. You look round, and walk a little faster."],
+    item: ["It is in a paper bag with a label: “WAS LEFT BEHIND.” So it was. So you don't leave it behind again."], bump: ["You step on a rake. It was left there. You know by whom, you just can't prove it: it was left there by you, this morning."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
