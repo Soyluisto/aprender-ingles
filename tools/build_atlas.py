@@ -95,6 +95,8 @@ TILES = {
     "lightning_spire": "mon/statues/lightning_spire", "arc_golem": "mon/nonliving/electric_golem", "rust_devil": "mon/demons/rust_devil", "loose_lightning": "mon/nonliving/ball_lightning", "forged_servitor": "mon/nonliving/spellforged_servitor", "iron_elemental": "mon/nonliving/iron_elemental", "boiler_drake": "mon/dragons/steam_dragon",
     # The Unfinished Country of Osmund Tarrow
     "unfinished_dragon": "player/transform/dragon_form_pale", "ink_imp": "mon/demons/shadow_imp", "vanitas_skull": "mon/undead/flying_skull",
+    # The Scar of Orrowmere
+    "chaos_spawn": "mon/demons/chaos_spawn1", "astral_horror": "mon/abyss/thrashing_horror", "wretched_star": "mon/abyss/wretched_star", "crater_mutant": "mon/aberrations/very_ugly_thing",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -117,7 +119,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "red_cyclops": ("mon/humanoids/giants/cyclops", 10),
     "amber_golem": ("mon/nonliving/crystal_guardian", 38), "honey_slime": ("mon/amorphous/slime_creature", 42), "honeyhide_bear": ("mon/animals/black_bear", 30),
     "brass_bailiff": ("mon/nonliving/peacekeeper", 38), "scrap_goblin": ("mon/humanoids/goblin", 35),
-    "pigment_slime": ("mon/amorphous/slime_creature3", 300), "turpentine_elemental": ("mon/nonliving/water_elemental", 60)}
+    "pigment_slime": ("mon/amorphous/slime_creature3", 300), "turpentine_elemental": ("mon/nonliving/water_elemental", 60),
+    "watching_orb": ("UNUSED/monsters/eye_of_draining", 280), "meteor_golem": ("mon/nonliving/guardian_golem", 280), "void_orc_sorcerer": ("mon/humanoids/orcs/orc_sorcerer", 280), "chupacabras": ("mon/animals/howler", 100)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -295,6 +298,16 @@ PEOPLE = {
     "npc_bisk": "base/human3_m legs/pants_black boots/short_brown body/shirt_blue hair/short_brown beard/short_brown head/cap_blue",
     "npc_fray": "base/human_f legs/skirt_red body/coat_black hair/fem_black",
     "npc_fisher": "base/human2_m legs/pants_orange body/china_red beard/full_white head/straw hand1/quarterstaff",
+    "downfaller_zealot": "base/human_m body/robe_black_gold head/hood_black2 hand1/morningstar",
+    "crater_looter": "base/human3_m legs/pants_black body/leather_armour head/ninja_black hand1/club_three",
+    "npc_harl": "base/dwarf_m legs/pants_brown boots/short_brown body/leather_heavy beard/full_red hand1/rod_hammer",
+    "npc_goodwin": "base/human2_m legs/pants_darkgreen boots/short_brown body/shirt_check beard/short_white head/straw",
+    "npc_bastian": "base/human_m legs/pants_black boots/short_brown body/coat_black hair/short_brown",
+    "npc_philippa": "base/human3_f legs/pants_brown boots/short_brown body/shirt_white1 hair/ponytail_yellow",
+    "npc_bryony": "base/human2_f legs/pants_brown boots/middle_brown body/leather_jacket head/hat_explorer hair/long_red",
+    "npc_hester": "base/human_f legs/skirt_red boots/short_brown body/shirt_black hair/long_black",
+    "npc_dilys": "base/human_f legs/skirt_blue body/shirt_blue hair/long_white head/hood_gray",
+    "npc_thrale": "cloak/black base/human_m body/robe_blue_white beard/full_white hand1/quarterstaff2",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",

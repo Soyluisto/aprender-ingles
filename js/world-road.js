@@ -104,6 +104,10 @@ const OWN = {
     quiet: ["You walk past a tree which is very good on one side. On the other side it says “TREE”.", "A cow is looking at you. It has five legs. One of them has been crossed out, but not very hard.", "“Seldom do we get visitors,” says a hedge. When you turn round, it's only a hedge, and it's looking the other way.", "The wind blows, and the whole landscape moves a little, all at once, like a curtain. Nobody here seems to mind."],
     item: ["It is painted on a stone, and it's painted so well that you put out your hand. It comes off the stone, and it's heavy."], bump: ["You lean on a wall for a moment. There isn't a wall. There's a very good shadow of one."],
   },
+  orrow: {
+    quiet: ["Your boots are warm. It takes you a moment to notice that this is unusual.", "There's a sign: “DANGER: FALLING STARS (POSSIBLY).” Somebody has rubbed out the “POSSIBLY”, and somebody else has written it in again.", "You find yourself humming. You don't know the tune, and you know how it goes on.", "A cat is lying in the middle of the road with its feet in the air. It has the warmest place in the crater, and it knows that you know."],
+    item: ["It is lying in a small hole of its own, and it's still smoking. You wait. You count to a hundred, and you pick it up with your sleeve."], bump: ["A piece of sky about as big as a pea comes down out of nowhere, and it finds you. It was very unlikely."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
