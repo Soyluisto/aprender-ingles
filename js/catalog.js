@@ -186,6 +186,10 @@ export const UNIQUES = {
     ["hrodda_level", "The Honest Bubble", "trinket", "focus", {"xp": 4}], ["hrodda_boots", "Boots That Leave It Flat", "boots", "def", {"taken": 0.93}],
     ["hrodda_helm", "Helm of the Last Survey", "head", "hp", {"taken": 0.92}], ["hrodda_coat", "A Coat Without a Crease", "chest", "def", {"taken": 0.86}],
     ["hrodda_mallet", "The Final Correction", "great", "str", {"dmg": 1.23, "crit": 1}]],
+  boss_ocelline: [
+    ["ocel_ring", "The Note She Stole", "ring", "int", {"mana": 1.2}], ["ocel_crown", "The Borrowed Crown", "head", "luck", {"crit": 2}],
+    ["ocel_mantle", "Mantle of a Thousand Eyes", "shoulders", "agi", {"dodge": 4}], ["ocel_chest", "Wax and Good Manners", "chest", "hp", {"taken": 0.87}],
+    ["ocel_wand", "Why Not Stop?", "onehand", "int", {"spell": 1.2, "crit": 1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -237,6 +241,9 @@ export const QUEST_GEAR = {
   haldrun: [
     ["haldrun_mantle", "Moot-Caller's Mantle", "shoulders", "luck", "uncommon"], ["haldrun_grips", "Windlass Grips", "bracers", "str", "rare"],
     ["haldrun_belt", "Oskmar's Thumb Ring", "belt", "hp", "rare"], ["haldrun_breaker", "Cornice Breaker", "great", "str", "epic", {"crit": 3}]],
+  ozmerell: [
+    ["ozme_pauldrons", "Combe's Smoked Pauldrons", "shoulders", "def", "uncommon"], ["ozme_ring", "Ring of the Reluctant Heir", "ring", "luck", "rare"],
+    ["ozme_seal", "The Blotted Seal", "trinket", "focus", "rare"], ["ozme_maul", "Humbreaker, the Unpersuaded Maul", "great", "str", "epic", {"dmg": 1.1}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

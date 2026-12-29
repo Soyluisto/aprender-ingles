@@ -92,6 +92,10 @@ const OWN = {
     quiet: ["Somewhere above you two giants are discussing whether it's Tuesday. Small stones roll down the path. It's Monday.", "You come to a glove, lying across the path. It takes you four minutes to walk round it.", "A goat is standing on a rock where no goat could possibly stand. It looks at you as if you were the strange one.", "The wind drops, and for a moment you can hear all the ropes of all the bridges, very faint, like people turning over in bed."],
     item: ["It is inside a giant's thimble, which was being used as a bucket. “ALTHOUGH SMALL, USEFUL,” somebody has scratched on it. They may have meant you."], bump: ["You step into a giant's footprint. It's deeper than it looks. Most things here are."],
   },
+  ozmerell: {
+    quiet: ["A bee flies past you, in a straight line, carrying a leaf. A minute later it flies past again, with the same leaf. It looks exhausted.", "Somebody has written in the soft wall: “I WAS HERE, AND I COULDN'T STOP BEING HERE.” Below it there's a shoe.", "A drop of resin has been falling for a hundred years, and it has got as far as your shoulder. You step aside, and leave it to its work.", "You catch yourself humming. You stop. You go on for a hundred steps, saying the names of vegetables, to be on the safe side."],
+    item: ["It is stuck to a wall, and it doesn't want to come off. You persuade it. It takes some time, and a spoon."], bump: ["You sit down for a moment on a warm yellow stone. It isn't a stone. It gets up, and it has a sting, and it uses it."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

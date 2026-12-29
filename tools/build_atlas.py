@@ -89,6 +89,8 @@ TILES = {
     "maneater_blossom": "UNUSED/monsters/plants/flytrap_plant_open_morph_mellow", "deathshead_moth": "mon/animals/moth_of_wrath", "thorn_hunter": "mon/fungi_plants/thorn_hunter", "volatile_ooze": "mon/amorphous/azure_jelly", "stitched_abomination": "mon/nonliving/flesh_golem",
     # The Grudging Heights of Haldrun
     "exiled_fire_giant": "mon/humanoids/giants/fire_giant", "rock_giant": "mon/humanoids/giants/stone_giant", "catoblepas": "mon/animals/catoblepas", "bridge_troll": "mon/humanoids/troll", "ettin": "mon/humanoids/giants/ettin",
+    # The Amber Throat of Ozmerell
+    "ant_raider": "mon/demihumanoids/formicid", "soldier_bee": "mon/animals/killer_bee", "blade_wasp": "mon/animals/spark_wasp", "canyon_lizard": "mon/animals/komodo_dragon",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -108,7 +110,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "storm_harpy": ("mon/demihumanoids/harpy", 215), "gremlin": ("mon/demons/crimson_imp", 110),
     "kappa": ("mon/animals/snapping_turtle", 100),
     "homunculus": ("mon/demons/quasit", 25), "greenhouse_spider": ("mon/animals/wolf_spider", 100), "screaming_mandrake": ("UNUSED/monsters/unborn", 40), "overgrown_corpse": ("mon/undead/zombies/zombie_human", 100),
-    "red_cyclops": ("mon/humanoids/giants/cyclops", 10)}
+    "red_cyclops": ("mon/humanoids/giants/cyclops", 10),
+    "amber_golem": ("mon/nonliving/crystal_guardian", 38), "honey_slime": ("mon/amorphous/slime_creature", 42), "honeyhide_bear": ("mon/animals/black_bear", 30)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -264,11 +267,20 @@ PEOPLE = {
     "npc_ulla": "base/ogre_f legs/skirt_green body/leather_jacket hair/long_yellow",
     "npc_tove": "base/human_f legs/pants_brown boots/short_brown body/leather_stud hair/short_yellow cloak/scarf_red hand1/rod_hammer",
     "npc_nob": "base/troll_m legs/pants_blue body/vest_red head/cap_black1",
+    "amber_smuggler": "base/human2_m legs/pants_orange body/leather_red cloak/scarf_magenta head/cap_black1 hand1/falchion2",
+    "stick_firebrand": "base/human_f legs/pants_brown body/vest_red hair/fem_red hand1/rod_ruby",
+    "hive_knight": "cloak/yellow base/human_m legs/leg_armour01 body/dragonarm_gold head/full_gold hand1/halberd",
+    "npc_reek": "base/human_m legs/pants_darkgreen body/shirt_check beard/stubble_black head/straw hand1/quarterstaff",
+    "npc_mellis": "base/halfling_f body/robe_yellow hair/long_yellow head/crown_gold1 hand1/quarterstaff",
+    "npc_hadrow": "base/human2_m legs/pants_brown boots/short_brown body/jacket2 hair/short_white beard/short_white hand2/misc/lantern",
+    "npc_combe": "cloak/yellow base/human3_f legs/leg_armour01 boots/middle_brown body/leather_metal hair/short_black hand1/spear",
+    "npc_candler": "base/dwarf_m legs/pants_black body/coat_red beard/full_brown head/feather_white",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",
     "npc_mole": "mon/animals/quokka",
-    "cat_sith": "player/felids/cat1"}
+    "cat_sith": "player/felids/cat1",
+    "npc_drowse": "mon/animals/killer_bee"}
 
 pos, cell, imgs = {}, 0, {}
 for name, path in TILES.items():
