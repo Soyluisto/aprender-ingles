@@ -198,6 +198,10 @@ export const UNIQUES = {
     ["pent_ring", "First Coat", "ring", "hp", {"taken": 0.95}], ["pent_belt", "Belt of Second Thoughts", "belt", "focus", {"xp": 4}],
     ["pent_mask", "The Better Half", "head", "luck", {"crit": 2}], ["pent_dress", "A Robe Left for Tomorrow", "chest", "int", {"spell": 1.15, "taken": 0.93}],
     ["pent_knife", "What Was Underneath", "dagger", "agi", {"dmg": 1.23, "crit": 2}]],
+  boss_lonemark: [
+    ["lone_eye", "Eleven Years of Light", "trinket", "focus", {"xp": 5}], ["lone_boots", "Boots of the Long Fall", "boots", "agi", {"dodge": 5}],
+    ["lone_crown", "Crown of Wrong Predictions", "head", "int", {"spell": 1.17, "mana": 1.1}], ["lone_chest", "What the Sky Dropped", "chest", "hp", {"taken": 0.84, "heal": 1}],
+    ["lone_sword", "The Second Star", "great", "str", {"dmg": 1.28, "crit": 2}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -258,6 +262,9 @@ export const QUEST_GEAR = {
   tarrow: [
     ["tarrow_bracers", "Frame-Joiner's Bracers", "bracers", "def", "rare"], ["tarrow_mantle", "Skyprimer's Mantle", "shoulders", "int", "rare"],
     ["tarrow_loupe", "Connoisseur's Loupe", "trinket", "luck", "rare"], ["tarrow_brush", "The Last Brushstroke", "staff", "int", "epic", {"cast": 1.2}]],
+  orrow: [
+    ["orrow_belt", "Crane's Counterweight", "belt", "str", "rare"], ["orrow_boots", "Last Cart Boots", "boots", "hp", "rare"],
+    ["orrow_ring", "Ring of Honest Doubt", "ring", "focus", "rare"], ["orrow_staff", "Staff of the Second Star", "staff", "int", "epic", {"cast": 1.25}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
