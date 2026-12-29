@@ -87,6 +87,8 @@ TILES = {
     "tengu_warrior": "mon/demihumanoids/tengu_warrior", "foxfire_spirit": "UNUSED/monsters/fox", "spider_bride": "mon/demihumanoids/jorogumo",
     # The Glasswild of Ommery
     "maneater_blossom": "UNUSED/monsters/plants/flytrap_plant_open_morph_mellow", "deathshead_moth": "mon/animals/moth_of_wrath", "thorn_hunter": "mon/fungi_plants/thorn_hunter", "volatile_ooze": "mon/amorphous/azure_jelly", "stitched_abomination": "mon/nonliving/flesh_golem",
+    # The Grudging Heights of Haldrun
+    "exiled_fire_giant": "mon/humanoids/giants/fire_giant", "rock_giant": "mon/humanoids/giants/stone_giant", "catoblepas": "mon/animals/catoblepas", "bridge_troll": "mon/humanoids/troll", "ettin": "mon/humanoids/giants/ettin",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -105,7 +107,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "withered_dryad": ("mon/humanoids/dryad", 20),
     "storm_harpy": ("mon/demihumanoids/harpy", 215), "gremlin": ("mon/demons/crimson_imp", 110),
     "kappa": ("mon/animals/snapping_turtle", 100),
-    "homunculus": ("mon/demons/quasit", 25), "greenhouse_spider": ("mon/animals/wolf_spider", 100), "screaming_mandrake": ("UNUSED/monsters/unborn", 40), "overgrown_corpse": ("mon/undead/zombies/zombie_human", 100)}
+    "homunculus": ("mon/demons/quasit", 25), "greenhouse_spider": ("mon/animals/wolf_spider", 100), "screaming_mandrake": ("UNUSED/monsters/unborn", 40), "overgrown_corpse": ("mon/undead/zombies/zombie_human", 100),
+    "red_cyclops": ("mon/humanoids/giants/cyclops", 10)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -254,6 +257,13 @@ PEOPLE = {
     "npc_blunt": "cloak/yellow base/dwarf_m legs/pants_black boots/middle_brown body/coat_red beard/garibaldi_white hand2/misc/book_green",
     "npc_amos": "base/human_m legs/pants_blue boots/short_brown body/shirt_white1 hair/short_red",
     "npc_enoch": "base/human2_m body/robe_green beard/full_white head/taiso_white",
+    "highland_bandit": "cloak/green base/human_m legs/pants_brown body/leather_metal beard/full_brown head/hood_ybrown hand1/war_axe",
+    "dwarf_sapper": "base/dwarf_m legs/pants_brown body/ringmail2 beard/full_red head/iron2 hand1/great_mace",
+    "npc_runa": "base/human3_f legs/skirt_blue body/shirt_white1 hair/fem_white head/bandana_ybrown hand2/misc/lantern",
+    "npc_gorm": "base/ogre_m legs/pants_brown body/leather_short beard/full_brown hand1/giant_club_plain",
+    "npc_ulla": "base/ogre_f legs/skirt_green body/leather_jacket hair/long_yellow",
+    "npc_tove": "base/human_f legs/pants_brown boots/short_brown body/leather_stud hair/short_yellow cloak/scarf_red hand1/rod_hammer",
+    "npc_nob": "base/troll_m legs/pants_blue body/vest_red head/cap_black1",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",
