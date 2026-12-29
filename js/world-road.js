@@ -100,6 +100,10 @@ const OWN = {
     quiet: ["A lamp post says good evening to you. You say good evening. It has been practising, and it was worried about the “ing”.", "A machine is feeding pigeons. There haven't been any pigeons here for sixty years. It throws the crumbs, and waits, and sweeps them up again.", "“THIS PLATE HAS BEEN LEFT BLANK ON PURPOSE,” says a plate. You think about that for longer than you'd have liked.", "In a shop window there's a sign: “BACK IN FIVE MINUTES.” The ink has gone brown."],
     item: ["It is lying on a bench, with a label: “BELONGS TO ANY PERSON WHO NEEDS IT.” You read it twice, and you can't find the catch."], bump: ["“PERSONS WHO WALK HERE DO SO AT THEIR OWN RISK,” says a very small plate at the bottom of a very deep hole."],
   },
+  tarrow: {
+    quiet: ["You walk past a tree which is very good on one side. On the other side it says “TREE”.", "A cow is looking at you. It has five legs. One of them has been crossed out, but not very hard.", "“Seldom do we get visitors,” says a hedge. When you turn round, it's only a hedge, and it's looking the other way.", "The wind blows, and the whole landscape moves a little, all at once, like a curtain. Nobody here seems to mind."],
+    item: ["It is painted on a stone, and it's painted so well that you put out your hand. It comes off the stone, and it's heavy."], bump: ["You lean on a wall for a moment. There isn't a wall. There's a very good shadow of one."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 

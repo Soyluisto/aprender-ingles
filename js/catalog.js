@@ -194,6 +194,10 @@ export const UNIQUES = {
     ["resi_label", "Unclaimed Since Tuesday", "trinket", "focus", {"xp": 4}], ["resi_ring", "A Key to Somebody's Door", "ring", "luck", {"crit": 2}],
     ["resi_helm", "The Light Left On", "head", "int", {"spell": 1.14}], ["resi_chest", "A Cell With a View", "chest", "def", {"taken": 0.85}],
     ["resi_keys", "Four Hundred Front Doors", "onehand", "agi", {"dmg": 1.22, "crit": 1}]],
+  boss_pentimento: [
+    ["pent_ring", "First Coat", "ring", "hp", {"taken": 0.95}], ["pent_belt", "Belt of Second Thoughts", "belt", "focus", {"xp": 4}],
+    ["pent_mask", "The Better Half", "head", "luck", {"crit": 2}], ["pent_dress", "A Robe Left for Tomorrow", "chest", "int", {"spell": 1.15, "taken": 0.93}],
+    ["pent_knife", "What Was Underneath", "dagger", "agi", {"dmg": 1.23, "crit": 2}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -251,6 +255,9 @@ export const QUEST_GEAR = {
   ombrel: [
     ["ombrel_lid", "Posset's Spare Lid", "shield", "def", "rare"], ["ombrel_boots", "Lineman's Rubber Boots", "boots", "agi", "rare"],
     ["ombrel_loupe", "Corrector's Loupe", "trinket", "focus", "rare"], ["ombrel_clause", "The Final Clause", "great", "int", "epic", {"spell": 1.12}]],
+  tarrow: [
+    ["tarrow_bracers", "Frame-Joiner's Bracers", "bracers", "def", "rare"], ["tarrow_mantle", "Skyprimer's Mantle", "shoulders", "int", "rare"],
+    ["tarrow_loupe", "Connoisseur's Loupe", "trinket", "luck", "rare"], ["tarrow_brush", "The Last Brushstroke", "staff", "int", "epic", {"cast": 1.2}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
