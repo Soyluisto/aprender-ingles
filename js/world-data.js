@@ -32,6 +32,7 @@ import { RUSSET, RUSSET_EVENTS, RUSSET_QUESTS } from "./world-russet.js";
 import { HARROW, HARROW_EVENTS, HARROW_QUESTS } from "./world-harrow.js";
 import { KASUMINE, KASUMINE_EVENTS, KASUMINE_QUESTS } from "./world-kasumine.js";
 import { OMMERY, OMMERY_EVENTS, OMMERY_QUESTS } from "./world-ommery.js";
+import { HALDRUN, HALDRUN_EVENTS, HALDRUN_QUESTS } from "./world-haldrun.js";
 
 const BRANNOC = {
   name: "Captain Brannoc", sprite: "npc_noble",
@@ -97,6 +98,7 @@ export const ZONES = {
   harrow: HARROW,
   kasumine: KASUMINE,
   ommery: OMMERY,
+  haldrun: HALDRUN,
 };
 
 export const QUESTS = {
@@ -115,6 +117,7 @@ export const QUESTS = {
   ...HARROW_QUESTS,
   ...KASUMINE_QUESTS,
   ...OMMERY_QUESTS,
+  ...HALDRUN_QUESTS,
   gate: {
     code: "M00-1", bestAt: 5, title: "Nobody Leaves After Dark", kind: "Search", minutes: 10,
     about: "Tobias Reed, the postman of Vell, is missing. Find out where he went.",
@@ -519,4 +522,4 @@ export const EVENTS = [
       { text: "“To expect.”", ok: false, result: "“To expect” is to think that something will happen. The word is “to seek”. The goblin takes its payment by kicking you." }] },
 ];
 /** Sucesos de cada zona; las que no tienen propios usan los de siempre. */
-export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS, fair: FAIR_EVENTS, omek: OMEK_EVENTS, skar: SKAR_EVENTS, umber: UMBER_EVENTS, russet: RUSSET_EVENTS, harrow: HARROW_EVENTS, kasumine: KASUMINE_EVENTS, ommery: OMMERY_EVENTS })[zone] || EVENTS;
+export const eventsOf = (zone) => ({ mogun: MOGUN_EVENTS, tenth: TENTH_EVENTS, isles: ISLES_EVENTS, knee: KNEE_EVENTS, fjord: FJORD_EVENTS, gill: GILL_EVENTS, steppe: STEPPE_EVENTS, fair: FAIR_EVENTS, omek: OMEK_EVENTS, skar: SKAR_EVENTS, umber: UMBER_EVENTS, russet: RUSSET_EVENTS, harrow: HARROW_EVENTS, kasumine: KASUMINE_EVENTS, ommery: OMMERY_EVENTS, haldrun: HALDRUN_EVENTS })[zone] || EVENTS;

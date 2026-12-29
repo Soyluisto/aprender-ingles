@@ -88,6 +88,10 @@ const OWN = {
     quiet: ["A row of tulips turns to look at you. When you turn round, they are all looking the other way, and one of them is whistling.", "A tap is dripping into a bucket. On the bucket: “IS BEING FILLED.” It has been being filled, you think, for about seven years.", "You are followed for a while by a small pink cloud of steam. At the corner it is called home by a pipe.", "A label is tied to a perfectly ordinary stone. “WAS THROWN,” it says. You look round, and walk a little faster."],
     item: ["It is in a paper bag with a label: “WAS LEFT BEHIND.” So it was. So you don't leave it behind again."], bump: ["You step on a rake. It was left there. You know by whom, you just can't prove it: it was left there by you, this morning."],
   },
+  haldrun: {
+    quiet: ["Somewhere above you two giants are discussing whether it's Tuesday. Small stones roll down the path. It's Monday.", "You come to a glove, lying across the path. It takes you four minutes to walk round it.", "A goat is standing on a rock where no goat could possibly stand. It looks at you as if you were the strange one.", "The wind drops, and for a moment you can hear all the ropes of all the bridges, very faint, like people turning over in bed."],
+    item: ["It is inside a giant's thimble, which was being used as a bucket. “ALTHOUGH SMALL, USEFUL,” somebody has scratched on it. They may have meant you."], bump: ["You step into a giant's footprint. It's deeper than it looks. Most things here are."],
+  },
 };
 export const roadLines = (zone, kind) => [...ANY[kind], ...(OWN[zone]?.[kind] || [])];
 
