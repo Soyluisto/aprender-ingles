@@ -178,6 +178,10 @@ export const UNIQUES = {
     ["ogon_trinket", "A Very Small Warning", "trinket", "focus", {"xp": 3}], ["ogon_belt", "The Rope That Rang", "belt", "str", {"dmg": 1.08}],
     ["ogon_helm", "Helm of the Ninth Night", "head", "def", {"taken": 0.92}], ["ogon_chest", "Three Hundred Years of Bronze", "chest", "hp", {"taken": 0.87}],
     ["ogon_club", "The Missing Tongue", "great", "str", {"dmg": 1.21, "crit": 1}]],
+  boss_copy: [
+    ["copy_tag", "Label Number Forty", "trinket", "focus", {"xp": 4}], ["copy_gloves", "Hands That Were Lent", "bracers", "luck", {"crit": 2}],
+    ["copy_helm", "Crown of the Fair Copy", "head", "int", {"spell": 1.14}], ["copy_coat", "The Director's Other Coat", "chest", "hp", {"taken": 0.88, "heal": 1}],
+    ["copy_pen", "Twenty Times the Same Line", "staff", "int", {"cast": 1.35, "mana": 1.1}]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {
@@ -223,6 +227,9 @@ export const QUEST_GEAR = {
   kasumine: [
     ["kasumine_bracers", "Bracers of the Unshot Arrow", "bracers", "agi", "rare"], ["kasumine_charm", "Foxfire Charm", "trinket", "luck", "rare"],
     ["kasumine_ring", "Ring of Kind Regards", "ring", "int", "rare"], ["kasumine_mantle", "Mantle of the Ninth Night", "shoulders", "def", "epic", {"xp": 4}]],
+  ommery: [
+    ["ommery_sash", "Ward Sister's Sash", "belt", "hp", "uncommon"], ["ommery_dibber", "Nettie's Quiet Dibber", "dagger", "agi", "rare"],
+    ["ommery_cuffs", "Blotting-Paper Cuffs", "bracers", "int", "rare"], ["ommery_staff", "Evergreen Grafting Staff", "staff", "int", "epic", {"heal": 2}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {
