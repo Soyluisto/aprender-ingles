@@ -187,7 +187,8 @@ const FRIENDS = [["mogun", "goat", "win", "Marn's cousins charge you like family
   ["kasumine", "offering", "fox", "The fox who keeps the shop has heard about you from Lady Ninefold. You pay the price for friends. You try not to think about what the friends paid."],
   ["ommery", "feverwort", "plant", "The shopkeeper has a cousin in Ommery, and the cousin has had the fever, and now the cousin hasn't. You are given the price that is given to family."],
   ["haldrun", "verdict", "share", "Two giants have carried the shopkeeper's roof back from where the wind had left it. They argued the whole way. You pay the price for a friend of the family."],
-  ["ozmerell", "queen", "mellis", "The shopkeeper buys honey from Queen Mellis, and the hive has voted that you should pay less. It was a close vote. One bee said no, on principle."]];
+  ["ozmerell", "queen", "mellis", "The shopkeeper buys honey from Queen Mellis, and the hive has voted that you should pay less. It was a close vote. One bee said no, on principle."],
+  ["ombrel", "letters", "keep", "“This is the one whose trolley told me to be nice,” says the shopkeeper. You pay the price for friends. You're also called something very rude, which seems to be part of it."]];
 /** El mercado de Vell: { potion: precio, … }, con una oferta al día. friend = quién te vende más barato, si alguien lo hace. */
 export function marketOf(rpg, day) {
   const offer = pick(Object.keys(SHOP), seeded(`market ${day}`)), friend = FRIENDS.find(([zone, key, value]) => rpg.zones?.[zone]?.[key] === value)?.[3];

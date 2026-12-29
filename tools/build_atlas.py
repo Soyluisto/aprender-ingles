@@ -91,6 +91,8 @@ TILES = {
     "exiled_fire_giant": "mon/humanoids/giants/fire_giant", "rock_giant": "mon/humanoids/giants/stone_giant", "catoblepas": "mon/animals/catoblepas", "bridge_troll": "mon/humanoids/troll", "ettin": "mon/humanoids/giants/ettin",
     # The Amber Throat of Ozmerell
     "ant_raider": "mon/demihumanoids/formicid", "soldier_bee": "mon/animals/killer_bee", "blade_wasp": "mon/animals/spark_wasp", "canyon_lizard": "mon/animals/komodo_dragon",
+    # The Vacant City of Ombrel Vack
+    "lightning_spire": "mon/statues/lightning_spire", "arc_golem": "mon/nonliving/electric_golem", "rust_devil": "mon/demons/rust_devil", "loose_lightning": "mon/nonliving/ball_lightning", "forged_servitor": "mon/nonliving/spellforged_servitor", "iron_elemental": "mon/nonliving/iron_elemental", "boiler_drake": "mon/dragons/steam_dragon",
     # caminos entre puntos del mundo
     "dog_hound": "mon/animals/hound", "dog_jackal": "mon/animals/jackal", "dog_wolf": "mon/animals/wolf",
 }
@@ -111,7 +113,8 @@ HUES = {"dust_devil": ("mon/nonliving/twister1", 40), "sandworm": ("mon/animals/
     "kappa": ("mon/animals/snapping_turtle", 100),
     "homunculus": ("mon/demons/quasit", 25), "greenhouse_spider": ("mon/animals/wolf_spider", 100), "screaming_mandrake": ("UNUSED/monsters/unborn", 40), "overgrown_corpse": ("mon/undead/zombies/zombie_human", 100),
     "red_cyclops": ("mon/humanoids/giants/cyclops", 10),
-    "amber_golem": ("mon/nonliving/crystal_guardian", 38), "honey_slime": ("mon/amorphous/slime_creature", 42), "honeyhide_bear": ("mon/animals/black_bear", 30)}
+    "amber_golem": ("mon/nonliving/crystal_guardian", 38), "honey_slime": ("mon/amorphous/slime_creature", 42), "honeyhide_bear": ("mon/animals/black_bear", 30),
+    "brass_bailiff": ("mon/nonliving/peacekeeper", 38), "scrap_goblin": ("mon/humanoids/goblin", 35)}
 # Personajes montados con las capas del muñeco (rltiles/player), de atrás hacia delante.
 PEOPLE = {
     "npc_nahli": "base/human3_f legs/skirt_red boots/middle_brown body/robe_yellow hair/long_black cloak/scarf_cyan",
@@ -275,6 +278,11 @@ PEOPLE = {
     "npc_hadrow": "base/human2_m legs/pants_brown boots/short_brown body/jacket2 hair/short_white beard/short_white hand2/misc/lantern",
     "npc_combe": "cloak/yellow base/human3_f legs/leg_armour01 boots/middle_brown body/leather_metal hair/short_black hand1/spear",
     "npc_candler": "base/dwarf_m legs/pants_black body/coat_red beard/full_brown head/feather_white",
+    "blackeyed_child": "base/halfling_m legs/pants_black body/shirt_black hair/short_black",
+    "npc_lull": "base/gargoyle_f body/robe_white2 head/bandana_ybrown hand1/short_sword_two",
+    "npc_stamp": "base/gargoyle_f body/robe_blue head/feather_white hand1/rod_hammer",
+    "npc_farthing": "base/gargoyle_m legs/pants_black body/coat_black hand1/quarterstaff",
+    "npc_farthing2": "cloak/red base/gargoyle_brown_m legs/pants_black body/coat_red head/hat_black",
 }
 # casi negros, sin color
 GREY = {"barghest": "mon/animals/doom_hound",
