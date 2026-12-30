@@ -500,7 +500,7 @@ Go to the infirmary first, take a good look at the patient, and read the nurse's
 PATIENT: a tall, thin woman, about forty, with short dark hair.
 HANDS: blue ink on the LEFT hand. She holds the spoon with her left hand too.
 CLOTHES: a long, green, canvas coat. There was a hole in the elbow. YESTERDAY EVENING I closed it with a red patch.
-SHE CARRIED: nothing. Her pockets were empty, except for a very clean pencil.`,
+SHE CARRIED: nothing. Her pockets were empty, except for a very clean charcoal stick.`,
         `The patient is sitting next to the window, and she seems happy to see you. “Have we met before?” she asks. The nurse gives you her notes:
 
 Patient: a tall, thin woman with dark hair, about forty years old.
@@ -512,7 +512,7 @@ Things that she had with her: only one charcoal stick for writing, which was ver
 Patient. A tall, slim, dark-haired woman of about forty.
 Hands. There's blue ink on the left one that no soap will shift. Eats with the same hand.
 Clothing. A long green canvas coat, good quality, worn through at one elbow. I couldn't bear to look at it any longer, and put a red patch on it last night.
-Belongings. None whatsoever, apart from one pencil, beautifully sharpened.`],
+Belongings. None whatsoever, apart from one charcoal stick, beautifully sharpened.`],
         question: "Which detail did nobody know a month ago?",
         choices: [
           { text: "The red patch.", ok: true, result: "The nurse put it there yesterday evening. So a person who last saw her a month ago can't know about it. You keep that detail in your pocket, like a small knife. Meredith Crannock is staying in Tallowhatch." },
