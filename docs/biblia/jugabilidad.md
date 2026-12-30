@@ -1,0 +1,61 @@
+# Jugabilidad
+
+Los números de «Así está hoy» viven en el código; si no coinciden, manda el código y se corrige esta guía.
+
+## Decidido
+
+**Idea general**
+- RPG que dé ganas de volver: subir de nivel cuesta, escala y no se llega pronto al 20.
+- Contenido ampliable y variado.
+
+**La ciudad y la misión del día**
+- **Vell** (ciudad medieval con taberna, forja, mercado...) es el centro. A los mapas solo se sale por su puerta.
+- **Una misión al día**, de un solo mapa, distinta para cada jugador. No se sabe qué misiones hay en ningún mapa.
+- Los **puntos están conectados**: no se salta por donde no se ha pasado. Nunca dos puntos casi en el mismo sitio.
+- No se sabe qué hay en un punto hasta llegar; si hay un enemigo, se pelea.
+- En los tramos pasan cosas: monstruo (10 %), poción u objeto (10 %), un perro (5 %) o cualquier tontería ajena a la misión.
+- Hay decisiones con consecuencias.
+- En la misión solo curan las pociones y el botín. No hay hogueras.
+- **Morir o volver a Vell** a mitad: se pierde el progreso y lo encontrado, y se empieza de nuevo. **3 intentos** al día; si se pierde, al día siguiente toca otra.
+- Los enemigos pegan según el nivel del personaje.
+- Los **semijefes y el boss pueden no salir en una misión**. Vencer al boss final es difícil.
+
+**Personaje y equipo**
+- Stats: vida, fuerza (ataque), inteligencia (magia), agilidad (esquivar), defensa; se pueden añadir más.
+- Huecos: cabeza, hombreras, pechera, brazalete, cinturón, pantalones, botas, abalorio, anillos y armas (varios tipos, o escudo más arma).
+- Estilo libre: no hay clases fijas.
+- El equipo puesto **se ve en el personaje**.
+- Cada mazmorra suelta solo sus objetos; las **épicas y legendarias**, solo jefes concretos con su misma temática.
+- Al menos **300 objetos**.
+- Máximo **4 pociones, 5 pistas y 2 escudos**.
+
+**Modos**
+- Mazmorras de distintas longitudes.
+- **Torre Infinita**: cada piso más difícil, una vida, récord semanal.
+- **Arena**: 1 contra 1 automático, sin inglés, estilo *El Bruto*, en su pestaña. Pensada para enfrentar a jugadores; de momento hay 10 rivales del juego.
+
+**Pantallas**
+- Sin tienda suelta ni apartado de trofeos; las mazmorras y la Arena se abren desde Vell. En Adventure solo lo que está en curso.
+
+**Metas de contenido**
+- 100 enemigos normales, 24 jefes y 20 mazmorras. Por mapa nuevo: 10 enemigos, 2 semijefes y 1 boss.
+
+## Así está hoy
+
+- 21 mapas, unas 100 misiones, 6 mazmorras más la puerta roja (puntos débiles) y el examen de rango.
+- Enemigos de mapa nuevos: 10 por mapa. Semijefes siempre evitables.
+- Cada mapa nuevo: 4 misiones (dos de su temática, una de intriga y una contra el boss) y una cacería del boss si quedó pendiente.
+- Conversaciones: 6 mensajes como mucho; bastan 2 objetivos cumplidos. Sin IA hay respuestas escritas.
+- Mazmorras cortas (5 salas), medias (7 u 8) y largas (11 o 12, con dos hogueras). Cada 3 rondas contra el boss se escribe una frase propia.
+- Botín: enemigo normal 15 %, enemigo con rasgo 25 %, cofre y boss siempre. Épica segura cada 8 jefes sin verla; legendaria, cada 30.
+- Rarezas: común, poco común, rara, épica y legendaria (de 1 a 5 stats).
+- XP para subir del nivel N: `10 × N^1,7`, redondeado, por 10. Rangos E a SSS con examen.
+- Stats extra: concentración (críticos) y suerte (mejor botín).
+
+## Al diseñar una misión nueva
+
+- Se puede entender qué hacer sin haber jugado otra.
+- Todo lugar que se nombra existe como punto y se llega por caminos.
+- Se prueba el camino bueno, el malo, morir y volver a Vell.
+- Nada exige una IA disponible para terminar.
+- En los mapas, una decisión no puede llamarse igual que un campo del motor (`note`, `seed`, `side`, `flags`...): se pisa sin dar error.
