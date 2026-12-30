@@ -49,7 +49,8 @@ Pedido por el dueño del juego. Vale para cuando se pase a la app.
 - Con todos muertos, aparece uno nuevo a los 10 pasos, en un punto que no se vea.
 - Las mazmorras tienen pisos hacia abajo o hacia arriba. La puerta va en una pared y ambientada; puede pedir llave, o estar oculta tras un secreto.
 - El personaje mira hacia donde camina; en combate, hacia la derecha.
-- El combate empieza en cuanto un enemigo puede alcanzar al jugador, con un efecto llamativo.
+- Va por turnos: mueve el jugador y luego el enemigo. El enemigo ataca solo en su turno y desde una casilla colindante; si acaba de acercarse, espera. Si el jugador se queda quieto, pierde el turno. Al atacar, un efecto llamativo.
+- Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado).
 - Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
 
 ## Así está hoy
