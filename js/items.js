@@ -1,5 +1,5 @@
 // Catálogo de equipo y reglas de las stats (sin DOM). Lo usan el combate (rpg.js) y las pantallas (adventure.js).
-import { COMMON_DROPS, UNIQUES } from "./catalog.js";
+import { COMMON_DROPS, QUEST_GEAR, UNIQUES } from "./catalog.js";
 export { UNIQUES };
 
 // ---------------------------------------------------------------- stats
@@ -52,7 +52,7 @@ export const DROPS = Object.fromEntries(Object.entries(COMMON_DROPS).map(([d, ki
   Object.entries(kinds).flatMap(([kind, list]) => list.split("|").map((row, i) => [`${d}_${kind}${i + 1}`, row.slice(0, row.lastIndexOf(":")), kind, row.slice(row.lastIndexOf(":") + 1)]))]));
 const LEGENDARIES = 2; // las últimas de cada jefe
 const STARTERS = [["rusty", "Rusty Sword", "onehand", "str"], ["tunic", "Travel Tunic", "chest", "hp"]];
-/** Todas las piezas: { id: { name, kind, main, perk, rarity, dungeon | boss } }. */
+/** Todas las piezas: { id: { name, kind, main, perk, rarity, dungeon | boss | quest } }. */
 export const BASES = {};
 const addBase = ([id, name, kind, main, perk], from) => { BASES[id] = { name, kind, main, perk, ...from }; };
 STARTERS.forEach((b) => addBase(b, { rarity: "common" }));
@@ -63,6 +63,7 @@ for (const dungeon in DROPS) DROPS[dungeon].forEach((b, _, all) => {
   addBase(b, { dungeon, rarity: (TIERS[b[2]] || TIERS[same.length])[same.indexOf(b)] });
 });
 for (const boss in UNIQUES) UNIQUES[boss].forEach((b, i, a) => addBase(b, { boss, rarity: i >= a.length - LEGENDARIES ? "legendary" : "epic" }));
+for (const quest in QUEST_GEAR) QUEST_GEAR[quest].forEach(([id, name, kind, main, rarity, perk]) => addBase([id, name, kind, main, perk], { quest, rarity }));
 
 const PERKS = {
   dmg: (v) => `+${pct(v)}% damage`, spell: (v) => `+${pct(v)}% spell damage`, cast: (v) => `+${pct(v)}% damage with your own sentences`, mana: (v) => `+${pct(v)}% mana`,
@@ -107,7 +108,7 @@ export function makeItem(base, rarity, level, rnd) {
 // Nombre con apellido según la segunda stat, para distinguir dos piezas del mismo tipo.
 const SURNAME = { hp: "Sturdy", str: "Brutal", int: "Arcane", agi: "Swift", def: "Solid", focus: "Keen", luck: "Lucky" };
 export function itemName(it) {
-  const b = BASES[it.base], second = !b.boss && Object.keys(it.stats)[1];
+  const b = BASES[it.base], second = !b.boss && !b.quest && Object.keys(it.stats)[1];
   return `${second ? `${SURNAME[second]} ` : ""}${second ? b.name.replace(/^The /, "") : b.name}${it.plus ? ` +${it.plus}` : ""}`;
 }
 /** Stats con lo sumado en la forja: un 10 % más por mejora (mínimo un punto en la principal). */

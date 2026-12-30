@@ -188,7 +188,7 @@ table.lesson th { background: var(--accent-soft); }
 .rarity { font-size: .75rem; color: var(--muted); } 
 .uncommon { --rar: #6fd08a; } .rare { --rar: #7db7ff; } .epic { --rar: #c39bff; } .legendary { --rar: #ffb23e; } .rarity:not(.common), b.uncommon, b.rare, b.epic, b.legendary { color: var(--rar); }
 .bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.bag-item { display: flex; gap: 10px; align-items: center; } .bag-item small { display: block; } .bag-item.none .spr { filter: grayscale(1); opacity: .45; }
+.bag-item { display: flex; gap: 10px; align-items: center; } .bag-item small { display: block; } .bag-item.none .spr, .slot .left .spr { filter: grayscale(1); opacity: .45; }
 .run { max-width: 680px; margin: auto; background: var(--bg); border-radius: 8px; padding: 4px 12px 12px; }
 .stage { position: relative; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; line-height: 0; }
 .stage canvas { width: 100%; image-rendering: pixelated; }
@@ -249,7 +249,6 @@ details.es { margin: 6px 0; font-size: .92rem; } details.es summary { cursor: po
 .tower .stats { flex-wrap: wrap; gap: 0 14px; } .tower .stats span { white-space: nowrap; }
 .gate-card .length { color: var(--accent); font-size: .9rem; }
 .depth { display: block; margin-top: 8px; } .depth select { width: auto; padding: 4px 8px; margin: 0 4px; } .gate-card .depth + .btn { margin-top: 10px; }
-.trophy .unknown { display: grid; place-items: center; width: 96px; height: 96px; font-size: 3rem; color: var(--muted); }
 .mastery { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 20px; } .mastery div { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; } .mastery small { grid-column: 1 / -1; }
 .stars { color: var(--gold); white-space: nowrap; } .stars i { font-style: normal; color: var(--line); }
 /* Nivel de inglés y puntos débiles */
@@ -300,8 +299,14 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .spot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 50%; background: rgba(7, 11, 26, .82); color: var(--muted); font: 1.4rem/1 "Jersey 15", system-ui, sans-serif; cursor: pointer; }
 .spot:hover { background: var(--accent-soft); } .spot.locked { width: 28px; height: 28px; border: 1px solid var(--muted); opacity: .75; } .spot.done { border-color: var(--good); } .spot.done .spr { opacity: .4; }
 .spot.goal { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242, 193, 78, .35); } .spot.goal::after { content: "!"; position: absolute; top: -12px; right: -6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #140f00; font-size: 1.2rem; }
+.spot.seen { border-color: var(--good); } .spot.small { width: 26px; height: 26px; font-size: 1rem; border-width: 1px; } .spot.small::before { content: ""; position: absolute; inset: -9px; } .spot.small.seen:empty { width: 14px; height: 14px; background: var(--good); } .spot.small.locked { width: 18px; height: 18px; font-size: .8rem; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .map polyline { fill: none; stroke: #fff; stroke-opacity: .5; stroke-width: 1.6; stroke-dasharray: 2 5; stroke-linecap: round; } .map polyline.walked { stroke: var(--good); stroke-opacity: .9; stroke-dasharray: none; } .map polyline.open { stroke: var(--gold); stroke-opacity: 1; stroke-width: 2.6; stroke-dasharray: 5 5; }
+.spot.town { border-color: var(--gold); } .spot .label { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); padding: 1px 6px; border-radius: 3px; background: rgba(7, 11, 26, .85); color: var(--fg); font-size: 1.05rem; line-height: 1.15; white-space: nowrap; }
+.vitals { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: 512px; margin: 10px auto 0; } .vitals .meter { flex: 1; min-width: 140px; height: 20px; } .vitals .btn { margin: 0; } .vitals .spr, .supplies .spr { vertical-align: middle; }
+.supplies { display: flex; flex-wrap: wrap; gap: 4px 16px; } .leave { margin-top: 12px; } .leave ul { margin: 6px 0; padding-left: 20px; }
+.reward { font-size: .92rem; } .reward .spr { vertical-align: middle; } .reward .piece { white-space: normal; } #special > * { margin-bottom: 12px; } .prep { list-style: none; padding: 0; margin: 8px 0; color: var(--muted); } .prep .has { color: var(--good); }
 .walker { position: absolute; z-index: 2; transform: translate(-50%, -128%); transition: left .32s linear, top .32s linear; pointer-events: none; filter: drop-shadow(0 0 3px #000) drop-shadow(0 0 5px #fff8); }
 .who { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; } .who p { margin: 0 0 4px; } .rpg .world .slot, .world a.slot { text-decoration: none; }
-.missions { list-style: none; padding: 0; margin: 12px 0 0; } .missions li { padding: 7px 0; border-top: 1px solid var(--line); } .missions .done { color: var(--good); } .missions .later { color: var(--muted); } .missions small { display: block; }
+.missions { list-style: none; padding: 0; margin: 12px 0 0; } .missions > li { padding: 7px 0; border-top: 1px solid var(--line); } .missions .done { color: var(--good); } .missions .later { color: var(--muted); } .missions small { display: block; }
 .goals { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: .92rem; color: var(--muted); } .goals .done { color: var(--good); } .goals .price { color: var(--gold); }
 .talk .msgs { min-height: 0; } .talk .note { align-self: flex-end; max-width: 85%; margin-top: -4px; padding: 6px 12px; font-size: .88rem; border-right: 3px solid var(--warn); color: var(--fg); } .talk .note.good { border-color: var(--good); color: var(--muted); }

@@ -124,6 +124,147 @@ export const UNIQUES = {
   boss_idiom: [
     ["shadowplate", "Armour of Quiet Shadows", "chest", "agi", { heal: 1 }], ["idiom_boots", "Cold Feet", "boots", "agi", { dodge: 4 }], ["idiom_shoulders", "Chip on the Shoulder", "shoulders", "str", { dmg: 1.08 }],
     ["idiom_legs", "Break a Leg", "legs", "luck", { dmg: 1.12, heal: 2 }], ["idiom_axe", "Axe to Grind", "great", "str", { dmg: 1.25, heal: 2 }]],
+  // jefes de las zonas del mundo (world-data.js)
+  boss_ummora: [
+    ["ummora_bucket", "The Bucket That Came Back", "head", "def", { taken: 0.92 }], ["ummora_belt", "Belt of the Last Two Days", "belt", "hp", { heal: 1 }], ["ummora_ring", "Ring of the Well Rim", "ring", "int", { spell: 1.2 }],
+    ["ummora_chest", "Cuirass of the Long Thirst", "chest", "hp", { taken: 0.86, heal: 2 }], ["ummora_fang", "Lullaby's End", "great", "str", { dmg: 1.2, cast: 1.25 }]],
+  boss_garner: [
+    ["garner_ring", "Ring of the Second Helping", "ring", "luck", { xp: 3 }], ["garner_belt", "Belt of Nine and One", "belt", "hp", { heal: 1 }], ["garner_mantle", "Mantle of Unpaid Harvests", "shoulders", "int", { cast: 1.15 }],
+    ["garner_crown", "The Empty Chair's Guest", "head", "def", { taken: 0.88, heal: 2 }], ["garner_sickle", "Enough", "onehand", "str", { dmg: 1.2, crit: 1 }]],
+  boss_candlemaw: [
+    ["maw_belt", "Belt of the Last Anchor", "belt", "def", { taken: 0.92 }], ["maw_boots", "Boots of the Deep End", "boots", "agi", { dodge: 4 }], ["maw_shield", "The Hull It Didn't Finish", "shield", "def", { ward: true }],
+    ["maw_lamp", "A Window in the Dark", "trinket", "int", { cast: 1.3, mana: 1.2 }], ["maw_harpoon", "One Bite Too Many", "great", "str", { dmg: 1.2, boss: 0.9 }]],
+  boss_poorly: [
+    ["poorly_ring", "Ring of the Third Relapse", "ring", "hp", {"heal": 1}], ["poorly_belt", "Belt of Loosened Rules", "belt", "def", {"taken": 0.92}],
+    ["poorly_cap", "The Patient's Nightcap", "head", "int", {"mana": 1.15}], ["poorly_bell", "What the Doctor Found", "trinket", "hp", {"heal": 3, "spell": 1.2}],
+    ["poorly_mace", "Take Twice Daily", "onehand", "str", {"dmg": 1.2, "heal": 2}]],
+  boss_hearken: [
+    ["hearken_beard", "Three Hundred Winters' Beard", "shoulders", "def", {"taken": 0.92}], ["hearken_ring", "Somebody Else's Summer", "ring", "focus", {"xp": 3}],
+    ["hearken_boots", "Boots That Have Never Left", "boots", "hp", {"heal": 1}], ["hearken_heart", "A Thousand Borrowed Lives", "trinket", "int", {"heal": 2, "mana": 1.25}],
+    ["hearken_staff", "Tell Me Another", "staff", "int", {"cast": 1.4, "xp": 5}]],
+  boss_makeroom: [
+    ["makeroom_belt", "Belt of One More Room", "belt", "hp", {"heal": 1}], ["makeroom_ring", "Ring with a Light On", "ring", "luck", {"xp": 3}],
+    ["makeroom_legs", "Legs of the Foundations", "legs", "def", {"taken": 0.94}], ["makeroom_shield", "The Door Is Always Open", "shield", "hp", {"taken": 0.86, "ward": true}],
+    ["makeroom_mace", "A Roof over Your Head", "great", "str", {"dmg": 1.25, "heal": 1}]],
+  boss_oatbreaker: [
+    ["oat_bridle", "The Bridle Nobody Holds", "belt", "str", {"dmg": 1.08}], ["oat_boots", "Boots of the Charge", "boots", "agi", {"dodge": 4}],
+    ["oat_pauldrons", "Pauldrons of the Burning Mane", "shoulders", "str", {"crit": 1}], ["oat_helm", "The Marshal Who Wasn't There", "head", "def", {"taken": 0.88, "dodge": 4}],
+    ["oat_sword", "You Said That You Would", "great", "str", {"dmg": 1.2, "boss": 0.88}]],
+  boss_encore: [
+    ["encore_gloves", "The Slow Applause", "bracers", "int", {"cast": 1.15}], ["encore_belt", "Belt of the Front Row", "belt", "luck", {"xp": 3}],
+    ["encore_shoes", "Shoes for Leaving Early", "boots", "agi", {"dodge": 4}], ["encore_hat", "The Unforgettable Hat", "head", "luck", {"xp": 5, "spell": 1.25}],
+    ["encore_cane", "One More Time", "staff", "int", {"cast": 1.4, "mana": 1.2}]],
+  boss_ottomaq: [
+    ["otto_gloves", "Hands That Dug the Lakes", "bracers", "str", {"dmg": 1.08}], ["otto_ring", "Ring of Nine Thousand Steps", "ring", "agi", {"dodge": 3}],
+    ["otto_belt", "Belt of Small Orders", "belt", "int", {"spell": 1.12}], ["otto_chest", "The Top of the Pyramid", "chest", "def", {"taken": 0.86, "heal": 1}],
+    ["otto_shovel", "Do Not Dig", "great", "str", {"dmg": 1.25, "ward": true}]],
+  boss_shareholder: [
+    ["share_boots", "Boots of the Quiet Majority", "boots", "agi", {"dodge": 4}], ["share_belt", "Silken Dividend", "belt", "luck", {"xp": 3}],
+    ["share_ring", "The Controlling Interest", "ring", "focus", {"crit": 1}], ["share_cloak", "Mantle of Perfect Silence", "shoulders", "def", {"taken": 0.88, "dodge": 4}],
+    ["share_dagger", "The Final Notice", "dagger", "agi", {"dmg": 1.2, "crit": 1}]],
+  boss_crake: [
+    ["crake_tag", "Number Forty-One", "trinket", "focus", {"xp": 3}], ["crake_gloves", "Gloves for Other People's Pockets", "bracers", "luck", {"crit": 1}],
+    ["crake_belt", "Belt of Small Secrets", "belt", "int", {"spell": 1.12}], ["crake_coat", "The Coat Nobody Came Back For", "chest", "hp", {"taken": 0.88, "dodge": 4}],
+    ["crake_needle", "A Stitch in the Dark", "dagger", "agi", {"dmg": 1.18, "crit": 2}]],
+  boss_everard: [
+    ["everard_ring", "A Promise With a Hole in It", "ring", "luck", {"crit": 1}], ["everard_boots", "Boots Nobody Looked At", "boots", "agi", {"dodge": 3}],
+    ["everard_crown", "Crown of the Evergreen", "head", "int", {"spell": 1.14}], ["everard_coat", "The Coat of Borrowed Leaves", "chest", "hp", {"taken": 0.88, "xp": 3}],
+    ["everard_broom", "The Sweeper's Other Broom", "great", "str", {"dmg": 1.2, "crit": 1}]],
+  boss_everaloft: [
+    ["ever_ring", "The Last Link", "ring", "focus", {"xp": 3}], ["ever_belt", "Belt of Dropped Ballast", "belt", "hp", {"taken": 0.93}],
+    ["ever_helm", "Helm of the High Cold", "head", "def", {"taken": 0.92}], ["ever_legs", "Stormscale Trousers", "legs", "agi", {"dodge": 4, "crit": 1}],
+    ["ever_spear", "What Came Down", "great", "str", {"dmg": 1.2, "crit": 1}]],
+  boss_ogon: [
+    ["ogon_trinket", "A Very Small Warning", "trinket", "focus", {"xp": 3}], ["ogon_belt", "The Rope That Rang", "belt", "str", {"dmg": 1.08}],
+    ["ogon_helm", "Helm of the Ninth Night", "head", "def", {"taken": 0.92}], ["ogon_chest", "Three Hundred Years of Bronze", "chest", "hp", {"taken": 0.87}],
+    ["ogon_club", "The Missing Tongue", "great", "str", {"dmg": 1.21, "crit": 1}]],
+  boss_copy: [
+    ["copy_tag", "Label Number Forty", "trinket", "focus", {"xp": 4}], ["copy_gloves", "Hands That Were Lent", "bracers", "luck", {"crit": 2}],
+    ["copy_helm", "Crown of the Fair Copy", "head", "int", {"spell": 1.14}], ["copy_coat", "The Director's Other Coat", "chest", "hp", {"taken": 0.88, "heal": 1}],
+    ["copy_pen", "Twenty Times the Same Line", "staff", "int", {"cast": 1.35, "mana": 1.1}]],
+  boss_hrodda: [
+    ["hrodda_level", "The Honest Bubble", "trinket", "focus", {"xp": 4}], ["hrodda_boots", "Boots That Leave It Flat", "boots", "def", {"taken": 0.93}],
+    ["hrodda_helm", "Helm of the Last Survey", "head", "hp", {"taken": 0.92}], ["hrodda_coat", "A Coat Without a Crease", "chest", "def", {"taken": 0.86}],
+    ["hrodda_mallet", "The Final Correction", "great", "str", {"dmg": 1.23, "crit": 1}]],
+  boss_ocelline: [
+    ["ocel_ring", "The Note She Stole", "ring", "int", {"mana": 1.2}], ["ocel_crown", "The Borrowed Crown", "head", "luck", {"crit": 2}],
+    ["ocel_mantle", "Mantle of a Thousand Eyes", "shoulders", "agi", {"dodge": 4}], ["ocel_chest", "Wax and Good Manners", "chest", "hp", {"taken": 0.87}],
+    ["ocel_wand", "Why Not Stop?", "onehand", "int", {"spell": 1.2, "crit": 1}]],
+  boss_residuum: [
+    ["resi_label", "Unclaimed Since Tuesday", "trinket", "focus", {"xp": 4}], ["resi_ring", "A Key to Somebody's Door", "ring", "luck", {"crit": 2}],
+    ["resi_helm", "The Light Left On", "head", "int", {"spell": 1.14}], ["resi_chest", "A Cell With a View", "chest", "def", {"taken": 0.85}],
+    ["resi_keys", "Four Hundred Front Doors", "onehand", "agi", {"dmg": 1.22, "crit": 1}]],
+  boss_pentimento: [
+    ["pent_ring", "First Coat", "ring", "hp", {"taken": 0.95}], ["pent_belt", "Belt of Second Thoughts", "belt", "focus", {"xp": 4}],
+    ["pent_mask", "The Better Half", "head", "luck", {"crit": 2}], ["pent_dress", "A Robe Left for Tomorrow", "chest", "int", {"spell": 1.15, "taken": 0.93}],
+    ["pent_knife", "What Was Underneath", "dagger", "agi", {"dmg": 1.23, "crit": 2}]],
+  boss_lonemark: [
+    ["lone_eye", "Eleven Years of Light", "trinket", "focus", {"xp": 5}], ["lone_boots", "Boots of the Long Fall", "boots", "agi", {"dodge": 5}],
+    ["lone_crown", "Crown of Wrong Predictions", "head", "int", {"spell": 1.17, "mana": 1.1}], ["lone_chest", "What the Sky Dropped", "chest", "hp", {"taken": 0.84, "heal": 1}],
+    ["lone_sword", "The Second Star", "great", "str", {"dmg": 1.28, "crit": 2}]],
+};
+/** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
+export const QUEST_GEAR = {
+  mogun: [
+    ["mogun_boots", "Goatherd's Stubborn Boots", "boots", "hp", "uncommon"], ["mogun_ring", "Ring of the Honest Debt", "ring", "luck", "rare"],
+    ["mogun_bead", "Witness's Bead", "trinket", "focus", "rare"], ["mogun_shield", "Wellkeeper's Bronze Shield", "shield", "def", "epic", { ward: true }]],
+  tenth: [
+    ["tenth_vest", "Quilted Strawguard", "chest", "hp", "uncommon"], ["tenth_ladle", "Ladle of Second Helpings", "onehand", "str", "uncommon"],
+    ["tenth_ring", "Fair-Weight Ring", "ring", "focus", "rare"], ["tenth_staff", "The Last Sheaf", "staff", "int", "epic", { cast: 1.3 }]],
+  isles: [
+    ["isles_charm", "Tidebell Charm", "trinket", "luck", "uncommon"], ["isles_coat", "Nevermind Greatcoat", "chest", "agi", "rare"],
+    ["isles_ring", "Chartmaker's Ring", "ring", "int", "rare"], ["isles_blade", "Saltglass, the Strait Opener", "great", "str", "epic", { dmg: 1.12 }]],
+  knee: [
+    ["knee_belt", "Mender's Bottle Belt", "belt", "hp", "uncommon"], ["knee_boots", "Sprott's Unasked-For Boots", "boots", "agi", "uncommon"],
+    ["knee_ring", "Ring of the Second Opinion", "ring", "focus", "rare"], ["knee_staff", "Thrush's Bedside Manner", "staff", "int", "epic", {"heal": 2}]],
+  fjord: [
+    ["fjord_compass", "Pathfinder's Bone Compass", "trinket", "focus", "uncommon"], ["fjord_mittens", "Long Night Mittens", "bracers", "hp", "uncommon"],
+    ["fjord_hood", "Keeper's Storm Hood", "head", "def", "rare"], ["fjord_harpoon", "Oathkeeper's Harpoon", "great", "str", "epic", {"dmg": 1.12}]],
+  gill: [
+    ["gill_boots", "Surveyor's Mudproof Boots", "boots", "agi", "uncommon"], ["gill_bracers", "Waxguard Bracers", "bracers", "def", "uncommon"],
+    ["gill_ring", "Ring of the Second Impression", "ring", "focus", "rare"], ["gill_mantle", "Mantle of the Deep Hollow", "shoulders", "hp", "epic", {"taken": 0.92}]],
+  steppe: [
+    ["steppe_belt", "Twin-Knot Belt", "belt", "hp", "uncommon"], ["steppe_boots", "Long Ride Boots", "boots", "agi", "rare"],
+    ["steppe_ring", "Reed-Rider's Ring", "ring", "int", "rare"], ["steppe_lance", "Lance of the Kept Word", "great", "str", "epic", {"dmg": 1.12}]],
+  fair: [
+    ["fair_ring", "Ring-Tosser's Band", "ring", "luck", "uncommon"], ["fair_slippers", "Netless Walker's Slippers", "boots", "agi", "rare"],
+    ["fair_stub", "Seat Thirteen Stub", "trinket", "focus", "rare"], ["fair_mantle", "Mantle of the Settled Debt", "shoulders", "def", "epic", {"taken": 0.92}]],
+  omek: [
+    ["omek_boots", "Dry-Season Boots", "boots", "agi", "uncommon"], ["omek_band", "Stairwarden's Headband", "head", "int", "rare"],
+    ["omek_ladle", "Ladle of Plain Speaking", "trinket", "focus", "rare"], ["omek_staff", "Last Word of Omekutal", "staff", "int", "epic", {"cast": 1.15}]],
+  skar: [
+    ["skar_helm", "Refuge Nine Helmet", "head", "def", "rare"], ["skar_bracers", "Brakeman's Bracers", "bracers", "str", "uncommon"],
+    ["skar_ring", "Frayed Cable Ring", "ring", "luck", "rare"], ["skar_maul", "Queen Vein Maul", "great", "str", "epic", {"dmg": 1.12}]],
+  umber: [
+    ["umber_boots", "Softstep Boots", "boots", "agi", "uncommon"], ["umber_pin", "Locke's Lamp Pin", "trinket", "focus", "rare"],
+    ["umber_gavel", "Tidebell Gavel", "onehand", "str", "rare"], ["umber_pole", "Lamplighter's Last Pole", "staff", "int", "epic", {"cast": 1.15}]],
+  russet: [
+    ["russet_ring", "Ring of the Loose Clause", "ring", "luck", "uncommon"], ["russet_boots", "Boots of the Contrary River", "boots", "agi", "rare"],
+    ["russet_cuffs", "Cuffs of Polite Suspicion", "bracers", "focus", "rare"], ["russet_letter", "The Letter of the Law", "great", "str", "epic", {"crit": 3}]],
+  harrow: [
+    ["harrow_belt", "Margery's Rivet Belt", "belt", "def", "rare"], ["harrow_pendant", "Stormglass Pendant", "trinket", "int", "rare"],
+    ["harrow_bracers", "Signaller's Bracers", "bracers", "agi", "rare"], ["harrow_mantle", "Everhold Mantle", "shoulders", "hp", "epic", {"dodge": 3}]],
+  kasumine: [
+    ["kasumine_bracers", "Bracers of the Unshot Arrow", "bracers", "agi", "rare"], ["kasumine_charm", "Foxfire Charm", "trinket", "luck", "rare"],
+    ["kasumine_ring", "Ring of Kind Regards", "ring", "int", "rare"], ["kasumine_mantle", "Mantle of the Ninth Night", "shoulders", "def", "epic", {"xp": 4}]],
+  ommery: [
+    ["ommery_sash", "Ward Sister's Sash", "belt", "hp", "uncommon"], ["ommery_dibber", "Nettie's Quiet Dibber", "dagger", "agi", "rare"],
+    ["ommery_cuffs", "Blotting-Paper Cuffs", "bracers", "int", "rare"], ["ommery_staff", "Evergreen Grafting Staff", "staff", "int", "epic", {"heal": 2}]],
+  haldrun: [
+    ["haldrun_mantle", "Moot-Caller's Mantle", "shoulders", "luck", "uncommon"], ["haldrun_grips", "Windlass Grips", "bracers", "str", "rare"],
+    ["haldrun_belt", "Oskmar's Thumb Ring", "belt", "hp", "rare"], ["haldrun_breaker", "Cornice Breaker", "great", "str", "epic", {"crit": 3}]],
+  ozmerell: [
+    ["ozme_pauldrons", "Combe's Smoked Pauldrons", "shoulders", "def", "uncommon"], ["ozme_ring", "Ring of the Reluctant Heir", "ring", "luck", "rare"],
+    ["ozme_seal", "The Blotted Seal", "trinket", "focus", "rare"], ["ozme_maul", "Humbreaker, the Unpersuaded Maul", "great", "str", "epic", {"dmg": 1.1}]],
+  ombrel: [
+    ["ombrel_lid", "Posset's Spare Lid", "shield", "def", "rare"], ["ombrel_boots", "Lineman's Rubber Boots", "boots", "agi", "rare"],
+    ["ombrel_loupe", "Corrector's Loupe", "trinket", "focus", "rare"], ["ombrel_clause", "The Final Clause", "great", "int", "epic", {"spell": 1.12}]],
+  tarrow: [
+    ["tarrow_bracers", "Frame-Joiner's Bracers", "bracers", "def", "rare"], ["tarrow_mantle", "Skyprimer's Mantle", "shoulders", "int", "rare"],
+    ["tarrow_loupe", "Connoisseur's Loupe", "trinket", "luck", "rare"], ["tarrow_brush", "The Last Brushstroke", "staff", "int", "epic", {"cast": 1.2}]],
+  orrow: [
+    ["orrow_belt", "Crane's Counterweight", "belt", "str", "rare"], ["orrow_boots", "Last Cart Boots", "boots", "hp", "rare"],
+    ["orrow_ring", "Ring of Honest Doubt", "ring", "focus", "rare"], ["orrow_staff", "Staff of the Second Star", "staff", "int", "epic", {"cast": 1.25}]],
 };
 /** Piezas de antes de que hubiera catálogo, para convertir las partidas guardadas. */
 export const LEGACY = {

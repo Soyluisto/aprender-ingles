@@ -52,12 +52,14 @@ export function levelReward(rpg, from, to) {
 export const QUEST_XP = 50; // premio por cumplir el objetivo diario
 
 // ---------------------------------------------------------------- consumibles y héroes
+// max = cuántos se pueden llevar a la vez; sin max no hay tope
 export const ITEMS = {
-  potion: { name: "Health potion", desc: "Restores 40% of your health." },
-  scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts." },
-  aegis: { name: "Rune shield", desc: "Blocks the next hit completely." },
+  potion: { name: "Health potion", desc: "Restores 40% of your health.", max: 4 },
+  scroll: { name: "Hint scroll", desc: "Removes two options or shows how the answer starts.", max: 5 },
+  aegis: { name: "Rune shield", desc: "Blocks the next hit completely.", max: 2 },
   amulet: { name: "Streak amulet", desc: "Used automatically: saves your streak if you miss a day." },
 };
+export const POTION = 0.4; // parte de la vida que devuelve una poción
 export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.js)
   human_m: { name: "Human", hair: ["hair_brown"] }, human_f: { name: "Human", hair: ["hair_long"] },
   elf_m: { name: "Elf", hair: ["hair_elf_m"] }, elf_f: { name: "Elf", hair: ["hair_elf_f"] },
@@ -237,6 +239,7 @@ export function ensureRpg(stats) {
       for (const id in r.cleared) if (DUNGEONS[id]) r.depth[id] = 2;
     }
     if (!r.bag) convertGear(r);
+    for (const id in ITEMS) if (isFull(r, id)) r.items[id] = ITEMS[id].max; // partidas de antes del tope: lo que sobra se pierde
     return r;
   }
   // Lo que ya se había practicado antes de existir la aventura también cuenta.
@@ -295,6 +298,10 @@ export function dismantle(rpg, items) {
   const gone = items.filter((i) => !isWorn(rpg, i)), shards = gone.reduce((n, i) => n + scrapValue(i), 0);
   rpg.bag = rpg.bag.filter((i) => !gone.includes(i));
   rpg.shards += shards;
+  if (rpg.trip?.out) { // lo que se saca de piezas encontradas en la misión se pierde con ella
+    const found = [...rpg.trip.got, ...(rpg.run?.zone ? rpg.run.loot : [])].map((i) => i.id);
+    rpg.trip.shards += gone.filter((i) => found.includes(i.id)).reduce((n, i) => n + scrapValue(i), 0);
+  }
   return shards;
 }
 /** Reparte un punto de nivel (freePoints en items.js dice cuántos quedan). */
@@ -317,11 +324,11 @@ export function mods(rpg) {
 // Los enemigos crecen al ritmo del héroe y dan por hecho un equipo normal: la ventaja la dan las piezas buenas y acertar.
 const FOE_GROWTH = 0.1, FOE_HP = 1.28, FOE_ATK = 1.15;
 const depthOf = (run) => run.depth || 1;
-const lengthOf = (run) => LENGTHS[dungeonOf(run.dungeon).length];
+const lengthOf = (run) => LENGTHS[run.length || dungeonOf(run.dungeon).length];
 /** Imagen del boss: desde la profundidad 3 y en los exámenes sale su segunda forma (boss_…_2.png). */
 export const secondForm = (run) => depthOf(run) >= 3 || run.dungeon === "exam";
 export const spriteOf = (run) => { const st = stepOf(run); return st.boss && secondForm(run) ? `${st.sprite}_2` : st.sprite; };
-const scale = (rpg) => (1 + FOE_GROWTH * (levelOf(rpg.xp) - 1)) * (dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
+const scale = (rpg) => (1 + FOE_GROWTH * (levelOf(rpg.xp) - 1)) * (rpg.run.power || dungeonOf(rpg.run.dungeon).power + (rpg.run.dungeon === "exam" ? rpg.rank * 0.03 : 0)) * (1 + (depthOf(rpg.run) - 1) * DEPTH.power);
 
 /** Si ayer no se practicó pero la racha seguía viva, gasta un amuleto. Devuelve true si lo usó. */
 export function protectStreak(stats, dayKey) {
@@ -334,7 +341,9 @@ export function protectStreak(stats, dayKey) {
 // ---------------------------------------------------------------- expedición
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 export const stepOf = (run) => run.steps[run.step];
-export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max / 2;
+export const enraged = (run) => !!stepOf(run).rage && run.foe.hp <= run.foe.max * (stepOf(run).rage.at || 0.5);
+/** Fase de un boss que cambia durante el combate (phases: [{ at: parte de vida con la que empieza, text, shell?, flood? }]). */
+const NO_PHASE = {}, phaseOf = (run) => stepOf(run).phases?.findLast((p) => run.foe.hp <= run.foe.max * p.at) || NO_PHASE;
 const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia contra el boss
 export const TRAP_SECONDS = 15;
 
@@ -390,9 +399,16 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   advance(rpg, env);
   return rpg.run;
 }
-/** Salida corta por el mundo (world.js): un enemigo o un cofre con trampa. No gasta las runas guardadas para la próxima mazmorra. */
-export function startOuting(rpg, { foe }, { health, ...where }, env) {
-  const steps = foe ? [foeRoom(foe)] : [{ type: "trap" }, { type: "chest" }], fresh = freshRun(rpg);
+const ELITE = { hp: 6, atk: 3.2 }; // un semijefe frente a un enemigo normal
+/** Pelea o prueba de una expedición (world.js): enemigos seguidos, un semijefe, un boss, una prueba de preguntas sin enemigo o un cofre con trampa.
+ *  No gasta las runas guardadas para la próxima mazmorra. */
+export function startOuting(rpg, { foes, elite, boss, trial }, { health, ...where }, env) {
+  const fresh = freshRun(rpg);
+  let steps = [{ type: "trap" }, { type: "chest" }];
+  if (foes) steps = foes.map((f, i) => foeRoom(f, i));
+  if (elite) { const room = foeRoom([elite.name, elite.sprite, elite.trait]); steps = [{ ...room, elite: true, hp: Math.round(room.hp * ELITE.hp), atk: Math.round(room.atk * ELITE.atk) }]; }
+  if (boss) steps = [{ type: "foe", boss: true, ...boss }];
+  if (trial) steps = [{ type: "trial", ...trial }];
   rpg.run = { dungeon: "world", depth: 1, steps, ...where, ...fresh, boons: [], shield: fresh.shield || !!OMENS[where.omen].shield, hp: Math.max(1, Math.round(fresh.hp * health)) };
   advance(rpg, env);
   return rpg.run;
@@ -418,6 +434,9 @@ export function advance(rpg, env) {
   } else if (st.type === "trap") {
     run.trap = { n: 0, of: 3 };
     nextQuestion(rpg, env);
+  } else if (st.type === "trial") { // una prueba: sin tiempo y sin golpes, pero hay que acertar unas cuantas
+    run.trap = { n: 0, of: st.of, calm: true };
+    nextQuestion(rpg, env);
   } else if (st.type === "landing") {
     run.phase = "landing"; // las frases propias no salen en la torre, así que su runa tampoco
     run.choices = ["rest", ...shuffled(Object.keys(BOONS).filter((b) => b !== "voice" && !run.boons.includes(b)), env.rnd).slice(0, 2)];
@@ -432,10 +451,16 @@ export function nextTurn(rpg, env) {
   else nextQuestion(rpg, env);
 }
 
+/** Preguntas a medida: de cada diez, unas seis de los temas que peor llevas, dos de fallos sin arreglar y dos de lo demás. */
+function tailored(run, exercises, { mistakes, rnd }) {
+  const fresh = exercises.filter((e) => !run.used.includes(e.id)), old = (e) => mistakes.includes(e.id), weak = (e) => run.topics.includes(e.topic);
+  const lanes = [fresh.filter((e) => weak(e) && !old(e)), fresh.filter(old), fresh.filter((e) => !weak(e) && !old(e))], roll = rnd();
+  return [lanes[roll < 0.6 ? 0 : roll < 0.8 ? 1 : 2], ...lanes, exercises].find((l) => l.length);
+}
 export function nextQuestion(rpg, env) {
   const run = rpg.run, { mistakes, words, level, topicStats = {}, rnd } = env, exercises = near(env.exercises, level);
   const topics = run.foe && enraged(run) ? stepOf(run).rage.topics : run.topics;
-  let pool = exercises.filter((e) => topics.includes(e.topic));
+  let pool = run.tailored && topics === run.topics ? tailored(run, exercises, env) : exercises.filter((e) => topics.includes(e.topic));
   // Fase del boss con pocas preguntas: cuando se gastan, vuelve a valer toda la mazmorra.
   if (pool.every((e) => run.used.includes(e.id))) pool = exercises.filter((e) => run.topics.includes(e.topic));
   // Lo que salió en expediciones recientes descansa, salvo que esté pendiente de arreglar.
@@ -447,13 +472,14 @@ export function nextQuestion(rpg, env) {
   if (hard && typed.length >= 6 && rnd() < hard * 0.6) pool = typed;
   pool = mixLevels(pool.filter((e) => !run.used.includes(e.id)), level, rnd, hard).concat(pool.filter((e) => run.used.includes(e.id)));
   let weights = mods(rpg).weights;
-  if (run.trap) {
+  if (run.trap?.calm) weights = { ...weights, recall: 0 };
+  else if (run.trap) {
     const judge = pool.filter((e) => canJudge(e) && !run.used.includes(e.id));
     pool = judge.length ? judge : exercises.filter(canJudge);
     weights = { bank: 0, scramble: 0, recall: 0, judge: 1 };
   }
-  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap ? null : run.q, weights,
-    boost: run.trap ? {} : skillWeights(env.skillStats), strengthOf: (e) => strength(topicStats[e.topic]), rnd });
+  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap && !run.trap.calm ? null : run.q, weights,
+    boost: run.trap && !run.trap.calm ? {} : skillWeights(env.skillStats), strengthOf: (e) => strength(topicStats[e.topic]), rnd });
   run.cast = null; run.last = null; run.phase = "ask";
   if (run.q.id && !run.used.includes(run.q.id)) { run.used.push(run.q.id); rpg.recent = [...rpg.recent.filter((id) => id !== run.q.id), run.q.id].slice(-120); }
   if (run.q.word) run.usedWords.push(run.q.word.front);
@@ -466,12 +492,17 @@ const roll = (n, rnd) => Math.max(1, Math.round(n * (0.9 + rnd() * 0.2)));
 
 // El boss nunca muere de un golpe normal: se queda a 1 y pide el golpe final.
 function strike(rpg, dmg, mana, rnd) {
-  const run = rpg.run, st = stepOf(run), was = enraged(run);
-  run.last.dmg = dmg;
-  const magic = charge(rpg, mana, rnd);
+  const run = rpg.run, st = stepOf(run), was = enraged(run), phase = phaseOf(run);
+  dmg = run.last.dmg = Math.round(dmg * (phase.shell || 1)); // coraza: mientras dure, todo le hace menos
+  const magic = Math.round(charge(rpg, mana, rnd) * (phase.shell || 1));
+  if (run.last.spell) run.last.spell.dmg = magic;
   run.foe.hp = Math.max(st.boss ? 1 : 0, run.foe.hp - dmg - magic);
   if (st.boss && run.foe.hp === 1 && !run.finish) run.finish = run.last.staggered = true;
   run.last.rage = !was && !run.finish && enraged(run);
+  if (phaseOf(run) !== phase && !run.finish) {
+    if (!run.last.rage) run.last.turn = phaseOf(run).text;
+    if (st.stun) run.guard = run.last.stun = true; // aturdido: su próximo golpe no llega
+  }
 }
 // Cada acierto carga maná. Al llenarse, el mismo golpe lanza el hechizo de tu arma con el elemento de tu raza.
 export const MANA = 100;
@@ -508,19 +539,21 @@ function slay(rpg, rnd) {
     if (rnd() < LOOT[source].chance) last.loot.push(drop(rpg, source, rnd, run.clean));
     if (rnd() < 0.5) last.loot.push(pick(["potion", "potion", "scroll", "aegis"], rnd));
   }
+  if (st.elite) last.loot = [drop(rpg, "elite", rnd, true, "rare"), pick(["potion", "scroll", "aegis"], rnd)];
   if (st.boss) for (const k in rpg.dry) rpg.dry[k] = last.loot.some((i) => rarityRank(i.rarity) >= rarityRank(k)) ? 0 : rpg.dry[k] + 1;
   if (last.fatality) last.loot.push("potion");
   const depth = depthOf(run), exam = run.dungeon === "exam", length = lengthOf(run);
-  last.xp += Math.round((st.boss ? 100 * length.xp + (last.fatality ? 50 : 0) : 10) * (1 + (depth - 1) * DEPTH.xp));
-  last.shards = st.boss ? 3 + depth + length.shards : rnd() < 0.4 ? 1 : 0;
+  last.xp += Math.round((st.boss ? 100 * length.xp + (last.fatality ? 50 : 0) : st.elite ? 60 : 10) * (1 + (depth - 1) * DEPTH.xp));
+  last.shards = st.boss ? 3 + depth + length.shards : st.elite ? 4 : rnd() < 0.4 ? 1 : 0;
+  if (st.elite) rpg.bosses[st.sprite] = (rpg.bosses[st.sprite] || 0) + 1;
   if (st.boss) {
     rpg.cleared[run.dungeon] = (rpg.cleared[run.dungeon] || 0) + 1;
     for (const k of new Set([st.sprite, spriteOf(run)])) rpg.bosses[k] = (rpg.bosses[k] || 0) + 1;
     if (DUNGEONS[run.dungeon] && depth >= maxDepth(rpg, run.dungeon)) last.deeper = rpg.depth[run.dungeon] = depth + 1;
     if (exam && examFor(rpg)) { rpg.rank++; last.rank = rankOf(rpg); last.xp += 100 * rpg.rank; last.shards += 5; }
   }
-  rpg.shards += last.shards;
-  last.loot.forEach((l) => gain(rpg, l));
+  rpg.shards += last.shards; run.earned = (run.earned || 0) + last.shards;
+  last.loot = last.loot.map((l) => gain(rpg, l));
 }
 
 /** En la torre cada piso superado se apunta, da un respiro y paga más cuanto más alto. Lo épico y lo legendario siguen siendo de los jefes de mazmorra. */
@@ -534,7 +567,7 @@ function slayInTower(rpg, rnd) {
   const breath = Math.min(max - run.hp, Math.round(max * BREATH));
   run.hp += breath; last.heal = (last.heal || 0) + breath;
   rpg.shards += last.shards;
-  last.loot.forEach((l) => gain(rpg, l));
+  last.loot = last.loot.map((l) => gain(rpg, l));
 }
 
 /** Resuelve el turno tras responder. La XP extra (last.xp) la suma recordAnswer. */
@@ -555,8 +588,10 @@ export function resolveAnswer(rpg, ex, ok, input, rnd) {
     }
   } else {
     if (q.id && !run.failed.includes(q.id)) run.failed.push(q.id);
-    getHit(rpg, run.trap ? 9 : st.atk, rnd);
+    if (run.trap?.calm) run.combo = 0;
+    else getHit(rpg, run.trap ? 9 : st.atk, rnd);
   }
+  if (run.foe && phaseOf(run).flood && run.hp > 1) { last.flood = Math.min(run.hp - 1, Math.round(heroStats(rpg).maxHp * phaseOf(run).flood)); run.hp -= last.flood; }
   run.phase = "answered";
   if (run.hp <= 0) run.phase = "lost";
   else if (run.trap) { if (++run.trap.n >= run.trap.of) run.trap.done = true; }
@@ -621,10 +656,14 @@ function bossLoot(rpg, rnd) {
   return [...loot, "amulet"];
 }
 export const BAG_MAX = 120;
-/** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. */
+/** ¿Llevas ya el máximo de este consumible? */
+export const isFull = (rpg, id) => rpg.items[id] >= (ITEMS[id].max ?? Infinity);
+/** Guarda un consumible (su id) o una pieza de equipo. Lo que va en un hueco vacío se pone solo. Devuelve lo guardado, o { left: id } si no cabía. */
 export function gain(rpg, it) {
-  if (typeof it === "string") rpg.items[it]++;
-  else {
+  if (typeof it === "string") {
+    if (isFull(rpg, it)) return { left: it };
+    rpg.items[it]++;
+  } else {
     it.id = rpg.nextId++;
     rpg.bag.push(it);
     if (!rpg.found.includes(it.base)) { rpg.found.push(it.base); it.fresh = true; }
@@ -636,6 +675,7 @@ export function gain(rpg, it) {
     }
   }
   rpg.run?.loot.push(typeof it === "string" ? it : { ...it });
+  return it;
 }
 const twoHanded = (rpg) => { const w = wornItem(rpg, "main"); return !!w && !!KINDS[BASES[w.base].kind].both; };
 // Más vida máxima también suma a la vida actual; menos, la recorta.
@@ -692,7 +732,7 @@ export function useItem(rpg, id, ex, rnd) {
   if (!canUse(rpg, id, ex)) return false;
   const run = rpg.run;
   rpg.items[id]--;
-  if (id === "potion") { const max = heroStats(rpg).maxHp; run.hp = Math.min(max, run.hp + Math.round(max * 0.4)); }
+  if (id === "potion") { const max = heroStats(rpg).maxHp; run.hp = Math.min(max, run.hp + Math.round(max * POTION)); }
   if (id === "aegis") run.shield = true;
   if (id === "scroll") {
     const { q } = run;

@@ -11,9 +11,9 @@ export const MISSIONS = {
   typed: { n: 8, text: () => "Get 8 typed answers right", href: "#/practicar?cat=uoe" },
   cards: { n: 10, text: () => "Practise 10 flashcards", href: "#/practicar?cat=vocab" },
   fix: { n: 3, text: () => "Fix 3 of your old mistakes", href: "#/practicar?cat=mistakes", when: (s) => s.mistakes.length >= 3 },
-  perfect: { n: 2, text: () => "Write 2 perfect sentences of your own", href: "#/aventura" },
-  foes: { n: 5, text: () => "Defeat 5 enemies", href: "#/aventura" },
-  boss: { n: 1, text: () => "Defeat a boss", href: "#/aventura" },
+  perfect: { n: 2, text: () => "Write 2 perfect sentences of your own", href: "#/mazmorras" },
+  foes: { n: 5, text: () => "Defeat 5 enemies", href: "#/mazmorras" },
+  boss: { n: 1, text: () => "Defeat a boss", href: "#/mazmorras" },
   story: { n: 1, text: () => "Finish a story", href: "#/leer" },
   topic: { n: 5, text: (m) => `Get 5 right in ${m.topic}`, href: (m) => `#/practicar?topic=${encodeURIComponent(m.topic)}`, when: (s) => !!weakest(s) },
 };
