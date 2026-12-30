@@ -10,9 +10,9 @@ export const CHAPTERS = [
     nodes: {
       contract: {
         npc: "npc_clerk",
-        text: `The Guild office smells of wet coats and cold coffee. It is ten to four in the morning, and the clerk, a small woman called Marlow, pushes a sheet of paper across the desk without looking up.
+        text: `The Guild office smells of wet coats and cold soup. It is ten to four in the morning, and the clerk, a small woman called Marlow, pushes a sheet of paper across the desk without looking up.
 
-“A gate has opened under the library,” she says. “Five readers have been down there since Monday. They're unharmed, more or less. They just can't get to the end of a sentence. You're the only hunter who picked up the phone.”
+“A gate has opened under the library,” she says. “Five readers have been down there since Monday. They're unharmed, more or less. They just can't get to the end of a sentence. You're the only hunter who answered the bell.”
 
 You read the contract. “The hunter shall be entitled to a third of whatever is recovered, unless the gate closes before sunrise, in which case the Guild shall owe the hunter nothing. A lantern will be provided on the understanding that it is returned; should it be lost, its value will be deducted from the fee.”
 
@@ -40,7 +40,7 @@ The clock on the tower says five past four.`,
       },
       professor: {
         npc: "npc_scholar",
-        text: `The professor is sitting on an upturned bucket with a stub of pencil in one hand. The walls are covered in beginnings: *If only I had. The reason why. What I meant was.*
+        text: `The professor is sitting on an upturned bucket with a stub of charcoal in one hand. The walls are covered in beginnings: *If only I had. The reason why. What I meant was.*
 
 “It asked me such a polite…” the professor says, and stops. “I should never have…” Another stop. The effort is painful to watch. In the end the professor gives up on talking and writes on the back of a library card instead. Slowly, with a shaking hand, the words come out whole.
 
@@ -92,7 +92,7 @@ Behind you, one of the shelves moves a little closer.`,
       },
       cat: {
         theme: "crypt", npc: "npc_cat",
-        text: `The passage ends in a round room. A black cat is sitting on a pile of encyclopaedias as if it owned them.
+        text: `The passage ends in a round room. A black cat is sitting on a pile of enormous books as if it owned them.
 
 “You're later than I expected,” it says. “I'll see you to the archive, provided you carry something for me. It isn't heavy. I never said it was harmless.”
 
@@ -175,23 +175,23 @@ You look at the Guild's lantern in your hand. It is made of iron, and it is just
 
 “Wonderful work,” says Marlow half an hour later, stamping your report. “The city is grateful. As for the fee, the gate closed at ten to six, I'm afraid. *Unless the gate closes before sunrise*, remember?” She has the decency to look embarrassed.
 
-On your way out you pass the professor, who is talking to a porter, a policeman and a parked bicycle, one complete sentence after another. The professor stops when you go by. “If it hadn't been for you,” says the professor, and smiles, “I would never have finished this one.”
+On your way out you pass the professor, who is talking to a porter, a guard and a very patient donkey, one complete sentence after another. The professor stops when you go by. “If it hadn't been for you,” says the professor, and smiles, “I would never have finished this one.”
 
 It is not money. It is something, though. And in the crypt below, someone is already learning to be angry again.`,
       },
       endRich: {
         npc: "npc_clerk", end: true, item: "potion",
-        text: `The iron groans, but it holds. You and Sonja sit on the cellar floor, sharing a bar of chocolate, and watch a gap the size of a letter box until the first grey light comes through the grating. At twelve minutes past eight you pull the lantern out. The gate shuts with a sound like a closing book.
+        text: `The iron groans, but it holds. You and Sonja sit on the cellar floor, sharing a piece of honey cake, and watch a gap the size of a letter box until the first grey light comes through the grating. At twelve minutes past eight you pull the lantern out. The gate shuts with a sound like a closing book.
 
 Marlow reads your report twice. Then she reads the contract twice. “After sunrise,” she says at last. “And the lantern has been returned.” For the first time, she smiles. “You'd be surprised how few people read the whole thing.”
 
-On your way out you pass the professor, who is telling a parked bicycle the whole story from beginning to end. In your pocket there is a third of everything that was found. And in the crypt below, someone is already learning to be angry again.`,
+On your way out you pass the professor, who is telling a very patient donkey the whole story from beginning to end. In your pocket there is a third of everything that was found. And in the crypt below, someone is already learning to be angry again.`,
       },
     },
     glossary: {
       "clerk": "empleada, oficinista", "unharmed": "ileso", "shall be entitled to": "tendrá derecho a", "in which case": "en cuyo caso", "on the understanding that": "a condición de que",
       "should it be lost": "si se perdiera", "deducted from": "descontado de", "porter's lodge": "portería, conserjería", "Then again": "aunque, por otra parte", "given the state": "dado el estado",
-      "upturned bucket": "cubo dado la vuelta", "stub of pencil": "trozo de lápiz gastado", "gives up on": "desiste de", "trailed off": "dejar la frase a medias, apagarse", "Don't bother with": "no te molestes con",
+      "upturned bucket": "cubo dado la vuelta", "stub of charcoal": "trozo de carboncillo gastado", "gives up on": "desiste de", "trailed off": "dejar la frase a medias, apagarse", "Don't bother with": "no te molestes con",
       "full stop": "punto final", "landing": "rellano", "scratched": "arañado, grabado", "plaster": "yeso", "all but": "todos menos", "handrail": "pasamanos", "for show": "de adorno, para aparentar",
       "took over": "relevar, hacerse cargo de", "in a hurry": "con prisa", "rave about": "hablar maravillas de", "baited": "con cebo, con trampa", "worked out": "averiguar, deducir", "plaque": "placa", "cramped": "estrecho, agobiante",
       "I'll see you to": "te acompañaré hasta", "provided": "siempre que, con tal de que", "harmless": "inofensivo", "sealed": "sellado, cerrado", "under no obligation": "sin ninguna obligación", "either way": "de todas formas",
@@ -204,11 +204,11 @@ On your way out you pass the professor, who is telling a parked bicycle the whol
 
 // Ingredientes de las misiones generadas: se combinan al azar para que no se repitan.
 export const SEEDS = {
-  place: ["a lighthouse that shines inwards", "a night train that never stops", "a frozen harbour", "a market where people sell memories", "an abandoned observatory", "a hotel with one floor too many", "a salt mine under a cathedral", "a village that moves every winter",
-    "a courthouse for ghosts", "a flooded theatre", "a border post between two worlds", "a greenhouse where nothing should grow", "an office tower that a gate has swallowed", "a monastery of silent translators"],
+  place: ["a lighthouse that shines inwards", "a night caravan that never stops", "a frozen harbour", "a market where people sell memories", "an abandoned observatory", "an inn with one floor too many", "a salt mine under a cathedral", "a village that moves every winter",
+    "a courthouse for ghosts", "a flooded theatre", "a border post between two worlds", "a greenhouse where nothing should grow", "a stone tower that a gate has swallowed", "a monastery of silent translators"],
   problem: ["someone has been replaced and nobody noticed", "a map contradicts the place itself", "a witness is telling the truth but nobody believes it", "a debt has to be paid before midnight", "a letter arrives a hundred years late", "two people claim to be the same person",
     "a guard refuses to leave a door that leads nowhere", "every clock shows a different hour", "a treaty has a missing clause", "a hunter's report does not match the body", "the monster wants to hire you", "an inheritance nobody wants"],
-  tone: ["dry humour", "slow suspense", "melancholic", "fast and tense", "eerie and quiet", "ironic, like a badly run office"],
+  tone: ["dry humour", "slow suspense", "melancholic", "fast and tense", "eerie and quiet", "ironic, like a badly run guild"],
   source: ["a contract", "a diary", "a set of instructions", "an official notice", "a letter with a hidden meaning", "a witness statement", "a bad review", "a will"],
 };
 export const NPCS = ["npc_clerk", "npc_guide", "npc_scholar", "npc_noble", "npc_witch", "npc_monk", "npc_thief", "npc_cat", "skelet", "vampire", "phantom", "reaper", "goblin", "drowned_soul", "ushabti", "tengu_conjurer", "crystal_guardian", "shadow"];
