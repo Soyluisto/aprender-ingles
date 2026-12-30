@@ -48,6 +48,8 @@ Pedido por el dueño del juego. Vale para cuando se pase a la app.
 - Sin opción de huir. Pocos enemigos por piso; si te ven, te persiguen mientras te tengan a la vista.
 - Con todos muertos, aparece uno nuevo a los 10 pasos, en un punto que no se vea.
 - Las mazmorras tienen pisos hacia abajo o hacia arriba. La puerta va en una pared y ambientada; puede pedir llave, o estar oculta tras un secreto.
+- El personaje mira hacia donde camina; en combate, hacia la derecha.
+- El combate empieza en cuanto un enemigo puede alcanzar al jugador, con un efecto llamativo.
 - Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
 
 ## Así está hoy
