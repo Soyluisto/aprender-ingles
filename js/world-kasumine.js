@@ -3,15 +3,15 @@
 
 const GORO = {
   name: "Goro, raftman", sprite: "npc_goro",
-  persona: "The raftman of the ford. Big, sunburnt, always eating something. He hates formal language: if somebody says “Would you be so kind as to…” to him, he thinks that they are making fun of him, and he pushes them into the river. He likes short, friendly, informal English: “Hey”, “Fancy a…?”, “Can you give me a hand?”, “Cheers”. He is one of three masters who studied together at the monastery and who haven't spoken for nineteen years, because of a note that somebody wrote badly. He doesn't like to talk about it, but he will say that the note said “Do what you want”. He answers exactly what he is asked. If the player is too formal, he frowns, says that the water is cold today, and gives them another chance.",
+  persona: "The raftman of the ford. Big, sunburnt, always eating. He hates formal language: if somebody says 'Would you be so kind as to…', he thinks they are laughing at him and pushes them into the river. He likes short, friendly English: 'Hi', 'Fancy a…?', 'Can you give me a hand?', 'Cheers'. He is one of three masters who studied at the monastery and haven't spoken for nineteen years, because of a badly written note. He doesn't like to talk about it, but he will say that it said 'Do what you want'. If the player is too formal, he says the water is cold today and gives another chance.",
 };
 const NINEFOLD_TALK = {
   name: "Lady Ninefold", sprite: "boss_ninefold",
-  persona: "A fox with nine tails and a red kimono, queen of the night market at Foxfire Crossing. The wind blew the villagers' offerings into her market and she has put a price on them. She makes three offers, each more charming and each with a trick: a year of the player's youth, the player's shadow, the player's last word in every discussion. Whoever refuses politely, with a reason or an excuse, wins her respect; a plain “no” is an insult. After three polite refusals she gives back the offerings, because she enjoys good manners more than she enjoys winning. Playful, elegant, dangerous. She answers exactly what she is asked.",
+  persona: "A fox with nine tails in a red kimono, queen of the night market at Foxfire Crossing. The wind blew the villagers' offerings into her market and she put a price on them. She makes three offers, each charming and each with a trick: a year of the player's youth, the player's shadow, the player's last word in every argument. Whoever refuses politely, with a reason or excuse, wins her respect; a plain 'no' is an insult. After three polite refusals she gives back the offerings, because she likes good manners more than winning. Playful, elegant, dangerous.",
 };
 const OFUJI = {
   name: "Madam Ofuji, teahouse keeper", sprite: "npc_ofuji",
-  persona: "She runs the Last Polite Teahouse. She serves people as they ask: rude guests get cold tea. Very observant. Three nights ago a strange customer came after midnight: short, round, with a cold, shiny skin and a very old-fashioned way of speaking. He refused the tea, very politely, because, he said, he was already full. Steam came out of his nose. He asked the way to Umbrella Hollow, where the old things go. He thanked her four times. She remembers it because in thirty years nobody has ever thanked her four times. She thinks that he had only one arm, and that it was bent, like a handle. She answers exactly what she is asked.",
+  persona: "She runs the Last Polite Teahouse and serves people as they ask: rude guests get cold tea. Very observant. Three nights ago a strange customer came after midnight: short, round, with cold shiny skin and a very old-fashioned way of speaking. He refused the tea very politely because, he said, he was already full. Steam came out of his nose. He asked the way to Umbrella Hollow, where old things go. He thanked her four times; in thirty years nobody had done that. She thinks he had only one arm, bent like a handle.",
 };
 const HANAE = { name: "Hanae, archer", sprite: "npc_hanae" };
 const JISEN = { name: "Abbot Jisen", sprite: "npc_jisen" };
@@ -88,7 +88,16 @@ export const KASUMINE = {
 Behind you there are steps. Abbot Jisen has come up the whole mountain, by himself, in his socks. In his arms he has something long, made of iron, wrapped in silk. It is a bell's tongue. He has known where it was for sixty years.
 
 He opens his mouth. He looks at you. He doesn't know how to begin.`,
-      `He goes down on his knees, and the entire mountain says “bong”.
+      `He falls to his knees, and the whole mountain makes a sound like a bell.
+
+“For three hundred winters,” he says, and when he isn't shouting his voice is deep and soft, “I could feel in my feet when the snow was going to fall down the mountain. Then I rang my bell, and the people in the village ran to a safe place. That was my job. I was good at it, and I think that I was happy.
+
+“Then some new monks came, who wanted to sleep at night. One afternoon they came up and took out the tongue of my bell, the piece inside that makes the sound. That was bad, but the worst thing was that they didn't even ask me. And then they told everybody that the mountain wanted silence.” He touches the inside of the bell. “If they had only said ‘Thank you, we don't need you any more’, I would have accepted it.”
+
+Somebody is coming up the path. It is Abbot Jisen, the head of the monastery, who is eighty. He has climbed all the way alone, in his socks. He is carrying something long and heavy, wrapped in silk: the tongue of the bell. He has hidden it for sixty years.
+
+He opens his mouth, but no words come out. He looks at you. He doesn't know how to begin.`,
+          `He goes down on his knees, and the entire mountain says “bong”.
 
 “Three hundred winters,” he says. When he isn't shouting he's got a voice like a cello. “I'd feel it in my feet when the snow was getting ready to go, and I'd ring, and they'd run. That was all there was to it. I was good at it. I believe I was happy.
 
@@ -120,6 +129,15 @@ There is a problem. Each of them thinks that there is only ONE correct way to sp
 So don't learn how to be polite. Learn WHO you are speaking to.`,
       `Hunter,
 
+There is a monastery on the mountain of Kasumine, and its doors are closed. Every night something roars on the top of the mountain, and if anybody knows what it is, it is the monks. But they don't let in people who have bad manners.
+
+So you need three people to speak for you. Three old masters live on the mountain: a raftman, who takes people across the river; a carpenter; and an archer, who shoots with a bow. If all three say that you know how to talk, the monks will let you in.
+
+Be careful: the three of them can't stand each other. Each one thinks that there is only one correct way of speaking, and it is never the same way. A sentence that the archer would love will make the raftman throw you into the river.
+
+So the secret is not to be as polite as possible. The secret is to notice who you are talking to.`,
+          `Hunter,
+
 There's a monastery on Kasumine, and it's shut. Something has taken to roaring on the summit every night, and if anybody knows what it is, it's the monks. They don't, however, admit persons without manners.
 
 What you need is three people to vouch for you. There are three old masters living on the mountain, a raftman, a carpenter and an archer, and if they'll all say that you know how to talk, they'll let you in.
@@ -138,7 +156,12 @@ You might like to leave a coin.
 (If this is too much trouble, we quite understand.)”
 
 You go up. On step two, an old woman stops you, and points at your feet with her stick. She isn't smiling.`,
-        `There are nine hundred steps, and at the bottom of them there's a notice.
+        `There are nine hundred steps, and at the bottom there is a sign.
+
+“To our honoured guests. We would be very grateful if you could speak quietly. Might we ask you to take off your shoes? You may wish to leave a small coin. If any of this is a problem, we completely understand.”
+
+It sounds very gentle, so you start to climb. On the second step an old woman stops you with a stick. She points at your boots, and she isn't smiling at all.`,
+          `There are nine hundred steps, and at the bottom of them there's a notice.
 
 “To our honoured guests. We should be most grateful if you would keep your voices down. Might we trouble you to remove your shoes? You may care to leave a small coin. If any of this should be inconvenient, we entirely understand.”
 
@@ -152,6 +175,7 @@ It couldn't be more charming, and you start up the stairs. You've got as far as 
       { type: "talk", at: "raft_ford", npc: GORO, go: "Speak to the raftman at Raftman's Ford",
         scene: "On the bank of a river. The raftman Goro hates formal language: he thinks that it is mockery. The player needs him to help, and has to speak to him in a relaxed, friendly, informal way.",
         open: ["A big man is lying on a raft, with a rice ball in each hand. He opens one eye. “If you say ‘Would you be so kind’,” he says, “you're going in the river.”",
+          "A big man is lying on a raft, a flat boat made of logs, with a ball of rice in each hand. He opens one eye. “I'm telling you now,” he says. “If you say ‘Would you be so kind’, you go in the river.”",
           "There's a big man stretched out on a raft with a rice ball in either hand. One eye opens. “I'll tell you now,” he says. “First ‘Would you be so kind’, and you're in the drink.”"],
         goals: [
           { id: "hi", text: "Say hello, in a relaxed way", rule: "The player has greeted him informally." },
@@ -159,35 +183,51 @@ It couldn't be more charming, and you start up the stairs. You've got as far as 
           { id: "others", text: "Ask why he doesn't speak to the other two", rule: "The player has asked about the other masters or the quarrel." },
         ],
         script: [
-          { say: ["He waits. The river waits too.", "He waits, chewing. The river seems to be holding its breath."], options: {
+          { say: ["He waits. The river waits too.", "He waits, and keeps eating. The river seems to be waiting too.",
+          "He waits, chewing. The river seems to be holding its breath."], options: {
             easy: [
               { text: "“Hi! Nice raft.”", ok: true, why: "Short, friendly, informal. He moves over a little." },
               { text: "“Good afternoon, sir. It is an honour.”", ok: false, why: "The grammar is perfect, but it's formal, and he hates that. Look at the river. “Hi!” is enough." },
               { text: "“Hi! It's nice raft.”", ok: false, why: "“A nice raft” or, very informal, only “Nice raft.”" }],
+            mid: [
+              { text: "“Hi there! I like your raft.”", ok: true, why: "A short, friendly greeting, as you talk to a friend." },
+              { text: "“Good day, sir. What a distinguished vessel.”", ok: false, why: "Far too formal for him: into the river." },
+              { text: "“Hi! I like you raft.”", ok: false, why: "The possessive is “your”, not “you”." }],
             full: [
               { text: "“All right? Any of that going spare?” (You look at the rice.)", ok: true, why: "“All right?” is a greeting. “Going spare”: that nobody is using." },
               { text: "“I trust I find you well. Might there be some rice to spare?”", ok: false, why: "Correct, and much too formal: he is already taking off your hat. “All right? Any of that going spare?”" },
               { text: "“All right? Any of that going to spare?”", ok: false, why: "“Going spare”, without “to”." }] } },
-          { say: ["He laughs, and throws you a rice ball. “Sit down, then. What are you after?”", "There's a bark of laughter, and a rice ball comes flying at your head. “Park yourself,” he says. “What are you after, then?”"], options: {
+          { say: ["He laughs, and throws you a rice ball. “Sit down, then. What are you after?”", "He laughs loudly and throws a ball of rice at your head. “Sit down,” he says. “So, what do you want?”",
+          "There's a bark of laughter, and a rice ball comes flying at your head. “Park yourself,” he says. “What are you after, then?”"], options: {
             easy: [
               { text: "“Can you take me across? I'll help you with the rope.”", ok: true, why: "“Can you…?” between friends. And an offer." },
               { text: "“Can you to take me across? I'll help you with the rope.”", ok: false, why: "After “can”, no “to”: “Can you take me…?”" },
               { text: "“Would you be so kind as to take me across?”", ok: false, why: "Splash. The grammar was perfect, but not for HIM: “Can you take me across?”" }],
+            mid: [
+              { text: "“Can you take me across? I'll help you with the rope.”", ok: true, why: "“Can you…?” is a normal, friendly way to ask." },
+              { text: "“Can you to take me across? I'll help you with the rope.”", ok: false, why: "After “can” we use the verb without “to”." },
+              { text: "“Would you be so kind as to convey me across?”", ok: false, why: "Too formal for him: he thinks that you are laughing at him." }],
             full: [
               { text: "“Any chance of a lift? I'll give you a hand with the rope.”", ok: true, why: "“Any chance of…?”: very informal. “A lift”: a free ride." },
               { text: "“Any chance to a lift? I'll give you a hand with the rope.”", ok: false, why: "“Any chance OF a lift?”" },
               { text: "“I was wondering whether you could possibly convey me across.”", ok: false, why: "Splash. Perfect English, wrong man. “Any chance of a lift?”" }] } },
-          { say: ["You pull the rope together. “You're all right,” he says. “I'll tell the monks. But don't go to Hanae and say ‘Hi’. She'll put an arrow in you. If she had one.”", "You haul on the rope side by side. “You'll do,” he says. “I'll put in a word. Only don't go saying ‘All right?’ to Hanae. She'd have an arrow through you. If she still kept any.”"], options: {
+          { say: ["You pull the rope together. “You're all right,” he says. “I'll tell the monks. But don't go to Hanae and say ‘Hi’. She'll put an arrow in you. If she had one.”", "You both pull the rope together. “You're all right,” he says. “I'll speak to the monks for you. But don't say ‘All right?’ to Hanae, the archer. She would shoot you, if she still had any arrows.”",
+          "You haul on the rope side by side. “You'll do,” he says. “I'll put in a word. Only don't go saying ‘All right?’ to Hanae. She'd have an arrow through you. If she still kept any.”"], options: {
             easy: [
               { text: "“Why don't you guys talk to each other?”", ok: true, why: "“You guys”: informal, for a group. And a negative question with “don't”." },
               { text: "“Why you guys don't talk to each other?”", ok: false, why: "“Don't” goes before the subject: “Why don't you guys talk…?”" },
               { text: "“Why don't you guys talk each other?”", ok: false, why: "“Talk TO each other.”" }],
+            mid: [
+              { text: "“Why don't you three talk to each other?”", ok: true, why: "“Why don't…?” asks for a reason." },
+              { text: "“Why you three don't talk to each other?”", ok: false, why: "In a question “don't” goes before “you”." },
+              { text: "“Why don't you three talk each other?”", ok: false, why: "The verb needs “to”: “talk to each other”." }],
             full: [
               { text: "“What's up with you three, anyway?”", ok: true, why: "“What's up with…?”: what's the problem. “Anyway”: changing the subject, casually." },
               { text: "“What's up to you three, anyway?”", ok: false, why: "“What's up WITH you three?”" },
               { text: "“Might one enquire as to the origin of the dispute?”", ok: false, why: "You are now swimming. Perfect, and terrible. “What's up with you three, anyway?”" }] } },
         ],
         end: ["Goro stops chewing. “Nineteen years ago,” he says. “We were friends, the three of us. There was a note on my door. It said: ‘DO WHAT YOU WANT.’ Just that!” He throws a piece of rice to a fish. “I don't know who wrote it. I didn't ask. If that's how they talk to me!” He pushes you off the raft, but on the right side of the river. “Say hi to Itsue,” he says. “No. Don't.”",
+          "Goro stops eating. “Nineteen years ago we were best friends,” he says. “Then one day I found a note on my door. It said: ‘Do what you want.’ Only that. Do what you want!” He throws a grain of rice to a fish. “I never asked which of them wrote it. If they talk to me like that, I don't want to talk to them.” He pushes your raft towards the other side. “Say hello to Itsue for me,” he says. “No. Don't.”",
           "Goro stops chewing. “Nineteen years back,” he says. “Thick as thieves, we were. And one day there's this note stuck on my door. ‘Do what you want.’ That's all it said. Do what you want!” He flicks a grain of rice to a fish. “I never asked which of them it was. If that's how they want to talk to me, they can whistle for it.” He shoves you off, though on the right bank. “Say hello to Itsue,” he says. “No. Don't.”"],
         fail: "Goro puts his foot on the edge of the raft and pushes. It leans. “Water's cold today,” he remarks. “Have another go. And talk normal.”" },
       { type: "read", at: "bowing_cedars", title: "A letter to a client", npc: { name: "Itsue, carpenter", sprite: "npc_itsue" }, go: "Help the carpenter at the Bowing Cedars",
@@ -198,7 +238,12 @@ It couldn't be more charming, and you start up the stairs. You've got as far as 
 “It's how I feel,” she says. “But I want the MONEY. And I want him to buy a window next year.
 
 “I don't want slang, and I don't want poetry. I want it clear, correct and professional.”`,
-        `“You can write, can you? That'll save time,” says the carpenter, planing away. “I've a client who's owed me for a door since the spring. I've drafted something.”
+        `“Can you write? Good, that will save time,” says Itsue, the carpenter, while she works on a piece of wood. “A client has owed me money for a door since the spring. I have written a letter.”
+
+She has. It says: “You thief! Pay me, or I will come and take that door, and I won't close it!”
+
+“That is how I feel,” she says. “But what I want is the money. And I want him to order windows next year. So the letter must be clear, correct and serious: no insults, no slang, and no beautiful phrases either. You would be surprised how few people can do that.”`,
+          `“You can write, can you? That'll save time,” says the carpenter, planing away. “I've a client who's owed me for a door since the spring. I've drafted something.”
 
 She has indeed. “You thieving toad! Pay up, or I shall come round and fetch that door, and it won't be shut at the time!”
 
@@ -216,7 +261,12 @@ She has indeed. “You thieving toad! Pay up, or I shall come round and fetch th
 “An arrow that you don't shoot also points at something,” she says. “It is the same with words. You wish to ask me for something. Ask.”
 
 You want her to speak for you to the monks. You have been told that she once sent away a prince, because he said “please” too loudly.`,
-        `Hanae sits before five targets with a very straight back. There's not an arrow to be seen anywhere. She doesn't turn her head.
+        `Hanae, the archer, is sitting very straight in front of five targets. There are no arrows anywhere. She doesn't turn her head.
+
+“An arrow that you do not shoot is still pointing at something,” she says. “A request is the same. I think that you have one. I am listening.”
+
+You want her to speak to the monks for you. People say that she once sent a prince away because his “please” was too loud.`,
+          `Hanae sits before five targets with a very straight back. There's not an arrow to be seen anywhere. She doesn't turn her head.
 
 “An arrow that one doesn't loose is still aimed at something,” she says. “So it is with a request. I believe that you have one. I am listening.”
 
@@ -237,7 +287,16 @@ Hanae looks at it for a long time. She goes white. “I wrote that,” she says.
 Nineteen years.
 
 “I might show you something,” she adds, more quietly. “The shot that has no arrow. I have never taught it to anybody. The other two would never forgive you.”`,
-        `That's three out of three. The doors are open, and there's nothing to keep you.
+        `Now all three masters are on your side. The doors are open, and you could go.
+
+But you take a small piece of paper, write on it the words that Goro told you, “Do what you want”, and put it in front of her.
+
+Hanae is silent for a long time, and her face is white. “I wrote that,” she says. “He had asked us if he should leave the monastery and buy that silly raft. I wanted to write: ‘Please do what your heart tells you, and know how much we will miss you.’ But it was winter, and my ink was frozen. There was only a very little. So I made it short.”
+
+Nineteen years.
+
+“There is something else that I could show you,” she says after a while. “The shot without an arrow. I have never taught it to anybody. But if I teach you, the other two will never speak to you again.”`,
+          `That's three out of three. The doors are open, and there's nothing to keep you.
 
 But you find a scrap of paper in your pocket and write on it what Goro told you. “Do what you want.” You lay it down in front of her.
 
@@ -271,6 +330,15 @@ You can imagine it. A judge has received a joke. A mother-in-law has received a 
 Find the presents that are still missing, and put each one in its place. There are no names on them. But if you read them carefully, you'll see: we don't write to everybody in the same way.`,
       `Hunter,
 
+In Minazu, the village, people leave small presents for the dead on a hill called the Hundred Stones: a cake, a letter, a pair of socks. Then the spirits are happy and everybody can sleep.
+
+Last week a very strong wind came down from the top of the mountain and blew the presents everywhere. People have put many of them back, but often on the wrong stones.
+
+So a judge has received a funny poem, and somebody's mother-in-law has received a love letter. The spirits are very angry, and all night the doors in the village open and close by themselves.
+
+Find the presents that are still missing and take them to the right stones. They have no names on them. However, you don't write to your best friend in the same way as to a judge, and you can usually see the difference.`,
+          `Hunter,
+
 It's the custom in Minazu to leave little presents for the dead on what they call the Hundred Stones: a cake, a letter, a pair of socks. The spirits are content with that, and everyone gets a night's sleep.
 
 Last week something sent a gale down off the summit, and there were offerings all over the mountain. A good many have been put back, by well-meaning people, on the wrong stones.
@@ -287,7 +355,12 @@ YOUNG RIN: a note for her friend TAMA. They used to steal pears together.
 MRS OKU: something for her MOTHER-IN-LAW. They never liked each other.”
 
 “And there was one more,” whispers Sayo. “A small box, with a card. Nobody here had left it. We don't know who it is from, and we don't know who it is for.”`,
-        `They all start whispering at once, and it's like being inside a kettle. Sayo, the headwoman, gets it down on paper.
+        `They all start whispering at the same time. Sayo, the head of the village, writes it all down.
+
+“Old Kenji lost a letter for Judge Morita, who helped him to keep his farm. Young Rin lost a note for her friend Tama, who died. They used to steal pears together. Mrs Oku lost a present for her husband's mother, who is dead. The two women didn't like each other very much.”
+
+“There was one more,” whispers Sayo. “A little box with a card. None of us left it there. We don't know who it is from, or who it is for.”`,
+          `They all start whispering at once, and it's like being inside a kettle. Sayo, the headwoman, gets it down on paper.
 
 “Old Kenji: letter, for Judge Morita, who let him keep his farm. Young Rin: a note for her friend Tama. (They'd go after pears together. Other people's pears.) Mrs Oku: something for her late mother-in-law. They had never what you'd call hit it off.”
 
@@ -302,6 +375,7 @@ MRS OKU: something for her MOTHER-IN-LAW. They never liked each other.”
       { type: "talk", at: "foxfire_crossing", npc: NINEFOLD_TALK, go: "Get back the offerings at Foxfire Crossing",
         scene: "At a night market run by foxes. Lady Ninefold, a fox with nine tails, has the lost offerings on her stall. She makes the player three charming offers with a trick in them, and the player has to refuse each one politely, without saying a plain no.",
         open: ["Blue lights come on, one after another. “A customer!” says a lady with nine tails. On her table there are two small presents. “They're yours,” she says. “For almost nothing. Shall we say, one year of your youth?”",
+          "Blue lights appear, one after another, along a row of market stalls. “A customer!” says a lady with nine fox tails, very happy. There are two small packets on the table in front of her. “Of course you can have them. I will ask for almost nothing. Shall we say one year of your youth?”",
           "Blue lights are coming on, one after another, along a row of stalls. “A customer,” says a lady with nine tails, delighted. Two little parcels are lying on the table before her. “But of course you may have them. I'd be asking next to nothing. Shall we say a year of your youth?”"],
         goals: [
           { id: "one", text: "Refuse the first offer politely", rule: "The player has politely refused to give a year of youth, with an excuse or a reason." },
@@ -309,35 +383,51 @@ MRS OKU: something for her MOTHER-IN-LAW. They never liked each other.”
           { id: "three", text: "Refuse the third, and ask for the presents", rule: "The player has politely refused a third offer or politely asked for the offerings back." },
         ],
         script: [
-          { say: ["“You'd hardly notice. Most people waste it.”", "“You'd scarcely miss it. You should see what people do with them.”"], options: {
+          { say: ["“You'd hardly notice. Most people waste it.”", "“You will not even miss it. You should see how people waste it.”",
+          "“You'd scarcely miss it. You should see what people do with them.”"], options: {
             easy: [
               { text: "“That's very kind, but I'm afraid I need it.”", ok: true, why: "“I'm afraid”: here, it means “I'm sorry, but”. A perfect soft no." },
               { text: "“That's very kind, but I'm afraid of it.”", ok: false, why: "“I'm afraid of it”: me da miedo. The polite no is “I'm afraid I need it.”" },
               { text: "“No.”", ok: false, why: "The lights go red. A plain “no” is an insult here: “That's very kind, but I'm afraid…”" }],
+            mid: [
+              { text: "“That's very kind, but I'm afraid I need it.”", ok: true, why: "Thank, then “but I'm afraid”: a polite refusal." },
+              { text: "“No. I need it.”", ok: false, why: "It is correct, but a plain “no” is an insult here." },
+              { text: "“That's very kind, but I'm afraid I need of it.”", ok: false, why: "“Need” takes the object directly: “need it”." }],
             full: [
               { text: "“It's a tempting offer. As it happens, though, I've got plans for that one.”", ok: true, why: "“As it happens”: by chance. A no in a silk coat." },
               { text: "“It's a tempting offer. As it happens to be, though, I've got plans for that one.”", ok: false, why: "“As it happens”, and nothing else." },
               { text: "“I don't want to.”", ok: false, why: "The lights go red. Correct, and a slap in the face. “It's a tempting offer. As it happens, though…”" }] } },
-          { say: ["She laughs behind her fan. “Oh, WELL done. Your shadow, then? You only use it when it's sunny.”", "She laughs behind her fan. “Oh, very prettily done. Then how about your shadow? You can't tell me that you'd use it at night.”"], options: {
+          { say: ["She laughs behind her fan. “Oh, WELL done. Your shadow, then? You only use it when it's sunny.”", "She laughs behind her fan. “Oh, that was very nicely done. Then what about your shadow? You don't use it at night.”",
+          "She laughs behind her fan. “Oh, very prettily done. Then how about your shadow? You can't tell me that you'd use it at night.”"], options: {
             easy: [
               { text: "“I'd love to, but I promised to take it home.”", ok: true, why: "“I'd love to, but…”: the best excuse in English." },
               { text: "“I'd love it, but I promised take it home.”", ok: false, why: "“I'd love TO, but I promised TO take it home.”" },
               { text: "“I love to, but I promised to take it home.”", ok: false, why: "“I'd love to”: it's about this offer, not about your tastes." }],
+            mid: [
+              { text: "“I'd love to, but I promised to take it home.”", ok: true, why: "“I'd love to, but…” refuses politely with a reason." },
+              { text: "“I'd love to, but I promised taking it home.”", ok: false, why: "After “promise” we use “to” + verb." },
+              { text: "“I love, but I promised to take it home.”", ok: false, why: "The expression is “I'd love to”." }],
             full: [
               { text: "“I wish I could, but we've been together for so long.”", ok: true, why: "“I wish I could”: I can't, and I'm sorry. (You aren't.)" },
               { text: "“I wish I can, but we've been together for so long.”", ok: false, why: "After “I wish”, the past: “I wish I could”." },
               { text: "“I wish I could, but we're together since so long.”", ok: false, why: "“We've BEEN together FOR so long.”" }] } },
-          { say: ["Two of her tails are clapping. “One last little thing. The last word, in every discussion that you ever have. Nobody would argue with you any more. You'd always lose.”", "A couple of her tails are applauding. “Then just the one last trifle. The last word. In every argument that you ever have. Think how restful it'd be. You'd simply lose them all.”"], options: {
+          { say: ["Two of her tails are clapping. “One last little thing. The last word, in every discussion that you ever have. Nobody would argue with you any more. You'd always lose.”", "Some of her tails are clapping. “Then only one last little thing. The last word in every argument that you have. Think how peaceful your life will be. You will simply lose all of them.”",
+          "A couple of her tails are applauding. “Then just the one last trifle. The last word. In every argument that you ever have. Think how restful it'd be. You'd simply lose them all.”"], options: {
             easy: [
               { text: "“How generous! But could I possibly just have the presents?”", ok: true, why: "“Could I possibly…?”: very polite. And “just”." },
               { text: "“How generous! But could I possibly just to have the presents?”", ok: false, why: "After “could I”, no “to”." },
               { text: "“How generous! But I could possibly just have the presents?”", ok: false, why: "In a question, “could” goes first: “could I possibly…?”" }],
+            mid: [
+              { text: "“How generous! But could I just have the presents, please?”", ok: true, why: "Praise the offer first, then ask for what you want." },
+              { text: "“How generous! But could I just to have the presents, please?”", ok: false, why: "After “could I” we use the verb without “to”." },
+              { text: "“How generous! But I want the presents. Give me them.”", ok: false, why: "An order: too direct for her." }],
             full: [
               { text: "“I couldn't possibly accept. It'd be taking advantage of you.”", ok: true, why: "“I couldn't possibly”: the grandest no in the language. And she loves the reason." },
               { text: "“I couldn't possible accept. It'd be taking advantage of you.”", ok: false, why: "The adverb: “possibLY”." },
               { text: "“I couldn't possibly accept. It'd be taking the advantage from you.”", ok: false, why: "“Take advantage OF” somebody." }] } },
         ],
         end: ["Lady Ninefold shuts her fan with a click. “Three times,” she says. “Nobody has said no to me three times since the last dynasty. And I enjoyed every one.” She pushes the presents over to you with one claw. “There's a third, with a card,” she says. “It got away from us. It's in the Hollow, among the old umbrellas. We don't like to go there. They remember us.”",
+          "Lady Ninefold closes her fan. “Three refusals,” she says, “and I don't know which one I liked best. Nobody has been so polite to me for a very long time.” She pushes the two packets to you. “There was a third thing,” she adds, “a little box with a card. It escaped from us. You will find it in Umbrella Hollow, where the old things go. We foxes don't go there. The old things remember too much.”",
           "Lady Ninefold closes her fan with a snap. “Three refusals,” she says, “and I'd be hard put to it to say which I enjoyed the most. It's been a dynasty since anybody took the trouble.” A single claw slides the parcels across to you. “There was a third,” she adds, “with a card. It gave us the slip. You'll find it down in the Hollow, with the old umbrellas. We don't go there ourselves. They've got long memories.”"],
         fail: "One by one the blue lights turn red. “How… direct,” says Lady Ninefold. All nine tails have stopped moving. “I'm sure that you meant to say something else. Do.”" },
       { type: "fight", at: "umbrella_hollow", foes: [scissors], go: "Look for the last offering in Umbrella Hollow", text: "A woman is standing among the umbrellas, with a white mask over her mouth and something shiny in her hand. “Am I beautiful?” she asks. You have heard this story. If you say no, it goes badly. If you say yes, she takes off the mask, and it goes worse. “You're… not bad,” you say. Nobody has ever said that to her. She stops to think, for exactly one second. Then the scissors open.", won: "She walks away between the umbrellas, saying “not bad, not bad” to herself. The last present is under a broken parasol: a small box, very old, tied with bronze wire. On the card there is just one line. You put it in the basket with the rest, and you climb to the Hundred Stones." },
@@ -351,7 +441,16 @@ B: “I hope this finds you well. I have kept your kitchen as you left it, thoug
 C: “Oi, fatso! Got you a pear. Nicked it from the same tree. Miss you, you idiot.”
 
 The wind is getting up. Somewhere a door opens and shuts.`,
-        `You find the stones: Judge Morita, Tama, and old Mrs Oku. You lay out what you've got.
+        `You find the stones of Judge Morita, of Tama and of old Mrs Oku. You look at what you have.
+
+The first letter is easy. “Honoured Judge, I remain, with great respect, your grateful servant.”
+
+The second one says: “I hope that this finds you well. You will be happy to hear that your kitchen is the same as before, although I still think that the stove should be next to the window. With best wishes.”
+
+The third says: “Hey, fatso! I've got you a pear. I stole it from the same tree, and he STILL hasn't repaired the fence. It's no fun without you, you big silly.”
+
+The wind is getting stronger. In the village a door opens and closes.`,
+          `You find the stones: Judge Morita, Tama, and old Mrs Oku. You lay out what you've got.
 
 The first is easy. “Honoured Judge, I remain, with the deepest respect, your grateful servant.”
 
@@ -376,7 +475,14 @@ No name. The paper is very old. You look at the stones, one after another. All o
 Somebody coughs behind you, very elegantly. Lady Ninefold has followed you up.
 
 “Nobody knows who it's for,” she says. “So nobody would miss it. I do love a mystery. Give it to me, and you will never pay a full price on this mountain again. And I'm not offering twice.”`,
-        `That leaves the box. You read the card once more. “Thank you, and sorry it took us so long.” That's all there is. The paper's gone brown at the edges.
+        `Now you only have the little box. You read the card again. “Thank you, and sorry it took us so long.” That is all. The paper is old and brown.
+
+You walk along the stones. All of them have names except the last one. It is at the top, alone and bigger than the others, and when you touch it you find that it isn't stone. It is bronze, a metal. Nobody has ever left anything there.
+
+You hear a polite cough. Lady Ninefold has climbed up too.
+
+“Nobody knows who that box is for,” she says, “so nobody will be hurt. I love a mystery. Give it to me, and you will never pay the full price on this mountain again.” She opens her fan. “I will not ask twice.”`,
+          `That leaves the box. You read the card once more. “Thank you, and sorry it took us so long.” That's all there is. The paper's gone brown at the edges.
 
 You go along the rows. They've all got names, every one but the last. It's by itself, up at the top; it's larger than the others, and when you put your hand on it you find that it isn't stone at all, but bronze. There's never been anything left there. You can tell by the moss.
 
@@ -410,6 +516,17 @@ If it is Nao, he'll be sent away in the snow. So please be quick, and please be 
 Read the note. People can hide their faces. It is much harder to hide the way they talk.`,
       `Hunter,
 
+The monastery of Kasumine has one great treasure: the Founder's Teapot, which belonged to the man who started the monastery. It is four hundred years old, and this morning it was not on its shelf.
+
+In its place there was a note. The abbot, who is the head of the monastery, says that he has read it twelve times and has never seen such a polite one. He wants the name of the thief before sunset.
+
+He suspects two people. One is Nao, a young monk who is still learning, and who was cleaning that room. The other is a woman called Orise, who sells things, and who has written eleven times to ask if she can buy the teapot.
+
+If they decide that it was Nao, he will have to leave, and it is snowing. So be quick, but be fair.
+
+Start with the note. It is easy to hide your face, but it is much harder to hide the way that you write.`,
+          `Hunter,
+
 There's one real treasure in the monastery at Kasumine, and that's the Founder's Teapot. It's four hundred years old, and as of this morning it isn't there.
 
 There was a note on the shelf in its place. The abbot tells me that he's been over it a dozen times and that he's never come across one so well-mannered. He'd also like the culprit by sunset.
@@ -424,7 +541,7 @@ I'd begin with the note. Anyone can wear a mask. It's a good deal harder to disg
         text: [`The abbot is eighty years old. He gives you the note with two fingers.
 
 “MY DEAR YOUNG MASTER,
-I should be most obliged if you would not trouble yourselves to look for me. I have been very comfortable. The shelf was kept free of dust, except in 1841.
+I should be most obliged if you would not trouble yourselves to look for me. I have been very comfortable. The shelf was kept free of dust, except in 1541.
 Pray do not blame the boy.
 I remain, as ever, warmly yours.”
 
@@ -433,9 +550,18 @@ I remain, as ever, warmly yours.”
 You ask Nao, the novice, to write a line. He writes: “hi, it wasnt me ok?? sorry about the vase”.
 
 “Which vase?” whispers the abbot.`,
-        `The abbot, who's eighty, holds the note out to you between two fingers.
+        `The abbot, who is eighty, holds the note with two fingers.
 
-“My dear young master, I should be infinitely obliged to you if you would not trouble yourselves to look for me. I have been most comfortable. The shelf was dusted daily, save for a short period in 1841. Pray let no blame attach to the boy. I remain, as ever, warmly yours.”
+“My dear young master, I would be very grateful if you did not take the trouble to look for me. I have been very comfortable. My shelf was cleaned every day, except for a short time in 1541. Please do not blame the boy. I remain, as always, warmly yours.”
+
+“You see?” whispers the abbot. “The thief is laughing at us.”
+
+You ask Nao to write something, anything, and he thinks hard and writes: “hi, it wasnt me ok?? sorry about the vase”.
+
+“What vase?” whispers the abbot.`,
+          `The abbot, who's eighty, holds the note out to you between two fingers.
+
+“My dear young master, I should be infinitely obliged to you if you would not trouble yourselves to look for me. I have been most comfortable. The shelf was dusted daily, save for a short period in 1541. Pray let no blame attach to the boy. I remain, as ever, warmly yours.”
 
 “You see how it is,” whispers the abbot. “He's laughing at us.”
 
@@ -444,9 +570,9 @@ You ask the novice to write you something, anything at all, and Nao thinks hard,
 “Which vase?” whispers the abbot.`],
         question: "What does the note tell you about the writer?",
         choices: [
-          { text: "It is somebody older than the abbot.", ok: true, result: "He calls an eighty-year-old man “young master”. And he remembers 1841. It isn't Nao, who can't write “wasn't”. It isn't a joke either: it sounds sincere. But then how old IS this person? The monks write down every object that they lend. You go to the Lending House." },
-          { text: "It is Nao, who is pretending.", ok: false, result: "Nao can't write “wasn't”! And look: the note calls the abbot “YOUNG master”. The abbot is eighty. And who remembers the dust of 1841? The writer is somebody very, very old. The monks write down every object that they lend. You go to the Lending House." },
-          { text: "It is a merchant, because it's polite.", ok: false, result: "Merchants are polite about MONEY, and there isn't any here. But look: the note calls the abbot “YOUNG master”, and he is eighty. And who remembers the dust of 1841? The writer is somebody very, very old. The monks write down every object that they lend. You go to the Lending House." },
+          { text: "It is somebody older than the abbot.", ok: true, result: "He calls an eighty-year-old man “young master”. And he remembers 1541. It isn't Nao, who can't write “wasn't”. It isn't a joke either: it sounds sincere. But then how old IS this person? The monks write down every object that they lend. You go to the Lending House." },
+          { text: "It is Nao, who is pretending.", ok: false, result: "Nao can't write “wasn't”! And look: the note calls the abbot “YOUNG master”. The abbot is eighty. And who remembers the dust of 1541? The writer is somebody very, very old. The monks write down every object that they lend. You go to the Lending House." },
+          { text: "It is a merchant, because it's polite.", ok: false, result: "Merchants are polite about MONEY, and there isn't any here. But look: the note calls the abbot “YOUNG master”, and he is eighty. And who remembers the dust of 1541? The writer is somebody very, very old. The monks write down every object that they lend. You go to the Lending House." },
         ] },
       { type: "read", at: "lending_house", title: "A hundred years of tea", prop: "ui_read", go: "Check the register at the Lending House",
         text: [`Everything is written down. You read the page of the teapot. It is a long page.
@@ -459,7 +585,14 @@ It goes on like this for a hundred years. At the end of each page there is a spa
 You go through all the pages. The space is empty on every one.
 
 There is also a pile of letters from Orise. The last one is from yesterday: “Dear Sirs, I would STILL like to buy it.”`,
-        `They really do write down everything. The teapot has several pages to itself.
+        `The monks really do write everything down. The teapot has several pages of its own.
+
+“Lent for the visit of the Emperor. Lent for two hundred and twelve weddings. Used every day during the terrible winter, because there was nothing else. Lent for keeping nails. Lent as a hat (Brother Kanzo, New Year). Notes: works well.”
+
+It goes on like that for a hundred years. At the bottom of every page there is a space with the words “Thanks given”. You turn back through all the pages to the beginning. Every space is empty.
+
+Inside the cover there are the letters from Orise. The last one arrived yesterday: “Dear Sirs, as I wrote in my last ten letters, I would still very much like to buy the teapot.”`,
+          `They really do write down everything. The teapot has several pages to itself.
 
 “Lent for the visit of the Emperor. Lent for weddings, 212. In daily use throughout the bad winter, there being nothing else. Lent for the keeping of nails. Lent as a hat (Brother Kanzo, New Year). Remarks: serviceable.”
 
@@ -475,6 +608,7 @@ Clipped inside the cover are the letters from Orise. The most recent came yester
       { type: "talk", at: "last_teahouse", npc: OFUJI, go: "Speak to Madam Ofuji at the Teahouse",
         scene: "In a teahouse where guests are served according to how politely they ask. The player asks the owner, Madam Ofuji, about a strange customer who came after midnight on the night when the Founder's Teapot disappeared.",
         open: ["“Welcome,” says Madam Ofuji. She has a hot teapot in one hand and a cold one in the other, and she waits to hear how you begin.",
+          "“Good evening,” says Madam Ofuji, the owner of the teahouse. She has a hot teapot in her right hand and a very cold one in her left, and she is waiting to hear how you speak.",
           "“Good evening,” says Madam Ofuji. There's a steaming pot in her right hand and a stone-cold one in her left, and she's plainly waiting to hear which it's to be."],
         goals: [
           { id: "tea", text: "Order some tea, politely", rule: "The player has politely ordered tea or something to drink." },
@@ -482,35 +616,51 @@ Clipped inside the cover are the letters from Orise. The most recent came yester
           { id: "where", text: "Ask where he went", rule: "The player has asked where the strange customer went." },
         ],
         script: [
-          { say: ["Both teapots are ready.", "Neither teapot moves."], options: {
+          { say: ["Both teapots are ready.", "She does not move either of the teapots.",
+          "Neither teapot moves."], options: {
             easy: [
               { text: "“Could I have some tea, please?”", ok: true, why: "“Could I have…, please?”: the best way to order." },
               { text: "“I want tea.”", ok: false, why: "Correct, and cold. So is the tea. “Could I have some tea, please?”" },
               { text: "“Could I to have some tea, please?”", ok: false, why: "After “could I”, no “to”." }],
+            mid: [
+              { text: "“Could I have some tea, please?”", ok: true, why: "“Could I have…?” is a polite way to order." },
+              { text: "“Could I to have some tea, please?”", ok: false, why: "After “could I” we use the verb without “to”." },
+              { text: "“Give me some tea.”", ok: false, why: "An order without “please”: you will get the cold tea." }],
             full: [
               { text: "“I'd love a cup of tea, if it's not too much trouble.”", ok: true, why: "“If it's not too much trouble”: in a teahouse, at midnight, it's charming." },
               { text: "“I'd love a cup of tea, if it's not too many trouble.”", ok: false, why: "“Trouble” is uncountable: “too much trouble”." },
               { text: "“Give me a tea, if it's not too much trouble.”", ok: false, why: "“Give me” ruins the rest: “I'd love a cup of tea…”" }] } },
-          { say: ["The hot one. It is the best tea of your life. “You're looking for somebody,” she says. It isn't a question.", "It's the right hand, and it's the best tea you've ever had. “You'll be looking for somebody,” she observes, filling it up to exactly the right height."], options: {
+          { say: ["The hot one. It is the best tea of your life. “You're looking for somebody,” she says. It isn't a question.", "She pours from her right hand, and it is the best tea that you have ever drunk. “You are looking for somebody, I think,” she says.",
+          "It's the right hand, and it's the best tea you've ever had. “You'll be looking for somebody,” she observes, filling it up to exactly the right height."], options: {
             easy: [
               { text: "“Did anybody strange come in three nights ago?”", ok: true, why: "“Anybody strange”: the adjective goes after “anybody”." },
-              { text: "“Did any strange body come in three nights ago?”", ok: false, why: "“Anybody strange.” A “strange body” is a police matter." },
+              { text: "“Did any strange body come in three nights ago?”", ok: false, why: "“Anybody strange.” A “strange body” is something for the guards." },
               { text: "“Has anybody strange come in three nights ago?”", ok: false, why: "“Three nights ago” is finished: “Did anybody strange come in…?”" }],
+            mid: [
+              { text: "“Did anybody strange come in three nights ago?”", ok: true, why: "A simple past question with “did” + verb." },
+              { text: "“Did anybody strange came in three nights ago?”", ok: false, why: "After “did” we use the basic verb." },
+              { text: "“Has anybody strange come in three nights ago?”", ok: false, why: "With “three nights ago” we use the past simple." }],
             full: [
               { text: "“You haven't had anyone in lately who struck you as a little out of the ordinary?”", ok: true, why: "“Strike somebody as”: seem to them. “Out of the ordinary”: unusual." },
               { text: "“You haven't had anyone in lately who hit you as a little out of the ordinary?”", ok: false, why: "He “struck” you as odd. If he “hit” you, it's a different story." },
               { text: "“You haven't had anyone in lately who struck to you as a little out of ordinary?”", ok: false, why: "“Struck you as”, without “to”, and “out of THE ordinary”." }] } },
-          { say: ["“Yes. Short. Very round. His skin was shiny. I offered him tea. He said, ‘You are too kind, dear lady, but I am already full.’ And steam came out of his nose.”", "“There was one gentleman. Short, extremely round, with a sort of a shine on him. I offered him tea, naturally. ‘You're too kind, dear lady,’ he said, ‘but I find that I'm already full.’ And there was steam coming out of his nose.”"], options: {
+          { say: ["“Yes. Short. Very round. His skin was shiny. I offered him tea. He said, ‘You are too kind, dear lady, but I am already full.’ And steam came out of his nose.”", "“There was one gentleman. He was short, very round and a little shiny. I offered him tea, of course. ‘You are too kind, dear lady,’ he said, ‘but I am already full.’ And steam was coming out of his nose.”",
+          "“There was one gentleman. Short, extremely round, with a sort of a shine on him. I offered him tea, naturally. ‘You're too kind, dear lady,’ he said, ‘but I find that I'm already full.’ And there was steam coming out of his nose.”"], options: {
             easy: [
               { text: "“Do you know where he went?”", ok: true, why: "Inside another question, normal order: “where he went”." },
               { text: "“Do you know where went he?”", ok: false, why: "Normal order: “where he went”." },
               { text: "“Do you know where he has gone three nights ago?”", ok: false, why: "“Three nights ago” takes the past: “where he went”." }],
+            mid: [
+              { text: "“Do you know where he went?”", ok: true, why: "In an indirect question: “where he went”." },
+              { text: "“Do you know where did he go?”", ok: false, why: "After “do you know” we don't use “did”." },
+              { text: "“Do you know where he did go went?”", ok: false, why: "The order is “where he went”." }],
             full: [
               { text: "“I don't suppose he mentioned where he was off to?”", ok: true, why: "“Be off to”: be on your way to a place." },
               { text: "“I don't suppose he mentioned where was he off to?”", ok: false, why: "Indirect question: “where he was off to”." },
               { text: "“I don't suppose he mentioned to where he was off?”", ok: false, why: "“Where he was off TO”: the preposition stays at the end." }] } },
         ],
         end: ["“To Umbrella Hollow,” says Madam Ofuji, “where the old things go.” She turns her cup a little. “He thanked me four times. In thirty years, nobody has thanked me four times. I noticed his arm, too. He only had one, and it was bent. Like this.” She puts her hand on her hip. You both look at it. It looks exactly like a handle.",
+          "“To Umbrella Hollow,” says Madam Ofuji, “where old things go.” She turns her cup a little. “He thanked me four times. I have worked here for thirty years, and nobody has ever thanked me four times in one evening. Oh, and he had only one arm, poor man, and he held it like this.” She puts a hand on her hip to show you. There is a silence. It looks exactly like the handle of a teapot.",
           "“Umbrella Hollow,” says Madam Ofuji, “where old things go.” She gives her cup a quarter turn. “He thanked me four times. I've been here for thirty years, and I don't believe I've been thanked four times in the course of one evening. Oh, and he'd only the one arm, poor man, and he held it so.” She puts a hand on her hip to show you, and there's a silence. It looks exactly like a handle."],
         fail: "The left hand comes forward. The tea is as cold as a stone. “I beg your pardon?” says Madam Ofuji. She will give you another cup, but you'll have to deserve it." },
       { type: "fight", at: "petal_stairs", foes: [ronin], go: "Go back past the Petal Stairs", text: "A man in a grey kimono is standing in the middle of the stairs. The abbot has offered a prize for the thief, and he has decided that it's you. “I have beaten thirty masters,” he says. “I have never met one who was good enough to beat me. It has been a very lonely life.” He takes out his sword, and he looks at you with something like hope.", won: "He sits down on the steps, and he is crying, and he looks ten years younger. “THANK you,” he says. Then he gets up, bows, and goes down the stairs, whistling. In the snow next to him you see some marks. They are round, like the bottom of a pot. They go towards the Hollow." },
@@ -524,7 +674,16 @@ Nobody stole him. He woke up nine nights ago, when the silence broke, and he tho
 “I am not angry,” he says. “I was GLAD to be used. The nails were a little hard. But in four hundred years, you know, one does start to listen for it. Two small words.” The steam shakes. “There is somebody up there who has waited even longer than I have,” he adds. “And HE is angry.”
 
 It is almost sunset. The abbot is waiting for a name.`,
-        `He's sitting beneath a pair of old umbrellas with his small feet in the snow. He's cast iron. He's got a lid, a handle, and a little moustache of steam.
+        `He is sitting in the snow under two old umbrellas. He is made of black iron. He has a lid, a handle and a little moustache of steam.
+
+“Ah,” says the Founder's Teapot. “I did so hope that nobody would have any trouble because of me.”
+
+Nobody stole him. He woke up nine nights ago, when the silence was broken, he thought about it for six days, and then he left.
+
+“Please don't think that I was angry,” he says. “It was a pleasure to be useful, although I did not enjoy the nails. But in four hundred years you start to wait for it, you know. It is only two words.” His steam shakes. “There is somebody at the top of the mountain who has been waiting longer than I have,” he says. “And I am sorry to say that he IS angry.”
+
+The sun has almost gone down. The abbot wants a name.`,
+          `He's sitting beneath a pair of old umbrellas with his small feet in the snow. He's cast iron. He's got a lid, a handle, and a little moustache of steam.
 
 “Ah,” says the Founder's Teapot. “And I had so hoped that nobody would be put to any trouble.”
 
@@ -558,6 +717,15 @@ It's a good story. But one thing worries me: nobody has ever seen the pact. The 
 Talk to the people who have heard the voice. Then go and find the pact. And when you know who is up there, think about how you're going to speak to them. It may be the most important sentence of the whole journey.`,
       `Hunter,
 
+For nine nights now, when it gets dark, something on the top of the mountain has started to roar, and it doesn't stop until morning. Stones are falling. Old pots and plates are waking up. In the village people are starting to pack their things.
+
+The story says that there is a promise. Long ago the mountain asked for silence, the monks promised it, and they have never broken their promise. Now somebody has broken it, and the mountain is furious.
+
+It is a good story. The problem is that I can't find anybody who has read this promise. The monks say that it exists, and then they change the subject.
+
+So listen to the people who have heard the voice from very close, and then look for the promise. And when you know who is up there, think carefully about how you will speak to him. I think that everything may depend on it.`,
+          `Hunter,
+
 This is the ninth night of it. As soon as it's dark, something up on Kasumine starts to roar, and doesn't leave off until morning. There are rockfalls. Old crockery's waking up. In Minazu they've begun to pack.
 
 The way it's always told, there's a pact. Centuries ago the mountain demanded silence, the monks took a vow, and they've kept it ever since. Now somebody's broken it, and the mountain's in a rage.
@@ -578,7 +746,16 @@ So see what you can learn from the people who've heard the voice at close quarte
 “I OPENED MY MOUTH, TO SCREAM!” says the cook. “I PUT MY HANDS ON MY EARS!” says the bride. “I BENT MY KNEES, TO PRAY!” says the driver.
 
 A sixth guest did none of these things. They show you his hat.`,
-        `Five of the guests had been up on the high path, that first night. They're still rather deaf, and they've no idea how loudly they're talking.
+        `Five of the guests were on the high path on the first night. They are still a bit deaf, so they speak very loudly.
+
+“IT SOUNDED LIKE A WHEEL ON AN IRON BRIDGE!” shouts a man with a cart. “NO, IT SOUNDED LIKE A BIG POT FALLING DOWN THE STAIRS!” shouts a cook. “IT MADE ME THINK OF MY WEDDING!” shouts a third one. “DONNNNG!”
+
+You ask very politely how they survived.
+
+“MY MOUTH WAS OPEN, BECAUSE I WAS SCREAMING!” “MY HANDS WERE OVER MY EARS!” “I WAS BENDING MY KNEES!”
+
+There was a sixth person, who did none of the three. They show you his hat.`,
+          `Five of the guests had been up on the high path, that first night. They're still rather deaf, and they've no idea how loudly they're talking.
 
 “IT WAS LIKE A CARTWHEEL GOING OVER AN IRON BRIDGE!” bawls a carter. “NO, IT WASN'T, IT WAS A STOCKPOT, COMING DOWN A FLIGHT OF STAIRS!” bawls a cook. “IT PUT ME IN MIND OF MY WEDDING!” bawls a third. “DONNNNG!”
 
@@ -605,7 +782,18 @@ A long silence. “There may have been,” he whispers. “Mistakes were made.�
 You ask by whom.
 
 “It is getting late,” whispers the abbot. He looks at a door behind him, a small one, with a new lock. “One has slept badly, for some years,” he says. Then he gives you the key to the high gate. His hand is shaking.`,
-        `You bow, and in the most formal terms at your command you request leave to go up to the summit.
+        `You bow and ask, as formally as you can, for permission to go up to the top of the mountain.
+
+“That would perhaps not be very wise,” whispers the abbot.
+
+You ask if, by any chance, there was ever a bell up there.
+
+He is silent for so long that a leaf has time to fall. “It is possible that there was,” he whispers. “It must be said that mistakes were made.”
+
+You ask who made them.
+
+“How late it is!” whispers the abbot. He looks at a little door behind him, which has a very new lock. “I have not slept well,” he says, “for sixty years.” Then he puts the key of the high gate into your hand. His own hand is shaking.`,
+          `You bow, and in the most formal terms at your command you request leave to go up to the summit.
 
 “That might not be altogether wise,” whispers the abbot.
 
@@ -634,7 +822,14 @@ Below, another hand has written, three hundred years later:
 “The bell disturbs our sleep. We have taken out its tongue. We shall say that the mountain asked for silence.
 He didn't say anything. He only looked at us.
 We ought to have asked him.”`,
-        `There's lettering under the moss, and it's got nothing to do with silence. As far as you can make out it's a contract of employment.
+        `There are words under the moss, and they say nothing about silence. It is a work contract.
+
+“To the Honoured Watchman, Ogon. We, the first brothers of this house, humbly ask you to ring the great bell when the snow is going to fall. We promise always to speak to you with your title, and never to forget to thank you.”
+
+A watchman is somebody who watches for danger. Under these words somebody has added more, much later, in small quick letters.
+
+“The bell disturbs our sleep. Today we have taken out its tongue. We will say that the mountain asked for silence. He did not complain. He only looked at us. We could at least have asked him.”`,
+          `There's lettering under the moss, and it's got nothing to do with silence. As far as you can make out it's a contract of employment.
 
 “To the Honoured Watchman, Ogon. We, the first brothers of this house, humbly beg that you will ring the great bell whenever the snow is about to fall. We undertake to address you always by your title, and never to forget to thank you.”
 
@@ -657,7 +852,16 @@ On his back he is carrying a bell. The real one. It is cracked, and it is empty.
 He isn't shouting yet: the sun is still on the snow. He is only sitting there with his hands on his knees, and he is looking down at the lights of the village. He looks at every one of them. It looks as if he were counting.
 
 Then the sun goes down, and he breathes in.`,
-        `The frame's as tall as a tower, and in it the monks have hung a nice new bell, purely for show. You could wear it as a hat.
+        `The wooden frame is as tall as a tower, and in it the monks have hung a small new bell, only for decoration. You could wear it as a hat.
+
+Somebody is sitting behind it in the snow. He is green, like old bronze. He has horns, and between them there is a small branch of a cherry tree, full of flowers. That is where all the petals come from.
+
+He is carrying a bell on his back. This is the real one. It has a crack, and there is nothing inside it.
+
+He is not roaring yet, because there is still a little sun on the snow. His hands are on his knees, and he is looking down at the lights of the village. His lips are moving. After a moment you understand that he is counting them.
+
+Then the sun disappears, and he takes a deep breath.`,
+          `The frame's as tall as a tower, and in it the monks have hung a nice new bell, purely for show. You could wear it as a hat.
 
 There's somebody behind it, sitting in the snow. He's the green of old bronze. He's got horns, and in between them a small branch of cherry is growing, in full flower. That's where all the petals have been coming from.
 
@@ -668,7 +872,7 @@ He isn't roaring, not yet; there's still a bit of sun on the snow. He's got his 
 And then the sun goes in, and he takes a breath.`],
         question: "You have found the voice. What now?",
         choices: [
-          { text: "Go down quickly, with your hands over your ears.", result: "It reaches you on the third step. Mouth open, knees bent! It goes over you like a train. When you can hear again, you notice something. At the end, after the roar, his voice goes up a little. As it does when you're waiting for an answer. Get ready, and come back when you feel strong enough." },
+          { text: "Go down quickly, with your hands over your ears.", result: "It reaches you on the third step. Mouth open, knees bent! It goes over you like a great wave. When you can hear again, you notice something. At the end, after the roar, his voice goes up a little. As it does when you're waiting for an answer. Get ready, and come back when you feel strong enough." },
           { text: "Bow to his back, and go down.", result: "You don't think that he has seen you. But that night, in Minazu, they say, the first roar came a whole minute late. Get ready, and come back when you feel strong enough." },
         ] },
     ],
@@ -690,6 +894,15 @@ If something was missing the last time, you can still look for it on the way. Wh
 Take potions. Good luck. And thank you: I don't say it often enough.`,
       `Hunter,
 
+You know who is at the top of the mountain, and why he is shouting. The monks know that you know, and they are whispering even more quietly than before.
+
+There is nothing else to discover. Walk from the Petal Stairs to the summit, the top of the mountain, and go in when you feel ready.
+
+If there was something that you didn't manage to do last time, you can still do it on the way. When you arrive, you will see a list of the things that will help you and the things that you don't have.
+
+Take some potions with you. Good luck. And thank you. I don't think that I say it often enough.`,
+          `Hunter,
+
 You know who it is on the summit of Kasumine, and what it is that he's shouting about. The monks are aware that you know. They've taken to whispering in a lower whisper.
 
 There's nothing left to find out. Make your way from the Petal Stairs to the summit, and go in when you feel ready.
@@ -706,28 +919,32 @@ Take potions. Good luck. And thank you. It strikes me that I don't say so nearly
 export const KASUMINE_EVENTS = [
   { title: "The narrow bridge", npc: "npc_sayo", prize: { shards: 3 },
     text: ["You meet an old lady in the middle of a very narrow bridge. One of you has to go back. She smiles. “After you,” she says. She doesn't move.",
-      "You meet an old lady halfway across a bridge that's one plank wide. One of you will have to go back. “After you,” she says, with a sweet smile, and she doesn't budge an inch."],
+      "In the middle of a very narrow bridge you meet an old lady. One of you must go back. “After you,” she says with a sweet smile, and she doesn't move at all.",
+          "You meet an old lady halfway across a bridge that's one plank wide. One of you will have to go back. “After you,” she says, with a sweet smile, and she doesn't budge an inch."],
     question: "What do you say?",
     choices: [{ text: "“No, no, I insist. After you.” And go back.", ok: true, result: "“How well brought up,” she says as she goes past. She puts three shards in your hand, like a grandmother, and pinches your cheek, also like a grandmother." },
       { text: "“Thanks!” And walk on.", ok: false, result: "She is eighty-seven. She has been crossing this bridge since she was six, and she knows exactly where to stand." },
       { text: "“Move, please.”", ok: false, result: "“Please” doesn't help “move” very much. The plank turns over. She is still standing on it." }] },
   { title: "A walking umbrella", prop: "ui_mistakes", prize: { items: ["potion"] },
     text: ["An old umbrella jumps up to you on its one leg. It has one eye, and it is wet. It has started to rain, and you have no umbrella. It looks at you. It looks at the rain.",
-      "An old umbrella hops up to you on its single leg and regards you with its single eye. It's just coming on to rain, and you haven't brought one. It looks at you. It looks, rather meaningly, at the sky."],
+      "An old umbrella jumps towards you on its one leg and looks at you with its one eye. It is starting to rain, and you haven't got an umbrella. It looks at you, and then it looks at the sky.",
+          "An old umbrella hops up to you on its single leg and regards you with its single eye. It's just coming on to rain, and you haven't brought one. It looks at you. It looks, rather meaningly, at the sky."],
     question: "What do you say?",
     choices: [{ text: "“I'd be so grateful if you'd walk with me.”", ok: true, result: "It opens with a sound like a sigh. You walk together as far as the trees, and neither of you gets wet. When it leaves, there is a potion hanging on your arm, where the handle was." },
       { text: "“Open!”", ok: false, result: "It opens. In your face." },
       { text: "“No thanks, I don't need an old umbrella.”", ok: false, result: "“OLD,” says the umbrella. It hits you with a dignity that you don't often see in an umbrella." }] },
   { title: "The formal frog", prop: "well", prize: { items: ["scroll"] },
     text: ["A frog is sitting on a scroll in the middle of the path. You would like the scroll. The frog has a very small hat on.",
-      "There's a scroll lying in the path, and there's a frog sitting on it. You'd rather like the scroll. The frog, you notice, is wearing a very small hat."],
+      "A frog with a very small hat is sitting on a scroll, a roll of paper, in the middle of the path. You would like to have the scroll.",
+          "There's a scroll lying in the path, and there's a frog sitting on it. You'd rather like the scroll. The frog, you notice, is wearing a very small hat."],
     question: "How do you ask?",
     choices: [{ text: "“Would you mind moving a little to the left?”", ok: true, result: "“Not at all,” says the frog. It moves over, and it lifts its hat. You do the same. You both feel that things used to be like this more often." },
       { text: "“Would you mind to move a little?”", ok: false, result: "“MovING,” says the frog. It jumps, and it lands on your nose, with its feet first." },
       { text: "“Shoo!”", ok: false, result: "The frog calls its brothers. They all have hats." }] },
   { title: "The queue", npc: "npc_itsue", prize: { shards: 3 },
     text: ["Four people are waiting at a fountain. You are very thirsty. The last of them turns round and looks at you, and then he looks at the end of the queue.",
-      "There are four people waiting at a fountain, and you're parched. The last one turns, gives you a look, and then transfers it, thoughtfully, to the end of the queue."],
+      "Four people are waiting at a fountain, and you are very thirsty. The last one looks at you, and then looks at the end of the line.",
+          "There are four people waiting at a fountain, and you're parched. The last one turns, gives you a look, and then transfers it, thoughtfully, to the end of the queue."],
     question: "What do you do?",
     choices: [{ text: "“Excuse me, are you the last?” And wait.", ok: true, result: "He nods, deeply content. While you wait, the first lady finds three shards in the fountain and hands them back along the queue, person by person, to the one who asked." },
       { text: "“I'm in a hurry, sorry!” And drink.", ok: false, result: "Nobody says a word. Four buckets, one after another. The water is from the snow." },
