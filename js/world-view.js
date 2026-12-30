@@ -15,9 +15,9 @@ import { bossPic, createScene, heroLayers, itemIcon, sprite } from "./scene.js";
 let ctx, $app, esc, waiting = null; // waiting = conversación que espera la respuesta de la IA
 const $ = (id) => document.getElementById(id);
 const rpgNow = () => ctx.getStats().rpg, world = () => W.worldOf(rpgNow());
-const easy = () => ["A1", "A2", "B1"].includes(englishLevel(ctx.getStats()));
+const easy = () => ["A1", "A2", "B1"].includes(englishLevel(ctx.getStats())), middle = () => englishLevel(ctx.getStats()) === "B2";
 /** Texto en la versión que toca al nivel de inglés. */
-const say = (t) => (Array.isArray(t) ? t[easy() ? 0 : 1] : t);
+const say = (t) => (Array.isArray(t) ? t[easy() ? 0 : t.length > 2 && !middle() ? 2 : 1] : t);
 const save = () => ctx.save();
 /** Un personaje, un enemigo o un jefe, que va en su propia imagen. */
 const face = (icon, size = 48) => (icon.startsWith("boss_") ? bossPic(icon, size * 2) : sprite(icon, size));
@@ -424,7 +424,7 @@ async function send(w, step, text) {
 
 /** La misma escena con respuestas escritas: sin IA, sin conexión o para quien prefiera elegir. */
 function drawScript(box, w, step) {
-  const { talk } = w, turn = step.script[talk.turns], line = say(W.scriptLine(talk, step).say), options = Array.isArray(turn.options) ? turn.options : turn.options[easy() ? "easy" : "full"];
+  const { talk } = w, turn = step.script[talk.turns], line = say(W.scriptLine(talk, step).say), options = Array.isArray(turn.options) ? turn.options : ((middle() && turn.options.mid) || turn.options[easy() ? "easy" : "full"]);
   box.innerHTML = `<div class="panel"><div class="scroll-text"><p>${esc(line)}</p></div><div class="options">${shuffled(options, Math.random).map((o) => `<button class="opt" data-o="${options.indexOf(o)}">${esc(o.text)}</button>`).join("")}</div></div>`;
   box.querySelectorAll("[data-o]").forEach((b) => (b.onclick = () => {
     const o = options[+b.dataset.o];
