@@ -139,11 +139,11 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 - Boss: The Silent Lord
 
 ### The Unlit Quays of Umberlack (nivel 14, `umber`)
-- Tema: A harbour town where the fog stays out of any street that has a lamp burning in it. Every night one more street goes dark, and in the morning something is missing, or somebody. The detectives always arrive five minutes late.
-- Lugares: The Ferry Steps, Lantern Market, The House of Inquiry, Arkwell's Boarding House, The Tallow Works, Hush Alley, The Old Ropewalk, Eel Canal, The Foghorn Tower, Pawnbrokers' Row, The Tide Court, The Sealed Stair
-- Personajes: Winnie Ruth, chestnut seller, Linus Marrable, detective, Mrs Arkwell, landlady, Thora Tenter, locksmith, Silvan Sloe, apprentice, Edwina Stroud, clerk of the court, Alban Pym, pawnbroker, The judge, Chief Inspector Ada Brandreth, The keeper of the horn
-- Misiones: The Man with Two Umbrellas (Shadowing); Bolted from the Inside (Mystery); Before the Tide Bell (Evidence); Whoever Keeps the Dark (The person behind it); Number Forty-One (Boss hunt)
-- Enemigos: Corrupt Constable, Red Mary, Resurrection Man, Sewer Rat Pack, Spring-Heeled Fiend, Hush Alley Cutthroat, Vanishing Passenger, Giant Canal Eel, Half-Ogre Docker, Quayside Banshee
+- Tema: A harbour town where the fog stays out of any street that has a lamp burning in it. Every night one more street goes dark, and in the morning something is missing, or somebody. The Night Watch always arrives five minutes late.
+- Lugares: The Ferry Steps, Lantern Market, The House of the Watch, Arkwell's Inn, The Tallow Works, Hush Alley, The Old Ropewalk, Eel Canal, The Foghorn Tower, Pawnbrokers' Row, The Tide Court, The Sealed Stair
+- Personajes: Winnie Ruth, chestnut seller, Linus Marrable, of the Night Watch, Mrs Arkwell, landlady, Thora Tenter, locksmith, Silvan Sloe, apprentice, Edwina Stroud, clerk of the court, Alban Pym, pawnbroker, The judge, Captain Ada Brandreth, The keeper of the horn
+- Misiones: The Man with Two Cloaks (Shadowing); Bolted from the Inside (Mystery); Before the Tide Bell (Evidence); Whoever Keeps the Dark (The person behind it); Number Forty-One (Boss hunt)
+- Enemigos: Corrupt Guard, Red Mary, Resurrection Man, Sewer Rat Pack, Spring-Heeled Fiend, Hush Alley Cutthroat, Vanishing Passenger, Giant Canal Eel, Half-Ogre Docker, Quayside Banshee
 - Semijefes: Old Nine-Wicks, Madam Hushabye
 - Boss: Mrs Dulcie Crake
 
@@ -175,8 +175,8 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 - Boss: Ogon, the Bell Without a Tongue
 
 ### The Glasswild of Ommery (nivel 23, `ommery`)
-- Tema: A garden of glass where remedies were once made for the whole county. The gardeners left seven years ago, and still the plants are watered, the lamps are lit and the orders are signed for. Every label tells you what was done. Not one of them says who did it.
-- Lugares: The Turnstile Gate, Ommery Allotments, The Labelled Beds, The Compost Pits, The Drying House, The Moth Lawn, The Fever House, The Wardens' Lodge, The Still Room, The Pump House, The Seed Vault, The Grafting Hall
+- Tema: A garden of glass houses, where alchemists once made medicines for the whole county. The gardeners left seven years ago, and still the plants are watered, the lamps are lit and the orders are signed for. Every label tells you what was done. Not one of them says who did it.
+- Lugares: The Counting Gate, Ommery Allotments, The Labelled Beds, The Compost Pits, The Drying House, The Moth Lawn, The Fever House, The Wardens' Lodge, The Still Room, The Pump House, The Seed Vault, The Grafting Hall
 - Personajes: Nettie Dunmore, retired, Dobbin Lasky, warden, Amos Odell, Clemency Rusk, nurse, Old Enoch Pickett, Osric Blunt, bookkeeper
 - Misiones: One Seed, Politely Stolen (A robbery); Visiting Hours Are Cancelled (Rescue); The Missing Leaves (Mystery); You Have Been Selected (The appointment); The Appointment (Boss hunt)
 - Enemigos: Screaming Mandrake, Maneater Blossom, Mad Gardener, Stitched Abomination, Greenhouse Spider, Overgrown Corpse, Death's-Head Moth, Homunculus, Volatile Ooze
@@ -202,18 +202,18 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 - Boss: Ocelline, the Borrowed Queen
 
 ### The Vacant City of Ombrel Vack (nivel 35, `ombrel`)
-- Tema: Sixty years ago the people left, and nobody told the machines. They still sweep the streets where the grass has grown. They still pour tea for customers who don't come. They obey the law, which is written on white plates on the walls. Lately somebody has been changing the plates.
-- Lugares: Visitors' Gate, Mothball Arcade, Statute Row, The Levy House, Registry of Living Things, Rivet Tenements, Dustsheet Crescent, Copper Switchyard, Sump Turbine, Scrap Basin, The Closed Ministry
-- Personajes: Posset, tea trolley, Doctor Sprocket Lull, Vellum Stamp, registrar, Ohmsby Crank, engineer, Dot Ferrule, enameller, Grudge Farthing, tax collector, The Chief Collector
-- Misiones: Exhibit A Makes Tea (A trial); Let There Be Current (Repair); The Erratum (Mystery); The Party Hereinafter Called You (The new law); Lost Property (Boss hunt)
-- Enemigos: Forged Servitor, Brass Bailiff, Lightning Spire, Scrap Goblin, Arc Golem, Boiler Drake, Iron Elemental, Black-Eyed Child, Loose Lightning, Rust Devil
+- Tema: Alchemists built this city and filled it with golems, servants of brass and iron. Sixty years ago the people left, and nobody told the golems. They still sweep the streets where the grass has grown. They still pour tea for customers who don't come. They obey the law, which is written on white plates on the walls. Lately somebody has been changing the plates.
+- Lugares: Visitors' Gate, Mothball Arcade, Statute Row, The Levy House, Registry of Living Things, Rivet Tenements, Dustsheet Crescent, Copper Yard, Great Wheel, Scrap Basin, The Closed Ministry
+- Personajes: Posset, the tea cart, Doctor Sprocket Lull, Vellum Stamp, registrar, Ohmsby Crank, wheelkeeper, Dot Ferrule, enameller, Grudge Farthing, tax collector, The Chief Collector
+- Misiones: Exhibit A Makes Tea (A trial); Let There Be Light (Repair); The Erratum (Mystery); The Party Hereinafter Called You (The new law); Lost Property (Boss hunt)
+- Enemigos: Forged Servitor, Brass Bailiff, Lightning Spire, Scrap Goblin, Arc Golem, Furnace Drake, Iron Elemental, Black-Eyed Child, Loose Lightning, Rust Devil
 - Semijefes: Auntie Compactor, The Final Demand
 - Boss: Mistress Residuum, Keeper of the Unclaimed
 
 ### The Unfinished Country of Osmund Tarrow (nivel 40, `tarrow`)
 - Tema: The painter Osmund Tarrow never finished anything. When he died, he left one enormous picture, with villages and people in it, and a white space at the top. You can walk into it through a tear in the corner. The people in there know that they're made of paint. Lately, some of them have been disappearing.
 - Lugares: The Torn Corner, Lower Varnish, The Crooked Salon, The Gilded Frames, The Pigment Mill, The Still Life Table, Turpentine Ford, The Dry Seascape, The Sitters' House, Charcoal Wood, The Vanishing Point, The Bare Canvas
-- Personajes: Agnes Oake, Jasper Oake, apprentice, Viola Thorne, unfinished, Imogen Lunt, miller, Cressida Fray, curator, Basil Bisk, copyist, The fisherman
+- Personajes: Agnes Oake, Jasper Oake, apprentice, Viola Thorne, unfinished, Imogen Lunt, miller, Cressida Fray, keeper of pictures, Basil Bisk, copyist, The fisherman
 - Misiones: The Chair by the Window (Rescue); A Sky Left Blank (Finish the work); The Hand Behind the Portrait (Mystery); Where the Paint Runs Out (The white); What Was Underneath (Boss hunt)
 - Enemigos: Ink Imp, Smudge Hound, Crying Boy, Gilded Duelist, Pigment Slime, Vanitas Skull, Battle-Scene Soldier, Turpentine Elemental, Unfinished Dragon, Charcoal Treant
 - Semijefes: Madame Impasto, The Varnish Marshal
