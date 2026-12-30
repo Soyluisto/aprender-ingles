@@ -1,5 +1,5 @@
 // Contenido del mundo (sin DOM): zonas, misiones con personajes y sucesos. Las reglas están en world.js.
-// Un texto puede ser una frase o dos versiones: [fácil (A1-B1), completa (B2-C2)].
+// Un texto puede ser una frase o dos versiones, [fácil (A1-B1), completa (B2-C2)], o tres: [A1-B1, B2, C1-C2].
 //   points   x, y = posición en el mapa en %; daily = lo que hay cambia en cada salida (ver DAILY en world.js); fork = un cruce de caminos, donde suele haber una decisión. Dos puntos nunca van casi pegados (menos de 38 px)
 //   roads    [de, a, puntos pequeños entre medias, trazado]: solo se puede ir por ellos. Lo que pasa en los puntos pequeños está en world-road.js
 //   steps    talk   conversación con un personaje: goals = lo que hay que conseguir, script = la misma escena sin IA

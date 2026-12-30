@@ -1,17 +1,17 @@
 // Zona 10: The Unpaid Depths of Skarrow (sin DOM). El formato está explicado en world-data.js.
-// Un texto puede ser una frase o dos versiones: [fácil (A1-B1), completa (B2-C2)]. Las opciones escritas de las charlas también: { easy, full }.
+// Un texto puede ser una frase, dos versiones [fácil (A1-B1), completa (B2-C2)] o tres [A1-B1, B2, C1-C2]. Las opciones escritas de las charlas también: { easy, full } o { easy, mid, full }.
 
 const ILA = {
   name: "Ila Trench, behind the crystal", sprite: "npc_ila",
   persona: "The leader of a shift of eleven miners. For two days they have been closed inside Refuge Nine, because green crystals have grown over the door. She speaks through a brass tube. Calm, precise, very thirsty. The crystals grow because of noise. Inside there are two pillars of crystal: the left one hums when somebody talks, the right one is silent. When they touched the left one, the roof cracked; so the left pillar holds the roof. There is a twelfth person with them, Digby Oddly, one of the runaway miners. His leg is broken, and some of the shift don't want to carry him because he left the union. She does. She answers exactly what she is asked, and she always describes what she sees or hears, not what it means.",
 };
 const BERSA = {
-  name: "Bersa Quoyle, engineer", sprite: "npc_bersa",
-  persona: "The union's engineer, with burnt eyebrows and one good glove. Somebody has turned on the old rock crusher, the Thumper. Each blow makes the crystals grow, and the tunnels close. But the same engine also moves the pumps, and without the pumps the lower part of the mine would fill with water. So nobody can simply turn it off. She has the manual, but three pages are missing: the runaway miners in the Wildcat Den have them. She explains things as causes and effects. She answers exactly what she is asked.",
+  name: "Bersa Quoyle, the smith", sprite: "npc_bersa",
+  persona: "The smith who looks after the machines of the mine, with burnt eyebrows and one good glove. Somebody has started the Thumper, a giant hammer lifted by a water wheel. Its noise makes the crystals grow, and they close the tunnels. But the same wheel moves the pumps: without them the lower mine would flood. Her book explains how to stop only the hammer, but three pages are missing: the runaway miners in the Wildcat Den have them. Eleven miners were trapped by the crystals. She explains things as causes and effects.",
 };
 const RAFE = {
-  name: "Rafe Sole, King of Nobody's Shift", sprite: "boss_sole",
-  persona: "The leader of the runaway miners. Iron crown, big voice, more tired than he shows. His people left the union because nobody had paid them for eight months. They turned on the Thumper because its blows open new rock, so they don't have to dig. He didn't know that it makes the crystals grow and closes the tunnels; when he hears that eleven miners were trapped as a result, he goes quiet. He has the three missing pages of the manual. He would exchange them for a promise: that his people can come back to the camp without being punished. He answers exactly what he is asked.",
+  name: "Rafe Sole, King of the Runaways", sprite: "boss_sole",
+  persona: "Leader of the runaway miners. Iron crown, big voice, tired. They left the camp because the lord of the mine went away and nobody had paid them for eight months. They started the Thumper, a giant hammer, because its blows shake crystal loose and they don't have to dig. He doesn't know that its noise makes crystals grow and closes tunnels; when he hears that eleven miners were trapped, he goes quiet. He has three pages of the book about it. He would give them for a promise: that his people can come home without being punished.",
 };
 const NELL = {
   name: "Nell, lamp keeper", sprite: "npc_nell",
@@ -20,8 +20,8 @@ const NELL = {
 const PASKELL = { name: "Lionel Paskell, inspector", sprite: "npc_paskell" };
 
 // ---------------------------------------------------------------- semijefes y boss
-export const SOLE = { name: "Rafe Sole, King of Nobody's Shift", sprite: "boss_sole", trait: "tough" };
-export const OVERTIME = { name: "The Overtime Engine", sprite: "boss_overtime", trait: "armoured" };
+export const SOLE = { name: "Rafe Sole, King of the Runaways", sprite: "boss_sole", trait: "tough" };
+export const OVERTIME = { name: "The Tireless Guard", sprite: "boss_overtime", trait: "armoured" };
 const SHAREHOLDER = {
   name: "The Silent Shareholder", sprite: "boss_shareholder", hp: 425, atk: 30,
   phases: [{ at: 1, shell: 0.55 }, { at: 0.67, flood: 0.08, text: "She lifts all eight legs and brings them down together. Green crystal comes up through the floor, everywhere, as sharp as glass.", dry: "She lifts all eight legs and brings them down together. Green crystal comes up through the floor, but the miners before you left marks on the rock, and you are already standing on the only place where it never grows." }, { at: 0.34 }],
@@ -40,7 +40,7 @@ const { miner, kobold, widow, earth, knocker, wisp, troll, gargoyle, slime, cuel
 
 export const SKAR = {
   name: "The Unpaid Depths of Skarrow", dungeon: "forge", level: 12, map: "img/world-skar.png", theme: "forge", start: "picket_camp",
-  intro: "A mine that the company left eight months ago without paying anybody. Its green crystals grow because of noise, so every blow in one tunnel closes another. Something has taken the richest part, and now nobody can work, and nobody can get paid.",
+  intro: "Eight months ago the lord of this mine left without paying anybody. Its green crystals grow when there is noise, so when somebody digs in one tunnel, another one closes. Something has taken the richest part, and now nobody can work, and nobody can get paid.",
   points: {
     picket_camp: { name: "The Picket Camp", icon: "ui_home", x: 50.3, y: 88, text: "A tent, some flags and a pot of thin soup. The meeting has been going on since April." },
     headframe: { name: "The Crooked Headframe", icon: "ui_mistakes", x: 18.8, y: 81.5, daily: true, foes: [gargoyle, troll], text: "The tower of the lift. It has leaned to one side since the night of the accident." },
@@ -52,9 +52,9 @@ export const SKAR = {
       later: [["shift", "walk", "A safe room for accidents. The door is open, and somebody has written on it: “12 went in. 12 came out.”"], ["shift", "carts", "A safe room for accidents. The crystals have closed it again, but there is nobody inside now."]] },
     crystal_choir: { name: "The Crystal Choir", icon: "ui_mistakes", x: 17.4, y: 27.5, daily: true, foes: [cuelebre, wisp], text: "A ring of tall green crystals. If you whisper, they answer, a little late and in harmony." },
     webbed_stope: { name: "The Webbed Stope", icon: "ui_mistakes", x: 17, y: 10, daily: true, foes: [widow], text: "An empty cave full of grey webs, each thread as thick as a rope. Things hang from them. You decide not to count." },
-    flooded_pumps: { name: "The Flooded Pumps", icon: "well", x: 83.3, y: 25, daily: true, foes: [slime, cuelebre], text: "A pool, a lot of pipes and nineteen valves. A sign says which one you mustn't touch. The sign has fallen off." },
-    crusher_hall: { name: "Thumper Hall", icon: "gate_forge", x: 83.3, y: 10.5, daily: true, foes: [troll, kobold], text: "The hall of the great rock crusher. The whole mine shakes each time it beats, and so do your teeth.",
-      later: [["thump", "break", "The hall of the great rock crusher. It is broken, and it is so quiet that you can hear the water pumps, worked by hand, complaining."], ["thump", "slow", "The hall of the great rock crusher. It beats once an hour now. People use it as a clock."]] },
+    flooded_pumps: { name: "The Flooded Pumps", icon: "well", x: 83.3, y: 25, daily: true, foes: [slime, cuelebre], text: "A pool of dark water, and the pumps that keep it from rising. On the wall there are three levers: one blue, one red and one yellow." },
+    crusher_hall: { name: "Thumper Hall", icon: "gate_forge", x: 83.3, y: 10.5, daily: true, foes: [troll, kobold], text: "The hall of the Thumper, the giant hammer that breaks rock. Each time it falls, the whole mine shakes, and so do your teeth.",
+      later: [["thump", "break", "The hall of the Thumper, the giant hammer. It is broken now, and it is so quiet that you can hear the water pumps."], ["thump", "slow", "The hall of the Thumper, the giant hammer. It falls once an hour now, and people use it as a clock."]] },
     main_lode: { name: "The Queen Vein", icon: "trap", over: "shrine", x: 50, y: 11.5, lair: true, text: "A cave of green light, the richest and deepest of all. Everybody whispers here, and nobody remembers deciding to.",
       later: [["last", "seal", "A cave of green light behind a new wall. Sometimes, on the other side, you can hear very small feet."], ["last", "mine", "A cave of green light, full of lamps, carts and people. It is the richest mine in the north, and the noisiest."]] },
     south_fork: { name: "The Pile of Stones", x: 50.5, y: 67.8, fork: true, text: "Each miner who comes back up puts a stone here. It isn't as high as it should be." },
@@ -68,8 +68,8 @@ export const SKAR = {
   ],
   quests: ["m10_1", "m10_2", "m10_3", "m10_4", "m10_5"],
   elites: [
-    { ...SOLE, at: "wildcat_den", text: "A big man with an iron crown is sitting on a box of dynamite. “I am the King of Nobody's Shift,” he says. “If you want to go through my house, you pay. Or you fight. Since nobody down here has any money, it is usually the second one.” You can go back the way you came, or you can discuss the price." },
-    { ...OVERTIME, at: "crusher_hall", unless: ["thump", "break"], text: "Next to the Thumper there is a man made of iron plates, with a fire in his chest. The company built him to guard the machine, and then forgot to tell him that they were leaving. As a result, he has worked eight months without a break, and he is not in a good mood. You can close the door again, quietly." },
+    { ...SOLE, at: "wildcat_den", text: "A big man with an iron crown is sitting on a barrel of black powder. “I am the King of the Runaways,” he says. “If you want to go through my house, you pay. Or you fight. Since nobody down here has any money, it is usually the second one.” You can go back the way you came, or you can discuss the price." },
+    { ...OVERTIME, at: "crusher_hall", unless: ["thump", "break"], text: "Next to the Thumper stands a huge guard made of iron plates, with a fire in his chest. The lord of the mine built him to protect the hammer, and then left without telling him. As a result, he has worked for eight months without a rest, and he is not in a good mood. You can close the door again, quietly." },
   ],
   lair: { at: "main_lode", after: "m10_4", foe: SHAREHOLDER, power: 1.3, go: "Go into the Queen Vein",
     pending: "Nobody can work in Skarrow, because of what lives at",
@@ -236,160 +236,210 @@ You can't say anything out loud. Ila puts a stub of chalk in your hand. There's 
   },
 
   m10_2: {
-    code: "M10-2", bestAt: 6, title: "A Spanner in the Thumper", kind: "Sabotage", minutes: 15,
-    about: "An old machine is making the crystals grow. Stop it, but not too well.",
+    code: "M10-2", bestAt: 6, title: "Silence the Thumper", kind: "Sabotage", minutes: 15,
+    about: "A giant hammer is making the crystals grow. Stop its noise without flooding the mine.",
     intro: [`Hunter,
 
-In the mine of Skarrow there is a machine as big as a church. It breaks rock. The miners call it the Thumper. It has been turned off for eight months.
+In the mine of Skarrow there is a giant hammer. It is as big as a church, and it breaks rock. An underground river turns a big wheel, and the wheel lifts the hammer. Then the hammer falls: BOOM. The miners call it the Thumper.
 
-A few days ago somebody turned it on. It beats, day and night. Because of the noise, the crystals grow, and one tunnel after another is closing.
+Eight months ago the lord of the mine left, and the Thumper stopped. A few days ago somebody started it again. It is a problem, because green crystals grow in the mine, and noise makes them grow faster. Now they are closing the tunnels.
 
-So, turn it off? It isn't so easy. The same engine moves the water pumps. If the engine stops, the lower part of the mine will fill with water.
+Can we just stop the wheel? No. The same wheel moves the pumps, and the pumps take the water out of the mine. Without them, the lower tunnels will fill with water.
 
-The engineer, Bersa Quoyle, has a manual. Well, she has most of a manual. Speak to her first. After that, do things in the right order, because in that machine everything causes something else.`,
+Bersa Quoyle is the smith who looks after the machines. She has a book about the Thumper. Speak to her first.`,
       `Hunter,
 
-At the bottom of the mine at Skarrow there's a rock crusher the size of a small cathedral. It's known as the Thumper, and for eight months it hadn't thumped.
+Deep in the mine of Skarrow there is a giant hammer, as big as a church, which was built to break rock. An underground river turns a great wooden wheel, the wheel lifts the hammer, and then the hammer falls. The miners call it the Thumper because of the sound it makes: thump, thump, thump.
 
-It does now. Somebody has got it going, and it's been pounding away night and day ever since. The crystals down there feed on noise, so they're having the time of their lives, and the tunnels are closing up one after another.
+It stopped eight months ago, when the lord who owned the mine left without paying anybody. A few days ago, however, somebody started it again, and now it beats day and night. That is dangerous, because the green crystals in the mine feed on noise. The more noise there is, the faster they grow, and they are already blocking the tunnels.
 
-You might suppose that the answer was to switch it off. Unfortunately the same engine drives the pumps, and without the pumps the lower levels would be under water by the weekend.
+You may wonder why nobody simply stops the wheel. The reason is that the same wheel also moves the pumps, which take the water out of the mine. If it stopped, the lower tunnels would be flooded.
 
-The union's engineer, Bersa Quoyle, has a manual, or at any rate a good part of one. Talk to her. And from then on take things in the proper order. Everything in that machine is there because of something else.`],
+Start with Bersa Quoyle, the smith who looks after the machines. She has a book that explains how the Thumper works, although part of it is missing.`,
+      `Hunter,
+
+At the bottom of the mine at Skarrow there's a hammer the size of a small cathedral, built for breaking rock. An underground river drives a wheel, the wheel hoists the hammer, and gravity sees to the rest. The miners call it the Thumper, and anyone who has stood near it knows why.
+
+It had been silent for eight months, ever since the lord who owned the mine slipped away without paying a soul. Now somebody has set it going again, and it's been pounding away night and day. The green crystals down there feed on noise, so they're having the time of their lives, and the tunnels are closing up one after another.
+
+You might suppose that the answer was to stop the wheel. Unfortunately the same wheel drives the pumps, and without the pumps the lower tunnels would be under water by the end of the week.
+
+The smith in charge of the machines, Bersa Quoyle, has the builder's book, or at any rate a good part of it. Talk to her first.`],
     steps: [
-      { type: "talk", at: "picket_camp", npc: BERSA, go: "Speak to Bersa Quoyle at the Picket Camp",
-        scene: "At a table covered in tools in the miners' camp. The engineer Bersa Quoyle explains the problem with the Thumper: its noise makes the crystals grow, but its engine also moves the pumps. The player asks about causes and consequences.",
-        open: ["BOOM. The soup jumps in the plates. “That,” says Bersa Quoyle, “is the problem.” She has a book with a hole in the middle. “This is the other problem.”",
-          "BOOM. The soup leaps in its bowls. “There's your problem,” says Bersa Quoyle. She holds up a manual with a conspicuous gap in the middle of it. “And there's your other problem.”"],
+      { type: "talk", at: "picket_camp", npc: BERSA, go: "Speak to Bersa Quoyle at the miners' camp",
+        scene: "At a table covered in tools in the miners' camp. The smith Bersa Quoyle explains the problem with the Thumper, a giant hammer: its noise makes the crystals grow, but the wheel that lifts it also moves the water pumps. The player asks about causes and consequences.",
+        open: ["BOOM. The table shakes, and the soup jumps in the plates. “That was the Thumper,” says Bersa Quoyle. “The hammer has just hit the rock again. That is my first problem.” She shows you an old book. Some pages are missing. “And this is my second problem.”",
+          "BOOM. The whole table shakes, and soup spills out of the bowls. “That was the Thumper,” says Bersa Quoyle. “Every time the hammer hits the rock, you can feel it up here. That's my first problem.” She opens the builder's book, and you see that some pages have been torn out. “And this is my second.”",
+          "BOOM. The soup leaps in its bowls. “That's the hammer coming down,” says Bersa Quoyle, “and there's your problem.” She holds up the builder's book, which has a conspicuous gap in the middle. “And there's your other problem.”"],
         goals: [
           { id: "why", text: "Ask why the noise is dangerous", rule: "The player has asked why the noise is a problem or what it causes." },
-          { id: "off", text: "Ask what would happen if you turned it off", rule: "The player has asked why they can't turn it off or what would happen if they did." },
+          { id: "off", text: "Ask what would happen if you stopped the wheel", rule: "The player has asked why they can't stop the wheel or the hammer, or what would happen if they did." },
           { id: "pages", text: "Ask about the missing pages", rule: "The player has asked where the missing pages are or who has them." },
         ],
         script: [
-          { say: ["“Every beat costs us a tunnel.”", "“That's another tunnel gone, I shouldn't wonder.”"], options: {
+          { say: ["“Every time the hammer falls, we lose another tunnel.”", "“Every time that hammer falls, we lose a bit more of the mine. By tomorrow, another tunnel will be closed.”", "“That's another tunnel gone, I shouldn't wonder.”"], options: {
             easy: [
               { text: "“Why does the noise close the tunnels?”", ok: true, why: "“Why does” + subject + verb." },
               { text: "“Why the noise closes the tunnels?”", ok: false, why: "The question needs “does”: “Why does the noise close…?”" },
               { text: "“Why does the noise closes the tunnels?”", ok: false, why: "After “does”, no -s: “close”." }],
+            mid: [
+              { text: "“Could you explain why the noise closes the tunnels?”", ok: true, why: "In an indirect question the word order is normal: “why the noise closes”." },
+              { text: "“Could you explain why does the noise close the tunnels?”", ok: false, why: "After “could you explain”, no “does”: “why the noise closes”." },
+              { text: "“Could you explain me why the noise closes the tunnels?”", ok: false, why: "You explain something “to” somebody: “explain to me why…”" }],
             full: [
-              { text: "“How come a bit of noise closes a tunnel?”", ok: true, why: "“How come” + normal word order: “why”, but in slippers." },
+              { text: "“How come a bit of noise closes a tunnel?”", ok: true, why: "“How come” + normal word order: an informal “why”." },
               { text: "“How come does a bit of noise close a tunnel?”", ok: false, why: "After “how come”, normal word order: no “does”." },
               { text: "“How is it come that a bit of noise closes a tunnel?”", ok: false, why: "Just “How come a bit of noise closes a tunnel?”" }] } },
-          { say: ["“The crystals eat it. More noise, more crystal. So we must stop it. But we can't turn it off.”", "“They live on it, the crystals. The more noise, the more crystal. So it's got to stop. Only we can't just go and turn it off.”"], options: {
+          { say: ["“The crystals eat noise. More noise, more crystal, and the crystal fills the tunnels. So the hammer must stop. But we can't stop the wheel.”", "“The crystals feed on noise. The louder it is, the faster they grow, until they fill the whole tunnel. So the hammer has to stop. The trouble is that we can't just stop the wheel.”", "“They live on it, the crystals. The more noise, the more crystal, till there's no tunnel left. So the hammer's got to stop. Only we can't just go and stop the wheel.”"], options: {
             easy: [
-              { text: "“What would happen if we turned it off?”", ok: true, why: "“Would” + “if” + past: you are only imagining it." },
-              { text: "“What would happen if we would turn it off?”", ok: false, why: "After “if”, past: “if we turned it off”." },
-              { text: "“What would happen if we turned off it?”", ok: false, why: "With “it”, the pronoun goes in the middle: “turned it off”." }],
+              { text: "“What would happen if we stopped it?”", ok: true, why: "“Would” + “if” + past: you are only imagining it." },
+              { text: "“What would happen if we would stop it?”", ok: false, why: "After “if”, past: “if we stopped it”." },
+              { text: "“What would happen if we stopped to it?”", ok: false, why: "“Stop” something, without “to”: “if we stopped it”." }],
+            mid: [
+              { text: "“What would happen to the mine if the wheel stopped?”", ok: true, why: "“Would” + “if” + past simple, for something you are only imagining." },
+              { text: "“What would happen to the mine if the wheel would stop?”", ok: false, why: "After “if”, past simple, not “would”: “if the wheel stopped”." },
+              { text: "“What would happen to the mine if the wheel had stop?”", ok: false, why: "For an imaginary present, past simple: “if the wheel stopped”." }],
             full: [
               { text: "“Because of the pumps, I take it?”", ok: true, why: "“Because of” + noun. And “I take it”: I suppose." },
               { text: "“Because the pumps, I take it?”", ok: false, why: "Before a noun, “because of”: “because of the pumps”." },
               { text: "“Due of the pumps, I take it?”", ok: false, why: "“Due to” or “because of”." }] } },
-          { say: ["“Then the pumps would stop too, and the water would come up. The manual explains the right order. But three pages are missing!”", "“Same engine. No Thumper, no pumps, and we'd all be swimming. There's a way to separate them, and it's in the manual, on three pages which aren't in the manual.”"], options: {
+          { say: ["“The same wheel moves the water pumps. No wheel, no pumps, and then the water comes up. This book explains how to stop only the hammer. But three pages are missing!”", "“The same wheel moves the pumps, so the water would rise and flood the mine. There is a way to stop the hammer and keep the pumps working. The book explains it, but those are exactly the three pages that somebody has torn out.”", "“Same wheel. No wheel, no pumps, and we'd all be swimming. There's a way to stop the one and not the other, and it's in the book, on three pages which aren't in the book.”"], options: {
             easy: [
               { text: "“Who has got them?”", ok: true, why: "“Who” is the subject. And it goes with a singular verb." },
               { text: "“Who have got them?”", ok: false, why: "“Who” takes a singular verb: “Who has got them?”" },
               { text: "“Who has got it?”", ok: false, why: "Three pages: “them”, not “it”." }],
+            mid: [
+              { text: "“Do you know who might have taken them?”", ok: true, why: "“Might have” + participle: a possibility in the past." },
+              { text: "“Do you know who might has taken them?”", ok: false, why: "After a modal, always “have”: “might have taken”." },
+              { text: "“Do you know who might have took them?”", ok: false, why: "After “have”, the participle: “taken”." }],
             full: [
-              { text: "“You wouldn't have any idea who might have walked off with them?”", ok: true, why: "“Walk off with” something: to take it, as if by accident." },
+              { text: "“You wouldn't have any idea who might have walked off with them?”", ok: true, why: "“Walk off with” something: to take it without permission." },
               { text: "“You wouldn't have any idea who might walked off with them?”", ok: false, why: "For the past: “might have walked off with”." },
               { text: "“You wouldn't have any idea of who could has walked with them?”", ok: false, why: "“Who could have walked off with them”: “have” after a modal, and “off”." }] } },
         ],
-        end: ["“The runaways,” says Bersa. BOOM. “In the Wildcat Den. I'd bet my good glove that they turned it on, too. Speak to Rafe Sole. He thinks that he's a king, so be polite. But be quick, because of—” BOOM. “Because of that.”",
-          "“The runaways,” says Bersa. BOOM. “Over in the Wildcat Den. It was them that set it going too, or I'll eat my good glove. You want Rafe Sole. He's under the impression that he's a king, so be nice. But don't be all day about it, on account of—” BOOM. “On account of that.”"],
-        fail: "BOOM. “WHAT?” shouts Bersa Quoyle. She takes a piece of cheese out of one ear. “Say it again!”" },
+        end: ["“The runaways,” says Bersa. “They are thirty miners. They left our camp because nobody paid them, and they took the pages with them. I think that they started the hammer, too.” BOOM. “They live in the Wildcat Den. Their leader is Rafe Sole. He says that he is a king, so be polite. And tell him this: eleven miners were trapped when the crystals closed a tunnel. I don't think he knows.”",
+          "“The runaways,” says Bersa. “Thirty miners who left our camp because nobody was paying them. They took the pages, and I'm almost sure that they started the hammer as well.” BOOM. “You'll find them in the Wildcat Den. Their leader, Rafe Sole, calls himself a king, so be polite to him. And tell him that eleven miners were trapped when the crystals closed a tunnel. I don't think he has heard.”",
+          "“The runaways,” says Bersa. BOOM. “Thirty of ours who got sick of not being paid and walked out. It was them that set the hammer going too, or I'll eat my good glove. They're over in the Wildcat Den. You want Rafe Sole. He's under the impression that he's a king, so be nice. And tell him eleven miners got shut in when a tunnel closed. I doubt anyone's had the nerve.”"],
+        fail: "BOOM. “WHAT?” shouts Bersa Quoyle. She has wax in her ears because of the noise, and she takes some of it out. “Say it again!”" },
       { type: "talk", at: "wildcat_den", npc: RAFE, go: "Speak to Rafe Sole in the Wildcat Den",
-        scene: "In the wooden house of the runaway miners. The player needs the three missing pages of the Thumper's manual. Rafe Sole's people turned the machine on, because the shaking opens new rock. He doesn't know that it closes tunnels and traps people.",
-        open: ["Behind a wall of planks thirty people are sitting on boxes. They look hungry. “You are speaking to a king,” says a man with an iron crown. “Speak.”",
-          "Behind the barricade some thirty people are sitting about on crates. They have the look of having missed a few meals. “You have the honour of addressing a king,” says a man in an iron crown. “Make it good.”"],
+        scene: "In the wooden house of the runaway miners. The player needs the three missing pages of the book about the Thumper, a giant hammer. Rafe Sole's people started it, because the shaking opens new rock. He doesn't know that its noise makes crystals grow, closes tunnels and trapped eleven miners.",
+        open: ["Behind a wall of planks, thirty miners are sitting on boxes. They look hungry. A big man is wearing an iron crown. “I am Rafe Sole,” he says. “We have no lord now, so I am the king here. Speak.”",
+          "Behind a wall of planks, about thirty miners are sitting on boxes. They look as if they haven't eaten properly for weeks. “I'm Rafe Sole,” says a big man with an iron crown. “Our lord left us, so these people chose a king instead. What do you want?”",
+          "Behind the barricade some thirty miners are sitting about on crates. They have the look of having missed a few meals. “Rafe Sole,” says a big man in an iron crown. “We found ourselves short of a lord, so I was promoted. You have the honour of addressing a king. Make it good.”"],
         goals: [
-          { id: "why", text: "Ask why they turned the machine on", rule: "The player has asked why they turned on the Thumper or what they use it for." },
+          { id: "why", text: "Ask why they started the hammer", rule: "The player has asked why they started the Thumper or the hammer, or what they use it for." },
           { id: "effect", text: "Explain what the noise has caused", rule: "The player has explained that the noise makes crystals grow, closes tunnels, or trapped miners." },
-          { id: "deal", text: "Offer him something for the pages", rule: "The player has offered something in exchange for the pages, for example to speak to the union so that they can come back." },
+          { id: "deal", text: "Offer him something for the pages", rule: "The player has offered something in exchange for the pages, for example to speak to the other miners so that they can come back." },
         ],
         script: [
-          { say: ["“Well? A king has things to do.”", "“Well? I haven't got all day. I have, but I'd rather you didn't know that.”"], options: {
+          { say: ["“Well? A king has things to do.”", "“Well? Say what you came to say. A king is a busy man.”", "“Well? I haven't got all day. I have, but I'd rather you didn't know that.”"], options: {
             easy: [
-              { text: "“Why did you turn on the Thumper?”", ok: true, why: "“Turn on” a machine. With a noun, it can go like this." },
-              { text: "“Why did you open the Thumper?”", ok: false, why: "You “turn on” a machine. You “open” a door." },
-              { text: "“Why you turned on the Thumper?”", ok: false, why: "The question needs “did”: “Why did you turn on…?”" }],
+              { text: "“Why did you start the hammer?”", ok: true, why: "“Why did” + subject + verb." },
+              { text: "“Why did you started the hammer?”", ok: false, why: "After “did”, the verb without -ed: “start”." },
+              { text: "“Why you started the hammer?”", ok: false, why: "The question needs “did”: “Why did you start…?”" }],
+            mid: [
+              { text: "“What made you start the hammer again?”", ok: true, why: "“Make” + person + verb without “to”: what was the reason?" },
+              { text: "“What made you to start the hammer again?”", ok: false, why: "“Make” + person + verb without “to”: “made you start”." },
+              { text: "“What made you starting the hammer again?”", ok: false, why: "“Make” + person + verb without -ing: “made you start”." }],
             full: [
-              { text: "“What made you start up the Thumper, Your Majesty?”", ok: true, why: "“Make” somebody do something, without “to”. And he liked the last bit." },
-              { text: "“What made you to start up the Thumper, Your Majesty?”", ok: false, why: "“Make” + person + verb without “to”." },
-              { text: "“What did you make start up the Thumper, Your Majesty?”", ok: false, why: "“What” is the subject: “What made you start up…?”" }] } },
-          { say: ["“It shakes the rock, and the crystals fall out by themselves. We don't have to dig. We're hungry, you know.”", "“It shakes the stuff loose. Saves us digging for it. You try digging on one potato a day.”"], options: {
+              { text: "“What possessed you to start up the Thumper, Your Majesty?”", ok: true, why: "“What possessed you to…?”: why on earth did you do it? Here “to” is needed." },
+              { text: "“What possessed you start up the Thumper, Your Majesty?”", ok: false, why: "“Possess” + person + “to”: “possessed you to start up”." },
+              { text: "“What did you possess to start up the Thumper, Your Majesty?”", ok: false, why: "“What” is the subject: “What possessed you to…?”" }] } },
+          { say: ["“When it hits the rock, everything shakes, and good stones fall from the walls. We sell them. So we don't have to dig. We are hungry, you know.”", "“When the hammer falls, the walls shake and pieces of crystal drop to the floor. We pick them up and sell them, so we don't have to dig. You can't dig all day when you're this hungry.”", "“It shakes the crystal loose, and we sell what drops. Saves us digging for it. You try digging on one potato a day.”"], options: {
             easy: [
-              { text: "“But the tunnels close because of the noise. Eleven people were trapped!”", ok: true, why: "“Because of” + noun. And now he knows." },
-              { text: "“But the tunnels close because the noise. Eleven people were trapped!”", ok: false, why: "Before a noun, “because of”: “because of the noise”." },
-              { text: "“But the tunnels close for the noise. Eleven people were trapped!”", ok: false, why: "For a cause, “because of the noise”." }],
+              { text: "“But the tunnels close because of the noise. Eleven miners were trapped!”", ok: true, why: "“Because of” + noun. And now he knows." },
+              { text: "“But the tunnels close because the noise. Eleven miners were trapped!”", ok: false, why: "Before a noun, “because of”: “because of the noise”." },
+              { text: "“But the tunnels close for the noise. Eleven miners were trapped!”", ok: false, why: "For a cause, “because of the noise”." }],
+            mid: [
+              { text: "“The noise makes the crystals grow. As a result, eleven miners were trapped.”", ok: true, why: "“As a result” introduces the consequence." },
+              { text: "“The noise makes the crystals grow. As result of, eleven miners were trapped.”", ok: false, why: "Before a whole sentence: “As a result, …”" },
+              { text: "“The noise makes the crystals to grow. As a result, eleven miners were trapped.”", ok: false, why: "“Make” + object + verb without “to”: “makes the crystals grow”." }],
             full: [
-              { text: "“It also shuts the tunnels, which is how eleven people came to be trapped.”", ok: true, why: "“Which is how… came to be”: cause and effect, without pointing a finger." },
-              { text: "“It also shuts the tunnels, what is how eleven people came to be trapped.”", ok: false, why: "After a comma, for the whole idea, “which”, never “what”." },
-              { text: "“It also shuts the tunnels, that's because eleven people were trapped.”", ok: false, why: "That turns it round: “that's why eleven people were trapped”." }] } },
-          { say: ["He takes off his crown. “Trapped,” he says. “Whose shift?” You tell him. He doesn't say anything for a while.", "The crown comes off. “Trapped,” he says. “Whose shift was it?” You tell him. It's some time before he says anything. “I taught her to use a drill,” he says."], options: {
+              { text: "“It also shuts the tunnels, which is how eleven miners came to be trapped.”", ok: true, why: "“Which is how… came to be”: cause and effect, without blaming anybody directly." },
+              { text: "“It also shuts the tunnels, what is how eleven miners came to be trapped.”", ok: false, why: "After a comma, for the whole idea, “which”, never “what”." },
+              { text: "“It also shuts the tunnels, that's because eleven miners were trapped.”", ok: false, why: "That turns it round: “that's why eleven miners were trapped”." }] } },
+          { say: ["He takes off his crown. “Trapped?” he says. “Who?” “Ila Trench and her people,” you say. He is quiet for a long time. “I didn't know,” he says.", "He takes off his crown. “Trapped?” he says. “Who was it?” You tell him: Ila Trench and her team. He says nothing for a while. “I taught her how to use a pick,” he says at last. “Nobody told us that the noise did that.”", "The crown comes off. “Trapped,” he says. “Whose lot was it?” Ila Trench's, you tell him. It's some time before he says anything. “I taught her to swing a pick,” he says."], options: {
             easy: [
-              { text: "“Give me the pages, and I'll speak to the union so that you can go back.”", ok: true, why: "“So that” + “can”: a purpose. An offer that he can accept." },
-              { text: "“Give me the pages, and I'll speak to the union for that you can go back.”", ok: false, why: "“Para que” is “so that”." },
-              { text: "“Give me the pages, otherwise you can go back.”", ok: false, why: "“Otherwise” means “if not”. That isn't an offer, it's a mystery." }],
+              { text: "“Give me the pages, and I'll speak to the other miners so that you can go home.”", ok: true, why: "“So that” + “can”: a purpose. An offer that he can accept." },
+              { text: "“Give me the pages, and I'll speak to the other miners for that you can go home.”", ok: false, why: "“Para que” is “so that”." },
+              { text: "“Give me the pages, otherwise you can go home.”", ok: false, why: "“Otherwise” means “if not”. That isn't an offer." }],
+            mid: [
+              { text: "“If you give me the pages, I'll make sure that nobody punishes you for leaving.”", ok: true, why: "“If” + present, “will”: an offer. And “punish somebody for” + -ing." },
+              { text: "“If you will give me the pages, I make sure that nobody punishes you for leaving.”", ok: false, why: "It is the other way round: “If you give…, I'll make sure…”" },
+              { text: "“If you give me the pages, I'll make sure that nobody punishes you for leave.”", ok: false, why: "After “for”, the verb with -ing: “for leaving”." }],
             full: [
               { text: "“Let me have the pages, and I'll see to it that nobody's punished for coming back.”", ok: true, why: "“See to it that…”: make sure that something happens. “Punished for” + -ing." },
               { text: "“Let me to have the pages, and I'll see that nobody's punished to come back.”", ok: false, why: "“Let me have”, without “to”, and “punished for coming back”." },
               { text: "“Leave me the pages, and I'll look that nobody is punished by coming back.”", ok: false, why: "“Let me have”, “I'll see to it that”, and “punished for coming back”." }] } },
         ],
-        end: ["Rafe Sole gives you three greasy pages. “We used them to light the stove,” he says. “We were on page two.” He keeps the crown in his hand. “Tell them that we'd like to come home,” he says, quite quietly. “Tell them that I said ‘please’. Don't tell them that I was sitting on dynamite.”",
-          "Rafe Sole hands you three greasy sheets of paper. “We've been lighting the stove with that,” he says. “You were just in time.” He hasn't put the crown back on. “You can tell them we'd like to come home,” he says, not very loudly. “You can tell them I said please. I'd leave out the bit about the dynamite.”"],
-        fail: "“The audience is over,” says Rafe Sole. Thirty people get up from thirty boxes. You decide that it is." },
-      { type: "read", at: "flooded_pumps", title: "Page 41", prop: "ui_read", go: "Set the valves at the Flooded Pumps",
-        text: [`Page 41 of the manual:
+        end: ["Rafe Sole gives you three dirty pages. “We were using the book's paper to light the fire,” he says. “You came just in time.” He doesn't put his crown on again. “Tell the others that we would like to come home,” he says quietly. “And tell them that I said ‘please’.”",
+          "Rafe Sole hands you three dirty pages. “We were going to light the fire with these tonight,” he admits. “You came just in time.” He is still holding the crown in his hand. “Tell the others that we'd like to come home,” he says quietly. “You can tell them that I said ‘please’. But don't tell them that I was wearing this.”",
+          "Rafe Sole hands you three greasy sheets of paper. “These were tonight's firelighters,” he says. “You were just in time.” He hasn't put the crown back on. “You can tell them we'd like to come home,” he says, not very loudly. “You can tell them I said please. I'd leave out the bit about the crown.”"],
+        fail: "“You may go now,” says Rafe Sole. Thirty miners stand up from thirty boxes and look at you. You decide to go, and to try again later." },
+      { type: "read", at: "flooded_pumps", title: "The missing pages", prop: "ui_read", go: "Move the levers at the Flooded Pumps",
+        text: [`You are in the room of the pumps. In front of you there are three levers: a blue one, a red one and a yellow one. You read the pages from Rafe Sole:
 
-“The pumps and the hammer get their steam from the same pipe. To separate them:
-1. Open the BLUE valve, so that the pumps have their own steam.
-2. Then close the RED valve. The hammer will slow down as a result.
-WARNING: if you close the red one first, the pumps will stop. Consequently the water will rise, and you will need a boat.
-Never touch the yellow one. We don't know why. The person who knew touched it.”`,
-        `Page forty-one, and only slightly fried:
+“The big wheel moves two things: the hammer and the pumps. To stop the hammer and keep the pumps working:
+1. Pull the BLUE lever. Now a second, smaller wheel moves the pumps.
+2. Then pull the RED lever. Less water goes to the big wheel, so the hammer slows down.
+WARNING: if you pull the red lever first, the pumps will stop and the water will rise.
+Never touch the yellow lever. We don't know what it does. The last man who touched it can't tell us.”`,
+        `You are in the pump room, in front of three levers: a blue one, a red one and a yellow one. You take out the pages that Rafe Sole gave you, and read:
 
-“Pumps and hammer draw their steam from one and the same pipe. Should you wish to separate them, begin with the blue valve, which when opened gives the pumps a supply of their own. Only then may the red be closed, as a result of which the hammer will gradually lose power. Closing the red first will starve the pumps. The water will consequently rise, and the reader is advised to have a boat.
+“The great wheel does two jobs: it lifts the hammer, and it moves the pumps. If you want to stop the hammer without stopping the pumps, you must first pull the blue lever, which connects the pumps to a second, smaller wheel. Once they are working on their own, pull the red lever. This cuts off most of the water that reaches the great wheel, and as a result the hammer will slow down.
 
-The yellow valve is not to be touched, owing to an incident.”`],
+Never pull the red lever first. The pumps would stop, and the room would be flooded within minutes.
+
+Do not touch the yellow lever. Nobody knows what it does, since the last man who pulled it is no longer here to tell us.”`,
+        `You're in the pump room, facing three levers: one blue, one red, one yellow. The pages Rafe Sole gave you are only slightly burnt:
+
+“Hammer and pumps are driven by one and the same wheel. Should you wish to separate them, begin with the blue lever, which when pulled gives the pumps a lesser wheel of their own. Only then may the red be pulled, whereupon the great wheel will be starved of water and the hammer gradually lose its strength. Were the red to be pulled first, the pumps would fail and the water rise, and the reader is advised to have a boat.
+
+The yellow lever is not to be touched, owing to an incident.”`],
         question: "What do you do?",
         choices: [
-          { text: "Open the blue one, then close the red one.", ok: true, result: "The blue wheel turns, and the pumps sing by themselves. Then the red one. BOOM, says the Thumper. Then… boom. And then a very long pause. You haven't touched the yellow one. You are a bit proud of that. Now you can go into the hall." },
-          { text: "Close the red one, then open the blue one.", ok: false, result: "The pumps cough and stop, and the water is up to your knees before you find the blue wheel. It goes down again, very slowly. BOOM, says the Thumper. Then… boom. And then a very long pause. Now you can go into the hall, with wet socks." },
-          { text: "Turn the yellow one, only a little.", ok: false, result: "There is an incident. When you can see again, you open the blue one and close the red one, as it says in the book. BOOM, says the Thumper. Then… boom. And then a very long pause. Now you can go into the hall. Your eyebrows will grow again." },
+          { text: "Pull the blue lever, then the red one.", ok: true, result: "You pull the blue lever. A small wheel starts to turn, and now the pumps work without the big one. Then you pull the red lever. BOOM, goes the hammer. Then… boom. And then there is a very long silence. You haven't touched the yellow lever, and you are a little proud of that. Now you can go into the hall of the Thumper." },
+          { text: "Pull the red lever, then the blue one.", ok: false, result: "The pumps stop, and the water is up to your knees before you reach the blue lever. When you pull it, the pumps start again, and the water slowly goes down. BOOM, goes the hammer. Then… boom. And then there is a very long silence. Now you can go into the hall of the Thumper, with wet socks." },
+          { text: "Pull the yellow lever, only a little.", ok: false, result: "Something explodes. When you can see again, your eyebrows have gone. This time you do what the book says: first the blue lever, then the red one. BOOM, goes the hammer. Then… boom. And then there is a very long silence. Now you can go into the hall of the Thumper." },
         ] },
       { type: "choose", at: "crusher_hall", save: "thump", go: "Go into Thumper Hall", title: "The Thumper", prop: "gate_forge",
-        text: [`The Thumper stands in the middle of the hall, as big as a church, and it breathes. Without its steam it beats only from time to time.
+        text: [`Now you can see the Thumper: an iron hammer as big as a church. Only a little water reaches its wheel now, so the hammer moves very slowly. But it hasn't stopped. You have to decide what to do with it.
 
-In front of you there is a big iron pin. If you pull it out, the hammer will fall and break, and it will never beat again. The crystals will stop growing. But the union will have no machine, so they will have to do everything by hand, and earn less.
+You can break it. A big iron pin holds the hammer up. If you pull out the pin, the hammer will fall and break for ever. There will be no more noise, and the crystals will stop growing. But the miners will have to break all the rock by hand, and they will earn less.
 
-You could also leave it as it is, and set it to one beat an hour. The crystals would still grow, a little. But there would be work, and wages.
+Or you can keep it, but slow: one blow every hour. The crystals will still grow a little. But the miners will have a machine, and they will earn more.
 
-Behind the machine, something with a fire in its chest is asleep, standing up.`,
-        `The Thumper fills the hall from floor to roof, and it's breathing. Starved of steam, it only stirs every now and again.
+Behind the hammer there is a big man made of iron, with a fire in his chest. He is asleep.`,
+        `At last you can see the Thumper: an iron hammer as big as a church, hanging above a floor of broken rock. Now that so little water reaches the wheel, it only moves from time to time. Even so, it hasn't stopped completely, and it is up to you to decide what happens to it.
 
-Right in front of you is an iron pin as thick as your arm. Pull that, and the hammer drops, cracks, and never beats again. No more noise, so no more crystal. No more machine either, mind you, so the union would be back to picks and shovels, and a good deal poorer.
+You could destroy it. The hammer is held up by an iron pin as thick as your arm. If you pulled it out, the hammer would fall and break, and there would be no more noise to feed the crystals. On the other hand, the miners would have to break all the rock by hand, so they would earn much less.
 
-Alternatively you could leave the pin alone and set it to one stroke an hour. The crystal would go on growing, though no faster than your fingernails, and there'd be wages.
+Or you could keep it, and set the wheel so that the hammer falls only once an hour. The crystals would go on growing, although very slowly, and the miners would still have a machine to help them.
 
-Behind the thing, on its feet and sound asleep, is somebody made of iron with a fire in his chest.`],
-        question: "What do you do?",
+Behind the hammer stands a huge guard made of iron, with a fire burning in his chest. Luckily, he is asleep.`,
+        `The Thumper fills the hall from floor to roof: an iron hammer the size of a cathedral, hanging over a floor of shattered rock. Starved of water, it only stirs every now and again. What becomes of it is up to you.
+
+Right in front of you is the iron pin that holds it up, as thick as your arm. Pull that, and the hammer drops, cracks, and never beats again. No more noise, so no more crystal. No more machine either, mind you, so the miners would be back to picks and shovels, and a good deal poorer.
+
+Alternatively you could leave the pin alone and set the wheel to one stroke an hour. The crystal would go on growing, though no faster than your fingernails, and there'd be a living to be made.
+
+Behind the thing, on its feet and sound asleep, is a guard made of iron with a fire in his chest.`],
+        question: "What do you do with the hammer?",
         choices: [
-          { id: "slow", text: "Set it to one beat an hour.", result: "You turn the wheel, tooth by tooth, until the needle points to ONE. BOOM. You wait. A whole hour goes past, and you hear water, and wind, and somebody laughing three tunnels away. BOOM. The iron man opens one eye, looks at the needle, and goes back to sleep. He has waited eight months for a break.", gift: { items: ["aegis"] } },
-          { id: "break", text: "Pull out the pin.", result: "It takes both your hands and one foot. The hammer falls, and it is the last noise that it will ever make, and the biggest. In the silence afterwards, somebody made of iron says: “WHO IS RESPONSIBLE FOR THIS?”" },
+          { id: "slow", text: "Keep it, but only one blow every hour.", result: "You turn a small wheel on the wall until its arrow points to ONE. BOOM. Then you wait. A whole hour goes past, and you can hear water, and wind, and somebody laughing three tunnels away. BOOM. The iron guard opens one eye, sees that the hammer is safe, and goes back to sleep.", gift: { items: ["aegis"] } },
+          { id: "break", text: "Pull out the pin and break it.", result: "You need both hands and one foot to pull out the pin. The hammer falls and breaks, with the loudest noise that it has ever made. It is also the last one. In the silence that follows, the iron guard opens his eyes. “WHO BROKE MY HAMMER?” he says." },
         ] },
       { at: "crusher_hall", on: "thump", by: {
         slow: { skip: true },
-        break: { type: "fight", elite: OVERTIME, go: "Answer to the Overtime Engine", text: "The company built him to look after the machine. There isn't a machine any more, therefore he has only you to look after. His jaws are in his chest, and they are made for stones.",
-          won: "The fire in his chest gets smaller. “Shift… over?” he asks. “Yes,” you say. “Your shift is over.” He sits down against the broken hammer, and you have never seen anybody look so relieved. In the camp the soup is quite still in the plates.",
-          flee: { text: "“There's a second hammer! Let's mend it together!”", set: { thump: "slow" }, result: "He stops with his fist over your head. “MEND,” he says. The fire goes from white to orange. It takes you both all night. The new hammer is smaller, and it can only beat once an hour, but he listens to it with his head on one side, like a father." } },
+        break: { type: "fight", elite: OVERTIME, go: "Face the iron guard of the Thumper", text: "The lord of the mine built this iron guard to protect the hammer. Nobody ever told him that the lord had left, so he has been working for eight months without a rest. Now the hammer is broken, and he knows that it was you.",
+          won: "The fire in his chest gets smaller. “Is my work… finished?” he asks. “Yes,” you say. “You can rest now.” He sits down next to the broken hammer, and you have never seen anybody look so happy to sit down. Far above, in the camp, the soup has stopped shaking.",
+          flee: { text: "“We can build another hammer! Let's do it together!”", set: { thump: "slow" }, result: "His fist stops just above your head. “BUILD,” he says slowly, and the fire in his chest gets calmer. You work together all night. The new hammer is much smaller, and it falls only once an hour, but he looks at it as proudly as a father." } },
       } },
     ],
     epilogueOn: "thump",
-    epilogue: { slow: "Skarrow has work again, and a clock that nobody can ignore. Thirty people came home this morning, with their hats in their hands. There was soup.", break: "Skarrow is quiet for the first time in a hundred years. People keep waking up at night, because of nothing. Thirty people came home this morning, and there were enough picks for everybody." },
+    epilogue: { slow: "The hammer falls once an hour now, and the miners of Skarrow have work again. They even use it as a clock. This morning Rafe Sole and his thirty miners came home, with their hats in their hands. There was soup for everybody.", break: "The hammer is broken, and Skarrow is quiet for the first time in many years. The miners will have to dig by hand, but the tunnels are safe. This morning Rafe Sole and his thirty miners came home, and there were enough picks for everybody." },
     reward: { xp: 185, shards: 8, items: ["potion", "aegis"], piece: "skar_bracers", best: ["scroll"] },
   },
-
   m10_3: {
     code: "M10-3", bestAt: 6, title: "The Cable Did Not Snap", kind: "Mystery", minutes: 15,
     about: "The mine's lift fell in the night, and two people are accused. Find out what really happened.",
@@ -603,7 +653,7 @@ The last is shorter than the others. “She can hear our hearts.”`],
           { text: "On a cross.", ok: false, result: "A cross means that somebody was WRONG. You draw it on your hand, so that you remember, and then you aren't sure if you have drawn the cross or the circle. You can come back and read it again. “She,” wrote the last one. How did he know? Next, the crystals themselves." },
           { text: "Anywhere, if you hold your breath.", ok: false, result: "They tried that. She heard their hearts. It is the red rock that is safe, with two lines and a circle, but your lamp has gone out, and you haven't seen them well. You can come back and read them again. Next, the crystals themselves." },
         ] },
-      { type: "read", at: "crystal_choir", flag: "note", title: "What crystals like", npc: { name: "Bersa Quoyle, engineer", sprite: "npc_bersa" }, go: "Learn about the crystals at the Crystal Choir",
+      { type: "read", at: "crystal_choir", flag: "note", title: "What crystals like", npc: { name: "Bersa Quoyle, the smith", sprite: "npc_bersa" }, go: "Learn about the crystals at the Crystal Choir",
         text: [`Bersa Quoyle is sitting among the crystals with a flute and a notebook.
 
 “I've tried everything,” she whispers. “Listen:
