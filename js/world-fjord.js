@@ -11,7 +11,7 @@ const OSK = {
 };
 const ORLA = {
   name: "Orla Strand, lighthouse keeper", sprite: "npc_orla",
-  persona: "Keeper of Cold Beacon for nineteen years. Proud, tired and exact. Two nights ago the ship Good Intention ran onto the ice near the Whalebone Arches, and the harbour says that her light was off. It was not: she lit it at five, she has never missed a night, and she stayed awake until morning. From ten o'clock there was thick fog between the lighthouse and the harbour, so nobody in the harbour could see the light. She saw something strange herself: a second light, low and yellow, on the beach at the Whalebone Arches. She has seen it many nights since October. She thought that it was fishermen. She answers exactly what she is asked.",
+  persona: "Keeper of the Cold Beacon lighthouse for nineteen years. Proud, tired and exact. Two nights ago a ship ran onto the ice near the Whalebone Arches, and the harbour says her light was off. It was not: she lit it at five and stayed awake until morning. From ten o'clock thick fog lay between the lighthouse and the harbour, so nobody there could see it. She also saw a second light, low and yellow, on the beach at the Whalebone Arches. She has seen it many nights since October and thought it was fishermen. She answers exactly what she is asked.",
 };
 const KETIL = {
   name: "Ketil, the oldest of the clans", sprite: "npc_ketil",
@@ -89,7 +89,12 @@ export const FJORD = {
 “You people never broke the pact,” it says. “I did. You told me about weddings, and dogs, and fishing. For three hundred winters I have listened. I know what bread tastes like, but I have never eaten it. So I closed the sea. I wanted you to stay, and to go on talking.”
 
 It looks at its big, empty hands. “I will open it. But what happens next winter?”`,
-      `The giant lowers itself to the ground. In its open chest there are hundreds of tiny lights, one for every story it has ever been told.
+      `The giant slowly sits down. Inside its open chest there are hundreds of tiny lights, one for every story that it has ever heard.
+
+“You didn't break the promise,” it says. “I did. Every winter you came and told me about your weddings, your dogs and the fish that you had caught, and I listened for three hundred years. I can tell you what bread tastes like, but I have never eaten any. So I closed the sea. I thought that if nobody could leave, nobody would ever stop talking to me.”
+
+It looks at its enormous empty hands. “I will open the sea again. But what is going to happen next winter?”`,
+          `The giant lowers itself to the ground. In its open chest there are hundreds of tiny lights, one for every story it has ever been told.
 
 “It was never you that broke the pact,” it says. “It was me. You came up here with your weddings and your dogs and the size of your fish, and I listened. Three hundred winters I've listened. I could tell you what bread tastes like, and I've never had a bite of it. So I shut the sea. I thought that if nobody could leave, nobody would ever stop talking.”
 
@@ -117,6 +122,15 @@ Their leader always leaves notes on the way, so that other people can follow him
 Speak first to Sanna Rask, the harbour master, in Lampwick Harbour. Ask her who went, when they left and what they took with them.`,
       `Hunter,
 
+Today you are going north, to the Fjord of Tallowmourn. A fjord is a long, narrow piece of sea between mountains, and this one is very cold, so wear warm clothes.
+
+The sea there has frozen two months earlier than usual, and nobody knows why. Twelve days ago five hunters left the harbour to find out how fast the glacier, the great river of ice, is moving. They took enough food for ten days, and nobody has heard from them since.
+
+Luckily, their leader is a careful man, and he leaves a note in every place where he stops, so that other people can follow. Find the notes and read them carefully.
+
+Start with Sanna Rask, who is in charge of Lampwick Harbour. Ask her who went, when they left and what they took with them.`,
+          `Hunter,
+
 You're heading north today, to the Fjord of Tallowmourn, so wrap up warm.
 
 The sea up there has frozen over two months ahead of time, and nobody can say why. Twelve days ago five hunters set out from the harbour to find out how fast the glacier is moving. They took enough food for ten days. There's been no sign of them since.
@@ -128,6 +142,7 @@ Start with Sanna Rask, who runs Lampwick Harbour. You'll want to know who went, 
       { type: "talk", at: "lampwick_harbour", npc: SANNA, go: "Speak to Sanna Rask in Lampwick Harbour",
         scene: "On the pier of Lampwick Harbour, next to two ships that are stuck in the ice. The player has come to look for the lost hunters and has to ask about them.",
         open: ["“You're the hunter,” says Sanna. “Good. Ask what you need. I've got a lamp to light, and then another forty.”",
+          "“So you are the hunter,” says Sanna, while she keeps walking. “Good. Ask me anything that you need to know, but walk with me, because I have forty lamps to light before it gets dark.”",
           "“So you're the hunter,” says Sanna, without stopping. “Good. Ask me whatever you need to, only walk with me. I've forty lamps to see to before it gets dark, and it's always dark.”"],
         goals: [
           { id: "who", text: "Ask who went to the glacier", rule: "The player has asked who went, how many they were or who their leader is." },
@@ -135,42 +150,61 @@ Start with Sanna Rask, who runs Lampwick Harbour. You'll want to know who went, 
           { id: "took", text: "Ask what they have taken with them", rule: "The player has asked what they took, how much food or which equipment they had, or whether they left any signs." },
         ],
         script: [
-          { say: ["“What do you want to know first?”", "“Well? Where shall I start?”"], options: {
+          { say: ["“What do you want to know first?”", "“Well? Where should I begin?”",
+          "“Well? Where shall I start?”"], options: {
             easy: [
               { text: "“Who has gone to the glacier?”", ok: true, why: "“Who” is the subject, and the present perfect shows that they are still away." },
               { text: "“Who have gone to the glacier?”", ok: false, why: "“Who” as a subject takes a singular verb: “Who has gone…?”" },
               { text: "“Who has went to the glacier?”", ok: false, why: "The participle of “go” is “gone”: “Who has gone…?”" }],
+            mid: [
+              { text: "“Who has gone to the glacier with your brother?”", ok: true, why: "“Who has gone?” uses the present perfect because they have not come back." },
+              { text: "“Who has been to the glacier with your brother?”", ok: false, why: "“Has been” means that they went and came back. They are still there." },
+              { text: "“Who have went to the glacier with your brother?”", ok: false, why: "With “who” we usually say “has gone”." }],
             full: [
               { text: "“How many of them are there, and who's in charge?”", ok: true, why: "“How many of them”, and “be in charge”: to be the leader." },
               { text: "“How many are they, and who has the charge?”", ok: false, why: "“¿Cuántos son?” is “How many of them are there?” And the leader is “in charge”." },
               { text: "“How many people have went up there?”", ok: false, why: "The participle of “go” is “gone”: “How many people have gone up there?”" }] } },
-          { say: ["“Five. My brother Torben, he's the leader. Inga, Old Bram, and the twins, Lise and Lars.”", "“Five. My brother Torben's leading them. Then there's Inga, Old Bram, and the twins, Lise and Lars. Five, and I've counted them every night.”"], options: {
+          { say: ["“Five. My brother Torben, he's the leader. Inga, Old Bram, and the twins, Lise and Lars.”", "“Five people. My brother Torben is the leader. The others are Inga, Old Bram and the twins, Lise and Lars. There are five of them, and I count them every night.”",
+          "“Five. My brother Torben's leading them. Then there's Inga, Old Bram, and the twins, Lise and Lars. Five, and I've counted them every night.”"], options: {
             easy: [
               { text: "“How long have they been away?”", ok: true, why: "“How long” + present perfect: it began in the past, and it hasn't finished." },
               { text: "“How long are they away?”", ok: false, why: "It began in the past and it continues: “How long have they been away?”" },
               { text: "“How long time have they been away?”", ok: false, why: "“How long” already means time: “How long have they been away?”" }],
+            mid: [
+              { text: "“How long has it been since you heard from them?”", ok: true, why: "“How long has it been since…?” asks about time until now." },
+              { text: "“How long is it since you have heard from them?”", ok: false, why: "After “since” we use the past simple: “you heard”." },
+              { text: "“How long has it been that you don't hear from them?”", ok: false, why: "Use “since” + past simple." }],
             full: [
               { text: "“And how long is it since you last heard from them?”", ok: true, why: "“How long is it since” + past simple. “Hear from” somebody: to get news." },
               { text: "“And how long is it that you don't hear of them?”", ok: false, why: "Say “How long is it since you last heard from them?”" },
               { text: "“And since when haven't you heard from them last time?”", ok: false, why: "Too many times at once: “When did you last hear from them?”" }] } },
-          { say: ["“Twelve days. They left on the first of the month.”", "“Twelve days. They set off on the first, before it was light, not that that means much here.”"], options: {
+          { say: ["“Twelve days. They left on the first of the month.”", "“Twelve days. They left on the first day of the month, early in the morning, when it was still dark.”",
+          "“Twelve days. They set off on the first, before it was light, not that that means much here.”"], options: {
             easy: [
               { text: "“Have they taken enough food?”", ok: true, why: "“Enough” goes before the noun: “enough food”." },
               { text: "“Have they took enough food?”", ok: false, why: "The participle of “take” is “taken”." },
               { text: "“Have they taken food enough for long time?”", ok: false, why: "“Enough food”, and “for a long time”, with the article." }],
+            mid: [
+              { text: "“Did they leave anything behind that we can follow?”", ok: true, why: "“Anything that we can follow” describes something useful to find." },
+              { text: "“Did they left anything behind that we can follow?”", ok: false, why: "After “did” we use the basic verb: “leave”." },
+              { text: "“Did they leave anything behind what we can follow?”", ok: false, why: "After “anything” we use “that”." }],
             full: [
               { text: "“What would they have left behind for us to follow?”", ok: true, why: "“Would have left”: what they probably did. “For us to follow”: so that we can." },
               { text: "“What would they have leave behind for we follow?”", ok: false, why: "“Would have left”, and “for us to follow”." },
               { text: "“Did they let any sign behind?”", ok: false, why: "“Dejar atrás” is “leave behind”: “Did they leave any signs behind?”" }] } },
         ],
         end: ["“Food for ten days, one tent and one lamp,” says Sanna. “Yes, I can count. I haven't told the families yet. Torben always leaves notes. He has never forgotten. The first one must be at Kettle Springs.”",
+          "“They have food for ten days, one tent and one lamp,” says Sanna. “Yes, I can count too, but I haven't told the families. Torben always leaves a note where he stops. The first one should be at Kettle Springs, the pools of hot water.”",
           "“Ten days' food, one tent, one lamp,” says Sanna. “And yes, I can do the sum as well as you can. I've not told the families. Torben leaves a note at every stop, he's never once forgotten. The first ought to be at Kettle Springs.”"],
         fail: "“I don't understand,” says Sanna. “My brother is out there. Ask me something that helps.”" },
       { type: "read", at: "kettle_springs", title: "The first note", prop: "ui_read", go: "Look for the first note at Kettle Springs",
         text: [`There is a piece of paper under a stone, next to the hot water:
 
 “DAY 2. We have crossed the ice without problems. We have eaten twice today, because Inga has caught a fish. The five of us have slept in the tent. Lars hasn't lost his gloves yet. The twins are already bored. Tomorrow: the refuge. TORBEN.”`,
-        `Under a stone at the edge of the hot water there is a folded piece of paper:
+        `You find a folded piece of paper under a stone, next to the hot water:
+
+“Day 2. We crossed the ice without any trouble. We have eaten twice today, because Inga caught a strange fish. All five of us are sleeping in one tent, and we are warm. Lars hasn't lost his gloves yet, which is surprising. The twins have already asked me when we are going home. Tomorrow we will go on to the refuge. Torben.”`,
+          `Under a stone at the edge of the hot water there is a folded piece of paper:
 
 “Day 2. Crossed the ice without any trouble. We've eaten twice today, Inga having caught a fish that none of us recognised. All five of us in the one tent, and warm enough. Lars has yet to lose his gloves, which must be some sort of record. The twins have already asked me when we're going home. On to the refuge tomorrow. Torben.”`],
         question: "What do you know about Lars?",
@@ -186,7 +220,12 @@ Start with Sanna Rask, who runs Lampwick Harbour. You'll want to know who went, 
 “DAY 6. We have had bad weather for three days. The six of us have slept very well. We have crossed the ice without problems. Nobody has been cold. We have never been cold. I have counted the group twice and everybody is here. TORBEN.”
 
 You read it again. Then you read the first note again.`,
-        `The next one has been pushed into a crack in the ice where the bridge begins:
+        `Somebody has pushed the next note into a hole in the ice, where the bridge begins:
+
+“Day 6. It has been snowing for three days. However, the six of us have been sleeping very well. We crossed the ice without any trouble. Nobody has complained about the cold. I don't think that any of us has ever been cold. I have counted everybody twice, and nobody is missing. Torben.”
+
+You read it again. Then you take out the first note and read that one again too.`,
+          `The next one has been pushed into a crack in the ice where the bridge begins:
 
 “Day 6. Snow for three days without a break. All the same, the six of us have been sleeping like children. Crossed the ice without any trouble. Nobody has complained of the cold. I don't believe any of us has ever been cold. I've counted heads twice, and nobody's missing. Torben.”
 
@@ -207,7 +246,15 @@ OLD BRAM: “My knees have hurt since the springs.”
 LISE: “I've carried Lars's bag, because he has lost his gloves.”
 LARS: “I have lost my gloves!”
 JOREN: “We have crossed the ice without problems. We have eaten twice today.”`,
-        `Every one of them swears that they've all known each other for years. So you go round the circle and ask each of them the same thing: what have you actually done on this trip?
+        `All of them say that they have known each other for years. So you go round the circle and ask each one the same question: what have you done on this trip?
+
+“I have written the notes,” says Torben, “and I haven't slept.”
+“I have caught two fish,” says Inga. “We don't talk about the first one.”
+“My knees have been hurting since the hot springs,” says Old Bram.
+“I have been carrying Lars's bag,” says Lise, “since he lost his gloves.”
+“I haven't lost them. I just don't know where they are,” says Lars.
+“We have crossed the ice without any trouble,” says a man called Joren, with a warm smile. “We have eaten twice today.”`,
+          `Every one of them swears that they've all known each other for years. So you go round the circle and ask each of them the same thing: what have you actually done on this trip?
 
 “Written the notes,” says Torben, “and lain awake.”
 “Caught two fish,” says Inga. “We don't talk about the first.”
@@ -229,7 +276,14 @@ JOREN: “We have crossed the ice without problems. We have eaten twice today.�
 The hunters say nothing. While he is near them, they forget the cold, and that is dangerous: they haven't noticed that their feet are freezing. But he hasn't hurt anybody.
 
 “I don't have any stories,” says Joren. “I have only heard yours.”`,
-        `Joren is nothing but snow in other people's lost clothing, and until this moment nobody had told him.
+        `Joren is only snow inside clothes that other people have lost, and until now nobody had told him.
+
+“I heard them talking in the tent,” he says. “It sounded so warm in there. I only wanted to be one of them.” He looks at the others. “I have been good company, haven't I?”
+
+Nobody looks at him. The problem is that while he is with them, the hunters forget that they are cold, and people who forget the cold here can die. However, he has never wanted to hurt them.
+
+“I don't have any stories of my own,” he says quietly. “I have only had yours.”`,
+          `Joren is nothing but snow in other people's lost clothing, and until this moment nobody had told him.
 
 “I could hear them in the tent,” he says. “It sounded so warm in there. All I wanted was to be one of them.” He looks round the circle. “I've been good company, haven't I?”
 
@@ -261,6 +315,15 @@ You have to buy oil and take it to them. The man who sells it is called Osk Holm
 Then go up to the refuge and stay with them. Two things are important: nobody must fall asleep, and the lamp must not go out. People there say that something comes when it is dark.`,
       `Hunter,
 
+Tonight is the longest night of the year, and in the Fjord of Tallowmourn that is a real problem.
+
+Three travellers are in a small cabin called Last Stove Refuge, high above the harbour, and it is too cold to bring them down. They have a stove and a lamp, but almost nothing to burn in them. If nobody helps them, they will die before the morning.
+
+They need oil, and the man who sells it is Osk Holm, at the Rendering Sheds. He knows what night it is, so he will probably ask for much more money than usual.
+
+When you have the oil, go up to the cabin and stay with them all night. Nobody must fall asleep, and the lamp must not go out. People say that something comes when it is very dark.`,
+          `Hunter,
+
 Tonight is the longest night of the year. Up in the Fjord of Tallowmourn that isn't poetry, it's a practical difficulty.
 
 Three travellers have been caught out at Last Stove Refuge, well above the harbour, and there's no getting them down in this cold. They have a stove and a lamp, and next to nothing to burn in either. As things stand, they won't live to see it get light.
@@ -272,6 +335,7 @@ Once you have it, get up there and sit the night out with them. Whatever happens
       { type: "talk", at: "rendering_sheds", npc: OSK, go: "Buy oil from Osk Holm at the Rendering Sheds", price: 9, lowest: 3,
         scene: "In a shed full of oil barrels, on the longest night of the year. The player needs a can of lamp oil for three people who are in danger. The asking price is 9 rune shards, and it normally costs 2. The can is one quarter empty.",
         open: ["“Oil? Tonight?” says Osk Holm, and he smiles. “Of course! I have one can left. Nine shards.” Behind him there are about two hundred cans.",
+          "“You want oil tonight, of all nights?” says Osk Holm, the oil seller, and his smile gets bigger. “You are lucky. I only have one can left, and it costs nine shards.” Behind him there are about two hundred cans.",
           "“Oil, is it? Tonight of all nights?” says Osk Holm, and his smile gets a little wider. “You're in luck. I've just the one can left. Nine shards.” There are about two hundred behind him."],
         goals: [
           { id: "flaw", text: "Say what is wrong with the can or the price", rule: "The player has said that the can isn't full, that there are many more, that it normally costs less, or given another reason why the price is too high." },
@@ -294,6 +358,7 @@ Once you have it, get up there and sit the night out with them. Whatever happens
         ],
         close: { say: "“The whole harbour? My mother lives there! Three shards. And you've never seen me.”", price: 3, no: "“{price} shards. And you've never seen me.”" },
         end: ["He fills the can to the top while you are looking at him. “I've always been a generous man,” says Osk. Now you need dry wood for the stove. The sea leaves it at the Whalebone Arches.",
+          "While you watch him, he fills the can to the top. “I have always been too generous,” says Osk. Now you only need wood for the stove. The sea often leaves dry wood on the beach at the Whalebone Arches, which is on your way.",
           "Under your eye he fills the can right up to the brim. “I've always been generous to a fault,” says Osk. That leaves the stove. The sea throws up dry wood at the Whalebone Arches, and it's on your way."],
         fail: "“Nine shards,” says Osk, and he looks at the sky. “It's getting dark. It has been getting dark since lunch.”" },
       { type: "fight", at: "whalebone_arches", foes: [draugr], go: "Collect dry wood at the Whalebone Arches", text: "There is plenty of wood under the big ribs: old doors, old oars, half a boat. You pull at the boat. Somebody inside pulls back. He is blue, he is wearing a very old helmet, and this has been his grave for eight hundred years.", won: "The dead man lies down in half a boat and folds his arms. You leave him the oar and take the doors. The sun, which has been up for almost two hours, goes down." },
@@ -307,7 +372,16 @@ RULES FOR THE LONGEST NIGHT
 4. Don't fight it if you can hide. It has already eaten two bears.
 
 The fisherman has read it eleven times. “I haven't slept since yesterday,” he says. “I feel great. I can see music.”`,
-        `They're all alive: a schoolteacher, a fisherman and a boy of about ten. On the inside of the door somebody has nailed a very old piece of paper.
+        `All three travellers are alive: a teacher, a fisherman and a boy of about ten. There is a very old paper on the inside of the door.
+
+FOR THE LONGEST NIGHT
+1. Don't fall asleep. People have slept here on this night, and they never woke up.
+2. The stove is for you. The lamp is for the other thing.
+3. The thing has no eyes, so it cannot see you. It follows the smell of fire.
+4. If it cannot find you, that is much better. It has already eaten two bears.
+
+The fisherman has not slept since yesterday. “I have never felt so good,” he says. “I can see music.”`,
+          `They're all alive: a schoolteacher, a fisherman and a boy of about ten. On the inside of the door somebody has nailed a very old piece of paper.
 
 FOR THE LONGEST NIGHT
 1. Stay awake. People have fallen asleep here on this night. None of them has ever complained of it afterwards.
@@ -334,7 +408,14 @@ Through the window you can see a young woman with snow up to her knees. On her b
 “Don't open,” whispers the fisherman. “If we open, we lose the heat. And they've stolen from us. Everybody says so.”
 
 “I know what is out here,” says the voice. “I can help you. But I can't feel my hands.”`,
-        `“Please,” says a voice. “I've been out here since six.”
+        `“Please,” says a voice outside. “I have been out here since six o'clock.”
+
+Through the ice on the window you can see a young woman who is standing in the snow. A piece of cut rope is hanging from her belt, which means that she belongs to the clans, the families that the harbour threw out many years ago.
+
+“Don't open the door,” says the fisherman quietly. “We will lose the heat. And those people are all thieves.”
+
+“I know what is out here,” says the voice. “I can tell you how to escape from it. But I can't feel my hands any more.”`,
+          `“Please,” says a voice. “I've been out here since six.”
 
 Through a hole in the frost you make out a young woman, up to her knees in snow. There's an end of cut rope hanging from her belt, which means that she's one of the clans, and that nobody from the harbour has said good morning to her in her life.
 
@@ -356,7 +437,12 @@ Through a hole in the frost you make out a young woman, up to her knees in snow.
 In the wood shed or by the stove, Brenna has slept for one hour. She is too weak to walk, so she gives you a letter for her people:
 
 “I am alive. I have been in the refuge since last night. I haven't found the lost sheep, but I have found its hat. Don't come for me: I will come home when I have eaten everything here. B.”`,
-        `Towards ten a grey line appears along the bottom of the sky. It's morning, and all of you are there to see it.
+        `At about ten o'clock a grey line appears in the sky. It is morning at last, and all of you are alive to see it.
+
+Brenna, the young woman, can stand up, but she cannot walk far. She gives you a letter for her family at Cutrope Camp:
+
+“I am still alive. I have been at the refuge since last night. I did not find the sheep, although I have found the hat that we made for it, which is not a good sign. Nobody needs to come for me. I will come back when I have eaten all their food. B.”`,
+          `Towards ten a grey line appears along the bottom of the sky. It's morning, and all of you are there to see it.
 
 Brenna is on her feet, more or less, but in no condition to walk. She gives you a note for her people at Cutrope Camp:
 
@@ -387,6 +473,15 @@ Orla says that her light was on. The captain says that he followed a light. The 
 Listen first to the witnesses in Lampwick Harbour. Then talk to Orla at Cold Beacon, and go and look at the ship.`,
       `Hunter,
 
+Two nights ago a ship called the Good Intention crashed into the ice in the Fjord of Tallowmourn. Nobody died, but the ship is badly damaged.
+
+The people of the harbour say that the lighthouse, the tower with a big lamp that shows ships the way, was dark that night. So they blame Orla Strand, who has looked after it for nineteen years. Tomorrow they will send her away from the fjord, unless somebody finds another explanation.
+
+Orla says that the light was on all night. The captain of the ship says that he was following it. The harbour says that there was no light. It looks as if somebody is lying, but I don't think that anybody is.
+
+First listen to the witnesses in Lampwick Harbour. Then visit Orla at Cold Beacon, the lighthouse, and after that look at the ship.`,
+          `Hunter,
+
 Two nights ago a ship by the name of the Good Intention ended up on the ice in the Fjord of Tallowmourn. There were no lives lost, unless you count the ship.
 
 According to the harbour, the lighthouse was dark. That means Orla Strand, who has kept it for nineteen years, and who'll be put out of the fjord tomorrow unless somebody comes up with a better explanation.
@@ -401,7 +496,12 @@ Hear the witnesses first, down in Lampwick Harbour. Then call on Orla at Cold Be
 A BAKER: “I got up at three. I looked for the light, and I couldn't see it. I couldn't see my own feet!”
 A SAILOR: “It was off. I've lived here for thirty years, and I have never seen the harbour so dark.”
 A GIRL: “I went to bed at nine. I saw the light then. It was where it always is.”`,
-        `Three people have come forward.
+        `Three people say that they saw what happened.
+
+The baker was awake at three o'clock. “I always look at the light first, and it wasn't there. But I couldn't see my own hand either.”
+A sailor is completely sure. “It was off. I have lived here for thirty years, and I have never seen such a dark night.”
+A little girl, whom nobody has asked until now, says that she saw it from her window. “It was on when I went to bed at nine o'clock. It was in the same place as always.”`,
+          `Three people have come forward.
 
 The baker was up at three. “I always look over at the light, first thing, and it wasn't there. Mind you, nor was the end of my own arm.”
 A sailor has no doubts whatsoever. “Off. I've lived here thirty years, and I've never known a night like it. Like the inside of a boot.”
@@ -415,6 +515,7 @@ And a small girl, whom nobody has thought of asking until now, says that she saw
       { type: "talk", at: "cold_beacon", npc: ORLA, go: "Speak to Orla Strand at Cold Beacon",
         scene: "At the top of the lighthouse, next to the great lamp. Orla has already packed her bag. The player is investigating the accident and has to ask her about that night. She answers only what she is asked.",
         open: ["There is a small bag next to the door. “They've told you that I was asleep,” says Orla. “Ask me. I've got nothing to hide, and only one bag to pack.”",
+          "There is a small bag next to the door, because Orla is ready to leave. “Did they tell you that I was asleep?” she says. “Ask me what you want. I have nothing to hide.”",
           "A small bag is standing by the door, already packed. “They'll have told you I was asleep,” says Orla. “Well, ask away. I've nothing to hide, and I've finished packing.”"],
         goals: [
           { id: "on", text: "Ask if the light was on all night", rule: "The player has asked whether the light was on, when she lit it, or whether it went out." },
@@ -422,35 +523,51 @@ And a small girl, whom nobody has thought of asking until now, says that she saw
           { id: "strange", text: "Ask if she has seen anything strange", rule: "The player has asked whether she saw or heard anything unusual, or another light." },
         ],
         script: [
-          { say: ["“Nineteen years. Go on, ask.”", "“Nineteen years, and it comes to this. Go on.”"], options: {
+          { say: ["“Nineteen years. Go on, ask.”", "“I have worked here for nineteen years, and now this happens. Go on.”",
+          "“Nineteen years, and it comes to this. Go on.”"], options: {
             easy: [
               { text: "“Has the light ever gone out?”", ok: true, why: "“Ever” + present perfect: at any moment until now." },
               { text: "“Has the light never gone out?”", ok: false, why: "In a question about experience, “ever”: “Has the light ever gone out?”" },
               { text: "“Has ever the light gone out?”", ok: false, why: "The subject goes first, then “ever”: “Has the light ever gone out?”" }],
+            mid: [
+              { text: "“Has the light ever gone out while you were looking after it?”", ok: true, why: "“Has it ever…?” asks about any time until now." },
+              { text: "“Did the light ever went out while you were looking after it?”", ok: false, why: "After “did” we use the basic verb: “go”." },
+              { text: "“Has the light ever been gone out while you looked after it?”", ok: false, why: "“Go out” is not passive: “has gone out”." }],
             full: [
               { text: "“In nineteen years, has it ever once gone out on you?”", ok: true, why: "“Ever once”: even one time. “On you” shows who suffers it." },
               { text: "“In nineteen years, did it ever go out to you?”", ok: false, why: "The nineteen years aren't over: “has it ever gone out”. And it happens “on you”, not “to you”." },
               { text: "“Has it been extinguished sometime in nineteen years?”", ok: false, why: "In a question like this, “ever”: “Has it ever gone out?”" }] } },
-          { say: ["“Never! I lit it at five, and I was awake until the morning. Look at the oil: a whole night of it has gone.”", "“Not once. I lit it at five and sat with it till it got light. Look at the tank, if you don't believe me. There's a whole night's oil gone out of it.”"], options: {
+          { say: ["“Never! I lit it at five, and I was awake until the morning. Look at the oil: a whole night of it has gone.”", "“Never. I lit it at five o'clock and sat next to it until the morning. If you don't believe me, look at the oil: a whole night of oil has been used.”",
+          "“Not once. I lit it at five and sat with it till it got light. Look at the tank, if you don't believe me. There's a whole night's oil gone out of it.”"], options: {
             easy: [
               { text: "“What was the weather like?”", ok: true, why: "“What… like?” asks for a description." },
               { text: "“How was the weather like?”", ok: false, why: "“What was the weather like?” “How” doesn't go with “like”." },
               { text: "“What weather made?”", ok: false, why: "“¿Qué tiempo hacía?” is “What was the weather like?”" }],
+            mid: [
+              { text: "“Could they have seen it from the harbour that night?”", ok: true, why: "“Could have” + past participle asks about a possibility in the past." },
+              { text: "“Could they had seen it from the harbour that night?”", ok: false, why: "After “could” we use “have”." },
+              { text: "“Could they have saw it from the harbour that night?”", ok: false, why: "After “have” we use the past participle: “seen”." }],
             full: [
               { text: "“Could they have seen it from the harbour, though?”", ok: true, why: "“Could have seen”: was it possible? The best question so far." },
               { text: "“Could they had seen it from the harbour?”", ok: false, why: "After a modal, “have”: “Could they have seen it…?”" },
               { text: "“They could see it from the harbour, isn't it?”", ok: false, why: "The tag follows the verb: “They could see it, couldn't they?”" }] } },
-          { say: ["“From ten o'clock there was fog. A thick wall of it, between me and the harbour. The other side was clear.”", "“Now you mention it, no. From ten or so there was a bank of fog sitting right between me and the harbour. Out to the east it was clear as glass.”"], options: {
+          { say: ["“From ten o'clock there was fog. A thick wall of it, between me and the harbour. The other side was clear.”", "“No, now that you ask. From about ten o'clock there was thick fog between me and the harbour. On the other side, to the east, the sky was completely clear.”",
+          "“Now you mention it, no. From ten or so there was a bank of fog sitting right between me and the harbour. Out to the east it was clear as glass.”"], options: {
             easy: [
               { text: "“Have you seen anything strange lately?”", ok: true, why: "“Lately” + present perfect: in the last days or weeks." },
               { text: "“Have you seen something of strange lately?”", ok: false, why: "“Algo de raro” is “anything strange”, without “of”." },
               { text: "“Did you see lately anything strange?”", ok: false, why: "“Lately” takes the present perfect and goes at the end: “Have you seen anything strange lately?”" }],
+            mid: [
+              { text: "“Was there any other light that you could see?”", ok: true, why: "In questions we usually use “any”." },
+              { text: "“Was there any other light what you could see?”", ok: false, why: "For a thing we use “that”, not “what”." },
+              { text: "“Was there other any light that you could see?”", ok: false, why: "The order is “any other light”." }],
             full: [
               { text: "“Was yours the only light out there?”", ok: true, why: "“Yours” = your light. A short question that nobody has asked her." },
               { text: "“Was your the only light out there?”", ok: false, why: "Without a noun after it: “yours”." },
               { text: "“Was it the yours, the only light?”", ok: false, why: "No article with “yours”: “Was yours the only light?”" }] } },
         ],
         end: ["Orla is quiet for a moment. “No,” she says. “There was another one. Small and yellow, on the beach at the Whalebone Arches. I've seen it many nights since October. I thought it was fishermen.” She looks at you. “Nobody has asked me that. Go and read the ship's book.”",
+          "Orla is quiet for a moment. “Yes, there was,” she says slowly. “There was a second light, low and yellow, on the beach at the Whalebone Arches. I have seen it many times since October, and I always thought that it was fishermen.” She looks at you. “Nobody else has asked me that. Go and read the ship's book.”",
           "Orla is quiet for a moment. “No,” she says slowly. “No, it wasn't. There was a second one, low down and yellow, over at the Whalebone Arches. I've seen it on and off since October. I'd always taken it for fishermen.” She looks at you differently. “You're the first who's thought to ask. Go and see what the ship's log says.”"],
         fail: "“That's not a question,” says Orla. “That's fog. Try again.”" },
       { type: "fight", at: "frozen_wreck", foes: [drake], go: "Look for the ship's book on the ice", text: "They have pulled the Good Intention next to the old wreck of the Patient Anna, where the ice is strong. A small white dragon has moved into the captain's cabin. It is lying on the ship's book, and it thinks that it is an egg.", won: "The dragon flies away with a very hurt expression. The book is a bit cold, but you can read it." },
@@ -461,7 +578,13 @@ And a small girl, whom nobody has thought of asking until now, says that she saw
 11:00. We have followed the light for two hours. It is in the EAST. That is strange: on the map the lighthouse is in the WEST.
 12:00. The light is yellow, and very low. The captain says: “A light is a light.”
 12:40. We have found the ice.`,
-        `The last page in the log of the Good Intention:
+        `The last page of the logbook, the diary of the Good Intention, says:
+
+9.00. We can see the light of Tallowmourn. Everything is well.
+11.00. We have been sailing towards it for two hours. One sailor says that the light is to the east of us, although on the chart the lighthouse is to the west. The captain has reminded him who the captain is.
+12.00. The light is very low, and it is yellower than we expected. The captain says that a light is a light.
+12.40. It seems that we have arrived.`,
+          `The last page in the log of the Good Intention:
 
 9.00. Sighted the light of Tallowmourn. All well.
 11.00. We have been steering for it these two hours. The mate points out that it lies to the east of us, whereas the chart has the lighthouse to the west. The captain has pointed out who is the captain.
@@ -480,7 +603,13 @@ There are ashes from many fires, not only one.
 There are two chairs, looking at the sea. One is old and used. Nobody has ever sat on the other.
 There are two cups. One is dirty. The other is clean, and it has a name on it: MAREN.
 There is a can of the cheapest oil, almost empty.`,
-        `In the shelter of the biggest rib somebody has made themselves at home.
+        `Somebody has made a place to sit behind the biggest rib of the whale.
+
+There is a lot of ash from fires, much more than from only one night.
+There are two chairs that look at the sea. One is very old and used, and the other one looks new.
+There are two cups. One has not been washed for weeks. The other one is very clean, and it has a name painted on it: Maren.
+There is also an empty can of very cheap oil.`,
+          `In the shelter of the biggest rib somebody has made themselves at home.
 
 There are ashes, layer upon layer of them, far more than one night's worth.
 There are two chairs facing the sea. One of them has taken on the shape of whoever uses it. The other might have been bought yesterday.
@@ -498,7 +627,12 @@ And there's a can of oil, of the very cheapest kind, with a finger's depth left 
 “My daughter Maren went to sea in September,” he says, when you say her name. “She said: ‘I'll be back in a month.’ The sea has closed since then. I thought, if she comes at night, she won't see the beach. So I've made a fire, every night. Has something happened?”
 
 He doesn't know about the ship. Nobody has told him. It is almost dark, and he is on his way to the beach.`,
-        `As it turns out, there's no need to ask. There's an old man at the counter with an empty can in his hand, and when you say the name Maren he drops it. This is Edvin Storr, who hunted whales in his day.
+        `You don't need to ask. An old man is standing at the counter with an empty can, and when you say the name Maren, he drops it. His name is Edvin Storr, and he used to hunt whales.
+
+“Maren is my daughter,” he says. “She sailed away in September. ‘I will be back in a month,’ she said, and then the sea froze. I was afraid that if she came at night, she would not find the beach. So I have lit a fire there every night since October. Why? Has something happened?”
+
+Nobody has told him about the ship. It is getting dark, and he was going down to the beach.`,
+          `As it turns out, there's no need to ask. There's an old man at the counter with an empty can in his hand, and when you say the name Maren he drops it. This is Edvin Storr, who hunted whales in his day.
 
 “She's my daughter,” he says. “She sailed in September. ‘A month at the most,’ she said, and then the sea closed. I got it into my head that if she came in by night she'd miss the beach. So I've kept a fire going. Every night since October. Why, has something happened?”
 
@@ -526,6 +660,15 @@ So somebody has broken the pact. The harbour blames the clans, and the clans bla
 First climb up to Cold Beacon and ask Orla Strand how the ice is moving. Then find the text of the pact, and read what it really says.`,
       `Hunter,
 
+You know the fjord well enough now, so I can tell you the rest.
+
+Three hundred years ago the first families of Tallowmourn made a promise at the Telling Stone, a tall stone on a hill. Every winter the whole village goes up there and tells the stone everything that has happened to them that year. In return, the sea stays open. This has never failed. This winter they told their stories as usual, but the sea froze.
+
+So somebody has not kept the promise. The harbour blames the clans, the clans blame the harbour, and nobody has read the exact words for a hundred years.
+
+Start at Cold Beacon, where Orla Strand has been drawing the ice. Then find the words of the promise and see what they really say.`,
+          `Hunter,
+
 You've seen enough of the fjord by now to be told the rest of it.
 
 Three hundred winters ago the first families of Tallowmourn struck a bargain at the Telling Stone. Once a year the entire village climbs up there and tells the stone what they've done with themselves since last time. In return, the sea stays open. It has never failed. This winter they all went up and told their stories as usual, and it froze regardless.
@@ -542,7 +685,12 @@ NOVEMBER: the ice has reached the Telling Stone.
 DECEMBER: the ice has closed the sea. But it hasn't touched the houses.
 
 “It always comes from the same place,” says Orla. “And look at this: on the nights when people sing in the tavern, it stops. It has never moved while somebody was talking near it.”`,
-        `Since October Orla has made a drawing of the ice every single night, and they cover the wall from floor to ceiling.
+        `Orla has drawn the ice every night since October, and the drawings cover the whole wall.
+
+In October the ice was only a white line in front of the glacier. In November it reached the Telling Stone. In December it closed the sea completely, but it stopped just before the first houses, all around them.
+
+“It always comes from the same place,” says Orla. “And I have noticed something. On the nights when people sing in the tavern, it does not move. It has never moved while somebody was talking near it.”`,
+          `Since October Orla has made a drawing of the ice every single night, and they cover the wall from floor to ceiling.
 
 In October it's no more than a white line in front of the glacier. By November it has come as far as the Telling Stone. In December it has shut the sea completely, and yet it has stopped at the first houses, all the way round, as neatly as a tablecloth.
 
@@ -559,7 +707,12 @@ In October it's no more than a white line in front of the glacier. By November i
 BARREL 1: New. It has been here since Monday. It is for frying fish.
 BARREL 2: It has been here for ten years. It has never frozen, not even last winter.
 BARREL 3: It has been here for a year. It has already frozen twice.`,
-        `“Take your pick,” says Osk. There are three barrels, and from the look on his face you'll get no help with them.
+        `“Choose one,” says Osk. There are three barrels of oil, and he is clearly not going to help you.
+
+The first one arrived on Monday, and it is really for cooking.
+The second one has been outside for almost ten years, and it has never frozen, not even last winter.
+The third one is about a year old, and it has already frozen twice.`,
+          `“Take your pick,” says Osk. There are three barrels, and from the look on his face you'll get no help with them.
 
 The first only came in on Monday, and it's really meant for frying.
 The second has been standing outside for the best part of ten years, and he's never had to break the ice on it, not even last winter.
@@ -573,6 +726,7 @@ The third is about a year old. He's had to thaw it out a couple of times already
       { type: "talk", at: "cutrope_camp", npc: KETIL, go: "Ask old Ketil about the pact at Cutrope Camp",
         scene: "By the fire in Cutrope Camp. The clans have the only copy of the pact. The player has to convince old Ketil to show it. He wants to hear something true about the player's own life, a polite request and a good reason.",
         open: ["“You want to see the pact,” says old Ketil. “Many have wanted it. Sit down. Nobody has ever told me why.”",
+          "“So you want to see the words of the promise,” says old Ketil. “Other people have asked. Sit down. But none of them has ever told me anything about themselves.”",
           "“So you're after the pact,” says old Ketil. “You wouldn't be the first. Sit down, sit down. Though not one of them has ever told me a thing about themselves.”"],
         goals: [
           { id: "life", text: "Tell him something that you have done in your life", rule: "The player has told something about their own life or experience, for example something they have done, seen or lost." },
@@ -580,35 +734,51 @@ The third is about a year old. He's had to thaw it out a couple of times already
           { id: "why", text: "Explain why you need it", rule: "The player has explained why they need the pact, for example to find out who broke it or to open the sea." },
         ],
         script: [
-          { say: ["“First tell me about you. What have you done in your life?”", "“You first. What have you ever done that was worth a fire and a chair?”"], options: {
+          { say: ["“First tell me about you. What have you done in your life?”", "“You begin. What have you done that is worth a warm fire and a chair?”",
+          "“You first. What have you ever done that was worth a fire and a chair?”"], options: {
             easy: [
               { text: "“I've walked across this whole fjord in winter.”", ok: true, why: "Present perfect for an experience: it doesn't matter when." },
               { text: "“I've walk across this whole fjord in winter.”", ok: false, why: "“Have” + participle: “I've walked”." },
               { text: "“I have walked across this fjord yesterday.”", ok: false, why: "With “yesterday”, the past simple: “I walked across it yesterday.”" }],
+            mid: [
+              { text: "“I have walked across the whole fjord in winter.”", ok: true, why: "“Have walked” is for an experience in your life, without saying when." },
+              { text: "“I have walked across the whole fjord last winter.”", ok: false, why: "With a finished time we use the past simple: “I walked”." },
+              { text: "“I have walk across the whole fjord in the winter.”", ok: false, why: "After “have” we use the past participle: “walked”." }],
             full: [
               { text: "“I've been lost more often than I'd care to admit.”", ok: true, why: "“More often than I'd care to admit”: honest, natural, and he likes it." },
               { text: "“I've been lost more times that I want to admit.”", ok: false, why: "After a comparative, “than”: “more times than I want to admit”." },
               { text: "“I have got lost the last week in the ice.”", ok: false, why: "“Last week” is finished time: “I got lost last week”, without “the”." }] } },
-          { say: ["The old man laughs. “Good. That was true. And what do you want?”", "The old man laughs until he coughs. “That's an honest answer. Right. What was it you wanted?”"], options: {
+          { say: ["The old man laughs. “Good. That was true. And what do you want?”", "The old man laughs until he coughs. “That is a good answer. All right. What did you want?”",
+          "The old man laughs until he coughs. “That's an honest answer. Right. What was it you wanted?”"], options: {
             easy: [
               { text: "“Could I see the pact, please?”", ok: true, why: "“Could I…, please?” is polite and simple." },
               { text: "“Could I to see the pact, please?”", ok: false, why: "After “could”, no “to”: “Could I see…?”" },
               { text: "“Borrow me the pact, please.”", ok: false, why: "You “borrow” from him; he “lends” it to you: “Could you lend me…?”" }],
+            mid: [
+              { text: "“Would you mind if I had a look at it?”", ok: true, why: "“Would you mind if I” + past is a very polite request." },
+              { text: "“Would you mind if I will have a look at it?”", ok: false, why: "After “would you mind if” we don't use “will”." },
+              { text: "“Would you mind me to have a look at it?”", ok: false, why: "We say “mind if I had” or “mind me having”." }],
             full: [
               { text: "“I was wondering if you'd let me have a look at it.”", ok: true, why: "“I was wondering if…” is one of the softest ways to ask." },
               { text: "“I was wondering would you let me to see it.”", ok: false, why: "“If you'd let me see it”: “if”, normal order, and “let” without “to”." },
               { text: "“I would like that you show it to me.”", ok: false, why: "“Would like” + person + “to”: “I'd like you to show it to me.”" }] } },
-          { say: ["“And why should I show it to a friend of the harbour?”", "“And why would I go showing it to a friend of the harbour? They've not said a civil word to us in forty years.”"], options: {
+          { say: ["“And why should I show it to a friend of the harbour?”", "“And why should I show it to a friend of the harbour? They have not said a kind word to us for forty years.”",
+          "“And why would I go showing it to a friend of the harbour? They've not said a civil word to us in forty years.”"], options: {
             easy: [
               { text: "“Because nobody has read it, and everybody blames you.”", ok: true, why: "Two short facts, and both are true. “Nobody has”, singular." },
               { text: "“Because nobody hasn't read it.”", ok: false, why: "“Nobody” is already negative: “nobody has read it”." },
               { text: "“For to know who has broken it.”", ok: false, why: "Purpose is only “to”: “To find out who has broken it.”" }],
+            mid: [
+              { text: "“Because if your people have kept the promise, it should show that.”", ok: true, why: "“Should” says what we can expect to be true." },
+              { text: "“Because if your people have keep the promise, it should show that.”", ok: false, why: "After “have” we use “kept”." },
+              { text: "“Because if your people have kept the promise, it should to show that.”", ok: false, why: "After “should” we don't use “to”." }],
             full: [
               { text: "“Because if your side has kept its word, it ought to say so in there.”", ok: true, why: "“Keep your word”: to do what you promised. And it is a good reason for him, not only for you." },
               { text: "“Because if your side has held its word, it must to say it there.”", ok: false, why: "You “keep” your word. And after “must” there is no “to”." },
               { text: "“Because of the harbour says that it's your fault.”", ok: false, why: "“Because” + sentence, without “of”: “Because the harbour says…”" }] } },
         ],
         end: ["Ketil takes an old skin out of his coat. “My father copied it,” he says. “Then he said that the stone had started to answer us, and they threw us out. Nobody believed him. Read it next to the stone, and read all of it. People always stop in the middle.”",
+          "Ketil takes an old folded piece of leather out of his coat. “My father copied the words from the stone,” he says, “in the same winter when he told the harbour that the stone had started to answer. They didn't believe him, and they threw us out. Take this to the stone and compare them. And read to the end, because people never do.”",
           "From somewhere inside his coat Ketil draws out an old, folded skin. “My father made this copy,” he says. “The same winter that he told them the stone had begun to answer back. That was the end of us in the harbour. Take it up to the stone and compare them. And read right to the bottom. People never do.”"],
         fail: "“That is a very nice sentence,” says Ketil. “It isn't about you, and I don't know what it wants. Again.”" },
       { type: "read", at: "telling_stone", flag: "story", title: "The pact", prop: "mural", go: "Read the pact at the Telling Stone",
@@ -619,7 +789,14 @@ The One Who Listens will keep the sea open.
 If the village has not told its stories, the sea may close.
 If the sea has closed and the village HAS told its stories, then the One Who Listens has broken the pact.
 To speak to him, tell the stone one thing that only you have lived. Not a thing that you have heard.”`,
-        `Word for word, the skin and the stone agree:
+        `The words on the leather and on the stone are exactly the same:
+
+“Every winter the village will tell everything that it has lived.
+In return, the One Who Listens will keep the sea open.
+If the village does not speak, the sea will close.
+If the sea closes after the village has spoken, then it is the One Who Listens who has broken the promise.
+If somebody wants to speak against him, they must first tell the stone something that only they have lived, and that nobody else has told them.”`,
+          `Word for word, the skin and the stone agree:
 
 “Each winter the village shall tell what it has lived, leaving nothing out.
 In return, He Who Listens shall hold the sea open.
@@ -643,7 +820,16 @@ Let whoever would call him to account first give the stone one thing that they a
 Then something behind the ice moves, and the wall leans forward a little, as a person does who doesn't want to miss a word.
 
 “And you?” it says. “What have you done today?”`,
-        `The wall of ice stands as high as a cathedral. A long way in, hundreds of little lights are burning.
+        `The wall of ice is as high as a church. Far inside it, you can see hundreds of little lights.
+
+“I always look at the light first,” says the ice, with the voice of the baker.
+“I have lived here for thirty years,” it says, with the voice of the sailor.
+“I have nothing to hide,” it says, with the voice of Orla Strand.
+
+Then something enormous moves behind the ice, and the whole wall leans towards you, like a person who does not want to miss a word.
+
+“And what about you?” it says. “What have you done today?”`,
+          `The wall of ice stands as high as a cathedral. A long way in, hundreds of little lights are burning.
 
 “I always look over at the light, first thing,” says the ice, in the voice of the baker.
 “Thirty years I've lived here,” it says, in the voice of a sailor.
@@ -676,6 +862,15 @@ If something was missing the last time, you can still look for it on the way. Wh
 Take potions. Good luck.`,
       `Hunter,
 
+You have already met the one who broke the promise, so I don't need to explain. He is still up there, the ships are still stuck in the ice, and the harbour has very little food left.
+
+This time there is nothing to investigate. Walk up to the glacier, and go in when you feel ready.
+
+If there was something that you didn't manage to do last time, you can still do it on the way. When you arrive, you will see a list of the things that will help you and the things that you don't have.
+
+Take some potions with you, and good luck.`,
+          `Hunter,
+
 You've already met the one who broke the pact, so there's no more to explain. He's still up there, the ships are still where the ice left them, and the harbour is running short of everything but opinions.
 
 There's nothing left to find out. Make your way up to the glacier, and go in when you feel ready.
@@ -692,28 +887,32 @@ Take potions. And good luck.`],
 export const FJORD_EVENTS = [
   { title: "The thin ice", prop: "ui_read", prize: { shards: 3 },
     text: ["There are two signs on the ice. The first: “I have crossed here every day since Sunday.” The second: “I have never crossed here. I have only written the sign.”",
-      "Two signs stand on the ice. One reads: “Been crossing here every day since Sunday.” The other reads: “I've never actually crossed here myself. I just do the signs.”"],
+      "There are two signs next to the ice. The first one says: “I have crossed here every day since Sunday.” The second one says: “I have never crossed here myself. I only make the signs.”",
+          "Two signs stand on the ice. One reads: “Been crossing here every day since Sunday.” The other reads: “I've never actually crossed here myself. I just do the signs.”"],
     question: "Where do you cross?",
     choices: [{ text: "By the first sign.", ok: true, result: "Every day since Sunday, and the ice holds you too. In the middle somebody has dropped three shards, in a hurry." },
       { text: "By the second sign.", ok: false, result: "Nobody has ever crossed there, and now you know why. The water is exactly as cold as it looks." },
       { text: "Between the two signs.", ok: false, result: "Half of you crosses." }] },
   { title: "Have you ever…?", npc: "npc_edvin", prize: { items: ["potion"] },
     text: ["An old whaler stops you. “Have you ever seen a white whale?” he asks. “Say yes, and I'll tell you about mine. It takes four hours. Say no, and it takes six.”",
-      "An old whaler gets hold of your sleeve. “Ever seen a white whale?” he says. “If you have, I'll tell you about mine, and that's four hours. If you haven't, I'll have to explain it first. That's six.”"],
+      "An old whale hunter holds your arm. “Have you ever seen a white whale?” he says. “If you have, I will tell you about mine, which takes four hours. If you haven't, I have to explain first, and that takes six.”",
+          "An old whaler gets hold of your sleeve. “Ever seen a white whale?” he says. “If you have, I'll tell you about mine, and that's four hours. If you haven't, I'll have to explain it first. That's six.”"],
     question: "What do you answer?",
     choices: [{ text: "“You've already told me about it!”", ok: true, result: "“Have I?” he says. “Already?” He is so sorry to have bored you that he gives you a warm bottle, and he goes to look for somebody else." },
       { text: "“No, I haven't.”", ok: false, result: "Six hours. You can't feel your ears, and you know the first names of all the whale's cousins." },
       { text: "“Yes, I have.”", ok: false, result: "Four hours. There was a song in the middle. You can't feel your ears." }] },
   { title: "The snowman", npc: "npc_joren", prize: { items: ["scroll"] },
     text: ["There is a snowman on the path. There is a paper in its hand: “I haven't moved since you were last here.” You have never been here before.",
-      "A snowman is standing in the path, with a piece of paper in its hand: “I haven't moved a muscle since you were last here.” You're quite certain that you've never been here before."],
+      "A snowman is standing on the path with a paper in its hand. The paper says: “I haven't moved since the last time you were here.” You are sure that you have never been here before.",
+          "A snowman is standing in the path, with a piece of paper in its hand: “I haven't moved a muscle since you were last here.” You're quite certain that you've never been here before."],
     question: "What do you do?",
     choices: [{ text: "Take the paper and walk on without turning your back.", ok: true, result: "On the other side of the paper there is a spell. When you look up, the snowman is waving. You wave back. That was all that it wanted." },
       { text: "Turn round to see if you have been here.", ok: false, result: "Behind you there is nothing. You turn back, and the snowman is much closer. Its nose is very hard." },
       { text: "Give it your hat.", ok: false, result: "It is a kind thing to do. It has your hat now, and also your scarf, and it is walking away." }] },
   { title: "Just finished", npc: "npc_osk", prize: { shards: 3 },
     text: ["A cook with a big pot looks at you. “I've just made soup,” she says. A man next to her shakes his head. “She made it in November,” he says.",
-      "A cook is stirring a big pot. “I've only just made it,” she says. The man beside her catches your eye and slowly shakes his head. “November,” he says, without moving his lips."],
+      "A cook is stirring a big pot. “I have just made it,” she says. A man next to her looks at you and shakes his head. “She made it in November,” he says very quietly.",
+          "A cook is stirring a big pot. “I've only just made it,” she says. The man beside her catches your eye and slowly shakes his head. “November,” he says, without moving his lips."],
     question: "Do you want some soup?",
     choices: [{ text: "“No, thanks. I've already eaten.”", ok: true, result: "“They've always already eaten,” sighs the cook. The man walks with you for a while, and he puts three shards in your hand. “For the one who told me,” he says, “when I was new here.”" },
       { text: "“Yes, please!”", ok: false, result: "It was made in November. It wasn't very good in November." },
