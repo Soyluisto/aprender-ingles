@@ -198,8 +198,8 @@ You unfold Ada Brandreth's note. “Tall. Nervy. Two cloaks, and he's been known
           "“Turns up ten minutes before the lamps go. Never carries one himself, never lays a finger on one. Just stares at them, writes in a little book and shakes like a wet dog. Nice boots, mind you. Black, thick soles, polished every day. You only see boots like that on one sort of person.”"], options: {
             easy: [
               { text: "“Those are the boots of the Night Watch. He must be a watchman!”", ok: true, why: "“Must be”: you are almost sure, and you have a reason." },
-              { text: "“Those are the boots of the Night Watch. He must to be a watchman!”", ok: false, why: "After “must”, no “to”: “He must be a detective!”" },
-              { text: "“Those are the boots of the Night Watch. He can't be a watchman!”", ok: false, why: "The grammar is perfect, but “can't be” is the opposite: “He MUST be a detective.”" }],
+              { text: "“Those are the boots of the Night Watch. He must to be a watchman!”", ok: false, why: "After “must”, no “to”: “He must be a watchman!”" },
+              { text: "“Those are the boots of the Night Watch. He can't be a watchman!”", ok: false, why: "The grammar is perfect, but “can't be” is the opposite: “He MUST be a watchman.”" }],
             mid: [
               { text: "“The Night Watch! Then he can't be the one who puts out the lamps.”", ok: true, why: "“Can't be”: you are sure that it isn't true." },
               { text: "“The Night Watch! Then he mustn't be the one who puts out the lamps.”", ok: false, why: "When you are sure that something isn't true: “can't be”, not “mustn't be”." },
