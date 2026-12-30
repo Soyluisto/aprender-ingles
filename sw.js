@@ -1,7 +1,7 @@
 // Service worker de Dungeon of Tongues: permite instalar la app y abrirla sin conexión.
 // Estrategia "network first": si hay red se usa siempre la última versión publicada
 // (y se guarda en caché); sin red se sirve la copia guardada.
-const CACHE = "dungeon-of-tongues-v38";
+const CACHE = "dungeon-of-tongues-v39";
 const SHELL = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/store.js", "./js/content.js", "./js/grammar-b2.js", "./js/config.js", "./js/pwa.js", "./js/lessons.js",
