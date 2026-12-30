@@ -40,6 +40,16 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 **Metas de contenido**
 - 100 enemigos normales, 24 jefes y 20 mazmorras. Por mapa nuevo: 10 enemigos, 2 semijefes y 1 boss.
 
+## Mazmorra libre (en prototipo, aún no está en la app)
+
+Pedido por el dueño del juego. Vale para cuando se pase a la app.
+
+- El personaje se mueve libre por la mazmorra; el combate sigue siendo como el de hoy.
+- Sin opción de huir. Pocos enemigos por piso; si te ven, te persiguen mientras te tengan a la vista.
+- Con todos muertos, aparece uno nuevo a los 10 pasos, en un punto que no se vea.
+- Las mazmorras tienen pisos hacia abajo o hacia arriba. La puerta va en una pared y ambientada; puede pedir llave, o estar oculta tras un secreto.
+- Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
+
 ## Así está hoy
 
 - 21 mapas, unas 100 misiones, 6 mazmorras más la puerta roja (puntos débiles) y el examen de rango.
