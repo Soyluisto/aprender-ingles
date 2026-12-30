@@ -150,6 +150,7 @@ function renderRun() {
   $app.innerHTML = `<div class="rpg run">
     <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(placeName(run))}</span><span id="room"></span></div>
     <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
+      <img id="camp" src="img/campfire.png" width="256" height="256" alt="Your hero rests by a campfire outside the boss door" hidden>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
     <p class="omen" id="omen"></p>
     <div id="bag" class="quick"></div><div id="panel" class="panel"></div></div>`;
@@ -179,6 +180,7 @@ function drawHud() {
   }));
 }
 
+const CAMP_HERO = "human_m"; // la ilustración de la hoguera es de este personaje; los demás siguen viendo la escena dibujada
 const PROPS = { chest: "gold", camp: "camp", shrine: "shrine", trap: "trap" };
 function drawRoom() {
   clearInterval(timer); ctx.stopMic(); closeWord();
@@ -188,6 +190,8 @@ function drawRoom() {
     rage: !!run.foe && run.foe.hp > 0 && R.enraged(run), dead: run.phase === "slain", down: run.phase === "lost",
   });
   if (run.phase === "ask" && run.q.id && !byId(run.q.id)) R.nextQuestion(rpg, env()); // el ejercicio ya no existe
+  const camp = run.phase === "camp" && !!run.steps[run.step + 1]?.boss && rpg.hero === CAMP_HERO; // solo en la antecámara del boss
+  document.getElementById("camp").hidden = !camp; document.getElementById("scene").hidden = camp;
   drawHud();
   ({
     ask: drawQuestion, answered: drawFeedback, slain: st.boss ? drawVictory : drawFeedback, lost: drawDefeat,

@@ -14,6 +14,10 @@ posterior. Detalle por pieza: https://github.com/crawl/tiles. Los originales de 
 
 Generados con IA en [PixelLab](https://www.pixellab.ai/) (modelo pixflux; las segundas formas, `_2`, y los de los mapas del mundo, con pixen) a partir de descripciones propias.
 
+## Hoguera (`img/campfire.png`)
+
+Generada con IA en PixelLab (modelo pixen) a partir de una descripción propia.
+
 ## Torre Infinita (`img/tower.png`)
 
 Generada con IA en PixelLab (modelo pixen).
