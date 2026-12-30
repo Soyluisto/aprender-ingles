@@ -3,18 +3,18 @@
 
 const JASPER = {
   name: "Jasper Oake, apprentice", sprite: "npc_jasper",
-  persona: "A nineteen-year-old frame-maker's apprentice from the real world. He was tired and sat down on an empty chair in a painting, and now he's turning into paint. He speaks more and more like the label under a picture in a museum: “Young Man, Seated. Oil on canvas.” When somebody talks to him with emphasis about his real life (his cousin Agnes, the song she sings, his trade, his bad jokes) he wakes up a little. He can't stand up: the chair must never be empty. He answers what he is asked.",
+  persona: "A nineteen-year-old frame-maker's apprentice from outside the painting. He was tired and sat down on an empty chair in a painting, and now he's turning into paint. He speaks more and more like the label under a picture: “Young Man, Seated. Oil on canvas.” When somebody talks to him with emphasis about his real life (his cousin Agnes, the song she sings, his trade, his bad jokes) he wakes up a little. He can't stand up: the chair must never be empty. He answers what he is asked.",
 };
 const LUNT = {
   name: "Imogen Lunt, miller", sprite: "npc_lunt",
-  persona: "The miller at the Pigment Mill, where coloured stones are ground into paint. Proud, funny, hard to please, blue to the elbows. She has one jar left of the best blue in the country. She wants twelve shards for it. She doesn't care about money half as much as she cares about being admired: her price only comes down when somebody praises the colour with real emphasis (“What I need is…”, “Never have I seen…”, “It's THIS blue that…”). Flat praise insults her. She'll go down to eight, and then to a promise: that the blue will be used for a sky and not for somebody's trousers. She answers what she is asked.",
+  persona: "The miller at the Pigment Mill, where coloured stones are ground into paint. Proud, funny, hard to please, blue to the elbows. She has one jar left of the best blue and wants twelve shards. She cares much more about being admired than about money: the price only goes down when somebody praises the colour with real emphasis ('What I need is…', 'Never have I seen…'). Flat praise insults her. She will go down to eight, and then accept a promise that the blue is for a sky and not for trousers. She answers what she is asked.",
 };
 const BISK = {
   name: "Basil Bisk, copyist", sprite: "npc_bisk",
-  persona: "A painted man who copies pictures for a living. He once sold a copy as a real one, and nobody has trusted him since. This time he's innocent, and he's the anonymous expert who wrote that the Portrait of the Founders is wrong. He's right-handed. He noticed that the gold of the signature runs INTO the cracks of the old paint, so it was added years later. He was afraid to say it aloud because nobody would believe him. He knows that the varnish on top of the signature is amber varnish, and that only the curator, Cressida Fray, has the key to the amber cupboard. He is nervous and jokes too much. He answers what he is asked.",
+  persona: "A painted man who copies pictures for a living. He once sold a copy as a real one and nobody has trusted him since. This time he is innocent: he wrote the nameless note saying the Portrait of the Founders is wrong. He is right-handed. He saw that the gold signature runs INTO the cracks of the old paint, so it was added years later, but was afraid nobody would believe him. The varnish over the signature is amber varnish, and only Cressida Fray, who looks after the pictures, has the key to that cupboard. Nervous, jokes too much.",
 };
 const AGNES = { name: "Agnes Oake", sprite: "npc_agnes" };
-const FRAY = { name: "Cressida Fray, curator", sprite: "npc_fray" };
+const FRAY = { name: "Cressida Fray, keeper of pictures", sprite: "npc_fray" };
 const VIOLA = { name: "Viola Thorne, unfinished", sprite: "npc_viola" };
 
 // ---------------------------------------------------------------- semijefes y boss
@@ -88,7 +88,16 @@ export const TARROW = {
 In your bag there's a pot of varnish. It would hold her where she is, for ever, and nobody would be in danger again.
 
 There's also a brush. And there's a great deal of white here which nobody is using.`,
-      `She sits down in the white, and even so you have to look up.
+      `She sits down on the white ground, and even so you must look up at her.
+
+“It wasn't because he was angry,” she says. “I think that I could have forgiven that. He simply had another idea. One afternoon he took the big brush and painted a field over my feet.
+
+“People think that it is dark under the paint. It isn't. It is noisy. I heard all of them arrive, with their hats. I heard them say what a lovely country it was. And nobody ever thought of asking what was under it.” She looks at her other hand, which is only a red drawing. “I can't say that I hated them. But they were standing on me. All I did was wipe them away.”
+
+You have a pot of varnish in your bag. Varnish is the clear liquid that painters put on a finished picture. It would keep her exactly where she is, for ever, and nobody would be in danger again.
+
+You also have a brush. And there is a lot of white space up here that nobody is using.`,
+          `She sits down in the white, and even so you have to look up.
 
 “It wasn't that he was angry,” she says. “I believe I could've forgiven that. He'd simply had another idea. One afternoon he picked up the big brush and laid a field across my feet.
 
@@ -122,6 +131,17 @@ Paint takes about a week to dry.
 Agnes is waiting for you at the torn corner. Please be quick. And whatever you do in there, stay on your feet.`,
       `Hunter,
 
+In an old house not far from here there is a painting that you can walk into. It is enormous and it was never finished. A painter called Osmund Tarrow made it.
+
+About a week ago a young man came to repair the frame, the wooden part around the picture. His name is Jasper Oake, he is nineteen, and he is learning to make frames. He went inside the painting to look around. He was very tired, there was an empty chair, and he sat down.
+
+He is still sitting there. His cousin Agnes can see him from outside, and she says that his hands are starting to look like paint.
+
+This kind of paint takes about a week to dry.
+
+You will find Agnes at the torn corner, where the painting is broken. Be quick. And whatever you do in there, don't sit down.`,
+          `Hunter,
+
 In an old house not far from here there's a painting that you can walk into. It's enormous, and it was never finished. It's by a man named Osmund Tarrow.
 
 About a week ago they had a lad in to see to the frame. That's Jasper Oake; he's an apprentice, and all of nineteen. He stepped inside to have a look round. He was worn out, and there happened to be an empty chair, so he sat down on it.
@@ -140,7 +160,14 @@ You'll find Agnes at the torn corner. Don't hang about. And whatever else you do
 “He was humming when he went in. He always hums my song, and he always gets it wrong.” She wipes her nose. “He stopped on Tuesday.
 
 “Every picture has a frame, and every frame has a label. That's what Jasper says. If you want to know a picture, read the label first.”`,
-        `Agnes has got her cousin's toolbag on her lap, and both arms round it.
+        `Agnes is holding her cousin's bag of tools in both arms.
+
+“I know where he is,” she says. “You can see him from the stairs. There is a big house by the sea, and he is sitting at the window in a chair. It is the chair that is holding him. I'm sure of it.
+
+“He went in humming one of my songs, and he never gets it right.” She wipes her nose. “On Tuesday he stopped.
+
+“Every picture has a frame, and every frame has a label with its name. Jasper always says that if you want to understand a picture, you start with what is written under it.”`,
+          `Agnes has got her cousin's toolbag on her lap, and both arms round it.
 
 “I do know where he is,” she says. “You can see him from halfway up the stairs. There's a great big house by the sea, and he's at the window, in a chair. It's the chair that's got him. I'd swear to it.
 
@@ -160,12 +187,17 @@ You'll find Agnes at the torn corner. Don't hang about. And whatever else you do
 SELDOM DOES THIS CHAIR STAY EMPTY.
 NEVER DOES IT LET GO FOR NOTHING.”
 
-Under that somebody has added in pencil: “It's not the PERSON that it wants. It's a person. Any person. O.T.”`,
-        `You go along the rows, reading. “Storm, with Too Much Blue.” “Portrait of a Lady Who Had to Leave.” Then, on quite a small frame, almost at the end, there it is.
+Under that somebody has added in charcoal: “It's not the PERSON that it wants. It's a person. Any person. O.T.”`,
+        `You walk along the rows of empty frames and read the labels. “Storm, with Too Much Blue.” “Portrait of a Lady Who Had to Leave.” Then, on a small frame near the end, you find it.
 
 “The Chair by the Window. Seldom does this chair stay empty. Never does it let go for nothing.”
 
-There's a line underneath that's been added in pencil. “It isn't the sitter it minds about,” it says. “All it asks is that there should be one. O.T.”`],
+Under it somebody has added a line in charcoal. “The chair doesn't care who is sitting on it,” it says. “It only asks that somebody is. O.T.”`,
+          `You go along the rows, reading. “Storm, with Too Much Blue.” “Portrait of a Lady Who Had to Leave.” Then, on quite a small frame, almost at the end, there it is.
+
+“The Chair by the Window. Seldom does this chair stay empty. Never does it let go for nothing.”
+
+There's a line underneath that's been added in charcoal. “It isn't the sitter it minds about,” it says. “All it asks is that there should be one. O.T.”`],
         question: "What does the label tell you?",
         choices: [
           { text: "The chair will let Jasper go if it gets something in return: for example, another person.", ok: true, result: "“NEVER does it let go FOR NOTHING.” So it does let go, for something! The picture needs a sitter. It doesn't care who. That gives you two ways. You could wash him off with turpentine, and leave the chair empty and angry. Or you could find somebody who'd LIKE to sit there. You can't imagine who. Then you think of the name of the house: the SITTERS' House." },
@@ -174,8 +206,9 @@ There's a line underneath that's been added in pencil. “It isn't the sitter it
         ] },
       { type: "fight", at: "turpentine_ford", foes: [turps], go: "Fill the bottle at Turpentine Ford", text: "You kneel down at the edge and hold the bottle under. The river smells so strong that your eyes water. One drop falls on your sleeve, and the sleeve goes white. Then the river stands up. It has arms, and it's as clear as glass, and in the middle of it there are colours turning slowly: a red scarf, a yellow hat, somebody's brown eyes. It has cleaned a lot of people. It would like to do you next.", won: "It falls back into its bed with a splash, and for a second the water is full of colours. You've got a full bottle. You hold it well away from your face. The house by the sea is just up the path. In one of the windows somebody is sitting very, very still." },
       { type: "talk", at: "sitters_house", npc: JASPER, go: "Speak to Jasper in the Sitters' House",
-        scene: "In a room by the sea, inside a painting. Jasper Oake, an apprentice, is stuck in a chair and is turning into paint; he talks like a museum label. The player must wake him by speaking with emphasis about his real life: Agnes, the song, his trade.",
+        scene: "In a room by the sea, inside a painting. Jasper Oake, an apprentice, is stuck in a chair and is turning into paint; he talks like the label under a picture. The player must wake him by speaking with emphasis about his real life: Agnes, the song, his trade.",
         open: ["He doesn't turn his head. He can't. “Young Man, Seated,” he says. “Oil on canvas. The light comes from the left.”",
+          "He doesn't turn his head, because he can't. “Young Man, Seated,” he says politely, like the label of a picture. “Oil on canvas, painter unknown. Look at the light, which comes from the left.”",
           "He doesn't turn his head; he can't. “Young Man, Seated,” he says pleasantly. “Oil on canvas, artist unknown. Note the light, which comes from the left.”"],
         goals: [
           { id: "agnes", text: "Tell him that Agnes sent you", rule: "The player has told Jasper that Agnes sent them, is waiting or misses him." },
@@ -183,35 +216,51 @@ There's a line underneath that's been added in pencil. “It isn't the sitter it
           { id: "stand", text: "Ask if he wants to get up", rule: "The player has asked if he wants to leave or get up, or said they will get him out." },
         ],
         script: [
-          { say: ["You say his name. Nothing happens. You'll have to say it as if you meant it.", "You say his name, and nothing happens. Ordinary sentences just slide off him. It'll have to be something with some weight behind it."], options: {
+          { say: ["You say his name. Nothing happens. You'll have to say it as if you meant it.", "You say his name, and nothing happens. Normal sentences don't reach him. You need a sentence with strong emphasis.",
+          "You say his name, and nothing happens. Ordinary sentences just slide off him. It'll have to be something with some weight behind it."], options: {
             easy: [
               { text: "“It was Agnes who sent me!”", ok: true, why: "“It was Agnes who…”: all the weight falls on her name. His eyes move." },
               { text: "“It was Agnes which sent me!”", ok: false, why: "For a person: “It was Agnes WHO sent me”." },
               { text: "“Was Agnes who sent me!”", ok: false, why: "English always needs a subject: “IT was Agnes who…”" }],
+            mid: [
+              { text: "“It was Agnes who sent me!”", ok: true, why: "“It was … who” puts the emphasis on the person." },
+              { text: "“It was Agnes which sent me!”", ok: false, why: "For a person we use “who”." },
+              { text: "“It was Agnes who did sent me!”", ok: false, why: "After “did” we use the basic verb." }],
             full: [
               { text: "“Not once has Agnes left those stairs since Tuesday.”", ok: true, why: "“Not once HAS Agnes left…”: a negative first, and the verb turns round. His eyes move." },
               { text: "“Not once Agnes has left those stairs since Tuesday.”", ok: false, why: "With “not once” at the front, turn it round: “not once HAS AGNES left…”" },
               { text: "“Not once has left Agnes those stairs since Tuesday.”", ok: false, why: "Only the auxiliary jumps: “has AGNES LEFT”." }] } },
-          { say: ["“Agnes,” he says slowly. “Girl on a Staircase. No. No, wait. She's my… She sings. What does she sing?”", "“Agnes,” he says slowly. “Girl on a Staircase, unsigned. No. Hang on, she's my… There was something that she used to sing. What was it that she used to sing?”"], options: {
+          { say: ["“Agnes,” he says slowly. “Girl on a Staircase. No. No, wait. She's my… She sings. What does she sing?”", "“Agnes,” he says slowly. “Girl on a Staircase. No. Wait, she is my… She used to sing something. What was it that she used to sing?”",
+          "“Agnes,” he says slowly. “Girl on a Staircase, unsigned. No. Hang on, she's my… There was something that she used to sing. What was it that she used to sing?”"], options: {
             easy: [
               { text: "“You do know that song. You always hum it!”", ok: true, why: "“You DO know it”: “do” in a normal sentence, just to push. He begins to hum, and he gets it wrong." },
               { text: "“You do knows that song. You always hum it!”", ok: false, why: "After “do”, the simple verb: “you do KNOW”." },
               { text: "“You are know that song. You always hum it!”", ok: false, why: "To add force: “You DO know that song”." }],
+            mid: [
+              { text: "“You do know that song. You always hum it!”", ok: true, why: "“Do” + verb gives emphasis in a positive sentence." },
+              { text: "“You do knows that song. You always hum it!”", ok: false, why: "After “do” we use the basic verb." },
+              { text: "“You are know that song. You always hum it!”", ok: false, why: "For emphasis we use “do”, not “are”." }],
             full: [
               { text: "“Rarely have I heard a tune hummed so badly. That's the one.”", ok: true, why: "“Rarely HAVE I heard…” He begins to hum, and he gets it wrong in all the right places." },
               { text: "“Rarely I have heard a tune hummed so badly. That's the one.”", ok: false, why: "“Rarely” at the front turns the verb round: “rarely HAVE I heard”." },
               { text: "“Rarely did I heard a tune hummed so badly. That's the one.”", ok: false, why: "After “did”, the base form. Or better: “rarely have I heard”." }] } },
-          { say: ["He's crying a little. It's blue. “I only sat down for a minute,” says Jasper Oake, in his own voice.", "He's crying, slightly, in blue. “I only sat down for a minute,” says Jasper Oake, and for the first time it's him saying it."], options: {
+          { say: ["He's crying a little. It's blue. “I only sat down for a minute,” says Jasper Oake, in his own voice.", "He is crying a little, and his tears are blue. “I only sat down for a minute,” says Jasper Oake, and for the first time he says “I”.",
+          "He's crying, slightly, in blue. “I only sat down for a minute,” says Jasper Oake, and for the first time it's him saying it."], options: {
             easy: [
               { text: "“What you need is somebody to help you up.”", ok: true, why: "“What you need IS…”: the important thing comes last. He nearly smiles." },
               { text: "“What you need it's somebody to help you up.”", ok: false, why: "“What you need IS somebody…”, with no “it”." },
               { text: "“That you need is somebody to help you up.”", ok: false, why: "“The thing that” = WHAT. “WHAT you need is…”" }],
+            mid: [
+              { text: "“What you need is somebody to help you up.”", ok: true, why: "“What you need is…” puts the emphasis on the thing." },
+              { text: "“What you need it is somebody to help you up.”", ok: false, why: "We don't add “it” here." },
+              { text: "“That you need is somebody to help you up.”", ok: false, why: "The structure starts with “What”." }],
             full: [
               { text: "“Under no circumstances am I leaving you here.”", ok: true, why: "“Under no circumstances AM I…” He nearly smiles, and a flake of paint falls off." },
               { text: "“Under no circumstances I'm leaving you here.”", ok: false, why: "Turn it round: “under no circumstances AM I leaving”." },
               { text: "“Under any circumstances am I leaving you here.”", ok: false, why: "You need the negative at the front: “under NO circumstances”." }] } },
         ],
         end: ["“It isn't me that it wants,” says Jasper. “I've been listening to it. It just can't bear to be empty.” He tries to lift one hand. It comes up a little way, with long threads of paint, and it falls back. “You'll have to be quick,” he says. “I keep forgetting what I do. Is it something with wood?” From the next chair somebody gives a small cough.",
+          "“The chair doesn't want me,” says Jasper. “I have had a lot of time to listen to it. It just hates being empty.” He tries to lift his hand. It moves a little, with long lines of paint hanging from it, and falls back. “I would be quick if I were you,” he says. “I keep forgetting what my job is. Is it something with wood?” In the next chair somebody coughs.",
           "“It isn't me that it's after,” says Jasper. “I've had plenty of time to listen to it. It's being empty that it can't stand.” He tries to raise a hand. Up it comes, an inch or two, trailing long threads of paint, and down it goes again. “I'd be quick about it, if I were you,” he says. “It keeps slipping my mind what I do for a living. Was it something to do with wood?” In the next chair along, somebody gives a small cough."],
         fail: "“Note the light,” says Jasper, “which comes from the left.” Your words ran off him like rain. Try again, and lean on them." },
       { type: "choose", at: "sitters_house", save: "chair", go: "Get Jasper out of the chair", npc: VIOLA,
@@ -224,7 +273,16 @@ There's a line underneath that's been added in pencil. “It isn't the sitter it
 “I know,” says Viola. “But I'd be SOMEBODY sitting there.”
 
 And there's the bottle in your pocket. It would wash Jasper out in a minute, and nobody would have to sit anywhere. But turpentine doesn't choose. Some of him would go with the paint. You look at him. He's humming.`,
-        `The cough came from the lady in the next chair along. She's got an exquisite collar, a single ear, no hands, and not much in the way of a face.
+        `The cough came from the woman in the next chair. She has a beautiful collar, only one ear, no hands and almost no face.
+
+“Viola Thorne,” she says. “Please excuse me. I'm not finished. He painted my collar first, and then he went to have lunch.” She looks at Jasper's chair, and then at the window behind it. “For forty years I have sat with my back to the sea. The one thing that I would like is that chair.”
+
+“You would never be able to stand up again,” you tell her, because somebody should.
+
+“I know,” says Viola. “But I would be the one who is sitting in it.”
+
+You also have the bottle in your pocket. It is turpentine, the liquid that removes paint. It would free him in a minute, and nobody would have to sit there. But turpentine removes everything, and some of him would disappear with the paint. You look at him. He is humming.`,
+          `The cough came from the lady in the next chair along. She's got an exquisite collar, a single ear, no hands, and not much in the way of a face.
 
 “Viola Thorne,” she says. “You must excuse me; I'm not finished. It was the collar that he did first, and after that he went to lunch.” She looks across at Jasper's chair, and past it, at the window. “Forty years I've sat with my back to the sea. If there's one thing that I should like, it's that chair.”
 
@@ -236,7 +294,7 @@ There's always the bottle in your pocket. That'd have him out in a minute, and n
         question: "How do you get him out?",
         choices: [
           { id: "sitter", text: "Help Viola to change places with him.", result: "She stands up, and it takes a long time, as nobody ever drew her knees. Jasper falls on the floor. Viola sits down. And as she turns to the window, it comes: a cheek, a mouth, two brown hands, one after the other, as if somebody had come back from lunch. She looks at the sea. “Oh,” says Viola Thorne. “It MOVES.” It doesn't. You don't tell her. Out on the stairs Agnes hits her cousin with his own toolbag, and then she doesn't let go of him.", gift: { items: ["amulet"] } },
-          { id: "solvent", text: "Use the turpentine. It's quick, and nobody else has to sit there.", result: "He comes off the chair like a stamp off a letter. By evening he's as pink as a ham, and eating. Agnes sings to him while she washes the pots. “That's pretty,” says Jasper. “What is it?” Her hands stop in the water. “It's nothing,” says Agnes. “It's just a song.” She pays you what you'd agreed, and a little bit more, and she doesn't look at you.", gift: { shards: 12 } },
+          { id: "solvent", text: "Use the turpentine. It's quick, and nobody else has to sit there.", result: "He comes off the chair like a label off a jar. By evening he's as pink as a ham, and eating. Agnes sings to him while she washes the pots. “That's pretty,” says Jasper. “What is it?” Her hands stop in the water. “It's nothing,” says Agnes. “It's just a song.” She pays you what you'd agreed, and a little bit more, and she doesn't look at you.", gift: { shards: 12 } },
         ] },
     ],
     epilogueOn: "chair",
@@ -260,6 +318,17 @@ You'll need blue, and a brush, and somebody should find out why he left it.
 I know that you aren't a painter. I told them so. They wrote back: “Neither was he, some days.”`,
       `Hunter,
 
+I have received a letter from inside the painting. The writing is lovely, but the ink is still wet.
+
+It comes from a village called Lower Varnish. It seems that the painter never painted the sky over the wood there. So in the village it is never day and never night, and they don't know when to go to bed. They haven't slept for forty years, and they are very bad-tempered.
+
+They want somebody to come and paint the sky. They don't think that they can do it themselves. They say that it would be like cutting your own hair.
+
+You will need blue paint and a brush, and I think that you should find out why the painter stopped.
+
+I told them that you aren't a painter. “Some days he wasn't a painter either,” they answered.`,
+          `Hunter,
+
 I've had a letter from the inside of a painting. It's in a lovely hand, but it does smear.
 
 It comes from a village by the name of Lower Varnish. It seems that the man who painted them, one Osmund Tarrow, never got round to the sky over the wood. He left it blank, and consequently they've got neither day nor night there, nor any means of knowing when it's bedtime. Not a wink have they slept in forty years, and I gather that tempers are short.
@@ -279,7 +348,15 @@ I did point out that you're no painter. “Neither was he, some days,” they wr
 “You can't go to sleep if you never GOT up,” says the postman. They've had this conversation before. It's been going on since the picture was painted.
 
 “We've only got enough white wall for one sky,” says an old woman. “Whichever you paint, it'll stay like that.”`,
-        `The entire village has turned out to tell you about it. They're doing it all at once, and there isn't one of them who hasn't got rings under their eyes.
+        `The whole village has come to tell you about the problem. They all talk at once, and every one of them looks very tired.
+
+“We want night,” says the baker. “I want to lie down in the dark.”
+“We want morning,” says the postman. “I miss getting up.”
+“How can you miss it? You have never been to bed.”
+“How can I go to bed if I have never got up?” They have clearly had this argument many times.
+
+“There is only space for one,” an old woman tells you. “The one that you paint will stay there for ever.”`,
+          `The entire village has turned out to tell you about it. They're doing it all at once, and there isn't one of them who hasn't got rings under their eyes.
 
 “What we want is some night,” says the baker. “I'd like to lie down in the dark.”
 “What we want is a morning,” says the postman. “It's getting up that I miss.”
@@ -296,6 +373,7 @@ I did point out that you're no painter. “Neither was he, some days,” they wr
       { type: "talk", at: "pigment_mill", npc: LUNT, go: "Bargain for the blue at the Pigment Mill",
         scene: "At a mill which grinds coloured stones. Imogen Lunt, the miller, has the last jar of the best blue and asks twelve shards for it. The player haggles: the price only comes down if they praise the colour with real emphasis and promise to use it for a sky.",
         open: ["“Twelve shards,” says the miller, before you've opened your mouth. She's blue to the elbows. She has put a jar on the table. It's as if somebody had opened a window.",
+          "“Twelve shards,” says the miller, before you can say anything. Her arms are blue up to the elbows. There is a jar on the table between you, and its blue is so bright that it looks like an open window.",
           "“Twelve shards,” says the miller, before you can get a word out. She's blue to the elbows. The jar's on the table between you, and it's like having a window open."],
         goals: [
           { id: "praise", text: "Praise the blue with real feeling", rule: "The player has praised the colour emphatically, not just 'nice'." },
@@ -303,35 +381,51 @@ I did point out that you're no painter. “Neither was he, some days,” they wr
           { id: "price", text: "Get a better price", rule: "The player has asked for a lower price or made an offer." },
         ],
         script: [
-          { say: ["“Well?” says Imogen Lunt. “Say something about it. Be careful.”", "“Well, go on,” says Imogen Lunt. “Tell me what you think of it. I'd be careful, if I were you.”"], options: {
+          { say: ["“Well?” says Imogen Lunt. “Say something about it. Be careful.”", "“Come on,” says Imogen Lunt. “Tell me what you think of it. And be careful what you say.”",
+          "“Well, go on,” says Imogen Lunt. “Tell me what you think of it. I'd be careful, if I were you.”"], options: {
             easy: [
               { text: "“I've never seen such a beautiful blue!”", ok: true, why: "“Such a beautiful blue!”: SUCH + a + adjective + noun. “Eleven,” she says at once." },
               { text: "“I've never seen so beautiful blue!”", ok: false, why: "With a noun: “SUCH A beautiful blue”. (“So” goes with the adjective alone.)" },
               { text: "“I've never seen a such beautiful blue!”", ok: false, why: "The order is “SUCH A beautiful blue”." }],
+            mid: [
+              { text: "“I've never seen such a beautiful blue!”", ok: true, why: "“Such a” + adjective + noun gives emphasis." },
+              { text: "“I've never seen so a beautiful blue!”", ok: false, why: "We say “such a beautiful blue”." },
+              { text: "“I never saw such beautiful a blue!”", ok: false, why: "The order is “such a beautiful blue”." }],
             full: [
               { text: "“Never in my life have I seen a blue like it.”", ok: true, why: "“Never in my life HAVE I seen…” “Eleven,” she says at once." },
               { text: "“Never in my life I have seen a blue like it.”", ok: false, why: "“Never” first, so the verb turns round: “HAVE I seen”." },
               { text: "“Never in my life have I saw a blue like it.”", ok: false, why: "“Have I SEEN.”" }] } },
-          { say: ["“It's three days' work, that jar,” she says. “It isn't for a pair of trousers, is it? They ALWAYS want it for trousers.”", "“There's three days of my life in that jar,” she says. “I hope that it's not for anybody's trousers. It's nearly always for trousers.”"], options: {
+          { say: ["“It's three days' work, that jar,” she says. “It isn't for a pair of trousers, is it? They ALWAYS want it for trousers.”", "“It took me three days to make what is in that jar,” she says. “I hope that it isn't for somebody's trousers. It is almost always for trousers.”",
+          "“There's three days of my life in that jar,” she says. “I hope that it's not for anybody's trousers. It's nearly always for trousers.”"], options: {
             easy: [
               { text: "“No. What I want to paint is the sky.”", ok: true, why: "“What I want to paint IS the sky.” You kept the best word for the end. She puts down her cloth." },
               { text: "“No. What I want to paint are the sky.”", ok: false, why: "One sky: “what I want to paint IS the sky”." },
               { text: "“No. What do I want to paint is the sky.”", ok: false, why: "It isn't a question: “what I WANT to paint is…”" }],
+            mid: [
+              { text: "“No. What I want to paint is the sky.”", ok: true, why: "“What I want to paint is…” gives emphasis to “the sky”." },
+              { text: "“No. That I want to paint is the sky.”", ok: false, why: "The structure starts with “What”." },
+              { text: "“No. What do I want to paint is the sky.”", ok: false, why: "It isn't a question, so we don't use “do”." }],
             full: [
               { text: "“Trousers! It's the sky that it's for.”", ok: true, why: "“It's the sky that it's for.” You kept the weight on one word. She puts down her cloth." },
               { text: "“Trousers! It's for the sky what it is.”", ok: false, why: "“It's the sky THAT it's for.”" },
               { text: "“Trousers! Is the sky that it's for.”", ok: false, why: "“IT'S the sky that…”: you can't lose “it”." }] } },
-          { say: ["“The sky,” says Imogen Lunt. She's quiet for a moment. “The one over the wood. Ten, then. I've got a mill to run.”", "“The sky,” says Imogen Lunt, and for a moment that's all she says. “The one up over the wood. Call it ten. I've got a mill to keep going.”"], options: {
+          { say: ["“The sky,” says Imogen Lunt. She's quiet for a moment. “The one over the wood. Ten, then. I've got a mill to run.”", "“The sky,” says Imogen Lunt, and for a moment she says nothing else. “The sky over the wood. All right, ten shards. I have a mill to pay for.”",
+          "“The sky,” says Imogen Lunt, and for a moment that's all she says. “The one up over the wood. Call it ten. I've got a mill to keep going.”"], options: {
             easy: [
               { text: "“I do want it, but I can only pay eight.”", ok: true, why: "“I DO want it, but…”: strong first, and then the price. That's how it's done." },
               { text: "“I do want it, but I can pay only until eight.”", ok: false, why: "“I can only pay eight.” (“Until” is for time.)" },
               { text: "“I do wants it, but I can only pay eight.”", ok: false, why: "“I do WANT it.”" }],
+            mid: [
+              { text: "“I do want it, but I can only pay eight.”", ok: true, why: "“I do want” is stronger than “I want”." },
+              { text: "“I do want it, but I can only to pay eight.”", ok: false, why: "After “can” we use the verb without “to”." },
+              { text: "“I am want it, but I can only pay eight.”", ok: false, why: "For emphasis we use “do”." }],
             full: [
               { text: "“Were I a rich painter, you'd have your ten. Eight?”", ok: true, why: "“Were I…” = “if I were…”, in its best clothes. She laughs out loud." },
               { text: "“Were I be a rich painter, you'd have your ten. Eight?”", ok: false, why: "“WERE I a rich painter”: nothing more." },
               { text: "“Was I a rich painter, you'd have your ten. Eight?”", ok: false, why: "In inversions it's always “WERE I”." }] } },
         ],
         end: ["She spits blue into her hand, and holds it out. You shake it. You'll be blue until Thursday. Then she doesn't take the money. “Bring me the jar back,” says Imogen Lunt. “It's the jar that's expensive. And listen. He came here for that blue, you know. Tarrow. Three times. And three times he stood there, where you are, and went away again without it.” She turns back to her stones. “Your brush is stuck in the fruit,” she says. “Don't ask me. Ask him.”",
+          "She spits blue paint into her hand and holds it out, and you shake it. Your hand will be blue for days. But then she refuses your money. “Just bring the jar back,” says Imogen Lunt. “The jar is the expensive thing. And I will tell you something. I made that blue for the painter. Three times he stood where you are standing, and three times he went home without it.” She goes back to work. “His brush is in the fruit,” she says. “Don't look at me. I didn't put it there.”",
           "She spits blue into her palm, and holds it out. You shake on it; you'll be blue till Thursday. But when it comes to it she won't have your money. “Just see that I get the jar back,” says Imogen Lunt. “It's the jar that costs. And I'll tell you something for nothing. It was him that I ground it for, that blue. Three times he came, Tarrow, and three times he stood where you're standing, and three times he went off home without it.” She goes back to her stones. “It's in the fruit, his brush,” she says. “Don't look at me. I didn't put it there.”"],
         fail: "“‘Nice’,” repeats the miller. The price goes up to thirteen. She takes the lid off the green. You'd better say it again, and mean it." },
       { type: "fight", at: "still_life_table", foes: [skull], go: "Get the brush on the Still Life Table", text: "You climb up by the tablecloth. The brush is standing in the biggest apple, as if somebody had thrown it, hard, from a long way off. In front of the apple there's a candle, and an hourglass, and a skull. Painters used to put them in to remind people that they were going to die. This skull takes its job seriously. It lifts itself off the table, and the candle goes out. “NO LATER THAN TODAY,” it says.", won: "It rolls away between the grapes, still counting. You pull at the brush with both hands, and out it comes, and you sit down in a dish of cherries. There's a piece of paper wound round the handle. “DAMN THE SKY,” it says. It's been underlined three times. The pen went through the paper." },
@@ -345,7 +439,14 @@ FRIDAY. The sky must wait. I've got a visitor.” There wasn't a visitor. He'd c
 They go on like that for years. The last page is short.
 
 “The rest of it is good. It really is good. If I do the sky badly, I'll spoil it all. Had I been braver, there would be a sky.”`,
-        `You can see the lot from up here: the roofs, and the river, and the black trees without a thing above them. This is where he used to sit. There are some notes of his, under a stone.
+        `From this hill you can see everything: the roofs, the river and the black trees with nothing above them. The painter used to sit here. You find some of his notes under a stone.
+
+“Monday. The sky must wait. Too windy. Tuesday. The sky must wait. Have you seen the price of blue? Friday. The sky must wait, because I am expecting a visitor.” There was no visitor: he has crossed that word out.
+
+The notes continue like this for years. The last page is short.
+
+“The rest of the picture is good. It really is good. Now I can only destroy it. If I had been braver, there would be a sky.”`,
+          `You can see the lot from up here: the roofs, and the river, and the black trees without a thing above them. This is where he used to sit. There are some notes of his, under a stone.
 
 “Monday. Sky will have to wait. Too windy. Tuesday. Sky will have to wait. Have you seen what she wants for blue? Friday. Sky will have to wait, as I'm expecting a visitor.” There was no visitor; he'd struck it out himself.
 
@@ -368,7 +469,16 @@ If you make it NIGHT, they'll sleep at last. But in this wood there are things t
 If you make it DAWN, the things that hunt will run from the light. But nobody can sleep in a dawn. They'll be awake for ever, on the best morning that they've ever had.
 
 Your hand is shaking a bit. You dip the brush in the blue.`,
-        `Here you are, in a wood that's nothing but black lines, with a ladder, a brush, and a jar of the best blue there is. There's nothing whatever above you.
+        `You are in a wood of black lines, with a ladder, a brush and a jar of the best blue. Above you there is nothing at all.
+
+The whole village has come with chairs. Nobody is speaking, which is very unusual for them. The baker has brought his pillow and the postman has brought his bag.
+
+If you paint night, they will sleep at last. But there are animals in this wood that hunt in the dark, and they will be happy too.
+
+If you paint dawn, the time when the sun comes up, those animals will run away. But nobody can fall asleep at dawn. The people will stay awake for ever, on the most beautiful morning that they have ever seen.
+
+Your hand shakes a little. You put the brush into the blue.`,
+          `Here you are, in a wood that's nothing but black lines, with a ladder, a brush, and a jar of the best blue there is. There's nothing whatever above you.
 
 They've all come. They've brought chairs. Nobody's saying a word, which for them must be something of a record. The baker's got his pillow with him, and the postman's got his bag.
 
@@ -402,6 +512,15 @@ Now half of the village believes that it's a fake, and the other half has stoppe
 They'd like a stranger to look into it. You'll be asked about paint, and frames, and gold. I don't know anything about paint. But I do know something about notes without a name on them. The person who writes one is usually afraid, and usually right.`,
       `Hunter,
 
+The village of Lower Varnish has one great treasure: the Portrait of the Founders. It shows the first people of the village, and it is signed in gold letters: “O. Tarrow”. It is the best thing in the whole painting, and people go to look at it when they are sad.
+
+Last week somebody pushed a note under a door. There was no name on it. “The Portrait is not what it says,” the note said.
+
+Now half of the village thinks that it is a forgery, a false copy, and the other half is not speaking to them.
+
+They want a stranger to find out the truth. They will talk about paint, frames and gold, and I know nothing about those things. But I know something about notes without a name. Usually the writer is frightened. And usually the writer is right.`,
+          `Hunter,
+
 Lower Varnish has got one real treasure, and that's the Portrait of the Founders. It shows the first people of the village, and it's signed, in gold, “O. Tarrow”. It's far and away the best thing in the whole picture. They go and stand in front of it when they're low.
 
 Last week a note was pushed under the door. There was no name on it. “The Portrait is not what it says,” it said.
@@ -413,12 +532,17 @@ What they'd like is for a stranger to look into it. There'll be talk of paint, a
       { type: "read", at: "crooked_salon", title: "The Portrait of the Founders", npc: FRAY, go: "Look at the portrait in the Crooked Salon",
         text: [`Nine people are looking out of the picture at you. They look as if they'd just been told something funny, and were trying not to laugh. It's so good that for a moment you forget why you came.
 
-“It is by OSMUND TARROW,” says the curator, Cressida Fray, before you've asked. “It is signed. There can be no doubt whatever.” She has a bunch of keys at her belt, and she's holding on to it.
+“It is by OSMUND TARROW,” says Cressida Fray, who looks after the pictures, before you've asked. “It is signed. There can be no doubt whatever.” She has a bunch of keys at her belt, and she's holding on to it.
 
 You look closely at the signature. The paint of the picture is old, and it's full of fine cracks. The gold letters are on top. In some places the gold has run down INTO the cracks.`,
-        `There are nine of them, looking out at you as though somebody had just said something funny and they were doing their best not to laugh. It's so good that for a moment it goes clean out of your head what you came for.
+        `Nine faces are looking out of the picture, as if they were trying not to laugh. It is so good that for a moment you forget why you came.
 
-“It is by Osmund Tarrow,” says Cressida Fray, the curator, though you hadn't asked. “It's signed. There can be no question about it whatever.” She's got a bunch of keys at her belt. She's got hold of it, too.
+“Osmund Tarrow painted it,” says Cressida Fray, who looks after the pictures, although you haven't asked. “It is signed. There is no doubt at all.” She has a ring of keys on her belt, and she is holding them tightly.
+
+You look closely at the signature. The picture is old, and the paint has many very thin cracks, small lines where it has broken. The gold letters are on top of them, and in some places the gold has run down into the cracks.`,
+          `There are nine of them, looking out at you as though somebody had just said something funny and they were doing their best not to laugh. It's so good that for a moment it goes clean out of your head what you came for.
+
+“It is by Osmund Tarrow,” says Cressida Fray, who looks after the pictures, though you hadn't asked. “It's signed. There can be no question about it whatever.” She's got a bunch of keys at her belt. She's got hold of it, too.
 
 You bend down to look at the signature. The picture's old, and the paint's covered in hairline cracks. The gold lettering lies over them. Here and there it's run down inside.`],
         question: "What does the gold in the cracks tell you?",
@@ -427,7 +551,7 @@ You bend down to look at the signature. The picture's old, and the paint's cover
           { text: "The whole painting is new.", ok: false, result: "New paint hasn't got cracks! The picture is OLD. But the gold ran down into the cracks, so the cracks were there first: it's the SIGNATURE that is new. “How interesting,” says Cressida Fray. She's gone quite white. “You might look at the frame,” she says, very low. “The old one. It was replaced.” Then she goes away quickly, and all her keys ring." },
           { text: "The gold is of bad quality.", ok: false, result: "The gold is excellent. Look at where it has GONE: down into the cracks. So the cracks were there first. The picture is old, and it's the SIGNATURE that is new! “How interesting,” says Cressida Fray. She's gone quite white. “You might look at the frame,” she says, very low. “The old one. It was replaced.” Then she goes away quickly, and all her keys ring." },
         ] },
-      { type: "fight", at: "gilded_frames", foes: [duelist], go: "Find the old frame at the Gilded Frames", text: "You find it lying on its face, behind all the others, as if somebody had wanted it to be hard to find. But there's a knight standing on it. He's gold from his feather down to his boots, and he's stepped out of a frame that is still swinging. “Never has a stranger passed me without crossing swords!” he says. You tell him that you only want to read the back of a frame. “Then read it afterwards,” says the knight, “if there IS an afterwards!”", won: "“Well fought!” he says, delighted, and he climbs back into his frame and holds perfectly still. You turn over the old one. On the back, in pencil, somebody has written: “TO LINNET, BY WHOSE HAND WE STAND HERE.” It's signed by all nine of the Founders. Who on earth is Linnet? The miller writes down everybody who's ever had an ounce of colour. The mill is on the other side of the village." },
+      { type: "fight", at: "gilded_frames", foes: [duelist], go: "Find the old frame at the Gilded Frames", text: "You find it lying on its face, behind all the others, as if somebody had wanted it to be hard to find. But there's a knight standing on it. He's gold from his feather down to his boots, and he's stepped out of a frame that is still swinging. “Never has a stranger passed me without crossing swords!” he says. You tell him that you only want to read the back of a frame. “Then read it afterwards,” says the knight, “if there IS an afterwards!”", won: "“Well fought!” he says, delighted, and he climbs back into his frame and holds perfectly still. You turn over the old one. On the back, in charcoal, somebody has written: “TO LINNET, BY WHOSE HAND WE STAND HERE.” It's signed by all nine of the Founders. Who on earth is Linnet? The miller writes down everybody who's ever had an ounce of colour. The mill is on the other side of the village." },
       { type: "read", at: "pigment_mill", title: "The colour book", prop: "ui_read", go: "Look in the colour book at the Pigment Mill",
         text: [`Imogen Lunt blows the red off an old book and finds the page.
 
@@ -437,7 +561,12 @@ APRIL. Linnet Shaw, his apprentice: rose, brown, cream, and a very little green.
 MAY. Mr Tarrow: home. He bought nothing. He looked ill.”
 
 “I remember her,” says Imogen Lunt slowly. “A small thing, with a left hand always in her pocket. It was covered in paint. She was ashamed of it.” She shuts the book. “I haven't thought of her in years. Isn't that funny? Nobody has.”`,
-        `Imogen Lunt blows the red off an old ledger, and runs a blue finger down the page.
+        `Imogen Lunt blows the red dust off an old book and moves her blue finger down the page.
+
+“March,” it says. “Mr Tarrow is away. He has gone to the coast to paint waves. April. Mr Tarrow is still away. April. Linnet Shaw, who is learning to paint with him: pink, brown, cream and a little green. ‘It is for nine faces,’ she says. May. Mr Tarrow is home. He bought nothing. He looked ill.”
+
+“Now I remember her,” says Imogen Lunt slowly. “A very thin girl. She always kept her left hand in her pocket, because it was covered in paint, and she was ashamed of it.” She closes the book. “I haven't thought about her for years. It's strange. I don't think that anybody has.”`,
+          `Imogen Lunt blows the red off an old ledger, and runs a blue finger down the page.
 
 “March,” it says. “Mr Tarrow, away; gone to the coast to do waves. April. Mr Tarrow, still away. April. Linnet Shaw, his apprentice: rose, umber, cream, and a very little green. ‘It's for nine faces,’ she says. May. Mr Tarrow, home. Nothing wanted. Looked ill.”
 
@@ -451,6 +580,7 @@ MAY. Mr Tarrow: home. He bought nothing. He looked ill.”
       { type: "talk", at: "varnish_town", npc: BISK, go: "Question Basil Bisk in Lower Varnish",
         scene: "In the small, wet-painted workshop of Basil Bisk, a copyist who once sold a fake. Everybody blames him. He wrote the unsigned note, and he knows that the varnish over the signature is amber varnish, which only the curator can get. The player questions him.",
         open: ["“It wasn't me,” says Basil Bisk, as he opens the door. He laughs, not very well. “I say that every morning. It saves time. What wasn't it this time?”",
+          "“It wasn't me,” says Basil Bisk as he opens the door. He copies pictures for a living, and he once sold a copy as if it was the real one. He laughs nervously. “I say that every morning. It saves time. What haven't I done today?”",
           "“It wasn't me,” says Basil Bisk, opening the door. He gives a laugh that isn't up to much. “I start every day with that. It saves time. What is it that I haven't done?”"],
         goals: [
           { id: "note", text: "Ask if he wrote the note", rule: "The player has asked whether he wrote the anonymous note." },
@@ -458,35 +588,51 @@ MAY. Mr Tarrow: home. He bought nothing. He looked ill.”
           { id: "amber", text: "Ask about the gold signature", rule: "The player has asked about the signature, the varnish or who could have added it." },
         ],
         script: [
-          { say: ["On his table there's a pen, and some paper. It's the same paper as the note.", "There's a pen lying on the table, and a pad of paper. It's a paper that you've seen before."], options: {
+          { say: ["On his table there's a pen, and some paper. It's the same paper as the note.", "There is a pen on the table, and some paper. You have seen that paper before.",
+          "There's a pen lying on the table, and a pad of paper. It's a paper that you've seen before."], options: {
             easy: [
               { text: "“Was it you who wrote the note?”", ok: true, why: "“Was it you WHO…?” Direct, and friendly enough. He sits down on a wet chair." },
               { text: "“Was you who wrote the note?”", ok: false, why: "“Was IT you who wrote the note?”" },
               { text: "“Was it you who write the note?”", ok: false, why: "Past: “was it you who WROTE…?”" }],
+            mid: [
+              { text: "“Was it you who wrote the note?”", ok: true, why: "“Was it you who…?” puts the emphasis on the person." },
+              { text: "“Was it you which wrote the note?”", ok: false, why: "For a person we use “who”." },
+              { text: "“Were it you who wrote the note?”", ok: false, why: "With “it” we use “was”." }],
             full: [
               { text: "“Only somebody who's been wrong before would've left out his name.”", ok: true, why: "“Would've left out”: you're guessing about the past, and kindly. He sits down on a wet chair." },
               { text: "“Only somebody who's been wrong before would left out his name.”", ok: false, why: "“Would HAVE left out.”" },
               { text: "“Only somebody whose been wrong before would've left out his name.”", ok: false, why: "“WHO'S been wrong” = who has. “Whose” = of whom." }] } },
-          { say: ["“Who'd believe me?” says Bisk. “I sold one bad copy, once. One! I saw the gold in the cracks, and I didn't dare say it.” He's picked up a brush without thinking. It's in his right hand.", "“And who'd have believed me?” says Bisk. “One dud I sold. One, in my entire life! I'd seen the gold in those cracks, and I hadn't the nerve to say so.” He's picked up a brush, out of habit. He's picked it up with his right hand."], options: {
+          { say: ["“Who'd believe me?” says Bisk. “I sold one bad copy, once. One! I saw the gold in the cracks, and I didn't dare say it.” He's picked up a brush without thinking. It's in his right hand.", "“And who would have believed me?” says Bisk. “I sold one false picture. One, in my whole life! I saw the gold in those cracks, and I wasn't brave enough to say it.” Without thinking, he picks up a brush. He picks it up with his right hand.",
+          "“And who'd have believed me?” says Bisk. “One dud I sold. One, in my entire life! I'd seen the gold in those cracks, and I hadn't the nerve to say so.” He's picked up a brush, out of habit. He's picked it up with his right hand."], options: {
             easy: [
               { text: "“So you don't paint with your left hand?”", ok: true, why: "Clear. “Never,” he says. “Nor did Tarrow. Why?” And then he understands." },
               { text: "“So you don't paint with the left hand of you?”", ok: false, why: "“With YOUR left hand.”" },
               { text: "“So you not paint with your left hand?”", ok: false, why: "“You DON'T paint…?”" }],
+            mid: [
+              { text: "“So you don't paint with your left hand?”", ok: true, why: "A question with the form of a statement, to check something." },
+              { text: "“So you don't paints with your left hand?”", ok: false, why: "After “don't” we use the verb without “s”." },
+              { text: "“So you aren't paint with your left hand?”", ok: false, why: "The present simple negative uses “don't”." }],
             full: [
               { text: "“Neither you nor Tarrow ever painted left-handed, did you?”", ok: true, why: "“Neither… nor… ever”: one negative only, and a positive tag. “Never,” he says. And then he understands." },
               { text: "“Neither you nor Tarrow never painted left-handed, did you?”", ok: false, why: "“Neither” is negative already: “ever”, not “never”." },
               { text: "“Neither you or Tarrow ever painted left-handed, did you?”", ok: false, why: "“Neither… NOR…”" }] } },
-          { say: ["“A left hand,” says Bisk. “Linnet!” He puts the brush down very gently. “Then the only lie in it is the name.”", "“Left-handed,” says Bisk. “Linnet. Good Lord, little Linnet!” He lays down the brush as if it might wake somebody. “Then there's nothing false about it at all. Apart from the name.”"], options: {
+          { say: ["“A left hand,” says Bisk. “Linnet!” He puts the brush down very gently. “Then the only lie in it is the name.”", "“Left hand,” says Bisk. “Linnet. Oh, little Linnet!” He puts the brush down very carefully. “Then the picture isn't false at all. Only the name is false.”",
+          "“Left-handed,” says Bisk. “Linnet. Good Lord, little Linnet!” He lays down the brush as if it might wake somebody. “Then there's nothing false about it at all. Apart from the name.”"], options: {
             easy: [
               { text: "“Who could put gold on it so many years later?”", ok: true, why: "The right question. He looks at the door, and then he tells you." },
               { text: "“Who could to put gold on it so many years later?”", ok: false, why: "After “could”, no “to”: “who could PUT”." },
               { text: "“Who could put gold on it so much years later?”", ok: false, why: "Years can be counted: “so MANY years”." }],
+            mid: [
+              { text: "“Who could put gold on it so many years later?”", ok: true, why: "“Who could…?” asks about possibility." },
+              { text: "“Who could to put gold on it so many years later?”", ok: false, why: "After “could” there is no “to”." },
+              { text: "“Who did could put gold on it so many years later?”", ok: false, why: "With “could” we don't use “did”." }],
             full: [
               { text: "“What I can't work out is who'd have been able to add it.”", ok: true, why: "“What I can't work out is who…” He looks at the door, and then he tells you." },
               { text: "“What I can't work out is who would have been able add it.”", ok: false, why: "“Able TO add it.”" },
               { text: "“What I can't work it out is who'd have been able to add it.”", ok: false, why: "“What” is the object already: no “it”." }] } },
         ],
         end: ["“There's amber varnish over that gold,” says Bisk. “I smelt it. Nobody in the village has any. It's kept in a cupboard in the Salon. There's one key.” He doesn't say whose. “She isn't a thief,” he says. “She loves that picture. She dusts it with her own scarf. But ten years ago there wasn't enough room, and they decided to keep only the pictures which were signed by the master. The others were scraped, and painted over.” He looks at his hands. “What would YOU have done?” asks Basil Bisk.",
+          "“Somebody has put amber varnish over the gold,” says Bisk. “I know that smell. There is none in the village. It is kept in a cupboard in the Salon, and there is only one key.” You can guess who has it. “She isn't a bad person,” he says. “She loves that picture. She cleans it with her own scarf. But about ten years ago there wasn't enough space, and they decided to keep only the pictures with the master's name. The others were cleaned off and used again.” He looks at his hands. “What would you have done?” asks Basil Bisk.",
           "“That's amber varnish that's gone over the gold,” says Bisk. “I'd know the smell anywhere. There's not a drop of it in the village. It lives in a cupboard at the Salon, and there's the one key.” He leaves it to you to say whose. “She's no crook,” he says. “She worships that picture. It's her own scarf that she dusts it with. Only about ten years back they were short of space, and it was decided that nothing was to be kept unless it had the master's name on it. The rest were scraped down and used again.” He looks at his hands. “What would you have done?” asks Basil Bisk."],
         fail: "“It wasn't me,” says Bisk, and he begins to close the door. He's heard that tone of voice before. Try again. He does want to tell somebody." },
       { type: "choose", at: "varnish_town", save: "hand", go: "Tell the village what you've found", npc: FRAY,
@@ -499,7 +645,16 @@ They don't know yet what she means. They're waiting for you.
 If you tell them, they'll have to learn that their great treasure was made by somebody whom they've all forgotten. And Cressida Fray will lose the only thing that she loves.
 
 If you say that it's a Tarrow, everybody will go home happy. Linnet Shaw has been forgotten for forty years. She won't notice.`,
-        `The whole square's full. Cressida Fray's at the front, very upright, with her keys in her hand. She's already had them off her belt.
+        `The whole village is in the square. Cressida Fray is at the front, very straight, with her keys in her hand. She has already taken them off her belt.
+
+“I never touched the painting,” she says. “Only the corner. They would have destroyed it by the evening. Nine faces! All I did was write a name.” Her voice almost breaks. “I go to look at it every day. That corner is the one thing that I can't look at.”
+
+The people don't know yet what she is talking about. They are waiting for you.
+
+If you tell them the truth, they must accept that their best picture was painted by a girl that nobody remembers. And Cressida Fray will lose the only thing that she loves.
+
+If you say that Tarrow painted it, everybody can go home happy. People forgot Linnet Shaw forty years ago. She will never know.`,
+          `The whole square's full. Cressida Fray's at the front, very upright, with her keys in her hand. She's already had them off her belt.
 
 “At no point did I touch the painting,” she says. “It was only the corner. They'd have had it scraped down by the evening. Nine faces! All I did was write a name.” Her voice very nearly holds. “There isn't a day that I don't go and look at it. That corner's the one thing I can't look at.”
 
@@ -537,6 +692,19 @@ I don't think so. White doesn't grow. Somebody has to wipe.
 Go and see which way the marks lead. Take your best words with you. In there, people who speak softly are getting hard to see.`,
       `Hunter,
 
+The letters from the painting are getting shorter, and now they have white spaces in them.
+
+For some weeks people there have been disappearing. In the morning there is a white shape where they were, with very clean edges. First it was a goat, then part of a fence. Last night three people disappeared together in the Salon, the room where the pictures hang.
+
+They aren't dead. They are simply nothing, as if nobody had ever painted them.
+
+The painter left a white part at the top of the picture, and most people think that the white is growing.
+
+I don't believe it. White paint doesn't grow. Somebody must be wiping.
+
+Follow the marks. And speak strongly. The people who speak quietly are becoming difficult to see.`,
+          `Hunter,
+
 The letters from the painting have been getting shorter, and there've begun to be white places in them.
 
 It's some weeks now since people there started to disappear. By morning there's a white patch where they'd been, as clean at the edges as if it'd been cut. To begin with it was a goat, and after that a length of fence. Last night it was three people at one go, in the Crooked Salon.
@@ -557,7 +725,14 @@ See where the marks lead you. And take your strongest words along. It's the ones
 “It smelt of chalk,” says a child.
 
 You kneel. The edges are clean, but in the first patch there's something left. Under the place where the lamplighter was, on the bare canvas, there's a line. It's reddish brown. It's very old. It goes from one patch to the next, and to the next.`,
-        `There are three white shapes on the floor. Those who are left have all got their backs against the wall.
+        `There are three white shapes on the floor. The people who are still there are all standing with their backs against the wall.
+
+“The man who lights the lamps went first,” one of them whispers. “I was talking to him. I had got as far as ‘Good ev’.”
+“There was no noise,” says another. “I only turned my head, and she wasn't there.”
+“It smelt of chalk,” says a child.
+
+You get down on your knees. The white shape is very clean, but it isn't completely empty. Where the man was standing, there is an old reddish-brown line. It goes from that shape into the next one, and into the one after that.`,
+          `There are three white shapes on the floor. Those who are left have all got their backs against the wall.
 
 “It was the lamplighter that went first,” one of them whispers. “I was in the middle of talking to him. I'd got as far as ‘Good ev’.”
 “There wasn't a sound,” says another. “Hardly had I turned my head when she wasn't there.”
@@ -576,7 +751,12 @@ You get down on your knees. The edges are perfectly clean, but it isn't altogeth
 “They came by in the night,” he says. “Those three. What was left of them. The river was carrying them uphill, to the white.” He pulls in his line. “She tried it with me too. She put out a finger. And I said to her: ‘It's ME that's fishing here.’ And she couldn't.
 
 “You see, it's the pale ones that she can take. The ones who say, ‘Oh, don't mind me.’ If you want to stay, you must put your weight on it. Not ‘I'm here.’ HERE I AM.”`,
-        `There's a man fishing in midstream. By rights the river ought to have had every scrap of colour off him years ago, and he's as bright as a parrot.
+        `A man is fishing in the middle of the river. This river removes paint, so he should have lost all his colours years ago, but he is as bright as a parrot.
+
+“They passed in the night,” he says. “The three of them, or what was left of them. Something was taking them up the hill, to the white.” He pulls in his line. “She tried to take me too. She put out one finger. ‘It is me that is fishing here,’ I said, very strongly. And she couldn't do it.
+
+“She can only take the weak ones, the ‘don't mind me’ people. If you want to stay, you must put weight on your words. It isn't enough to say ‘I'm here’. You should say ‘Here I am’.”`,
+          `There's a man fishing in midstream. By rights the river ought to have had every scrap of colour off him years ago, and he's as bright as a parrot.
 
 “They came past in the night,” he says. “The three of them, or as much as there was. Uphill, it was taking them, towards the white.” He winds in his line. “She had a go at me and all. Put out a finger. ‘It's me that's fishing here,’ I said. And she couldn't do it.
 
@@ -598,7 +778,16 @@ One patch means nothing. But you close one eye, and you join them up with your f
 She isn't IN the country. The country's on top of her.
 
 And she hasn't uncovered her face yet. Where her face should be there's still something painted. It's the hill that you're standing on.`,
-        `You take up your position where Tarrow's chair used to be, and look down.
+        `You stand where the painter used to put his chair, and you look down.
+
+There is a white shape at the Salon, another where the goat was, and a long thin one by the river with five short ones at the end.
+
+One by one they mean nothing. But you close one eye and join them with your finger. There is an arm. There is a hand with five fingers. There is a shoulder, where the bakery is. The road to the mill is also the bottom of a dress.
+
+She isn't inside the country. The country is on top of her.
+
+The only part that she hasn't uncovered yet is her face. Something is on top of it, and it is the hill where you are standing.`,
+          `You take up your position where Tarrow's chair used to be, and look down.
 
 There's a white patch at the Salon, and there's another where the goat used to be. There's a long thin one down by the river, with five short ones at the end of it.
 
@@ -621,7 +810,14 @@ There's somebody out there. She's sitting with her back to you, and she's as big
 She has one eye. You can see it in the mirror. It's beautiful, and it's looking at the place where the other should be.
 
 Round her on the white, in a neat row, there are little things that she's wiped off and hasn't thrown away. There's a hat. There's a lamplighter's pole. There's a goat's bell. She has put them down very carefully, one beside the other, as you do with things that belong to other people.`,
-        `The road turns into a drawing of a road, and then into a pencil line, and then there isn't one. Beyond that it's white.
+        `The road becomes a drawing of a road, then a charcoal line, and then it stops. After that everything is white.
+
+Somebody is out there. She has her back to you, and even sitting down she is as tall as a church. She is holding a small mirror.
+
+She has only one eye. You can see it in the mirror. It is a beautiful eye, and it is looking at the place where the other eye should be.
+
+Next to her there is a neat line of small things that were left over after she wiped people away, and she hasn't thrown them away. There is a hat, the long stick of the man who lights the lamps, and the bell of a goat. She has put them down very carefully, as you do with things that belong to other people.`,
+          `The road turns into a drawing of a road, and then into a charcoal line, and then there isn't one. Beyond that it's white.
 
 There's somebody out there. She's got her back to you, and even sitting down she's the height of a church. She's holding something up in front of her, and it turns out to be a hand mirror. It was clearly painted for a much smaller person.
 
@@ -654,6 +850,17 @@ If something was missing the last time, you can still look for it on the way. Wh
 Take potions. Good luck.`,
       `Hunter,
 
+It hasn't stopped. On Monday the bakery disappeared. The baker escaped through the window, with his pillow.
+
+People are painting each other's names on each other's backs, so that they will be remembered.
+
+There is nothing else to discover. Go in through the torn corner, walk to the place where the paint ends, and go further when you feel ready.
+
+If there was something that you didn't manage to do last time, you can still do it on the way. When you arrive, you will see a list of the things that will help you and the things that you don't have.
+
+Take some potions with you. Good luck.`,
+          `Hunter,
+
 It hasn't stopped. On Monday it was the bakery that went. The baker got out by the window, pillow and all.
 
 They've taken to painting one another's names on one another's backs, in case there should be any remembering to be done.
@@ -672,28 +879,32 @@ Take potions. Good luck.`],
 export const TARROW_EVENTS = [
   { title: "Wet paint", prop: "ui_read", prize: { shards: 3 },
     text: ["There's a bridge, and a sign: “UNDER NO CIRCUMSTANCES MAY YOU STEP ON THE BLUE STONES.” The bridge has blue stones and grey stones. The blue ones look much drier.",
-      "There's a bridge with a sign on it. “Under no circumstances are the blue stones to be stepped on,” it says. The bridge is made of blue stones and grey ones. It's the blue that look the drier."],
+      "There is a bridge with a sign. “Under no circumstances must you step on the blue stones,” it says. The bridge has blue stones and grey stones. The blue ones look drier.",
+          "There's a bridge with a sign on it. “Under no circumstances are the blue stones to be stepped on,” it says. The bridge is made of blue stones and grey ones. It's the blue that look the drier."],
     question: "How do you cross?",
     choices: [{ text: "On the grey stones only.", ok: true, result: "“UNDER NO CIRCUMSTANCES”: never, whatever happens. You hop from grey to grey. Behind you a bird lands on a blue one, and it isn't a bird any more: it's a splash. On the other side there are three shards, left by somebody who'd hopped too." },
       { text: "On the blue stones. They look dry.", ok: false, result: "They aren't stones. They're holes, very well painted. He was good at water." },
       { text: "It depends on the circumstances.", ok: false, result: "“Under NO circumstances”! You discuss it with the sign for so long that the bridge gets tired." }] },
   { title: "The vain mirror", prop: "ui_match", prize: { items: ["potion"] },
     text: ["A mirror is leaning on a tree. “Say something about me,” it says. “Say it with FEELING. The last one said that I was ‘quite clean’.” There's a potion hanging on its corner.",
-      "There's a mirror propped against a tree. “Pay me a compliment,” it says. “And do put your back into it. ‘Quite clean’, the last one said.” There's a potion hanging from one of its corners."],
+      "There is a mirror leaning against a tree. “Say something nice about me,” it says. “And say it with strong feeling. The last person said ‘quite clean’.” A potion is hanging from one corner.",
+          "There's a mirror propped against a tree. “Pay me a compliment,” it says. “And do put your back into it. ‘Quite clean’, the last one said.” There's a potion hanging from one of its corners."],
     question: "What do you say?",
     choices: [{ text: "“Never have I looked so good!”", ok: true, result: "“NEVER HAVE I”!” it repeats, and it goes all misty. It asks you to say it again, slower. When you leave, you've got the potion, and you do look rather good." },
       { text: "“You are a mirror.”", ok: false, result: "It shows you yourself from behind, in a bad light, at the age of eighty. You walk into the tree." },
       { text: "“Never I have looked so good!”", ok: false, result: "“Never HAVE I!” screams the mirror. It turns you round, as you should have done with the verb." }] },
   { title: "The unfinished cat", prop: "ui_mistakes", prize: { items: ["scroll"] },
     text: ["A cat's sitting on a wall. It has a head, two front legs and nothing else. “It's not the TAIL that I miss,” it says. “It's not the back legs, either. It's what they were FOR.” It's looking at the top of the wall. There's a scroll there.",
-      "There's a cat on a wall, or the front half of one. “It isn't the tail that I miss,” it remarks. “Nor is it the back legs, come to that. It's what I used them for.” It's gazing up at the top of the wall, where there's a scroll."],
+      "A cat is sitting on a wall, or rather the front half of a cat. “I don't miss my tail,” it says. “And I don't really miss my back legs. What I miss is what I used them for.” It is looking up at the top of the wall, where there is a scroll.",
+          "There's a cat on a wall, or the front half of one. “It isn't the tail that I miss,” it remarks. “Nor is it the back legs, come to that. It's what I used them for.” It's gazing up at the top of the wall, where there's a scroll."],
     question: "What does it miss?",
     choices: [{ text: "Jumping. I'll lift it up.", ok: true, result: "It weighs half as much as a cat. You lift it onto the top, and it sits there with its eyes closed, being high up. It pushes the scroll off with one paw, slowly, looking at you. Now it's a whole cat." },
       { text: "Its tail. I'll draw one.", ok: false, result: "“It's NOT the tail that I miss.” It looks at your drawing. It has only got front claws, but those were finished." },
       { text: "Mice.", ok: false, result: "“Do I LOOK as if I'd anywhere to put a mouse?” says the cat. It's a fair point, and so are its teeth." }] },
   { title: "Two painters, one easel", npc: "npc_bisk", prize: { shards: 3 },
     text: ["Basil Bisk is standing with two pictures of the same apple. “One of them's mine, and the other's the real one,” he says. “I've mixed them up. It was the REAL one that had a worm in it. I left the worm out. I felt sorry for it.”",
-      "Basil Bisk is standing there with two pictures of the same apple. “That's the original, and that's my copy,” he says. “Or it's the other way round; I've got them muddled. It was the original that had the worm in it. I'd left mine out. I hadn't the heart.”"],
+      "Basil Bisk is showing you two pictures of the same apple. “One is the original and the other is my copy,” he says. “But I have forgotten which is which. The real apple had a worm in it. I didn't paint the worm in mine. I didn't have the heart.”",
+          "Basil Bisk is standing there with two pictures of the same apple. “That's the original, and that's my copy,” he says. “Or it's the other way round; I've got them muddled. It was the original that had the worm in it. I'd left mine out. I hadn't the heart.”"],
     question: "Which one is Bisk's copy?",
     choices: [{ text: "The apple without a worm.", ok: true, result: "“It was the REAL one that had a worm.” So his is the one without. He's so happy that he gives you three shards. “It's the first time I've ever been glad to know which was the fake,” he says. The worm waves." },
       { text: "The apple with a worm.", ok: false, result: "He signs it. The worm, which is by Osmund Tarrow, is deeply offended, and it's bigger than it looked." },
