@@ -11,6 +11,7 @@ import { startOf, typeBody } from "./typebox.js";
 import { bestSlot, diffHtml, dropsHtml, gearHtml, itemBody, wireGear } from "./gearview.js";
 import { bossPic, createScene, heroLayers, heroPic, sprite } from "./scene.js";
 import { campPicture, createRoam } from "./roam.js";
+import { MONSTERS } from "./monsters.js";
 import { near } from "./levels.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
 import { DUNGEON_MAPS } from "./dungeon-maps.js";
@@ -217,7 +218,7 @@ function drawRoom() {
   if (walking) return drawMap(roam);
   const look = run.map && lookOf(run.dungeon); // en las mazmorras andadas, el fondo y los objetos son los suyos
   scene.set({
-    hero: heroLayers(rpg, run.shield), foe: R.spriteOf(run) || null, theme: run.theme, prop: PROPS[st.type] || null,
+    hero: heroLayers(rpg, run.shield), foe: (run.map && !st.boss && MONSTERS[st.sprite] ? `mon:${st.sprite}` : R.spriteOf(run)) || null, theme: run.theme, prop: PROPS[st.type] || null,
     back: look ? lookImage(run.dungeon, "bg") : null,
     propImage: look && st.type === "trap" && look.trap ? lookImage(run.dungeon, "trap") : look && st.type === "camp" && run.dungeon === "deep" ? lookImage(run.dungeon, "light") : null,
     rage: !!run.foe && run.foe.hp > 0 && R.enraged(run), dead: run.phase === "slain", down: run.phase === "lost",

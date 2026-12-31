@@ -165,7 +165,7 @@ Cada mazmorra tiene tres pistas, `music/<id>-1.m4a` a `-3`, y su línea en `TRAC
 
 ## En camino
 
-Los tamaños de los monstruos (pequeños, medianos y grandes) y unos jefes más grandes se están definiendo aparte. Antes de dibujarlos, mira si ya hay formato nuevo en [Diseño visual](diseno-visual.md).
+Los monstruos van en tres tallas y andan: ver «Monstruos y tallas» en [Diseño visual](diseno-visual.md). Cada enemigo nuevo necesita su hoja en `img/monsters/`, su línea en `js/monsters.js` y entrar en `SHELL`. Sin ellas sale con el icono antiguo, quieto.
 
 ## Catálogo de puzles y elementos que se mueven
 
