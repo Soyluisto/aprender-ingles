@@ -1,6 +1,6 @@
 // Dibujo en pixel art: iconos del atlas para el HTML y la escena animada del combate (canvas).
 import { ATLAS, ATLAS_COLS, ATLAS_ROWS, BIG, BIG_COLS, BIG_ROWS, TILE } from "./atlas.js";
-import { HEROES } from "./rpg.js";
+import { HEROES, heroSheet } from "./rpg.js";
 import { wornItem } from "./items.js";
 
 const sheet = new Image();
@@ -41,6 +41,9 @@ export function sprite(names, size = 32, cls = "") {
   const bg = list.map((n) => `url(img/atlas.png) -${ATLAS[n][0] * size}px -${ATLAS[n][1] * size}px / ${ATLAS_COLS * size}px ${ATLAS_ROWS * size}px`).reverse().join(",");
   return `<i class="spr ${cls}" aria-hidden="true" style="width:${size}px;height:${size * h}px;background:${bg}"></i>`;
 }
+
+/** El héroe tal como se le ve andando: una de las cuatro vistas de su hoja. */
+export const heroPic = (hero, look, size = 64) => `<i class="spr" aria-hidden="true" style="width:${size}px;height:${size}px;background:url(${heroSheet(hero, look)}) 0 0 / ${size * 4}px ${size}px"></i>`;
 
 export const bossPic = (name, size = 96) => `<img class="spr" src="img/bosses/${name}.png" width="${size}" height="${size}" alt="">`;
 

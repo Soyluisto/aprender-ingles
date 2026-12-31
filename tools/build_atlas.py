@@ -26,9 +26,9 @@ TILES = {
     "npc_guide": "mon/unique/sonja", "npc_clerk": "mon/unique/josephine", "npc_noble": "mon/unique/frederick", "npc_witch": "mon/unique/enchantress",
     "npc_monk": "mon/unique/boris", "npc_scholar": "mon/unique/kirke", "npc_thief": "mon/unique/maurice", "npc_cat": "player/felids/cat4",
     # muñeco: razas, pelo, ropa
-    **{f"base_{r}": f"player/base/{r}" for r in ("human_m", "human_f", "elf_m", "elf_f", "dwarf_m", "dwarf_f", "minotaur_m", "draconian_red_m")},
+    **{f"base_{r}": f"player/base/{r}" for r in ("human_m", "human_f", "elf_m", "elf_f", "dwarf_m", "dwarf_f", "minotaur_m", "draconian_red_m", "orc_m", "orc_f")},
     "hair_brown": "player/hair/short_brown", "hair_long": "player/hair/fem_red", "hair_elf_m": "player/hair/elf_white", "hair_elf_f": "player/hair/elf_yellow",
-    "hair_dwarf": "player/hair/short_red", "hair_dwarf_f": "player/hair/pigtails_brown", "beard": "player/beard/full_red",
+    "hair_dwarf": "player/hair/short_red", "hair_dwarf_f": "player/hair/pigtails_brown", "hair_orc_m": "player/hair/short_black", "hair_orc_f": "player/hair/long_black", "beard": "player/beard/full_red",
     "pants": "player/legs/pants_black", "boots": "player/boots/middle_brown3", "cloak": "player/cloak/red",
     "doll_tunic": "player/body/shirt_blue", "doll_rusty": "player/hand1/short_sword", "doll_shield": "player/hand2/kite_shield_knight_blue",
     # objetos
@@ -460,6 +460,8 @@ def worn(name, kind, icon, n):
     length, bottom = {"great": (28, 29), "staff": (28, 29), "onehand": (19, 21), "dagger": (13, 20)}[kind]
     return upright(icon, TURN.get(name, 45), length, bottom)
 def player_any(folder, name): return Image.open(SRC / f"player/{folder}/{name}.png").convert("RGBA")
+
+for o in ("base_orc_m", "base_orc_f"): imgs[o] = tint(imgs[o], "#6da33c")  # el orco de Crawl es pardo; aquí son verdes, como su dibujo
 
 BASES = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", f'import {{ BASES }} from "{(ROOT / "js/items.js").as_uri()}"; console.log(JSON.stringify(BASES))']))
 order, big = {}, {}

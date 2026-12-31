@@ -24,7 +24,8 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 - Stats: vida, fuerza (ataque), inteligencia (magia), agilidad (esquivar), defensa; se pueden añadir más.
 - Huecos: cabeza, hombreras, pechera, brazalete, cinturón, pantalones, botas, abalorio, anillos y armas (varios tipos, o escudo más arma).
 - Estilo libre: no hay clases fijas.
-- El equipo puesto **se ve en el personaje**.
+- El equipo puesto **se ve en el personaje** en los combates y en la pantalla de equipo.
+- Andando por la mazmorra, el personaje es un dibujo con sus cuatro vistas (frente, espalda y lados). Su raza, sexo y oficio (guerrero, mago o asesino) los elige el jugador; el oficio solo cambia el aspecto, no depende del arma.
 - Cada mazmorra suelta solo sus objetos; las **épicas y legendarias**, solo jefes concretos con su misma temática.
 - Al menos **300 objetos**.
 - Máximo **4 pociones, 5 pistas y 2 escudos**.

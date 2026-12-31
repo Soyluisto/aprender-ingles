@@ -64,8 +64,12 @@ export const HEROES = { // capas propias de cada raza (ver heroLayers en scene.j
   human_m: { name: "Human", hair: ["hair_brown"] }, human_f: { name: "Human", hair: ["hair_long"] },
   elf_m: { name: "Elf", hair: ["hair_elf_m"] }, elf_f: { name: "Elf", hair: ["hair_elf_f"] },
   dwarf_m: { name: "Dwarf", hair: ["beard", "hair_dwarf"] }, dwarf_f: { name: "Dwarf", hair: ["hair_dwarf_f"] },
+  orc_m: { name: "Orc", hair: ["hair_orc_m"] }, orc_f: { name: "Orc", hair: ["hair_orc_f"] },
   minotaur_m: { name: "Minotaur", hair: [] }, draconian_red_m: { name: "Draconian", hair: [] },
 };
+/** El aspecto se elige junto a la raza y no depende del arma. img/heroes/<raza>-<oficio>.png: 4 vistas de 64x64 (frente, derecha, espalda, izquierda). */
+export const HERO_LOOKS = { warrior: "Warrior", mage: "Mage", assassin: "Assassin" };
+export const heroSheet = (hero, look) => `img/heroes/${hero}-${HERO_LOOKS[look] ? look : "warrior"}.png`;
 
 // ---------------------------------------------------------------- mazmorras
 // Para añadir una mazmorra basta con otra entrada aquí. Cada expedición baraja salas, enemigos y boss.

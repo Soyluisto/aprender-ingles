@@ -122,6 +122,7 @@ export const rarityRank = (r) => RANKED.indexOf(r);
 // Cada raza da su elemento al hechizo; la forma la pone el arma.
 export const ELEMENTS = {
   human: { name: "Radiant", color: "#ffe28a" }, elf: { name: "Moonlit", color: "#9fc6ff" }, dwarf: { name: "Thunder", color: "#ffd23f" },
+  orc: { name: "Savage", color: "#9be25a" },
   minotaur: { name: "Stone", color: "#d9a066" }, draconian: { name: "Flame", color: "#ff7a3c" },
 };
 export const wornItem = (rpg, slot) => (rpg.worn[slot] && rpg.bag.find((i) => i.id === rpg.worn[slot])) || null;
