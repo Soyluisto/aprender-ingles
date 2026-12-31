@@ -159,13 +159,74 @@ async function boot() {
     const r = await store.init();
     mode = r.mode;
     if (mode === "cloud" && !r.user) return renderLogin();
-    await loadData();
-    route();
+    await enter();
   } catch (e) {
     console.error(e);
     $app.innerHTML = `<div class="card"><h2>Could not start</h2><p>${esc(e.message)}</p></div>`;
   }
 }
+/** Con sesión iniciada: si el email está aprobado se entra; si no, a la sala de espera. */
+async function enter(hash) {
+  if (mode === "cloud" && !(await store.isApproved())) return renderWaiting();
+  await loadData();
+  if (hash) location.hash = hash;
+  route();
+  checkRequests();
+}
+let admin = false;
+/** Para el administrador: marca Settings cuando hay alguien esperando. */
+async function checkRequests() {
+  admin = await store.isAdmin();
+  if (!admin) return mark(0);
+  if (location.hash.startsWith("#/ajustes")) renderPeople();
+  try {
+    const waiting = (await store.listPeople()).filter((p) => p.status === "pending").length;
+    mark(waiting);
+    if (waiting) toast(`🔔 ${waiting} waiting for your approval (Settings)`);
+  } catch (e) { console.error(e); }
+}
+const mark = (n) => document.querySelector('#nav a[href="#/ajustes"]').classList.toggle("alert", n > 0);
+
+function renderWaiting() {
+  document.getElementById("nav").hidden = true;
+  $app.innerHTML = `
+    <div class="card narrow center login">
+      ${sprite("ui_home", 96, "pulse")}
+      <h2>Waiting for approval</h2>
+      <p>You signed in as <b>${esc(store.currentUser().email)}</b>.</p>
+      <p class="muted">The owner has to let you in. Come back later.</p>
+      <p><button class="btn primary" id="again">Check again</button></p>
+      <p><button class="btn ghost" id="out">Use another account</button></p>
+    </div>`;
+  document.getElementById("again").onclick = async () => {
+    if (await store.isApproved()) await enter("#/hoy"); else toast("Not approved yet");
+  };
+  document.getElementById("out").onclick = async () => { await store.signOut(); renderLogin(); };
+}
+
+async function renderPeople() {
+  const box = document.getElementById("people");
+  if (!box) return;
+  box.hidden = false;
+  let people;
+  try { people = await store.listPeople(); } catch (e) { box.innerHTML = `<h3>People</h3><p class="error">${esc(e.message)}</p>`; return; }
+  const row = (p, buttons) => `<li><span>${esc(p.email)}</span> <span class="row">${buttons}</span></li>`;
+  const btn = (p, allow, label, cls) => `<button class="btn ${cls}" data-email="${esc(p.email)}" data-allow="${allow ? 1 : 0}">${label}</button>`;
+  const group = (title, list, buttons) => list.length ? `<h4>${title}</h4><ul class="people">${list.map((p) => row(p, buttons(p))).join("")}</ul>` : "";
+  const of = (s) => people.filter((p) => p.status === s);
+  box.innerHTML = `<h3>People</h3>
+    ${of("pending").length ? "" : `<p class="muted">Nobody is waiting.</p>`}
+    ${group("Waiting", of("pending"), (p) => btn(p, true, "Accept", "primary") + btn(p, false, "Reject", "ghost"))}
+    ${group("With access", of("approved"), (p) => btn(p, false, "Remove access", "ghost"))}
+    ${group("Rejected", of("rejected"), (p) => btn(p, true, "Accept", "ghost"))}`;
+  mark(of("pending").length);
+  box.querySelectorAll("button[data-email]").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try { await store.setAccess(b.dataset.email, b.dataset.allow === "1"); await renderPeople(); }
+    catch (e) { toast("Error: " + e.message); b.disabled = false; }
+  }));
+}
+
 async function loadData() {
   [cards, stats] = await Promise.all([store.listCards(), store.getStats()]);
   ensureRpg(stats); mount(stats);
@@ -181,19 +242,22 @@ function renderLogin() {
       ${sprite("ui_home", 96, "pulse")}
       <h2>Dungeon of Tongues</h2>
       <p class="muted">The portal only opens for authorised accounts.</p>
+      ${store.hasGoogle() ? `<p><button class="btn primary" type="button" id="google">Continue with Google</button></p><p class="muted">or with email and password</p>` : ""}
       <form id="login">
         <label>Email <input name="email" type="email" required autocomplete="username"></label>
         <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
-        <button class="btn primary" type="submit">Enter the portal</button>
-        <p id="login-err" class="error"></p>
+        <button class="btn ${store.hasGoogle() ? "" : "primary"}" type="submit">Enter the portal</button>
+        <p id="login-err" class="error">${esc(store.loginError())}</p>
       </form>
     </div>`;
+  const google = document.getElementById("google");
+  if (google) google.onclick = () => store.signInWithGoogle().catch((err) => { document.getElementById("login-err").textContent = "Could not sign in: " + err.message; });
   document.getElementById("login").onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     try {
       await store.signIn(f.get("email"), f.get("password"));
-      await loadData(); location.hash = "#/hoy"; route();
+      await enter("#/hoy");
     } catch (err) {
       document.getElementById("login-err").textContent = "Could not sign in: " + err.message;
     }
@@ -213,7 +277,7 @@ function route() {
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", () => { if (mode === "local" || store.currentUser()) route(); });
+window.addEventListener("hashchange", () => { if (!document.getElementById("nav").hidden) route(); });
 // Si se pulsa un enlace al mismo hash en el que ya estamos, volver a pintar la vista.
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#/"]');
@@ -1258,6 +1322,7 @@ function renderSettings() {
         <button class="btn ghost" id="logout">Sign out</button>`
       : `<p>You are in <b>local mode</b>: data is stored only in this browser. To sync across devices and protect access with a login, follow the guide <a href="https://github.com/Soyluisto/aprender-ingles/blob/main/SETUP.md" target="_blank" rel="noopener">SETUP.md</a>.</p>`}
     </div>
+    <div class="card" id="people" hidden></div>
     <div class="card">
       <h3>English level</h3>
       <div class="row">${levelPick("english", englishLevel(stats))}<button class="btn" id="english-btn">Save</button><a class="btn ghost" href="#/nivel">Take the test</a></div>
@@ -1297,6 +1362,7 @@ function renderSettings() {
     const list = rows.filter((r) => r[1] && r[2]).map(([deck, front, back, example]) => store.newCard({ deck: deck || "Imported", front, back, example }));
     await persist(list); toast(`${list.length} cards imported`);
   };
+  if (admin) renderPeople();
   if (mode === "cloud") {
     document.getElementById("logout").onclick = async () => { await store.signOut(); cards = []; renderLogin(); };
     document.getElementById("pw").onsubmit = async (e) => {

@@ -13,6 +13,7 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .header-right { display: flex; align-items: center; gap: 10px; }
 #install-btn[hidden] { display: none; }
 nav { display: flex; gap: 4px; max-width: 960px; margin: 0 auto 8px; padding: 0 12px; overflow-x: auto; }
+nav[hidden] { display: none; }
 nav a { flex: 1; text-align: center; padding: 8px 6px; border-radius: 10px; color: var(--muted); text-decoration: none; white-space: nowrap; font-size: .95rem; }
 nav a span { margin-left: 6px; }
 nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -310,6 +311,10 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .missions { list-style: none; padding: 0; margin: 12px 0 0; } .missions > li { padding: 7px 0; border-top: 1px solid var(--line); } .missions .done { color: var(--good); } .missions .later { color: var(--muted); } .missions small { display: block; }
 .goals { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: .92rem; color: var(--muted); } .goals .done { color: var(--good); } .goals .price { color: var(--gold); }
 .talk .msgs { min-height: 0; } .talk .note { align-self: flex-end; max-width: 85%; margin-top: -4px; padding: 6px 12px; font-size: .88rem; border-right: 3px solid var(--warn); color: var(--fg); } .talk .note.good { border-color: var(--good); color: var(--muted); }
+.people { list-style: none; padding: 0; margin: 0 0 12px; }
+.people li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; overflow-wrap: anywhere; }
+#nav a.alert { position: relative; }
+#nav a.alert::after { content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
 /* Mazmorra de movimiento libre (roam.js) */
 .roam { display: flex; flex-direction: column; gap: 8px; }
