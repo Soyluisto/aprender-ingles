@@ -13,6 +13,7 @@ import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
 import { campPicture, createRoam } from "./roam.js";
 import { near } from "./levels.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
+import { DUNGEON_MAPS } from "./dungeon-maps.js";
 
 const rnd = Math.random;
 const byId = (id) => EXERCISES.find((e) => e.id === id);
@@ -166,10 +167,10 @@ function renderRun() {
 
 function drawHud() {
   const { rpg } = ctx.getStats(), { run } = rpg, st = R.stepOf(run), max = R.heroStats(rpg).maxHp, trait = run.foe && R.TRAITS[st.trait];
-  document.getElementById("room").textContent = run.map ? document.getElementById("room").textContent : `${run.floor ? `Floor ${run.floor}` : `${run.depth > 1 ? `Depth ${run.depth} · ` : "Room "}${run.step + 1}/${run.steps.length}`}`;
+  document.getElementById("room").textContent = run.map ? DUNGEON_MAPS[run.dungeon].floors[run.map.floor].name : `${run.floor ? `Floor ${run.floor}` : `${run.depth > 1 ? `Depth ${run.depth} · ` : "Room "}${run.step + 1}/${run.steps.length}`}`;
   if (run.steps.length === 1) document.getElementById("room").textContent = "";
   const omen = R.OMENS[run.omen], line = document.getElementById("omen"); // en la torre el presagio cambia con cada ala
-  line.hidden = !(run.floor ? newWing(run) : run.map ? run.phase === "map" && run.map.floor === 0 : run.step === 0) && !run.boons.length;
+  line.hidden = (run.map ? run.phase === "map" || run.map.floor > 0 : !(run.floor ? newWing(run) : run.step === 0)) && !run.boons.length;
   line.innerHTML = `<b>${omen.name}.</b> ${omen.desc}${run.boons.length ? ` Runes: ${run.boons.map((b) => R.BOONS[b].name.replace("Rune of ", "")).join(", ")}.` : ""}`;
   const bar = (v, m, cls) => `<span class="meter ${cls}" role="img" aria-label="${v} of ${m} health"><i style="width:${(v / m) * 100}%"></i><em>${v}/${m}</em></span>`;
   document.getElementById("foe-hud").innerHTML = run.foe ? `<b class="pix">${st.boss || st.guardian || st.elite ? "👑 " : ""}${esc(st.name)}</b>${bar(run.foe.hp, run.foe.max, "foe")}${trait ? `<small title="${trait.desc}">${trait.name}: ${trait.desc.toLowerCase()}</small>` : ""}` : "";
@@ -458,7 +459,7 @@ function drawVerdict() {
 // ---------------------------------------------------------------- salas especiales
 function drawChest() {
   const { rpg } = ctx.getStats();
-  const p = panel(`<h3 class="pix">A treasure with no owner</h3><p>You can only take one thing.</p>
+  const p = panel(`<h3 class="pix">A treasure with no owner</h3>${rpg.run.map?.floor === 0 ? "<p><b>You also found a key.</b></p>" : ""}<p>You can only take one thing.</p>
     <div class="slots">${rpg.run.choices.map((it) => (typeof it === "string" && R.isFull(rpg, it) ? { left: it } : it)).map((it, i) => `<button class="slot" data-pick="${i}" ${it.left ? "disabled" : ""}>${lootBody(it)}${typeof it === "string" || it.left ? "" : diffHtml(rpg, it, bestSlot(rpg, it))}</button>`).join("")}</div>`);
   p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
     if (rpg.run.phase !== "chest") return;
@@ -506,16 +507,21 @@ function drawMap(el) {
   const { rpg } = ctx.getStats(), { run } = rpg, bossStep = run.steps.find((s) => s.boss), max = () => R.heroStats(rpg).maxHp;
   drawHud();
   panel("");
-  const got = (it) => (it.left ? `no room for another ${R.ITEMS[it.left].name}` : typeof it === "string" ? R.ITEMS[it].name : it.name || "a new piece of gear");
+  const nameOf = (it) => (typeof it === "string" ? R.ITEMS[it].name : it.name || "a new piece of gear");
   createRoam(el, {
     run, rnd, save: ctx.save, leave,
+    level: { A1: "a", A2: "a", B1: "a", B2: "b" }[env().level] || "c",
     hero: () => heroLayers(rpg, run.shield),
     bossSprite: R.secondForm(run) ? `${bossStep.sprite}_2` : bossStep.sprite,
     hud: (place, goal) => { document.getElementById("room").textContent = place; document.getElementById("goal").textContent = goal; },
     room: (i) => { R.enterRoom(rpg, i, env()); ctx.save(); scene.clear(); drawRoom(); window.scrollTo(0, 0); },
     respawn: () => R.addStraggler(run, rnd),
     hurt: (part) => { run.hp = Math.max(1, run.hp - Math.round(max() * part)); ctx.save(); drawHud(); },
-    give: (ids) => { const text = `You got: ${ids.map((id) => got(R.gain(rpg, id))).join(" and ")}.`; ctx.save(); drawHud(); return text; },
+    give: (ids) => {
+      const all = ids.map((id) => R.gain(rpg, id)), got = all.filter((it) => !it.left).map(nameOf), full = all.filter((it) => it.left).map((it) => R.ITEMS[it.left].name);
+      ctx.save(); drawHud();
+      return [got.length ? `You got: ${got.join(" and ")}.` : "", full.length ? `Your bag is full: you can't carry another ${full.join(" or ")}.` : ""].filter(Boolean).join(" ");
+    },
     spoils: () => lootList(run.last?.loot || []),
     wire: () => wireLoot(run.last?.loot || []),
     ask: (box, done) => askAloud(box, run, done),
@@ -554,7 +560,7 @@ function drawVictory() {
   const { run } = ctx.getStats().rpg, st = R.stepOf(run), l = run.last;
   panel(`<div class="center"><h2 class="pix gold">${l.fatality ? "Fatality" : "Victory!"}</h2><p>${esc(st.name)} has fallen. +${l.xp} XP${l.daily ? ", with the Red Gate bonus of the day" : ""}, +${l.shards || 0} rune shards</p>
     ${l.rank ? `<p class="rage pix gold">You are now a rank ${l.rank} hunter!</p>` : ""}${l.deeper ? `<p><b>Depth ${l.deeper}</b> is now open in this dungeon.</p>` : ""}</div>
-    ${verdictBox(l, run.cast)}${lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">${run.map ? "Walk on" : outside(run) ? "Back to the map" : "Back to the crypt with the loot"}</button></div>`);
+    ${verdictBox(l, run.cast)}${run.map ? `<p class="center">The treasure is waiting in the chest at the end of the hall.</p>` : lootList(l.loot)}${summary(run)}<div class="center"><button class="btn primary" id="leave">${run.map ? "Walk on" : outside(run) ? "Back to the map" : "Back to the crypt with the loot"}</button></div>`);
   go("leave", run.map ? () => { run.map.slain = true; Object.assign(run, { phase: "map", foe: null, q: null }); ctx.save(); scene.clear(); drawRoom(); } : leave);
   wireLoot(l.loot);
 }

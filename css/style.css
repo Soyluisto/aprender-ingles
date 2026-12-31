@@ -317,7 +317,8 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .map-hp:not(:empty) { margin: 6px 0; }
 .map-hp .meter { display: block; width: 100%; }
 #goal { margin: 4px 0; font-size: .9rem; }
-.roam-view { position: relative; }
+/* el plano deja sitio debajo al mensaje y a las flechas */
+.roam-view { position: relative; width: 100%; max-width: max(260px, calc(100dvh - 450px)); margin: 0 auto; }
 .roam-canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #000; border: 4px double #c99a45; border-radius: 4px; touch-action: none; cursor: pointer; }
 .roam-mini { position: absolute; top: 8px; right: 8px; width: 30%; border: 2px solid #8a6a3b; border-radius: 3px; background: rgba(20, 12, 6, .82); image-rendering: pixelated; cursor: pointer; }
 .roam-view.big .roam-mini { top: 50%; left: 50%; right: auto; width: 94%; transform: translate(-50%, -50%); background: #ecdcb4; }
@@ -331,3 +332,6 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .roam-pad button { font-size: 1.3rem; background: #40301f; color: #f3e6c4; border: 2px solid #c99a45; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .roam-pad button[data-d="0,-1"] { grid-area: 1 / 2; } .roam-pad button[data-d="-1,0"] { grid-area: 2 / 1; }
 .roam-pad button[data-d="0,1"] { grid-area: 2 / 2; } .roam-pad button[data-d="1,0"] { grid-area: 2 / 3; }
+.run .session-head { gap: 8px; }
+.map-hp .meter { height: 18px; }
+#panel:empty { display: none; }
