@@ -310,3 +310,28 @@ table.sheet { width: 100%; margin: 12px 0; border-collapse: collapse; } table.sh
 .missions { list-style: none; padding: 0; margin: 12px 0 0; } .missions > li { padding: 7px 0; border-top: 1px solid var(--line); } .missions .done { color: var(--good); } .missions .later { color: var(--muted); } .missions small { display: block; }
 .goals { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 2px; font-size: .92rem; color: var(--muted); } .goals .done { color: var(--good); } .goals .price { color: var(--gold); }
 .talk .msgs { min-height: 0; } .talk .note { align-self: flex-end; max-width: 85%; margin-top: -4px; padding: 6px 12px; font-size: .88rem; border-right: 3px solid var(--warn); color: var(--fg); } .talk .note.good { border-color: var(--good); color: var(--muted); }
+
+/* Mazmorra de movimiento libre (roam.js) */
+.roam { display: flex; flex-direction: column; gap: 8px; }
+.roam[hidden] { display: none; }
+.map-hp:not(:empty) { margin: 6px 0; }
+.map-hp .meter { display: block; width: 100%; }
+#goal { margin: 4px 0; font-size: .9rem; }
+/* el plano deja sitio debajo al mensaje y a las flechas */
+.roam-view { position: relative; width: 100%; max-width: max(260px, calc(100dvh - 450px)); margin: 0 auto; }
+.roam-canvas { display: block; width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #000; border: 4px double #c99a45; border-radius: 4px; touch-action: none; cursor: pointer; }
+.roam-mini { position: absolute; top: 8px; right: 8px; width: 30%; border: 2px solid #8a6a3b; border-radius: 3px; background: rgba(20, 12, 6, .82); image-rendering: pixelated; cursor: pointer; }
+.roam-view.big .roam-mini { top: 50%; left: 50%; right: auto; width: 94%; transform: translate(-50%, -50%); background: #ecdcb4; }
+.roam-scroll { background: #ecdcb4; color: #2b1d12; border: 2px solid #8a6a34; border-radius: 6px; padding: 10px 14px; }
+.roam-msg { min-height: 44px; line-height: 1.35; }
+.roam-act { display: block; width: 100%; margin-top: 8px; padding: 8px 0 0; background: none; border: 0; border-top: 1px solid #b9995c; border-radius: 0; text-align: right; color: #7d1f16; font: 700 1.05rem/1.3 inherit; cursor: pointer; }
+.roam-act[hidden], .roam-ask[hidden] { display: none; }
+.roam-ask { border: 2px solid var(--gold); border-radius: 6px; padding: 12px; }
+.roam-ask > .btn { margin: 4px 6px 0 0; }
+.roam-pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 48px); gap: 4px; justify-content: center; }
+.roam-pad button { font-size: 1.3rem; background: #40301f; color: #f3e6c4; border: 2px solid #c99a45; border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.roam-pad button[data-d="0,-1"] { grid-area: 1 / 2; } .roam-pad button[data-d="-1,0"] { grid-area: 2 / 1; }
+.roam-pad button[data-d="0,1"] { grid-area: 2 / 2; } .roam-pad button[data-d="1,0"] { grid-area: 2 / 3; }
+.run .session-head { gap: 8px; }
+.map-hp .meter { height: 18px; }
+#panel:empty { display: none; }
