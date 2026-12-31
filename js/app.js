@@ -13,6 +13,7 @@ import { accepted, cardKey, check, overlaps, reviewed, sameMeaning } from "./ans
 import { reviewBox } from "./review.js";
 import { mount, refill, unseen } from "./fresh.js";
 import { heroBanner, renderAdventure } from "./adventure.js";
+import * as music from "./music.js";
 import { renderArena } from "./arena-view.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
@@ -274,6 +275,7 @@ function route() {
   stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (["mundo", "mazmorras", "arena"].includes(name) ? "aventura" : name)));
+  if (!(name === "aventura" && location.hash.includes("sala=1"))) music.stop();
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
 }
@@ -750,8 +752,9 @@ function attachMic(btn, ta) {
     const base = ta.value.trim() ? ta.value.trimEnd() + " " : "";
     rec.onresult = (ev) => { let t = ""; for (const r of ev.results) t += r[0].transcript; ta.value = base + t; };
     rec.onerror = (ev) => { if (ev.error === "not-allowed") toast("Allow the microphone to dictate"); else if (ev.error !== "no-speech" && ev.error !== "aborted") toast("Microphone error: " + ev.error); };
-    rec.onend = () => { if (activeRec?.btn === btn) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
+    rec.onend = () => { music.hold(false); if (activeRec?.btn === btn) activeRec = null; btn.classList.remove("rec"); btn.textContent = "🎤"; };
     activeRec = { btn, stop: () => rec.stop(), cancel: () => rec.stop() }; rec.start();
+    music.hold(true);
     btn.classList.add("rec"); btn.textContent = "⏹️";
   };
 }
@@ -762,9 +765,10 @@ function attachRecorder(btn, ta) {
     e.preventDefault();
     if (activeRec?.btn === btn) return activeRec.stop();
     stopMic();
+    music.hold(true); // que la música no se cuele en la grabación
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch { return toast("Allow the microphone to record"); }
+    catch { music.hold(false); return toast("Allow the microphone to record"); }
     const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"].find((m) => MediaRecorder.isTypeSupported?.(m)) || "";
     const rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
     const chunks = []; let cancelled = false; const t0 = Date.now();
@@ -776,6 +780,7 @@ function attachRecorder(btn, ta) {
     }, 500);
     rec.onstop = async () => {
       clearInterval(timer); stream.getTracks().forEach((t) => t.stop());
+      music.hold(false);
       if (activeRec?.btn === btn) activeRec = null;
       if (cancelled) return reset();
       btn.classList.remove("rec"); btn.classList.add("busy"); btn.textContent = "⏳"; btn.disabled = true;
@@ -1337,6 +1342,10 @@ function renderSettings() {
       <button class="btn" id="export">Export cards (CSV)</button>
       <label class="btn ghost">Import CSV <input type="file" id="import" accept=".csv,.txt" hidden></label>
       <p class="muted">Format: deck;English;meaning;example</p>
+    </div>
+    <div class="card">
+      <h3>Music</h3>
+      <p class="muted">Dungeon music by <a href="https://www.youtube.com/@DungeonsAndRiffs" target="_blank" rel="noopener">Dungeons and Riffs</a>, used with their permission.</p>
     </div>
     <div class="card">
       <h3>Start the adventure again</h3>
