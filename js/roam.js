@@ -2,6 +2,7 @@
 // El estado vive en run.map (se guarda con la partida); el combate, las preguntas y el botín siguen en rpg.js y adventure.js.
 import { ATLAS } from "./atlas.js";
 import { HERO, MONSTERS, monsterImage } from "./monsters.js";
+import { bossSize, bossStrip, drawBoss } from "./bosses.js";
 import { DUNGEON_MAPS } from "./dungeon-maps.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
 
@@ -358,7 +359,7 @@ const facing = (dx, dy) => (dx > 0 ? 1 : dx < 0 ? 3 : dy < 0 ? 2 : 0);
 export function createRoam(el, o) {
   const { run, rnd } = o, map = run.map, dun = DUNGEON_MAPS[run.dungeon], art = artOf(run.dungeon);
   const bossAt = run.steps.findIndex((s) => s.boss), boss = run.steps[bossAt], story = bossStory(run.dungeon, boss.sprite);
-  const bossImg = image(`img/bosses/${o.bossSprite}.png`);
+  const bossName = o.bossSprite, bigness = bossSize(bossName), bossImg = bigness ? bossStrip(bossName) : image(`img/bosses/${bossName}.png`);
   const text = (t) => (t?.a ? t[o.level] : t); // lo que hay que entender viene en tres versiones
   L = dun;
   const look_ = lookOf(run.dungeon);
@@ -798,7 +799,10 @@ export function createRoam(el, o) {
   function drawCorpse(x, y) { // el boss caído, con su charco
     drawBlood(g, x + 4, y + 8, 1);
     if (!bossImg.naturalWidth) return;
-    g.save(); g.filter = "brightness(.6) saturate(.7)"; g.drawImage(bossImg, x - 48, y - 30, 96, 44); g.restore();
+    g.save(); g.filter = "brightness(.6) saturate(.7)";
+    if (bigness) drawBoss(g, bossName, x, y + 14, bigness, 0, { still: true, height: bigness * .46 });
+    else g.drawImage(bossImg, x - 48, y - 30, 96, 44);
+    g.restore();
   }
 
   function frame(t) {
@@ -853,7 +857,12 @@ export function createRoam(el, o) {
     if (map.floor === 3) {
       const bx = THRONE_B[0] - cam.x, by = THRONE_B[1] - cam.y, woke = encounter ? Math.min(1, ea / 900) : 0;
       if (map.slain) things.push([-1, () => drawCorpse(bx, by + 30)]);
-      else if (bossImg.naturalWidth) things.push([4, () => { const jitter = woke && woke < 1 ? (Math.floor(now / 50) % 2 ? 2 : -2) : 0; g.drawImage(bossImg, bx - 48 + jitter, by - 56, 96, 96); }]);
+      else if (bossImg.naturalWidth) things.push([4, () => {
+        const jitter = woke && woke < 1 ? (Math.floor(now / 50) % 2 ? 2 : -2) : 0;
+        if (!bigness) return g.drawImage(bossImg, bx - 48 + jitter, by - 56, 96, 96);
+        g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.ellipse(bx, by + 40, bigness * .34, 9, 0, 0, 7); g.fill();
+        drawBoss(g, bossName, bx + jitter, by + 42, bigness, now, { still: calm });
+      }]);
     }
     things.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
     if (!encounter && sheet.hidden) for (const f of foes) {
