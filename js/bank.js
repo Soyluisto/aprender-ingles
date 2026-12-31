@@ -16,4 +16,3 @@ export const BANK = [
 ];
 export const LEVEL_DECKS = { "First words (A1)": DECK_A1, "Everyday words (A2)": DECK_A2, "Work and travel (B1)": DECK_B1 };
 export const TOP_DECKS = { "Rare and precise words (C2)": DECK_C2 };
-export { PROMPTS_EASY } from "./bank-a2.js";
