@@ -40,6 +40,28 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 **Metas de contenido**
 - 100 enemigos normales, 24 jefes y 20 mazmorras. Por mapa nuevo: 10 enemigos, 2 semijefes y 1 boss.
 
+## Mazmorra libre
+
+Pedido por el dueño del juego. Las seis mazmorras se juegan así; la puerta roja, el examen, la torre y las misiones del mapa van como antes. El código está en `js/roam.js` (plano), `js/dungeon-maps.js` (plantas y textos) y `js/dungeon-look.js` (aspecto de cada una).
+
+- El personaje se mueve libre por la mazmorra; el combate sigue siendo como el de hoy.
+- Sin opción de huir. Pocos enemigos por piso; si te ven, te persiguen mientras te tengan a la vista.
+- Con todos muertos, aparece uno nuevo a los 10 pasos, en un punto que no se vea.
+- Las mazmorras tienen pisos hacia abajo o hacia arriba. La puerta va en una pared y ambientada; puede pedir llave, o estar oculta tras un secreto.
+- El personaje mira hacia donde camina; en combate, hacia la derecha.
+- Va por turnos: mueve el jugador y luego el enemigo. El enemigo ataca solo en su turno y desde una casilla colindante; si acaba de acercarse, espera. Si el jugador se queda quieto, pierde el turno. Al atacar, un efecto llamativo.
+- En la mazmorra, la acción (hablar, romper) es un enlace dentro del pergamino del mensaje, sin botones grandes y llamativos.
+- Decorado con pocos objetos y grandes, y cadenas en las paredes; nada recargado.
+- Un objeto con el que no se puede interactuar nunca tapa ni estrecha un camino (salvo algo como lava): siempre se puede rodear.
+- En la antecámara del jefe no salen monstruos.
+- El jefe final tiene su propia sala épica y no aparece nada más abrir la puerta. Al vencerle se le ve caído (algo de gore), se sigue avanzando hasta un cofre épico y hay una puerta para salir de la mazmorra.
+- Las mazmorras pueden tener algún puzle o trampa.
+- La niebla sigue la vista del jugador por ángulos, no por casillas.
+- Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado). Luces, trampas, obstáculos y lo que se rompe tienen que encajar: en una de agua no hay antorchas, barrotes ni pinchos, sino cristales, coral y morenas.
+- El fondo del combate es el de la mazmorra en la que se está.
+- Los personajes se dibujan de cuerpo entero.
+- Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
+
 ## Así está hoy
 
 - 21 mapas, unas 100 misiones, 6 mazmorras más la puerta roja (puntos débiles) y el examen de rango.

@@ -68,9 +68,13 @@ export function createScene(canvas) {
   // Las paredes y el suelo salen del tema: "crypt" usa wall0…, los demás desert_wall0…
   const LIGHT = { crypt: "#ff9a3c", desert: "#ffc65c", forge: "#ff5a24", vault: "#8fa8ff", deep: "#3fd9e8", library: "#c48bff", wild: "#8fe06a", town: "#ffb45c" };
   let painted = null;
+  const pictures = {};
+  const picture = (src) => (pictures[src] ||= Object.assign(new Image(), { src, onload: () => (painted = null) })); // al llegar, se vuelve a pintar el fondo
   function paintBack() {
+    painted = `${state.theme} ${state.back || ""}`;
+    const own = state.back && picture(state.back);
+    if (own?.complete && own.naturalWidth) return void back.getContext("2d").drawImage(own, 0, 0, W, H);
     const b = back.getContext("2d"), pre = state.theme === "crypt" ? "" : `${state.theme}_`;
-    painted = state.theme;
     for (let x = 0; x < 7; x++) {
       tile(b, x === 3 && !pre ? "wall_skull" : `${pre}wall${x % 4}`, x * 32, 0);
       tile(b, (x === 1 || x === 5) && !pre ? "wall_torch" : `${pre}wall${(x * 3 + 1) % 4}`, x * 32, 32);
@@ -113,17 +117,19 @@ export function createScene(canvas) {
     const still = calm.matches;
     const shake = !still && p("shake") !== null ? Math.round(Math.sin(now / 18) * 3 * (1 - p("shake"))) : 0;
     g.setTransform(SCALE, 0, 0, SCALE, shake * SCALE, 0);
-    if (painted !== state.theme) paintBack();
+    if (painted !== `${state.theme} ${state.back || ""}`) paintBack();
     g.drawImage(back, 0, 0);
     const flick = still ? 0.5 : 0.45 + Math.sin(now / 90) * 0.05 + Math.sin(now / 37) * 0.04;
-    const light = LIGHT[state.theme]; glow(48, 44, 58, light, flick); glow(176, 44, 58, light, flick);
+    const light = LIGHT[state.theme], strength = state.back ? flick * 0.4 : flick; glow(48, 44, 58, light, strength); glow(176, 44, 58, light, strength);
 
     const bob = (off) => (still ? 0 : Math.sin(now / 320 + off) > 0 ? 1 : 0) * 2;
     const swing = (who) => { const t = p("lunge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 26; };
     const dodge = (who) => { const t = p("dodge", who); return t === null || still ? 0 : Math.sin(t * Math.PI) * 22; };
     const flash = (who) => { const t = p("flash", who); return t === null ? 0 : 0.85 * (1 - t); };
 
-    if (state.prop === "camp") {
+    const prop = state.propImage && picture(state.propImage);
+    if (prop) { if (prop.complete && prop.naturalWidth) g.drawImage(prop, FOE_X - 32, FLOOR_Y - 62, 64, 64); }
+    else if (state.prop === "camp") {
       const f = still ? 0 : Math.floor(now / 130) % 4;
       glow(FOE_X - 20, 96, 64, "#ff8a2a", flick + 0.15);
       tile(g, `fire${f}`, FOE_X - 52, FLOOR_Y - 62, 2);

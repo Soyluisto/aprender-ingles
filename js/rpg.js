@@ -396,8 +396,26 @@ export function startRun(rpg, dungeon, env, depth = 1) {
     dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, ...fresh, shield: fresh.shield || !!OMENS[omen].shield,
   };
   rpg.boons = [];
-  advance(rpg, env);
+  if (DUNGEONS[dungeon]) enterMap(rpg.run);
+  else advance(rpg, env);
   return rpg.run;
+}
+/** Las mazmorras se andan (roam.js): las salas se reparten por las dos primeras plantas; la última hoguera va a la antecámara y el boss a su sala. */
+function enterMap(run) {
+  const rooms = run.steps.map((_, i) => i).slice(0, -2), half = Math.ceil(rooms.length / 2);
+  Object.assign(run, { step: 0, phase: "map", foe: null, q: null, map: { floor: 0, place: [rooms.slice(0, half), rooms.slice(half)], floors: [null, null], done: [], pulled: [], barrels: [], since: 0 } });
+}
+/** El héroe ha llegado en el plano a la sala i: empieza su combate, cofre, runa, trampa u hoguera. */
+export function enterRoom(rpg, i, env) {
+  const run = rpg.run;
+  if (run.steps[i].type !== "foe") run.map.done.push(i);
+  run.step = i - 1;
+  advance(rpg, env);
+}
+/** Con la planta limpia aparece otro enemigo: no deja botín ni experiencia, para que no se pueda exprimir. Devuelve su índice. */
+export function addStraggler(run, rnd) {
+  const beasts = run.steps.filter((s) => s.type === "foe" && !s.boss && !s.again);
+  return beasts.length ? run.steps.push({ ...pick(beasts, rnd), again: true }) - 1 : null;
 }
 const ELITE = { hp: 6, atk: 3.2 }; // un semijefe frente a un enemigo normal
 /** Pelea o prueba de una expedición (world.js): enemigos seguidos, un semijefe, un boss, una prueba de preguntas sin enemigo o un cofre con trampa.
@@ -534,6 +552,7 @@ function slay(rpg, rnd) {
   run.foe.hp = 0; run.phase = "slain";
   if (run.dungeon === "tower") return slayInTower(rpg, rnd);
   last.loot = st.boss ? bossLoot(rpg, rnd) : [];
+  if (st.again) return void (last.shards = 0);
   if (!st.boss) {
     const source = st.trait ? "elite" : "foe";
     if (rnd() < LOOT[source].chance) last.loot.push(drop(rpg, source, rnd, run.clean));
@@ -721,7 +740,7 @@ export function compare(rpg, item, slot) {
 
 export function canUse(rpg, id, ex) {
   const run = rpg.run;
-  if (!rpg.items[id] || !["ask", "cast"].includes(run?.phase)) return false;
+  if (!rpg.items[id] || !["ask", "cast", ...(id === "potion" ? ["map"] : [])].includes(run?.phase)) return false;
   if (id === "potion") return run.dungeon !== "tower" && run.hp < heroStats(rpg).maxHp;
   if (id === "aegis") return !run.shield;
   const { q } = run;
