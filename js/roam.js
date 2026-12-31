@@ -1,6 +1,7 @@
 // La mazmorra de movimiento libre: se anda por el plano, los enemigos persiguen por turnos y al tocarlos empieza el combate de siempre.
 // El estado vive en run.map (se guarda con la partida); el combate, las preguntas y el botín siguen en rpg.js y adventure.js.
 import { ATLAS } from "./atlas.js";
+import { HERO, MONSTERS, monsterImage } from "./monsters.js";
 import { DUNGEON_MAPS } from "./dungeon-maps.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
 
@@ -47,7 +48,8 @@ function fillFloor(run, n, rnd) {
   for (const i of map.place[n]) {
     const { type } = run.steps[i];
     if (type === "chest") continue; // se abre en el cofre de la planta
-    const p = (type === "foe" && spot(marks)) || spot(cells) || spot(marks);
+    const wide = type === "foe" && MONSTERS[run.steps[i].sprite]?.big && spot([...marks, ...cells].filter(([x, y]) => [-1, 0, 1].every((dy) => [-1, 0, 1].every((dx) => ".rswo".includes(grid[y + dy]?.[x + dx] || "#")))));
+    const p = wide || (type === "foe" && spot(marks)) || spot(cells) || spot(marks);
     if (type === "foe") foes.push({ i, x: p[0], y: p[1] });
     else things.push({ i, type, x: p[0], y: p[1] });
   }
@@ -270,6 +272,9 @@ function figure(c, src, sx, px, py, { walk = -1, face = 1, t = 0, s = 1, white =
   else { part(0, 25, 16, 7, frameNo ? 1 : -1, frameNo ? -2 : 0); part(16, 25, 16, 7, frameNo ? 1 : -1, frameNo ? 0 : -2); part(0, 0, T, 26, 0, bob); }
   c.restore();
 }
+// filas de las hojas: 0 de frente, 1 a la derecha, 2 de espaldas, 3 a la izquierda
+const heading = (dx, dy) => (Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy < 0 ? 2 : 0);
+const stride = (walked) => ((Math.floor(walked * 2) % 4) + 4) % 4; // dos cuadros por casilla
 function glide(o, t) {
   const k = calm ? 1 : Math.min(1, (t - o.t) / STEP);
   o.dx = o.fx + (o.x - o.fx) * k; o.dy = o.fy + (o.y - o.fy) * k;
@@ -367,13 +372,13 @@ export function createRoam(el, o) {
   const mg = mini.getContext("2d"), say = (t) => (msg.textContent = t);
   let path = [], held = null, nextStep = 0, last = 0, flash = 0, encounter = null, data, floor, hero, foes = [], fx = [], blocked, vis = new Set(), seen, alive = true, shown = null, stung = 0, lastTurn = performance.now(), dir = 0, onAct = null;
 
-  // ---- el héroe: una hoja con sus cuatro vistas (0 frente, 1 derecha, 2 espalda, 3 izquierda)
+  // ---- el héroe: una hoja con una columna quieta y cuatro andando, y una fila por vista
   const skin = image(o.skin);
 
   function drawHero(x, y, walk) {
-    g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x + T / 2, y + T - 4, 11, 3.5, 0, 0, 7); g.fill();
-    const hop = calm || walk < 0 ? 0 : walk < .5 ? 2 : 1; // los pies van en la fila 62 de la hoja
-    if (skin.complete && skin.naturalWidth) g.drawImage(skin, dir * 64, 0, 64, 64, x + T / 2 - 32, y + T - 3 - 62 - hop, 64, 64);
+    const size = HERO.cell * HERO.scale, bottom = y + T - 3, col = walk < 0 || calm ? 0 : 1 + stride(hero.dx + hero.dy);
+    g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x + T / 2, bottom - 1, 10, 3.5, 0, 0, 7); g.fill();
+    if (skin.complete && skin.naturalWidth) g.drawImage(skin, col * HERO.cell, dir * HERO.cell, HERO.cell, HERO.cell, x + T / 2 - size / 2, bottom - HERO.foot * HERO.scale, size, size);
   }
 
   function load(n) {
@@ -736,7 +741,23 @@ export function createRoam(el, o) {
     const w = "tng".includes(kind) ? 2 : 1, tall = kind === "t" ? 1 : 2;
     g.drawImage(art[kind], x * T - cam.x, (y - tall + 1) * T - cam.y - 2, w * T, tall * T);
   }
-  const foeFig = (i, px, py, opts) => { const c = ATLAS[run.steps[i].sprite]; figure(g, atlas, c[0] * T, px, py - 0, { ...opts, sy: c[1] * T }); };
+  // Monstruos con su talla y su paso: celda de su hoja a tamaño real, con los pies abajo de la casilla. px,py = esquina de la casilla.
+  function foeFig(f, px, py, { s = 1, white = false, alpha = 1, t = 0 } = {}) {
+    const id = run.steps[f.i].sprite, m = MONSTERS[id];
+    if (!m) { const c = ATLAS[id]; return figure(g, atlas, c[0] * T, px, py, { s, white, alpha, t, sy: c[1] * T, face: -(f.face || 1) }); }
+    const img = monsterImage(id), cx = px + (T * s) / 2, bottom = py + T * s - 3 * s;
+    if (f.x !== f.fx || f.y !== f.fy) f.dir = heading(f.x - f.fx, f.y - f.fy);
+    if (hero && beside(f)) f.dir = heading(hero.x - f.x, hero.y - f.y);
+    const moving = Math.abs(f.x - f.dx) + Math.abs(f.y - f.dy) > .01;
+    const col = m.walks && moving && !calm ? 1 + stride(f.dx + f.dy) : 0;
+    const float = m.floats && !calm ? Math.round(Math.sin(t / 260 + f.i) * 2) + 4 : 0;
+    g.save();
+    g.globalAlpha = alpha * .4; g.fillStyle = "#000"; g.beginPath(); g.ellipse(cx, bottom - 1, m.tall * .26 * s, 3.5 * s, 0, 0, 7); g.fill();
+    g.globalAlpha = alpha;
+    if (white) g.filter = "brightness(3)";
+    if (img.complete && img.naturalWidth) g.drawImage(img, col * m.cell, (f.dir || 0) * m.cell, m.cell, m.cell, cx - (m.cell * s) / 2, bottom - (m.foot + float) * s, m.cell * s, m.cell * s);
+    g.restore();
+  }
 
   function drawEncounter(now) {
     const e = encounter, a = now - e.t0, f = e.f;
@@ -826,8 +847,8 @@ export function createRoam(el, o) {
       if (it.type === "camp") restSpot(px, py, now); else if (it.type === "trap" && art.trap) drawTrap(px, py, 2); else tile(g, it.type === "shrine" ? "shrine" : "trap", px, py);
     }]);
     for (const f of foes) {
-      const w = glide(f, now);
-      if (vis.has(f.x + "," + f.y)) things.push([f.dy, () => foeFig(f.i, Math.round(f.dx * T - cam.x), Math.round(f.dy * T - cam.y) - 3, { walk: w, face: -f.face, t: now })]);
+      glide(f, now);
+      if (vis.has(f.x + "," + f.y)) things.push([f.dy, () => foeFig(f, Math.round(f.dx * T - cam.x), Math.round(f.dy * T - cam.y), { t: now })]);
     }
     if (map.floor === 3) {
       const bx = THRONE_B[0] - cam.x, by = THRONE_B[1] - cam.y, woke = encounter ? Math.min(1, ea / 900) : 0;
