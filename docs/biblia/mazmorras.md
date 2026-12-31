@@ -1,0 +1,136 @@
+# Cómo se crea una mazmorra
+
+Guía para un agente que crea una mazmorra entera, de la idea a la web. Las reglas de historia, inglés y dibujo están en las otras guías de esta carpeta; aquí va lo propio de una mazmorra.
+
+## Encargo para copiar y pegar
+
+Rellena lo que va entre corchetes (lo que dejes vacío lo propone el agente) y mándalo tal cual.
+
+```text
+Crea una mazmorra nueva para Dungeon of Tongues.
+Tema: [p. ej. un monasterio helado en la montaña]
+Se abre a nivel: [número]
+Duración: [corta / media / larga]
+Qué inglés entrena: [temas, o "propón tú"]
+Algo que quiero que tenga: [puzle, trampa, personaje, o nada]
+
+Sigue docs/biblia/mazmorras.md de principio a fin. Antes de gastar en dibujos, enséñame la propuesta corta del paso 2 y espera mi respuesta. No me desveles jefes, giros ni soluciones. No publiques sin preguntarme.
+```
+
+## Proceso
+
+| Paso | Qué hace | Cuándo está hecho |
+| --- | --- | --- |
+| 1. Leer | Las guías de esta carpeta y el [registro](registro-SPOILERS.md). Mira si `main` ha cambiado desde que se escribió esta guía (`git log -- js/roam.js`). | Sabe qué nombres, enemigos y temas están cogidos. |
+| 2. Proponer | Piensa tres ideas y elige la mejor. Enseña al dueño, sin spoilers: nombre, lugar, ambiente, qué alumbra, qué trampa, qué se rompe, qué inglés entrena y cuánto costarán los dibujos. | El dueño dice que sí. |
+| 3. Escribir | Una sola persona escribe todo: ficha, historias de los jefes, notas, puzle y personaje. | Textos en sus versiones de nivel. |
+| 4. Planos | Dos plantas de exploración nuevas; antecámara y sala del jefe copiadas. | El comprobador no protesta de los planos. |
+| 5. Dibujar | Primero el decorado y dos enemigos, mirados dentro del juego; luego el resto. | Todo se ve entero, del mismo estilo y del tema. |
+| 6. Botín y montaje | Piezas, atlas y lista de ficheros de la web. | `node tools/check_dungeon.mjs <id>` sale en ✓. |
+| 7. Jugarla | Entera, con cada jefe, en pantalla de móvil. También perder, salir a mitad y volver, fallar las palancas y pisar la trampa. | Sin errores en la consola. |
+| 8. Revisión | La revisa **alguien que no la ha creado**: como jugador del nivel al que va, como editor (cosas modernas, repeticiones, contradicciones) y jugándola. Se corrige. | El revisor no se pierde en ningún sitio. |
+| 9. Entregar | PR, capturas sin jefes ni soluciones y la pregunta de publicar. Se regenera el registro (`node tools/registro.mjs`). Lo que el dueño corrija se apunta en la biblia. | El dueño la tiene para probar. |
+
+## Reglas del dueño
+
+Las de juego están en [Jugabilidad, «Mazmorra libre»](jugabilidad.md#mazmorra-libre) y hay que cumplirlas todas. Las que más se han fallado:
+
+- **Todo encaja con el lugar**: luz, trampa, cortes de paso, lo que se rompe y el fondo del combate. Bajo el agua no hay antorchas, barrotes ni pinchos.
+- **Pocos objetos y grandes.** Ninguno decorativo tapa ni estrecha un camino.
+- **Suelo y pared se distinguen** de un vistazo.
+- **Personajes y enemigos de cuerpo entero.**
+- **Sin enemigos en la antecámara ni en la sala del jefe.** El jefe no aparece nada más abrir la puerta; vencido se le ve caído, y detrás hay cofre épico y salida.
+- **La puerta oculta se descubre** sin pasar mucho rato buscando.
+- **Todo se explica**: el jugador sabe qué buscar y por qué. Cada objeto con el que se puede actuar se reconoce como tal.
+
+## Qué trae cada mazmorra
+
+- 6 o 7 enemigos normales con nombre ligado al inglés que se entrena.
+- 2 jefes (cada partida sale uno), cada uno con introducción, puerta, ataque de rabia, dos frases finales y segunda forma.
+- Planta 0: entrada, nota, reja, palancas en orden con su pista, cofre con la llave tras la reja, barriles o su equivalente, un prisionero o personaje que habla y puerta en el muro norte.
+- Planta 1: otra nota, cofre y puerta oculta.
+- Antecámara con sitio de descanso y puerta grande. Sala del jefe.
+- Una trampa del suelo y un botín propio.
+
+## Ficheros que se tocan
+
+`<id>` es una palabra en minúsculas (como `crypt`). La forma más segura es copiar la entrada de una mazmorra parecida y cambiarla.
+
+| Fichero | Qué añadir |
+| --- | --- |
+| `js/rpg.js`, `DUNGEONS` | `name`, `level`, `power`, `length` (`short`, `medium`, `long`), `theme`, `gate`, `intro`, `trains`, `topics` (temas que existan en los ejercicios), `foes` `[nombre, sprite, rasgo?]` y `bosses` |
+| `js/dungeon-maps.js` | `floors` (4), `tint`, `carpet`, `emblem`, `room`, `npc` y `bosses` (la historia de cada jefe, por su sprite) |
+| `js/dungeon-look.js`, `LOOKS` | textos de trampa, barril, reja y descanso, color de la luz, adorno de pared, y qué dibujos propios tiene (`light`, `trap`, `bars`, `barrel`) |
+| `img/dungeon/` | los dibujos de la tabla de abajo |
+| `img/bosses/` | `boss_<x>.png` y `boss_<x>_2.png`, 96×96 |
+| `js/catalog.js` | `COMMON_DROPS.<id>` (mismos tipos y cantidades que las demás) y `UNIQUES.boss_<x>` (3 épicas y 2 legendarias) |
+| `tools/item_art.py`, `tools/icons/` | dibujos del botín: 32×32 el común, 64×64 el de jefe |
+| `tools/build_atlas.py` | sprites de enemigos o puertas que aún no estén |
+| `sw.js` | los dibujos en `SHELL`, los jefes en su lista y subir el número de `CACHE` |
+
+Cada pieza de jefe tiene un id que no se repite en todo el juego y su dibujo en `tools/icons/<id>.png`. Las comunes van por orden en `item_art.py`; las que ponen `*`, en `tools/icons/<id>_<tipo><número>.png`.
+
+Después de tocar catálogo o sprites se rehace el atlas (hace falta Python con Pillow, y node): `python3 tools/build_atlas.py <rltiles>`. Los tiles se bajan de `http://archive.ubuntu.com/ubuntu/pool/universe/c/crawl/crawl_0.28.0.orig.tar.xz` (carpeta `source/rltiles`).
+
+Se puede reutilizar un `theme` y una puerta que ya existan: el fondo del combate sale de `<id>-bg.png`.
+
+## Textos
+
+- `intro` de cada jefe, `note` y `plaque`: tres versiones `a` (A1-B1), `b` (B2), `c` (C1-C2). `note` es una lista de líneas.
+- `npc`: `name`, `talk`, `wait`, `done`, `bye`, `tell`. El personaje hace dos preguntas del banco y premia.
+- Historia del jefe: `name` (en mayúsculas), `title`, `short`, `wakes`, `dead`, `exit`.
+- La nota dice dónde está la llave y cómo se llega. La pista de las palancas basta para resolverlas leyendo.
+- Los textos de la meta son fijos: la puerta está al norte, la reja cierra la sala `room` y la puerta oculta se marca con `emblem`.
+
+## Planos
+
+Cada planta es una lista de filas de texto del mismo ancho, de 21×18 como mucho.
+
+| Letra | Qué es | Letra | Qué es |
+| --- | --- | --- | --- |
+| `#` | muro | `L` | palanca (en el muro) |
+| `.` | suelo | `P` | piedra con la pista (en el muro) |
+| `T` | antorcha o luz | `G` | reja |
+| `H` | entrada | `B` | barrotes (se ve a través) |
+| `D` | puerta (en el muro) | `F` | sitio de descanso |
+| `X` | puerta oculta (en el muro) | `E` | salida |
+| `C` | cofre | `Y` | brasero |
+| `N` | nota | `r s w o` | dónde esperan los enemigos |
+
+Además del plano, cada planta lleva:
+
+- `name`: el rótulo que ve el jugador.
+- `big`: `[tipo, x, y]`. `a` y `b` miden 1×2; `n` 2×2; `g` 2 de ancho (la puerta grande). `x, y` es la casilla de abajo a la izquierda.
+- `barrels`, `remains`, `spikes`: listas de `"x,y"`. `prisoner`: una `"x,y"`.
+- Planta 0: `levers` (`{"x,y": nombre}`) y `order` (los nombres en el orden bueno).
+- `cave: true` para paredes de cueva y `wet: true` para charcos.
+
+Las coordenadas empiezan en 0, `x` hacia la derecha e `y` hacia abajo. La antecámara (planta 2) y la sala del jefe (planta 3) se copian de otra mazmorra cambiando solo nombre y decorado: el juego da por hecha la posición del trono, la alfombra, la puerta grande y el cofre.
+
+## Dibujos
+
+Con PixelLab (`POST https://api.pixellab.ai/v2/create-image-pixen`, con `description`, `image_size` y `no_background`). No más de 3 a la vez, comprobar que ninguno sale vacío o cortado y decir lo gastado (`GET /v2/balance`).
+
+| `<id>-…png` | Qué es | Tamaño | Sin fondo |
+| --- | --- | --- | --- |
+| `a`, `b` | dos objetos altos | 64×128 | sí |
+| `n` | objeto ancho de la sala del jefe | 128×128 | sí |
+| `g` | puerta grande | 128×128 | sí |
+| `p` | prisionero o personaje | 64×64 | sí |
+| `c` | antecámara con el personaje descansando | 256×256 | no |
+| `bg` | fondo del combate | 224×128 | no |
+| `light`, `trap`, `bars`, `barrel` | solo si no valen la antorcha, los pinchos, la reja o el barril de siempre | 64×64 | sí |
+
+El emblema (`emblem`), el nombre de las palancas y el adorno de pared se pintan en `js/roam.js`: reutiliza los que hay (`MARKS`, `SYM`, `WALLS`) o añade el dibujo nuevo allí.
+
+## Trampas del código
+
+- El objeto grande `t` solo se carga en la cripta.
+- La hoguera, la nota, el brasero y las burbujas de la mazmorra del mar están escritos para `deep`. Otra mazmorra sin fuego necesita tocar `restSpot`, `drawNote` y el brasero en `js/roam.js`.
+- Una expedición empezada guarda sus posiciones: tras cambiar un plano, abandónala antes de probar.
+- Probar en local: sustituir `js/config.js` con `page.route` y abrir el contexto con `serviceWorkers: "block"`. El elemento `#roam` ofrece `roam.step(dx,dy)`, `roam.goto(x,y)`, `roam.act()` y `roam.state()`.
+- El comprobador no ve si un objeto **estrecha** un paso, si un dibujo está cortado ni si el texto se entiende. Eso se mira jugando.
+
+## En camino
+
+Música de fondo y personajes elegibles se están añadiendo aparte. Cuando estén en `main`, mira cómo se le asigna la música a una mazmorra y apúntalo aquí.
