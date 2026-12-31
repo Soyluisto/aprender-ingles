@@ -109,7 +109,7 @@ const FLOORS = [
     "#....#....#....#....#",
     "#####################"],
     decor: { cracked: ["1,14", "5,1"], prisoner: ["8,16"], remains: ["3,16"] },
-    big: [["cage", 1, 2], ["table", 8, 1], ["statue", 7, 6], ["pillar", 15, 7], ["pillar", 19, 7], ["table", 16, 9]],
+    big: [["cage", 1, 2], ["table", 8, 1], ["statue", 19, 9], ["pillar", 15, 7], ["pillar", 19, 7], ["table", 16, 9]],
     spikes: { "3,10": 0, "3,11": 0 }, levers: { "13,5": "sun", "14,5": "crown", "15,5": "moon" }, order: ["moon", "sun", "crown"],
     plaque: "“Three levers, one gate. Pull the crown last. The sun must not go first.”",
     note: ["“Whoever reads this: the door in the north wall only opens with the iron key.", "I left the key in a chest in the north-east room. Something pale is guarding the other side of the cellar.”"],
@@ -131,7 +131,7 @@ const FLOORS = [
     "###################"],
     note: ["“There is no door to the lower stairs. The monks hid it.", "Look for a stone with a small pale moon on it, and push.”"],
     decor: {}, wet: true, spikes: { "7,5": 0, "8,5": 0 },
-    big: [["tomb", 1, 1], ["tomb", 8, 1], ["statue", 13, 1], ["pillar", 12, 11], ["cage", 1, 11]],
+    big: [["tomb", 4, 1], ["tomb", 8, 1], ["statue", 13, 1], ["pillar", 12, 11], ["cage", 1, 11]],
     chest: "You found two hints and a potion.", loot: { hints: 2, potions: 1 } }];
 let MAP = FLOORS[0].map, DECOR = {};
 const BLOCKS = ["big", "cracked", "prisoner", "barrel", "crates", "table", "coffin", "rack", "bucket"]; // you walk around these
