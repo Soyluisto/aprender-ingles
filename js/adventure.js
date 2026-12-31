@@ -14,6 +14,7 @@ import { campPicture, createRoam } from "./roam.js";
 import { near } from "./levels.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
 import { DUNGEON_MAPS } from "./dungeon-maps.js";
+import * as music from "./music.js";
 
 const rnd = Math.random;
 const byId = (id) => EXERCISES.find((e) => e.id === id);
@@ -158,7 +159,7 @@ const runName = (run) => (run.zone ? placeName(run) : R.dungeonOf(run.dungeon).n
 function renderRun() {
   const { run } = ctx.getStats().rpg;
   $app.innerHTML = `<div class="rpg run">
-    <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(placeName(run))}</span><span id="room"></span></div>
+    <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(placeName(run))}</span><span id="room"></span>${run.map ? `<button id="mute" class="mute"></button>` : ""}</div>
     <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
       <img id="camp" src="img/campfire.png" width="256" height="256" alt="Your hero rests by a campfire outside the boss door" hidden>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
@@ -168,6 +169,12 @@ function renderRun() {
     <div id="roam" class="roam" hidden></div>
     <div id="bag" class="quick"></div><div id="panel" class="panel"></div></div>`;
   scene = createScene(document.getElementById("scene"));
+  const mute = document.getElementById("mute");
+  if (mute) {
+    const paint = (off) => { mute.textContent = off ? "🔇" : "🔊"; mute.setAttribute("aria-label", off ? "Turn the music on" : "Turn the music off"); };
+    paint(music.isMuted());
+    mute.onclick = () => paint(music.toggleMute());
+  }
   drawRoom();
 }
 
@@ -204,6 +211,9 @@ function drawRoom() {
   roam.innerHTML = ""; roam.hidden = !walking; // al vaciarlo, la vista anterior del plano deja de pintarse
   document.querySelector(".run .stage").hidden = walking;
   document.getElementById("goal").hidden = !walking;
+  // solo las mazmorras andadas tienen música; en el combate con el boss cambia
+  if (run.map) music.play(!walking && st.boss && run.phase !== "slain" ? "boss" : run.dungeon);
+  else music.stop();
   if (walking) return drawMap(roam);
   const look = run.map && lookOf(run.dungeon); // en las mazmorras andadas, el fondo y los objetos son los suyos
   scene.set({

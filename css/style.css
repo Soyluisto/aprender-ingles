@@ -78,6 +78,7 @@ table.cards input { padding: 4px 6px; margin-bottom: 4px; }
 .session { max-width: 680px; margin: auto; }
 .session-head { display: flex; justify-content: space-between; margin: 14px 0 4px; font-weight: 600; }
 .session-head a { text-decoration: none; font-weight: 400; }
+.session-head .mute { background: none; border: 0; padding: 0 4px; font-size: 1.1rem; cursor: pointer; }
 .q .prompt { font-size: 1.2rem; margin: 10px 0 16px; }
 .tag { display: inline-block; font-size: .75rem; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; }
 .gap { color: var(--accent); font-weight: 700; letter-spacing: 1px; }
