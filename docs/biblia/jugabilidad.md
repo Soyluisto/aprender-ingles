@@ -53,6 +53,8 @@ Pedido por el dueño del juego. Vale para cuando se pase a la app.
 - En la mazmorra, la acción (hablar, romper) es un enlace dentro del pergamino del mensaje, sin botones grandes y llamativos.
 - Decorado con pocos objetos y grandes, y cadenas en las paredes; nada recargado.
 - Un objeto con el que no se puede interactuar nunca tapa ni estrecha un camino (salvo algo como lava): siempre se puede rodear.
+- En la antecámara del jefe no salen monstruos.
+- El jefe final tiene su propia sala épica y no aparece nada más abrir la puerta. Al vencerle se le ve caído (algo de gore), se sigue avanzando hasta un cofre épico y hay una puerta para salir de la mazmorra.
 - Las mazmorras pueden tener algún puzle o trampa.
 - La niebla sigue la vista del jugador por ángulos, no por casillas.
 - Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado).
