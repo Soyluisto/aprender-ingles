@@ -42,3 +42,9 @@ Aprobado el 2026-12-31. Una casilla mide 32.
 - Jefes y semijefes: el tamaño que diga Luis, con mejor dibujo y, para el combate, volumen y sombras.
 - Todos andan (`/characters/animations`, plantilla `walking-4-frames`, cuatro vistas). Los que flotan (fantasmas, libros) no tienen cuadros: se mecen.
 - Personajes: `/create-character-v3` a 64×64, dibujados a tres cuartos para que midan como un mediano.
+
+## Jefes de mazmorra
+
+- Cada jefe tiene una tira de 7 cuadros de 192×192 en `img/bosses/hd/` (respira en la sala y en el combate) y su talla en `js/bosses.js`: de 120 a 144 en la sala, y la segunda forma 8 más.
+- Cómo se hacen: el PNG de 96×96 ampliado a 192, redibujado con `/edit-images-v2` (volumen, luz principal y de borde, texturas, mismo diseño) y animado con `/animate-with-text-v3`, 6 cuadros. Unas 16 generaciones por dibujo.
+- No enseñar a Luis los dibujos de jefes que no haya visto.

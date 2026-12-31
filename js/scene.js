@@ -1,6 +1,7 @@
 // Dibujo en pixel art: iconos del atlas para el HTML y la escena animada del combate (canvas).
 import { ATLAS, ATLAS_COLS, ATLAS_ROWS, BIG, BIG_COLS, BIG_ROWS, TILE } from "./atlas.js";
 import { HEROES, heroSheet } from "./rpg.js";
+import { bossSize, drawBoss } from "./bosses.js";
 import { HERO, MONSTERS, monsterImage } from "./monsters.js";
 import { wornItem } from "./items.js";
 
@@ -91,6 +92,7 @@ export function createScene(canvas) {
   // Figura a doble tamaño, apoyada en el suelo. white = destello al recibir un golpe.
   function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0, flip = false } = {}) {
     if (layers[0].startsWith("mon:")) return monster(layers[0].slice(4), x, { dx, dy, white, alpha, squash });
+    if (bossSize(layers[0])) return lord(layers[0], x, { dx, dy, white, alpha, squash });
     const boss = isBoss(layers[0]) && bossImage(layers[0]);
     if (boss && !boss.naturalWidth) return; // aún se está descargando
     const w = boss ? BOSS : 64, h = boss ? BOSS : (ATLAS[layers[0]][2] || 1) * 64;
@@ -118,6 +120,15 @@ export function createScene(canvas) {
     g.globalAlpha = alpha;
     if (white) g.filter = `brightness(${1 + white * 3})`;
     g.drawImage(img, 0, 3 * m.cell, m.cell, m.cell, left, top, size, size - squash);
+    g.filter = "none"; g.globalAlpha = 1;
+  }
+  // Un jefe de mazmorra: su tira respirando, con la sombra debajo. La escena mide 128 de alto, así que el mayor se queda en 120.
+  function lord(name, x, { dx, dy, white, alpha, squash }) {
+    const size = Math.min(120, Math.round(bossSize(name) * 0.88));
+    g.globalAlpha = alpha * 0.5; g.fillStyle = "#000"; g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 1, size * 0.36, 6, 0, 0, 7); g.fill();
+    g.globalAlpha = alpha;
+    if (white) g.filter = `brightness(${1 + white * 3})`;
+    drawBoss(g, name, x + dx, FLOOR_Y + 1 + squash + dy, size, performance.now(), { still: calm.matches, height: size - squash });
     g.filter = "none"; g.globalAlpha = 1;
   }
   function glow(x, y, r, color, a) {
