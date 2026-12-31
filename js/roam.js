@@ -9,10 +9,13 @@ const DIRS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const image = (src) => { const i = new Image(); i.src = src; return i; };
 const atlas = image("img/atlas.png");
+/** Plantas de exploración de una mazmorra; detrás van la antecámara y la sala del jefe. */
+export const depthOf = (id) => DUNGEON_MAPS[id].floors.length - 2;
 const barrelImg = image("img/dungeon/barrel.png"), bonesImg = image("img/dungeon/bones.png"), EPIC = image("img/dungeon/epic.png");
 const artCache = {};
 const artOf = (id) => (artCache[id] ||= Object.fromEntries([..."abngpct"].filter((p) => p !== "t" || id === "crypt").map((p) => [p, image(`img/dungeon/${id}-${p}.png`)])
-  .concat(["light", "trap", "bars", "barrel"].filter((p) => lookOf(id)[p]).map((p) => [p, image(lookImage(id, p))]))));
+  .concat(["light", "trap", "bars", "barrel"].filter((p) => lookOf(id)[p]).map((p) => [p, image(lookImage(id, p))]))
+  .concat((lookOf(id).extra || []).map((p) => [p, image(lookImage(id, p))]))));
 export const campPicture = (id) => `img/dungeon/${id}-c.png`;
 export const isMapped = (id) => !!DUNGEON_MAPS[id];
 export const bossStory = (dungeon, sprite) => DUNGEON_MAPS[dungeon]?.bosses[sprite.replace(/_2$/, "")];
@@ -58,8 +61,10 @@ function blockedCells(data) {
   for (const [kind, x, y] of data.big) for (let i = 0; i < ("tng".includes(kind) ? 2 : 1); i++) out.add((x + i) + "," + y);
   for (const k of data.barrels || []) out.add(k);
   if (data.prisoner) out.add(data.prisoner);
+  for (const it of data.puzzle?.items || []) out.add(it.at);
   return out;
 }
+const an = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // ---------------------------------------------------------------- dibujo de piezas
@@ -78,6 +83,7 @@ function drawMoon(px, py) { // the hidden door: a pale moon that breathes, and a
     "red ember": ["255,122,58", [[15, 8, 3, 4], [13, 12, 6, 4], [12, 16, 8, 5], [14, 21, 4, 2]]],
     "white mask": ["235,235,245", [[12, 9, 8, 10], [13, 19, 6, 3]]],
     "blue drop": ["127,200,255", [[15, 8, 2, 4], [14, 12, 4, 3], [12, 15, 8, 6], [14, 21, 4, 2]]],
+    "open eye": ["205,150,255", [[11, 13, 10, 6], [13, 11, 6, 10], [8, 15, 3, 2], [21, 15, 3, 2]]],
     "green star": ["159,224,138", [[15, 8, 2, 5], [9, 13, 14, 3], [12, 16, 8, 3], [11, 19, 4, 4], [17, 19, 4, 4]]] };
   const mark = MARKS[L.emblem], tone = mark ? mark[0] : "200,215,255";
   const glow = g.createRadialGradient(px + 16, py + 16, 2, px + 16, py + 16, 15);
@@ -86,13 +92,14 @@ function drawMoon(px, py) { // the hidden door: a pale moon that breathes, and a
   for (const [a, b, w, h] of [[5, 5, 1, 25], [26, 5, 1, 25], [5, 5, 8, 1], [19, 5, 8, 1]]) r("rgba(10,8,16,.6)", a, b, w, h);
   if (mark) for (const [a, b, w, h] of mark[1]) r(`rgb(${tone})`, a, b, w, h);
   else { r("#f4f2d4", 15, 9, 5, 3); r("#f4f2d4", 12, 11, 4, 10); r("#f4f2d4", 15, 20, 5, 3); }
+  if (L.emblem === "open eye") r("#1a0a2a", 15, 13, 2, 6);
   if (L.emblem === "white mask") { r("#15100c", 13, 13, 2, 2); r("#15100c", 17, 13, 2, 2); }
 }
 function drawLever(px, py, name, down) {
   const r = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(px + a, py + b, w, h); };
   r("#15100c", 7, 3, 18, 26); r("#8a6a34", 8, 4, 16, 24); r("#3a2a18", 9, 5, 14, 22);
   const gold = "#ffd45a";
-  const SYM = {"dawn": [["#ff9a4a", 12, 11, 8, 4], ["#ff9a4a", 14, 9, 4, 2], ["#e9e4d2", 10, 15, 12, 1]], "noon": [["#ffd45a", 12, 8, 8, 8], ["#fff2b0", 14, 10, 4, 4]], "dusk": [["#b03a2e", 12, 11, 8, 4], ["#b03a2e", 14, 9, 4, 2], ["#5a4a8a", 10, 15, 12, 2]], "fire": [["#ff8a2a", 13, 9, 6, 7], ["#ff8a2a", 15, 5, 3, 4], ["#ffd45a", 15, 11, 2, 4]], "hammer": [["#b9b6c6", 11, 6, 10, 5], ["#8a5a2a", 15, 11, 2, 6]], "water": [["#5ab0ff", 15, 6, 2, 3], ["#5ab0ff", 13, 9, 6, 6], ["#bfe0ff", 14, 10, 2, 2]], "hand": [["#e8b48a", 12, 10, 8, 6], ["#e8b48a", 12, 6, 2, 4], ["#e8b48a", 15, 5, 2, 5], ["#e8b48a", 18, 6, 2, 4]], "eye": [["#e9e4d2", 11, 9, 10, 5], ["#e9e4d2", 13, 8, 6, 7], ["#2a1a6a", 14, 9, 4, 5]], "mouth": [["#c0392b", 11, 9, 10, 2], ["#c0392b", 12, 13, 8, 3], ["#e9e4d2", 13, 11, 6, 2]], "shell": [["#f0c8b0", 12, 8, 8, 6], ["#f0c8b0", 14, 14, 4, 2], ["#b07a6a", 15, 8, 1, 6], ["#b07a6a", 12, 10, 1, 4], ["#b07a6a", 18, 10, 1, 4]], "fish": [["#8ad0d0", 11, 9, 8, 5], ["#8ad0d0", 19, 7, 3, 9], ["#15100c", 13, 10, 2, 2]], "wave": [["#5ab0ff", 10, 10, 4, 3], ["#5ab0ff", 14, 8, 4, 3], ["#5ab0ff", 18, 10, 4, 3], ["#bfe0ff", 10, 14, 12, 2]], "quill": [["#e9e4d2", 17, 5, 3, 4], ["#e9e4d2", 15, 8, 3, 4], ["#e9e4d2", 13, 11, 3, 3], ["#8a5a2a", 11, 14, 3, 2]], "book": [["#7a2a2a", 11, 7, 10, 9], ["#e9e4d2", 13, 8, 7, 7], ["#7a2a2a", 16, 8, 1, 7]], "key": [["#ffd45a", 12, 6, 8, 2], ["#ffd45a", 12, 8, 2, 3], ["#ffd45a", 18, 8, 2, 3], ["#ffd45a", 12, 11, 8, 2], ["#ffd45a", 15, 13, 2, 4], ["#ffd45a", 17, 15, 2, 2]]};
+  const SYM = {"lamp": [["#8fd8ff", 13, 8, 6, 7], ["#e9f8ff", 15, 10, 2, 3], ["#8a6a34", 12, 6, 8, 2], ["#8a6a34", 14, 15, 4, 2]], "pick": [["#b9b6c6", 10, 7, 12, 2], ["#b9b6c6", 10, 9, 2, 2], ["#b9b6c6", 20, 9, 2, 2], ["#8a5a2a", 15, 9, 2, 8]], "dawn": [["#ff9a4a", 12, 11, 8, 4], ["#ff9a4a", 14, 9, 4, 2], ["#e9e4d2", 10, 15, 12, 1]], "noon": [["#ffd45a", 12, 8, 8, 8], ["#fff2b0", 14, 10, 4, 4]], "dusk": [["#b03a2e", 12, 11, 8, 4], ["#b03a2e", 14, 9, 4, 2], ["#5a4a8a", 10, 15, 12, 2]], "fire": [["#ff8a2a", 13, 9, 6, 7], ["#ff8a2a", 15, 5, 3, 4], ["#ffd45a", 15, 11, 2, 4]], "hammer": [["#b9b6c6", 11, 6, 10, 5], ["#8a5a2a", 15, 11, 2, 6]], "water": [["#5ab0ff", 15, 6, 2, 3], ["#5ab0ff", 13, 9, 6, 6], ["#bfe0ff", 14, 10, 2, 2]], "hand": [["#e8b48a", 12, 10, 8, 6], ["#e8b48a", 12, 6, 2, 4], ["#e8b48a", 15, 5, 2, 5], ["#e8b48a", 18, 6, 2, 4]], "eye": [["#e9e4d2", 11, 9, 10, 5], ["#e9e4d2", 13, 8, 6, 7], ["#2a1a6a", 14, 9, 4, 5]], "mouth": [["#c0392b", 11, 9, 10, 2], ["#c0392b", 12, 13, 8, 3], ["#e9e4d2", 13, 11, 6, 2]], "shell": [["#f0c8b0", 12, 8, 8, 6], ["#f0c8b0", 14, 14, 4, 2], ["#b07a6a", 15, 8, 1, 6], ["#b07a6a", 12, 10, 1, 4], ["#b07a6a", 18, 10, 1, 4]], "fish": [["#8ad0d0", 11, 9, 8, 5], ["#8ad0d0", 19, 7, 3, 9], ["#15100c", 13, 10, 2, 2]], "wave": [["#5ab0ff", 10, 10, 4, 3], ["#5ab0ff", 14, 8, 4, 3], ["#5ab0ff", 18, 10, 4, 3], ["#bfe0ff", 10, 14, 12, 2]], "quill": [["#e9e4d2", 17, 5, 3, 4], ["#e9e4d2", 15, 8, 3, 4], ["#e9e4d2", 13, 11, 3, 3], ["#8a5a2a", 11, 14, 3, 2]], "book": [["#7a2a2a", 11, 7, 10, 9], ["#e9e4d2", 13, 8, 7, 7], ["#7a2a2a", 16, 8, 1, 7]], "key": [["#ffd45a", 12, 6, 8, 2], ["#ffd45a", 12, 8, 2, 3], ["#ffd45a", 18, 8, 2, 3], ["#ffd45a", 12, 11, 8, 2], ["#ffd45a", 15, 13, 2, 4], ["#ffd45a", 17, 15, 2, 2]]};
   if (SYM[name]) { for (const [c, a, b, w, h] of SYM[name]) r(c, a, b, w, h); }
   else if (name === "sun") { r(gold, 13, 8, 6, 6); r(gold, 15, 5, 2, 2); r(gold, 15, 15, 2, 2); r(gold, 10, 10, 2, 2); r(gold, 20, 10, 2, 2); }
   else if (name === "moon") { r("#dfe6ff", 13, 6, 6, 10); r("#3a2a18", 16, 8, 5, 6); }
@@ -330,7 +337,7 @@ function drawShadows(ox, oy, flick) {
   const x = (ox - cam.x) * MS, y = (oy - cam.y) * MS, light = c.createRadialGradient(x, y, 40 * MS, x, y, SIGHT * MS + flick);
   light.addColorStop(0, "rgba(0,0,0,1)"); light.addColorStop(.6, "rgba(0,0,0,.85)"); light.addColorStop(1, "rgba(0,0,0,.05)");
   c.fillStyle = light; trace(c, pts, cam.x, cam.y); c.fill();
-  if (S.floor === 3) {
+  if (S.hall) {
     MAP.forEach((row, ty) => [...row].forEach((ch, tx) => { if (ch === "Y") glowHole(c, tx * T + 16, ty * T + 10, 70 + flick); }));
     glowHole(c, THRONE_B[0], THRONE_B[1], 110);
   }
@@ -352,6 +359,7 @@ const facing = (dx, dy) => (dx > 0 ? 1 : dx < 0 ? 3 : dy < 0 ? 2 : 0);
  */
 export function createRoam(el, o) {
   const { run, rnd } = o, map = run.map, dun = DUNGEON_MAPS[run.dungeon], art = artOf(run.dungeon);
+  const CAMP = depthOf(run.dungeon), HALL = CAMP + 1;
   const bossAt = run.steps.findIndex((s) => s.boss), boss = run.steps[bossAt], story = bossStory(run.dungeon, boss.sprite);
   const bossImg = image(`img/bosses/${o.bossSprite}.png`);
   const text = (t) => (t?.a ? t[o.level] : t); // lo que hay que entender viene en tres versiones
@@ -377,28 +385,32 @@ export function createRoam(el, o) {
   }
 
   function load(n) {
-    if (n < 2 && !map.floors[n]) fillFloor(run, n, rnd);
+    if (n < CAMP && !map.floors[n]) fillFloor(run, n, rnd);
+    if (map.floor !== n) map.secretSeen = false;
     map.floor = FLOOR_NO = n;
     data = dun.floors[n]; MAP = [...data.map]; blocked = blockedCells(data);
     floor = map.floors[n] ||= { foes: [], things: [] };
     if (floor.x === undefined) MAP.forEach((row, y) => { const x = row.indexOf("H"); if (x >= 0) Object.assign(floor, { x, y }); });
-    if (n === 3 && map.slain) MAP = MAP.map((row, y) => (y === 7 ? row.slice(0, 7) + "C" + row.slice(8) : row));
+    if (n === HALL && map.slain) MAP = MAP.map((row, y) => (y === 7 ? row.slice(0, 7) + "C" + row.slice(8) : row));
     for (const k of map.barrels) if (data.barrels?.includes(k)) blocked.delete(k);
     hero = { x: floor.x, y: floor.y, dx: floor.x, dy: floor.y, fx: floor.x, fy: floor.y, t: 0 };
     foes = floor.foes.map((f) => Object.assign(f, { dx: f.x, dy: f.y, fx: f.x, fy: f.y, t: 0, face: -1 }));
     seen = new Set((floor.seen || "").split(";").filter(Boolean));
     mem.getContext("2d").clearRect(0, 0, mem.width, mem.height); memAt = "";
     for (const k of seen) { const [x, y] = k.split(",").map(Number), m = mem.getContext("2d"); m.fillStyle = "#fff"; m.fillRect(x * T * MS, y * T * MS, T * MS, T * MS); }
-    S = { floor: n, hero, seen, vis, chest: chestEmpty(), pulled: map.pulled, slain: map.slain, looted: map.looted };
+    S = { hall: n === HALL, floor: n, hero, seen, vis, chest: chestEmpty(), pulled: map.pulled, slain: map.slain, looted: map.looted };
     path = []; held = null; cam = null; shown = null;
     look(); hud();
   }
-  const chestEmpty = () => (FLOOR_NO === 0 ? !!map.key : FLOOR_NO === 1 ? !!map.chest : !!map.looted);
+  const chestEmpty = () => (FLOOR_NO === 0 ? !!map.key : FLOOR_NO === HALL ? !!map.looted : FLOOR_NO === 1 ? !!map.chest : !!map.chests?.[FLOOR_NO]);
   const persist = () => { floor.x = hero.x; floor.y = hero.y; floor.seen = [...seen].join(";"); o.save(); };
-  const goal = () => (map.floor === 0
+  const solved = () => !data.puzzle || !!map.solved?.[map.floor];
+  const hasRead = () => !!(map.floor === 0 ? map.read : map.floor === 1 ? map.read2 : map.notes?.[map.floor]);
+  const goal = () => (data.goals ? data.goals[solved() && data.puzzle ? 2 : hasRead() ? 1 : 0]
+    : map.floor === 0
     ? (map.key ? "Goal: you have the key. Open the door in the north wall." : map.read && gateShut() ? `Goal: the ${look_.gate} closes the ${dun.room} room. Find the levers.` : map.read ? `Goal: find the chest in the ${dun.room} room.` : "Goal: find a way down. Look around first.")
-    : map.floor === 1 ? (map.read2 ? `Goal: find the stone with a ${dun.emblem}.` : "Goal: find the way down.")
-    : map.floor === 2 ? "Get ready, then open the great door."
+    : map.floor < CAMP ? (map.read2 ? `Goal: find the stone with ${an(dun.emblem)}.` : "Goal: find the way down.")
+    : map.floor === CAMP ? "Get ready, then open the great door."
     : map.slain ? (map.looted ? "Goal: leave through the door." : "Goal: take your reward.") : `Goal: face ${story.short.replace(/^The /, "the ")}.`);
   function hud() { o.hud(data.name, goal()); }
 
@@ -451,6 +463,7 @@ export function createRoam(el, o) {
     const x = hero.x + dx, y = hero.y + dy, c = at(x, y), foe = foeAt(x, y);
     facingTo(dx, dy);
     if (foe) return attack(foe);
+    if (itemAt(x + "," + y)) { path = []; return use(itemAt(x + "," + y)); }
     if (data.barrels?.includes(x + "," + y) && !map.barrels.includes(x + "," + y)) { path = []; return smash(x + "," + y); }
     if (data.prisoner === x + "," + y || (c === "B" && data.prisoner === (x + dx) + "," + (y + dy))) { path = []; return talk(); }
     if (c === "F") { path = []; return fire(); }
@@ -470,7 +483,7 @@ export function createRoam(el, o) {
     const t = thingAt(x, y);
     if (t) { path = []; held = null; persist(); return o.room(t.i); }
     if (foes.filter((f) => vis.has(f.x + "," + f.y)).length > before) { path = []; say("Something has seen you!"); }
-    if (map.floor === 3 && !map.slain && hero.y <= 9) return bossWakes();
+    if (map.floor === HALL && !map.slain && hero.y <= 9) return bossWakes();
     respawn();
     monsterTurn();
     if (canvas.isConnected) persist();
@@ -502,7 +515,7 @@ export function createRoam(el, o) {
   }
   /** Con la planta limpia, a los diez pasos aparece otro donde no se vea. */
   function respawn() {
-    if (map.floor >= 2) return;
+    if (map.floor >= CAMP) return;
     if (foes.length) { map.since = 0; return; }
     if (++map.since < 10) return;
     const free = [], reached = new Set([hero.x + "," + hero.y]), q = [[hero.x, hero.y]];
@@ -545,14 +558,16 @@ export function createRoam(el, o) {
   function target() {
     for (const [dx, dy] of DIRS) {
       const x = hero.x + dx, y = hero.y + dy, c = at(x, y), k = x + "," + y;
+      const it = itemAt(k), piece = it && puzzleLabel(it);
+      if (piece) return { ...piece, run: () => use(it) };
       if (data.barrels?.includes(k) && !map.barrels.includes(k)) return { label: look_.smash, text: look_.cracked, run: () => smash(k) };
       if (data.prisoner === k || (c === "B" && data.prisoner === (x + dx) + "," + (y + dy))) return { label: `${dun.npc.talk} ›`, text: map.told ? dun.npc.done : dun.npc.wait, run: talk };
       if (c === "N") return { label: "Read the note ›", text: "Someone has left a note here.", run: note };
       if (c === "P") return { label: "Read the stone ›", text: "Words are cut into a stone in the wall.", run: () => say(text(data.plaque)) };
       if (c === "L" && gateShut() && !map.pulled.includes(dun.floors[0].levers[k])) return { label: `Pull the ${dun.floors[0].levers[k]} lever ›`, text: "A lever with a sign on it.", run: () => pull(x, y) };
-      if (c === "C" && !chestEmpty()) return { label: map.floor === 3 ? "Open the epic chest ›" : "Open the chest ›", text: map.floor === 3 ? "A golden chest, shining with a purple light." : "A chest.", run: chest };
-      if (c === "D") return map.floor === 2 ? { label: "Open the great door ›", text: "Something heavy moves behind the door.", run: door } : { label: "Open the door ›", text: "A heavy door set in the wall.", run: door };
-      if (c === "X" && map.secretSeen) return { label: "Touch the stone ›", text: `A stone with a ${dun.emblem}.`, run: secret };
+      if (c === "C" && !chestEmpty()) return { label: map.floor === HALL ? "Open the epic chest ›" : "Open the chest ›", text: map.floor === HALL ? "A golden chest, shining with a purple light." : "A chest.", run: chest };
+      if (c === "D") return map.floor === CAMP ? { label: "Open the great door ›", text: "Something heavy moves behind the door.", run: door } : { label: "Open the door ›", text: "A heavy door set in the wall.", run: door };
+      if (c === "X" && map.secretSeen) return { label: "Touch the stone ›", text: `A stone with ${an(dun.emblem)}.`, run: secret };
       if (c === "F" && !map.rested) return { label: look_.rest, text: look_.restText, run: fire };
       if (c === "E") return { label: "Leave the dungeon ›", text: map.slain ? "The door is open. You can see light outside." : "The door is sealed.", run: exit };
     }
@@ -564,7 +579,7 @@ export function createRoam(el, o) {
     shown = key;
     if (t) { say(t.text); offer(t.label, t.run); } else offer("", null);
   }
-  function note() { map.floor === 0 ? (map.read = true) : (map.read2 = true); hud(); persist(); say(text(data.note).join(" ")); }
+  function note() { map.floor === 0 ? (map.read = true) : map.floor === 1 ? (map.read2 = true) : ((map.notes ||= {})[map.floor] = true); hud(); persist(); say(text(data.note).join(" ")); }
   function smash(k) {
     map.barrels.push(k); blocked.delete(k);
     const [x, y] = k.split(",").map(Number);
@@ -582,11 +597,11 @@ export function createRoam(el, o) {
     o.hurt(0.15); say(look_.punish); persist();
   }
   function chest() {
-    if (map.floor === 3) return map.looted ? say("The chest is empty.") : spoils();
+    if (map.floor === HALL) return map.looted ? say("The chest is empty.") : spoils();
     if (chestEmpty()) return say("The chest is empty.");
     const n = map.floor, i = map.place[n].find((j) => run.steps[j].type === "chest" && !map.done.includes(j));
     let found = "";
-    if (n === 0) { map.key = true; found = "You found a key. "; } else map.chest = true;
+    if (n === 0) { map.key = true; found = "You found a key. "; } else if (n === 1) map.chest = true; else (map.chests ||= {})[n] = true;
     S.chest = true; hud();
     if (i !== undefined) { persist(); return o.room(i); }
     say(found + o.give(n === 0 ? ["potion", "aegis"] : ["scroll", "potion"])); persist(); shown = null;
@@ -599,25 +614,85 @@ export function createRoam(el, o) {
     sheet.lastElementChild.onclick = () => { shut(); say("Now leave through the door at the end of the hall."); };
   }
   function door() {
-    if (map.floor === 2) {
+    if (map.floor === CAMP) {
       ask(`<h3 class="pix">The great door</h3><p>Behind it waits ${esc(story.short.replace(/^The /, "the "))}. Once you go in, the door closes behind you.</p><p>Behind the door you hear: “${esc(boss.door.replace(/[“”]/g, ""))}”</p><button class="btn primary">Open the door</button> <button class="btn">Not yet</button>`);
       const [go, no] = sheet.querySelectorAll("button");
-      go.onclick = () => { shut(); load(3); say("The great door slams shut behind you. Someone is waiting at the far end."); persist(); };
+      go.onclick = () => { shut(); load(HALL); say("The great door slams shut behind you. Someone is waiting at the far end."); persist(); };
       return (no.onclick = shut);
     }
-    if (!map.key) return say("A heavy door set in the wall. It is locked: you need a key.");
-    load(1); say("The stairs go down into the dark."); persist();
+    if (data.puzzle && !solved()) return say(data.puzzle.locked);
+    if (!data.puzzle && !map.key) return say("A heavy door set in the wall. It is locked: you need a key.");
+    load(map.floor + 1); say(data.arrive || "The stairs go down into the dark."); persist();
   }
   function secret() {
     map.secretSeen = true; shown = null;
-    ask(`<h3 class="pix">A stone with a ${esc(dun.emblem)}</h3><p>It moves a little. Words are carved under the mark. Choose the right ones.</p><div></div><button class="btn later">Not now</button>`);
+    ask(`<h3 class="pix">A stone with ${esc(an(dun.emblem))}</h3><p>It moves a little. Words are carved under the mark. Choose the right ones.</p><div></div><button class="btn later">Not now</button>`);
     sheet.querySelector(".later").onclick = shut;
     o.ask(sheet.querySelector("div"), (ok) => {
       shut();
       if (!ok) return say("The stone does not move. Try again.");
-      load(2); say("A hidden door! Behind it, a staircase leads down to a resting place and a huge door."); persist();
+      load(map.floor + 1); say(map.floor === CAMP ? "A hidden door! Behind it, a staircase leads down to a resting place and a huge door." : "A hidden door! Behind it, a staircase leads further down."); persist();
     });
   }
+  // ---- puzles de la planta: devolver objetos a las estatuas, regar los hongos que toca o elegir la gema de un encargo
+  const key = () => "p" + map.floor;
+  const progress = () => ((map.puzzle ||= {})[key()] ||= []);
+  const itemAt = (k) => data.puzzle?.items.find((it) => it.at === k);
+  function win() { (map.solved ||= {})[map.floor] = true; shown = null; hud(); persist(); burst(hero.x * T + 16, hero.y * T + 16, "#8fd8ff", 40); }
+  function puzzleLabel(it) {
+    const p = data.puzzle, done = progress();
+    if (p.type === "tend") return done.includes(it.name) ? null : { label: `Water the ${it.name} mushroom ›`, text: `A ${it.name} mushroom. It is dry and dark.` };
+    if (p.type === "give") return done.includes(it.name) ? null : { label: "Read the diary ›", text: `${it.name} A page of a diary lies at its feet.` };
+    return solved() ? null : { label: `${p.verb} ›`, text: p.look };
+  }
+  function use(it) {
+    const p = data.puzzle, done = progress();
+    if (solved()) return say(p.done);
+    if (p.type === "tend") {
+      if (done.includes(it.name)) return say(`The ${it.name} mushroom is already shining.`);
+      shown = null;
+      if (!p.right.includes(it.name)) { done.length = 0; flash = performance.now(); o.hurt(0.08); say(p.punish); return persist(); }
+      done.push(it.name); burst(...it.at.split(",").map((v) => v * T + 16), "#bff0ff", 24);
+      if (done.length < p.right.length) { say(`The ${it.name} mushroom begins to shine.`); return persist(); }
+      say(p.done); return win();
+    }
+    const round = p.type === "give" ? it : p.rounds[done.length];
+    if (p.type === "give" && done.includes(it.name)) return say("This traveller already has it back.");
+    const taken = p.type === "give" ? done.map((n) => p.items.find((x) => x.name === n).answer) : [];
+    const choices = (p.type === "give" ? p.objects : round.choices).filter((c) => !taken.includes(c));
+    ask(`<h3 class="pix">${esc(p.type === "give" ? it.name : p.title)}</h3><p>“${esc(text(round.text))}”</p><p>${esc(p.question)}</p>${choices.map((c) => `<button class="btn" data-c="${esc(c)}">${esc(c)}</button>`).join(" ")} <button class="btn later">Not now</button>`);
+    sheet.querySelector(".later").onclick = shut;
+    sheet.querySelectorAll("[data-c]").forEach((b) => (b.onclick = () => {
+      shut();
+      if (b.dataset.c !== round.answer) return say(p.punish);
+      done.push(p.type === "give" ? it.name : b.dataset.c);
+      if (done.length < (p.type === "give" ? p.items.length : p.rounds.length)) { say(p.right1); return persist(); }
+      say(p.done); win();
+    }));
+  }
+  /** Lo que pinta cada pieza del puzle. */
+  function drawItem(it, px, py, now) {
+    const lit = solved() || progress().includes(it.name), img = art[it.art];
+    if (!img) return;
+    g.save();
+    if (data.puzzle.type === "tend" && !lit) g.filter = "brightness(.45) saturate(.5)";
+    const s = T * (it.small ? 1.05 : 1.45);
+    g.drawImage(img, px + (T - s) / 2, py + T - s + 2, s, s);
+    g.restore();
+    if (lit) { g.fillStyle = `rgba(190,240,255,${.5 + (calm ? 0 : Math.sin(now / 300) * .3)})`; g.fillRect(px + 4, py + 6, 2, 2); g.fillRect(px + 26, py + 12, 2, 2); }
+  }
+  // bejines que revientan: hinchados avisan, abiertos queman
+  function drawPuff(px, py, state) {
+    const r = state === 1 ? 11 : 7;
+    g.fillStyle = "#2a1838"; g.beginPath(); g.ellipse(px + 16, py + 22, r + 1, r * .8 + 1, 0, 0, 7); g.fill();
+    g.fillStyle = state === 1 ? "#d7a8ff" : "#8c5fb8"; g.beginPath(); g.ellipse(px + 16, py + 22, r, r * .8, 0, 0, 7); g.fill();
+    g.fillStyle = "#e9d6ff"; g.fillRect(px + 13, py + 18, 3, 2); g.fillRect(px + 19, py + 23, 2, 2);
+    if (state === 2) { g.fillStyle = "rgba(190,240,140,.55)"; for (const [a, b, q] of [[16, 12, 9], [7, 20, 7], [25, 19, 7], [16, 24, 10]]) { g.beginPath(); g.arc(px + a, py + b, q, 0, 7); g.fill(); } }
+  }
+  // la mirada: cada pocos segundos una luz recorre la sala; junto a una estatua no te ve
+  const GAZE = 5200, gazeState = (now) => { const p = now % GAZE; return p < 3000 ? 0 : p < 4100 ? 1 : 2; };
+  const covered = (x, y) => DIRS.some(([dx, dy]) => data.gaze.cover.includes((x + dx) + "," + (y + dy)));
+  const watched = (x, y) => !!data.gaze && y >= data.gaze.from && y <= data.gaze.to && !solid(x, y) && !covered(x, y);
   function talk() {
     const npc = dun.npc;
     if (map.told) return say(npc.bye);
@@ -681,18 +756,19 @@ export function createRoam(el, o) {
     if (data.remains?.includes(k)) g.drawImage(bonesImg, px, py, T, T);
     if (data.barrels?.includes(k) && !map.barrels.includes(k)) { g.drawImage(art.barrel || barrelImg, px, py, T, T); if (!art.barrel) drawCracks(px, py); }
     if (data.prisoner === k) g.drawImage(art.p, px, py, T, T);
+    if (data.puffs?.includes(k)) drawPuff(px, py, spikeState((x + y) * 370, performance.now()));
     if (!data.cave && run.dungeon !== "deep" && h % 4 === 0 && isWall(x, y - 1) && (isWall(x - 1, y) || isWall(x + 1, y))) drawWeb(px, py, isWall(x - 1, y) ? -1 : 1);
     if (data.spikes?.includes(k)) { if (art.trap) drawTrap(px, py, spikeState(0, performance.now())); else drawSpikes(px, py, spikeState(0, performance.now())); }
     if (c === "B" || (c === "G" && gateShut())) { if (art.bars) { const tall = (art.bars.height / art.bars.width) * T || T; g.drawImage(art.bars, px, py + T - tall, T, tall); } else drawBars(g, px, py); }
     if (c === "F") restSpot(px, py, performance.now());
     if (c === "N") drawNote(px, py);
-    if (map.floor === 3 && (x === 6 || x === 7) && y >= 4 && y <= 15) {
+    if (map.floor === HALL && (x === 6 || x === 7) && y >= 4 && y <= 15) {
       g.fillStyle = dun.carpet[0]; g.fillRect(px, py, T, T); g.fillStyle = "#c99a45"; g.fillRect(px + (x === 6 ? 2 : 27), py, 3, T);
       g.fillStyle = dun.carpet[1]; g.fillRect(px + (x === 6 ? 12 : 8), py + 6, 12, 4); g.fillRect(px + (x === 6 ? 12 : 8), py + 22, 12, 4);
     }
     if (c === "Y") { g.fillStyle = "#15100c"; g.fillRect(px + 7, py + 20, 18, 10); g.fillStyle = "#6b6878"; g.fillRect(px + 8, py + 19, 16, 3); g.fillRect(px + 10, py + 28, 3, 4); g.fillRect(px + 19, py + 28, 3, 4); g.save(); g.translate(0, -5); if (run.dungeon === "deep") g.drawImage(art.light, px, py, T, T); else drawFire(px, py, performance.now()); g.restore(); }
     if (c === "C") {
-      if (map.floor === 3) g.drawImage(EPIC, px - 4, py - 8, 40, 40); else { S.chest = chestEmpty(); drawChest(px, py); }
+      if (map.floor === HALL) g.drawImage(EPIC, px - 4, py - 8, 40, 40); else { S.chest = chestEmpty(); drawChest(px, py); }
     }
   }
   /** Lo que cuelga o crece en los muros. */
@@ -790,6 +866,7 @@ export function createRoam(el, o) {
         const [x, y] = path.shift();
         nextStep = t + STEP;
         if (data.spikes?.includes(x + "," + y)) { path = []; say(look_.trapAhead); }
+        else if (data.puffs?.includes(x + "," + y)) { path = []; say("Puffballs ahead. Cross them yourself, with the arrows, right after they burst."); }
         else if (Math.abs(x - hero.x) + Math.abs(y - hero.y) === 1) step(x - hero.x, y - hero.y); else path = [];
       }
     }
@@ -800,6 +877,13 @@ export function createRoam(el, o) {
     if (!canvas.isConnected) return;
     if (data.spikes?.includes(hero.x + "," + hero.y) && !encounter && sheet.hidden && spikeState(0, now) === 2 && now - stung > 1200) {
       stung = flash = now; o.hurt(0.1); say(look_.trapStep);
+    }
+    if (data.puffs?.includes(hero.x + "," + hero.y) && !encounter && sheet.hidden && spikeState((hero.x + hero.y) * 370, now) === 2 && now - stung > 1200) {
+      stung = flash = now; o.hurt(0.08); say("The puffball bursts in your face!");
+    }
+    if (data.gaze && !encounter && sheet.hidden && gazeState(now) === 2 && now - stung > 2000 && watched(hero.x, hero.y)) {
+      stung = flash = now; o.hurt(0.1); path = []; held = null; say(data.gaze.caught);
+      const [bx, by] = data.gaze.back; move(hero, bx, by); hero.dx = hero.fx = bx; hero.dy = hero.fy = by; look(); persist();
     }
     const walking = glide(hero, now), half = (VIEW - 1) / 2;
     const ea = encounter ? now - encounter.t0 : 0, shake = ea > 450 && ea < 760 ? (Math.floor(now / 35) % 2 ? 4 : -4) : 0;
@@ -821,6 +905,7 @@ export function createRoam(el, o) {
     const hx = Math.round(hero.dx * T - cam.x), hy = Math.round(hero.dy * T - cam.y);
     const things = [[hero.dy + .01, () => drawHero(hx, hy, walking)]];
     for (const [kind, x, y] of data.big) things.push([y, () => drawBig(kind, x, y)]);
+    for (const it of data.puzzle?.items || []) { const [x, y] = it.at.split(",").map(Number); things.push([y, () => drawItem(it, x * T - cam.x, y * T - cam.y, now)]); }
     for (const it of floor.things) if (!map.done.includes(it.i) && vis.has(it.x + "," + it.y)) things.push([it.y - .5, () => {
       const px = it.x * T - cam.x, py = it.y * T - cam.y;
       if (it.type === "camp") restSpot(px, py, now); else if (it.type === "trap" && art.trap) drawTrap(px, py, 2); else tile(g, it.type === "shrine" ? "shrine" : "trap", px, py);
@@ -829,12 +914,16 @@ export function createRoam(el, o) {
       const w = glide(f, now);
       if (vis.has(f.x + "," + f.y)) things.push([f.dy, () => foeFig(f.i, Math.round(f.dx * T - cam.x), Math.round(f.dy * T - cam.y) - 3, { walk: w, face: -f.face, t: now })]);
     }
-    if (map.floor === 3) {
+    if (map.floor === HALL) {
       const bx = THRONE_B[0] - cam.x, by = THRONE_B[1] - cam.y, woke = encounter ? Math.min(1, ea / 900) : 0;
       if (map.slain) things.push([-1, () => drawCorpse(bx, by + 30)]);
       else if (bossImg.naturalWidth) things.push([4, () => { const jitter = woke && woke < 1 ? (Math.floor(now / 50) % 2 ? 2 : -2) : 0; g.drawImage(bossImg, bx - 48 + jitter, by - 56, 96, 96); }]);
     }
     things.sort((a, b) => a[0] - b[0]).forEach(([, draw]) => draw());
+    if (data.gaze && gazeState(now)) {
+      g.fillStyle = gazeState(now) === 2 ? "rgba(235,120,255,.5)" : `rgba(160,90,220,${calm ? .2 : .14 + .1 * Math.sin(now / 80)})`;
+      MAP.forEach((row, y) => [...row].forEach((_, x) => { if (watched(x, y)) g.fillRect(x * T - cam.x, y * T - cam.y, T, T); }));
+    }
     if (!encounter && sheet.hidden) for (const f of foes) {
       if (!vis.has(f.x + "," + f.y) || !beside(f)) continue;
       const left = Math.max(0, 1 - (now - lastTurn) / IDLE), x = f.x * T - cam.x + 4, y = f.y * T - cam.y - 8;
@@ -855,12 +944,12 @@ export function createRoam(el, o) {
     g.globalAlpha = 1;
     const flick = calm ? 0 : Math.sin(now / 90) * 4 + Math.sin(now / 37) * 2;
     drawShadows(hero.dx * T + 16, hero.dy * T + 16, flick * MS);
-    if (map.floor === 3 && map.slain && seen.has("6,1")) {
+    if (map.floor === HALL && map.slain && seen.has("6,1")) {
       const x = 7 * T - cam.x, y = 2 * T - cam.y, sun = g.createRadialGradient(x, y - 20, 4, x, y - 20, 60);
       g.fillStyle = "#fff0b8"; g.fillRect(x - 17, y - 44, 34, 44); g.fillRect(x - 12, y - 49, 24, 5);
       sun.addColorStop(0, "rgba(255,240,180,.6)"); sun.addColorStop(1, "rgba(255,240,180,0)"); g.fillStyle = sun; g.fillRect(x - 60, y - 70, 120, 110);
     }
-    if (map.floor === 2 && seen.has("6,1")) { g.globalAlpha = vis.has("6,1") || vis.has("7,1") ? 1 : .35; drawBig("g", 6, 1); g.globalAlpha = 1; }
+    if (map.floor === CAMP && seen.has("6,1")) { g.globalAlpha = vis.has("6,1") || vis.has("7,1") ? 1 : .35; drawBig("g", 6, 1); g.globalAlpha = 1; }
     if (now - flash < 260) { g.fillStyle = `rgba(200,30,20,${.45 * (1 - (now - flash) / 260)})`; g.fillRect(0, 0, 352, 352); }
     g.globalCompositeOperation = "lighter";
     for (const [x, y] of lights) {
@@ -882,6 +971,7 @@ export function createRoam(el, o) {
       dot(x, y, c === "E" ? "#ffd45a" : isWall(x, y) ? "#6b6880" : c === "B" || (c === "G" && gateShut()) ? "#3a3742" : "#c8a874", 0);
       if (c === "C") dot(x, y, chestEmpty() ? "#6d3a18" : "#ff8a00");
       if (c === "D" || (c === "X" && map.secretSeen)) dot(x, y, "#d22", 0);
+      if (itemAt(k)) dot(x, y, "#4fd8ff");
       if (c === "N") dot(x, y, "#fff");
     }
     for (const f of foes) if (vis.has(f.x + "," + f.y)) dot(f.x, f.y, "#a01010");

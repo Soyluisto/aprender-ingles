@@ -5,6 +5,7 @@ import { starsOf } from "./quests.js";
 import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
 import { LEGACY } from "./catalog.js";
 import { BREATH, clearFloor, climb, countClimb, hardness, newWing } from "./tower.js";
+import { DUNGEON_MAPS } from "./dungeon-maps.js";
 import { mixLevels, near, skillWeights, strength, topicsNear, weakTopics } from "./levels.js";
 
 // ---------------------------------------------------------------- niveles
@@ -172,6 +173,20 @@ export const DUNGEONS = {
       { name: "The Idiom That Should Not Be", sprite: "boss_idiom", door: "Break a leg. Both, if possible…",
         rage: { text: "It bites off more than you can chew!" },
         finishers: ["a phrasal verb as well as your word", "an idiom or a strong collocation as well as your word"] },
+    ],
+  },
+  gaze: {
+    name: "The Unblinking Deep", level: 14, power: 1.3, length: "medium", plan: "delve", theme: "vault", gate: "gate_deep",
+    intro: "Far under the mountains, the gnomes of Glintholm cut gems. One night their lamps went out. Now there are new stone statues on the road, and all of them are looking back.",
+    foes: [["Eyeling", "floating_eye", "fierce"], ["Tunnel Gnawer", "steelbarb_worm", "armoured"], ["Cave Strangler", "tentacled_monstrosity", "tough"], ["Hanging Cloak", "unseen_horror"],
+      ["Grimlock Hunter", "deep_troll", "fierce"], ["Cap Walker", "wandering_mushroom"], ["Silver Ooze", "quicksilver_ooze", "leech"]],
+    bosses: [
+      { name: "Vhorrum, the Lidless Collector", sprite: "boss_gazer", door: "Come closer. Let me look at you…",
+        rage: { text: "“Stand still!” All the eyes open at once!" },
+        finishers: ["a phrasal verb about looking (look away, look out…)", "a sentence with “as soon as” or “until”"] },
+      { name: "Master Odran", sprite: "boss_cutter", door: "Hold still. I only need your eyes for my work…",
+        rage: { text: "“My masterpiece is not finished!” The crystal in his face burns!" },
+        finishers: ["a comparative or a superlative", "“because” or “so that” to say why"] },
     ],
   },
 };
@@ -347,13 +362,14 @@ const NO_PHASE = {}, phaseOf = (run) => stepOf(run).phases?.findLast((p) => run.
 const ROUNDS_PER_CAST = 3; // cada cuántas preguntas toca una frase propia contra el boss
 export const TRAP_SECONDS = 15;
 
-// Salas antes de la última hoguera y el boss. ramp = cuánto se endurece cada enemigo respecto al anterior.
+// Salas antes de la última hoguera y el boss. delve = mazmorra de muchas plantas, con un enemigo como poco en cada una. ramp = cuánto se endurece cada enemigo respecto al anterior.
 const PLANS = {
   short: (rnd) => ({ ramp: 2, kinds: ["foe", pick(["chest", "shrine", "trap"], rnd), "foe"] }),
   medium: (rnd) => {
     const [first, ...others] = shuffled(["chest", pick(["shrine", "trap"], rnd), ...(rnd() < 0.4 ? ["foe"] : [])], rnd);
     return { ramp: 1, kinds: ["foe", first, "foe", ...others, "foe"] };
   },
+  delve: (rnd) => ({ ramp: 0.9, kinds: ["foe", "foe", "foe", "chest", "foe", "foe", pick(["shrine", "trap"], rnd)] }),
   long: (rnd) => {
     const [a, b, c] = shuffled(["chest", "shrine", "trap"], rnd);
     return { ramp: 0.6, kinds: ["foe", a, "foe", b, "foe", "camp", "foe", c, "foe", ...(rnd() < 0.4 ? ["foe"] : [])] };
@@ -390,7 +406,7 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   }
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
   const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics || topicsNear(env.exercises, env.level);
-  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).length);
+  const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).plan || dungeonOf(dungeon).length);
   const omen = pick(Object.keys(OMENS), rnd), fresh = freshRun(rpg);
   rpg.run = {
     dungeon, depth, home: Object.keys(DUNGEONS).find((id) => DUNGEONS[id] === d), theme: d.theme, topics, steps, omen, ...fresh, shield: fresh.shield || !!OMENS[omen].shield,
@@ -400,10 +416,14 @@ export function startRun(rpg, dungeon, env, depth = 1) {
   else advance(rpg, env);
   return rpg.run;
 }
-/** Las mazmorras se andan (roam.js): las salas se reparten por las dos primeras plantas; la última hoguera va a la antecámara y el boss a su sala. */
+/** Las mazmorras se andan (roam.js): las salas se reparten por las plantas de exploración; la última hoguera va a la antecámara y el boss a su sala. */
 function enterMap(run) {
-  const rooms = run.steps.map((_, i) => i).slice(0, -2), half = Math.ceil(rooms.length / 2);
-  Object.assign(run, { step: 0, phase: "map", foe: null, q: null, map: { floor: 0, place: [rooms.slice(0, half), rooms.slice(half)], floors: [null, null], done: [], pulled: [], barrels: [], since: 0 } });
+  const rooms = run.steps.map((_, i) => i).slice(0, -2), depth = DUNGEON_MAPS[run.dungeon].floors.length - 2;
+  // primero los enemigos, uno por planta, y luego lo demás, para que ninguna quede vacía
+  const place = Array.from({ length: depth }, () => []), foes = rooms.filter((i) => run.steps[i].type === "foe"), rest = rooms.filter((i) => run.steps[i].type !== "foe");
+  if (depth === 2) { const half = Math.ceil(rooms.length / 2); place[0] = rooms.slice(0, half); place[1] = rooms.slice(half); }
+  else { foes.forEach((i, n) => place[n % depth].push(i)); rest.forEach((i, n) => place[(depth - 1 - (n % depth))].push(i)); }
+  Object.assign(run, { step: 0, phase: "map", foe: null, q: null, map: { floor: 0, place, floors: place.map(() => null), done: [], pulled: [], barrels: [], since: 0 } });
 }
 /** El héroe ha llegado en el plano a la sala i: empieza su combate, cofre, runa, trampa u hoguera. */
 export function enterRoom(rpg, i, env) {

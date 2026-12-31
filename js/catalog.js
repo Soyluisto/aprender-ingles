@@ -85,6 +85,22 @@ export const COMMON_DROPS = {
     dagger: "Paper Knife:focus|Broken Nib:int", shield: "Encyclopaedia, Volume A:int|Reading-Desk Lid:def",
     great: "The Long Sentence:str|Book-Press Hammer:hp", staff: "Staff of Word Formation:int|Lamp of Late Reading:luck",
   },
+  gaze: {
+    head: "Cutter's Cap:int|Miner's Candle Hat:luck|Stone-Proof Helm:def|Hood of the Lookaway:agi",
+    shoulders: "Pebble Pauldrons:def|Spore Mantle:int|Rockhide Shoulders:hp",
+    chest: "Gnome Chain Shirt:def|Tunneller's Jacket:agi|Apron of Many Pockets:luck|Mirror Plate:hp",
+    bracers: "Cutter's Gloves:focus|Chisel Guards:str|Lantern Bracers:int",
+    belt: "Tool Belt:luck|Rope Belt:agi|Gem Pouch Belt:focus",
+    legs: "Crawler Trousers:agi|Slate Greaves:def|Patched Breeches:hp",
+    boots: "Soft-Step Boots:agi|Ore Boots:def|Damp Cave Boots:hp",
+    ring: "Ring of the Averted Eye:agi|Chip Ring:luck|Amethyst Band:int|Stone Ring:def",
+    trinket: "Lucky Pebble:luck|Pocket Mirror:def|Glow Cap Charm:int",
+    onehand: "Gnome Hammer-Blade:str|Pry Sword:agi|Crystal Mace:str",
+    dagger: "Cutting Knife:agi|Lens Pick:focus",
+    shield: "Polished Buckler:def|Door of a Small House:hp",
+    great: "Tunnel Glaive:str|Two-Ended Pick:str",
+    staff: "Cap-Wood Staff:int|Lamp Staff:int",
+  },
 };
 // Lo que solo suelta cada jefe: tres épicas y dos legendarias. [id, nombre, tipo, stat principal, efecto]
 export const UNIQUES = {
@@ -202,6 +218,12 @@ export const UNIQUES = {
     ["lone_eye", "Eleven Years of Light", "trinket", "focus", {"xp": 5}], ["lone_boots", "Boots of the Long Fall", "boots", "agi", {"dodge": 5}],
     ["lone_crown", "Crown of Wrong Predictions", "head", "int", {"spell": 1.17, "mana": 1.1}], ["lone_chest", "What the Sky Dropped", "chest", "hp", {"taken": 0.84, "heal": 1}],
     ["lone_sword", "The Second Star", "great", "str", {"dmg": 1.28, "crit": 2}]],
+  boss_gazer: [
+    ["gazer_boots", "Boots That Never Stay", "boots", "agi", { dodge: 4 }], ["gazer_mantle", "Mantle of Closed Eyes", "shoulders", "int", { cast: 1.3 }], ["gazer_ring", "The Last Blink", "ring", "focus", { crit: 1 }],
+    ["gazer_mail", "Hide of the Collector", "chest", "def", { taken: 0.88 }], ["gazer_staff", "Staff of the Unblinking", "staff", "int", { spell: 1.3, mana: 1.2 }]],
+  boss_cutter: [
+    ["cutter_belt", "Belt of Fine Tools", "belt", "luck", { mana: 1.15 }], ["cutter_gloves", "Odran's Steady Hands", "bracers", "focus", { crit: 1 }], ["cutter_helm", "Jeweller's Lens", "head", "int", { cast: 1.3 }],
+    ["cutter_shield", "The Perfect Facet", "shield", "def", { taken: 0.85, ward: true }], ["cutter_hammer", "Hammer of the Last Cut", "onehand", "str", { dmg: 1.15 }]],
 };
 /** Premios de las misiones de cada zona: [id, nombre, tipo, stat, rareza, poder]. */
 export const QUEST_GEAR = {

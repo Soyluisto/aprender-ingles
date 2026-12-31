@@ -47,7 +47,7 @@ Las demás reglas de juego están en [Jugabilidad, «Mazmorra libre»](jugabilid
 
 ## Qué trae cada mazmorra
 
-**Plantas.** El número es libre: el que pida la historia. Cada una es distinta de las demás en forma, decorado, puzle y peligro. El motor de hoy solo sabe de cuatro (dos de exploración, antecámara y jefe): una mazmorra con otro número necesita adaptar antes `js/roam.js`, `enterMap` en `js/rpg.js` y el comprobador.
+**Plantas.** El número es libre: el que pida la historia. Cada una es distinta de las demás en forma, decorado, puzle y peligro. El motor admite las que haga falta: las de exploración que se quieran (cuatro planos como mínimo en total), y siempre al final antecámara y jefe. En The Unblinking Deep (`gaze`) el dueño pidió cinco pisos bajando como mínimo.
 
 **Puzles.** Las palancas son solo un ejemplo. Antes de diseñarlos, pide a un subagente puzles y mecánicas nuevas para ese lugar, parte del [catálogo](#catálogo-de-puzles-y-elementos-que-se-mueven) y no repitas lo de las mazmorras que ya hay. Se puede repetir alguno, pero no siempre los mismos. La solución sale de leer y entender un texto en inglés, y fallar nunca deja al jugador sin salida. Ejemplo: una sala de baldosas que se hunden si no se ha entendido la nota.
 
@@ -64,7 +64,15 @@ Las demás reglas de juego están en [Jugabilidad, «Mazmorra libre»](jugabilid
 - Antecámara con sitio de descanso y puerta grande. Sala del jefe.
 - Una trampa del suelo y un botín propio.
 
-Los puzles y peligros que no sean palancas, rejas o trampas de suelo aún no existen en el motor: hay que programarlos, probar que se pueden fallar y repetir, y enseñar el nuevo al comprobador.
+Ya existen en el motor, además de palancas, rejas y trampas de suelo:
+
+- `puzzle: { type: "give" }`: estatuas o personajes a los que devolver lo que perdieron, leyendo su texto.
+- `puzzle: { type: "tend" }`: regar o encender solo lo que dice una nota.
+- `puzzle: { type: "pick" }`: elegir la pieza que pide un encargo.
+- `puffs`: vainas que revientan a ritmo fijo.
+- `gaze`: una luz que recorre la sala; junto a una estatua (`cover`) no te ve.
+
+Un piso con `puzzle` abre su puerta `D` al resolverlo, y lleva `goals` (tres frases de meta) y `arrive` (lo que se lee al llegar). Los dibujos propios de sus piezas van en `extra` (`js/dungeon-look.js`). Cualquier otra mecánica hay que programarla, probar que se puede fallar y repetir, y enseñarla al comprobador.
 
 ## Ficheros que se tocan
 
