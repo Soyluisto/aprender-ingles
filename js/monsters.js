@@ -1,0 +1,41 @@
+// Dibujos que andan, con su talla. Cada hoja: filas = vistas (frente, derecha, espalda, izquierda); columnas = quieto y cuatro pasos.
+// Tallas (casilla = 32): pequeño ≈ 1 casilla, mediano ≈ 1 y media (como el héroe), grande ≈ 2 y empieza en sitios anchos.
+export const HERO = { cell: 86, foot: 66, scale: 0.75 };
+export const MONSTERS = {
+  goblin: { cell: 32, foot: 29, tall: 27, walks: true, floats: false, big: false },
+  skelet: { cell: 60, foot: 46, tall: 41, walks: true, floats: false, big: false },
+  ghoul: { cell: 50, foot: 46, tall: 44, walks: true, floats: false, big: false },
+  orc_warrior: { cell: 70, foot: 60, tall: 57, walks: true, floats: false, big: true },
+  necromancer: { cell: 52, foot: 49, tall: 44, walks: true, floats: false, big: false },
+  vampire: { cell: 50, foot: 46, tall: 44, walks: true, floats: false, big: false },
+  wraith: { cell: 46, foot: 45, tall: 44, walks: false, floats: true, big: false },
+  mummy: { cell: 48, foot: 45, tall: 44, walks: true, floats: false, big: false },
+  guardian_mummy: { cell: 82, foot: 61, tall: 60, walks: true, floats: false, big: true },
+  death_scarab: { cell: 34, foot: 28, tall: 25, walks: true, floats: false, big: false },
+  pharaoh_ant: { cell: 34, foot: 31, tall: 30, walks: true, floats: false, big: false },
+  royal_mummy: { cell: 50, foot: 47, tall: 46, walks: true, floats: false, big: false },
+  ushabti: { cell: 50, foot: 47, tall: 46, walks: true, floats: false, big: false },
+  fire_elemental: { cell: 50, foot: 47, tall: 45, walks: true, floats: false, big: false },
+  iron_golem: { cell: 66, foot: 63, tall: 59, walks: true, floats: false, big: true },
+  salamander: { cell: 52, foot: 46, tall: 45, walks: true, floats: false, big: false },
+  molten_gargoyle: { cell: 48, foot: 46, tall: 44, walks: true, floats: false, big: false },
+  iron_imp: { cell: 32, foot: 27, tall: 22, walks: true, floats: false, big: false },
+  efreet: { cell: 48, foot: 47, tall: 46, walks: false, floats: true, big: false },
+  shadow: { cell: 32, foot: 31, tall: 29, walks: false, floats: true, big: false },
+  phantom: { cell: 46, foot: 45, tall: 44, walks: false, floats: true, big: false },
+  flayed_ghost: { cell: 46, foot: 45, tall: 44, walks: false, floats: true, big: false },
+  silent_spectre: { cell: 46, foot: 45, tall: 44, walks: false, floats: true, big: false },
+  shadow_wraith: { cell: 46, foot: 45, tall: 44, walks: false, floats: true, big: false },
+  reaper: { cell: 62, foot: 59, tall: 54, walks: false, floats: true, big: true },
+  drowned_soul: { cell: 50, foot: 46, tall: 44, walks: true, floats: false, big: false },
+  guardian_serpent: { cell: 50, foot: 48, tall: 46, walks: true, floats: false, big: false },
+  harpy: { cell: 48, foot: 42, tall: 40, walks: true, floats: false, big: false },
+  crystal_guardian: { cell: 64, foot: 60, tall: 56, walks: true, floats: false, big: true },
+  tengu_conjurer: { cell: 36, foot: 34, tall: 30, walks: true, floats: false, big: false },
+  ice_devil: { cell: 50, foot: 47, tall: 46, walks: true, floats: false, big: false },
+  crystal_tome: { cell: 32, foot: 31, tall: 29, walks: false, floats: true, big: false },
+  earthen_tome: { cell: 64, foot: 63, tall: 59, walks: false, floats: true, big: true },
+  frostbound_tome: { cell: 30, foot: 28, tall: 26, walks: false, floats: true, big: false },
+};
+const images = {};
+export const monsterImage = (id) => (images[id] ||= Object.assign(new Image(), { src: `img/monsters/${id}.png` }));

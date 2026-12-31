@@ -27,3 +27,18 @@
 - Mapa: enumerar los lugares en la descripción y pedir *few places far apart, wide open ground*. Si faltan caminos, `tools/paint_roads.py`.
 - pixen da más detalle pero a veces corta la figura; pixflux saca cuerpos enteros pero oscuros.
 - No lanzar más de 3 imágenes a la vez, y comprobar que ninguna sale vacía.
+
+## Monstruos y tallas
+
+Aprobado el 2026-12-31. Una casilla mide 32.
+
+| Talla | Alto | Lienzo en PixelLab |
+| --- | --- | --- |
+| Pequeño | 1 casilla | 32×32 |
+| Mediano (como el personaje) | 1 casilla y media | 48×48 |
+| Grande | 2 casillas, empieza en sitios anchos | 64×64 |
+
+- En cada piso, sobre todo pequeños y medianos, y como mucho un grande.
+- Jefes y semijefes: el tamaño que diga Luis, con mejor dibujo y, para el combate, volumen y sombras.
+- Todos andan (`/characters/animations`, plantilla `walking-4-frames`, cuatro vistas). Los que flotan (fantasmas, libros) no tienen cuadros: se mecen.
+- Personajes: `/create-character-v3` a 64×64, dibujados a tres cuartos para que midan como un mediano.

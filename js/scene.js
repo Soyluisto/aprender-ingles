@@ -1,6 +1,7 @@
 // Dibujo en pixel art: iconos del atlas para el HTML y la escena animada del combate (canvas).
 import { ATLAS, ATLAS_COLS, ATLAS_ROWS, BIG, BIG_COLS, BIG_ROWS, TILE } from "./atlas.js";
 import { HEROES, heroSheet } from "./rpg.js";
+import { HERO, MONSTERS, monsterImage } from "./monsters.js";
 import { wornItem } from "./items.js";
 
 const sheet = new Image();
@@ -43,7 +44,7 @@ export function sprite(names, size = 32, cls = "") {
 }
 
 /** El héroe tal como se le ve andando: una de las cuatro vistas de su hoja. */
-export const heroPic = (hero, look, size = 64) => `<i class="spr" aria-hidden="true" style="width:${size}px;height:${size}px;background:url(${heroSheet(hero, look)}) 0 0 / ${size * 4}px ${size}px"></i>`;
+export const heroPic = (hero, look, size = 64) => `<i class="spr" aria-hidden="true" style="width:${size}px;height:${size}px;background:url(${heroSheet(hero, look)}) ${(size - size * HERO.cell / 64) / 2}px ${size - size * HERO.foot / 64 - size / 32}px / ${size * 5 * HERO.cell / 64}px ${size * 4 * HERO.cell / 64}px no-repeat"></i>`;
 
 export const bossPic = (name, size = 96) => `<img class="spr" src="img/bosses/${name}.png" width="${size}" height="${size}" alt="">`;
 
@@ -89,6 +90,7 @@ export function createScene(canvas) {
   }
   // Figura a doble tamaño, apoyada en el suelo. white = destello al recibir un golpe.
   function figure(layers, x, { dx = 0, dy = 0, white = 0, alpha = 1, squash = 0, flip = false } = {}) {
+    if (layers[0].startsWith("mon:")) return monster(layers[0].slice(4), x, { dx, dy, white, alpha, squash });
     const boss = isBoss(layers[0]) && bossImage(layers[0]);
     if (boss && !boss.naturalWidth) return; // aún se está descargando
     const w = boss ? BOSS : 64, h = boss ? BOSS : (ATLAS[layers[0]][2] || 1) * 64;
@@ -106,6 +108,17 @@ export function createScene(canvas) {
     g.drawImage(tmp, 0, 0, w, h, left, top, w, h - squash);
     if (flip) g.restore();
     g.globalAlpha = 1;
+  }
+  // Un monstruo de mazmorra, mirando al héroe (fila 3 de su hoja), a su talla.
+  function monster(id, x, { dx, dy, white, alpha, squash }) {
+    const m = MONSTERS[id], img = monsterImage(id), size = Math.round(m.cell * 1.5);
+    if (!img.complete || !img.naturalWidth) return;
+    const left = Math.round(x - size / 2 + dx), top = Math.round(FLOOR_Y - 2 - m.foot * 1.5 + squash + dy - (m.floats ? 6 : 0));
+    g.globalAlpha = alpha * 0.45; g.fillStyle = "#000"; g.beginPath(); g.ellipse(x + dx, FLOOR_Y - 2, m.tall * 0.42, 5, 0, 0, 7); g.fill();
+    g.globalAlpha = alpha;
+    if (white) g.filter = `brightness(${1 + white * 3})`;
+    g.drawImage(img, 0, 3 * m.cell, m.cell, m.cell, left, top, size, size - squash);
+    g.filter = "none"; g.globalAlpha = 1;
   }
   function glow(x, y, r, color, a) {
     const l = g.createRadialGradient(x, y, 0, x, y, r);
