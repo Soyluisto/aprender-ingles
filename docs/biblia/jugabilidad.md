@@ -58,6 +58,7 @@ Pedido por el dueño del juego. Las seis mazmorras se juegan así; la puerta roj
 - El jefe final tiene su propia sala épica y no aparece nada más abrir la puerta. Al vencerle se le ve caído (algo de gore), se sigue avanzando hasta un cofre épico y hay una puerta para salir de la mazmorra.
 - Las mazmorras pueden tener algún puzle o trampa.
 - La niebla sigue la vista del jugador por ángulos, no por casillas.
+- Todo objeto, trampa y monstruo concuerda con el lugar y tiene una razón en su historia (lore) para estar ahí.
 - Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado). Luces, trampas, obstáculos y lo que se rompe tienen que encajar: en una de agua no hay antorchas, barrotes ni pinchos, sino cristales, coral y morenas.
 - El fondo del combate es el de la mazmorra en la que se está.
 - Los personajes se dibujan de cuerpo entero.

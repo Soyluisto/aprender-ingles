@@ -22,18 +22,20 @@ Sigue docs/biblia/mazmorras.md de principio a fin. Antes de gastar en dibujos, e
 | Paso | Qué hace | Cuándo está hecho |
 | --- | --- | --- |
 | 1. Leer | Las guías de esta carpeta y el [registro](registro-SPOILERS.md). Mira si `main` ha cambiado desde que se escribió esta guía (`git log -- js/roam.js`). | Sabe qué nombres, enemigos y temas están cogidos. |
-| 2. Proponer | Piensa tres ideas y elige la mejor. Enseña al dueño, sin spoilers: nombre, lugar, ambiente, qué alumbra, qué trampa, qué se rompe, qué inglés entrena y cuánto costarán los dibujos. | El dueño dice que sí. |
+| 2. Proponer | Piensa tres ideas y elige la mejor. Escribe el lore del lugar y por qué está cada objeto, trampa y enemigo (ver «El lugar manda»). Enseña al dueño, sin spoilers: nombre, lugar y su historia en dos líneas, ambiente, qué alumbra, qué trampa, qué se rompe, qué inglés entrena y cuánto costarán los dibujos. | El dueño dice que sí. |
 | 3. Escribir | Una sola persona escribe todo: ficha, historias de los jefes, notas, puzle y personaje. | Textos en sus versiones de nivel. |
 | 4. Planos | Dos plantas de exploración nuevas; antecámara y sala del jefe copiadas. | El comprobador no protesta de los planos. |
 | 5. Dibujar | Primero el decorado y dos enemigos, mirados dentro del juego; luego el resto. | Todo se ve entero, del mismo estilo y del tema. |
 | 6. Botín y montaje | Piezas, atlas y lista de ficheros de la web. | `node tools/check_dungeon.mjs <id>` sale en ✓. |
 | 7. Jugarla | Entera, con cada jefe, en pantalla de móvil. También perder, salir a mitad y volver, fallar las palancas y pisar la trampa. | Sin errores en la consola. |
-| 8. Revisión | La revisa **alguien que no la ha creado**: como jugador del nivel al que va, como editor (cosas modernas, repeticiones, contradicciones) y jugándola. Se corrige. | El revisor no se pierde en ningún sitio. |
+| 8. Revisión | La revisa **alguien que no la ha creado**: como jugador del nivel al que va, como editor (cosas sin sentido en ese lugar, modernas, repeticiones, contradicciones) y jugándola. Se corrige. | El revisor no se pierde en ningún sitio. |
 | 9. Entregar | PR, capturas sin jefes ni soluciones y la pregunta de publicar. Se regenera el registro (`node tools/registro.mjs`). Lo que el dueño corrija se apunta en la biblia. | El dueño la tiene para probar. |
 
 ## Reglas del dueño
 
-Las de juego están en [Jugabilidad, «Mazmorra libre»](jugabilidad.md#mazmorra-libre) y hay que cumplirlas todas. Las que más se han fallado:
+**El lugar manda.** Cada objeto, trampa, enemigo y jefe tiene que tener sentido en ese sitio y una razón en su historia (lore) para estar ahí. No basta con que sea bonito o que sirva al juego. Antes de dibujar, el creador escribe en pocas líneas qué es el lugar, qué pasó y quién vive en él, y junto a cada cosa que vaya a crear, por qué está allí. Si no hay un porqué, se cambia. El revisor comprueba esa lista cosa por cosa.
+
+Las demás reglas de juego están en [Jugabilidad, «Mazmorra libre»](jugabilidad.md#mazmorra-libre) y hay que cumplirlas todas. Las que más se han fallado:
 
 - **Todo encaja con el lugar**: luz, trampa, cortes de paso, lo que se rompe y el fondo del combate. Bajo el agua no hay antorchas, barrotes ni pinchos.
 - **Pocos objetos y grandes.** Ninguno decorativo tapa ni estrecha un camino.
@@ -131,6 +133,10 @@ El emblema (`emblem`), el nombre de las palancas y el adorno de pared se pintan 
 - Probar en local: sustituir `js/config.js` con `page.route` y abrir el contexto con `serviceWorkers: "block"`. El elemento `#roam` ofrece `roam.step(dx,dy)`, `roam.goto(x,y)`, `roam.act()` y `roam.state()`.
 - El comprobador no ve si un objeto **estrecha** un paso, si un dibujo está cortado ni si el texto se entiende. Eso se mira jugando.
 
+## Música
+
+Cada mazmorra tiene tres pistas, `music/<id>-1.m4a` a `-3`, y su línea en `TRACKS` (`js/music.js`); las de los jefes son comunes. Van grabadas ya bajitas (-26 LUFS). Las pistas las pone el dueño: pídeselas, y mientras tanto puede apuntar a las de otra mazmorra de ambiente parecido.
+
 ## En camino
 
-Música de fondo y personajes elegibles se están añadiendo aparte. Cuando estén en `main`, mira cómo se le asigna la música a una mazmorra y apúntalo aquí.
+Los tamaños de los monstruos (pequeños, medianos y grandes) y unos jefes más grandes se están definiendo aparte. Antes de dibujarlos, mira si ya hay formato nuevo en [Diseño visual](diseno-visual.md).

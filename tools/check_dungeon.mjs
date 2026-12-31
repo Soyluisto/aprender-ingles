@@ -41,6 +41,8 @@ for (const id of ids) {
       for (const k of ["a", "b", "c"]) if (!story.intro?.[k]) bad(`${s}: falta intro.${k}`);
     }
 
+    if (!new RegExp(`\\b${id}: list\\(`).test(read("js/music.js"))) bad("sin música en TRACKS (js/music.js)");
+
     // ---- dibujos
     const parts = ["a", "b", "n", "g", "p", "c", "bg", ...["light", "trap", "bars", "barrel"].filter((p) => look[p])];
     if (m.floors.some((f) => f.big.some(([k]) => k === "t"))) {
