@@ -93,7 +93,7 @@ export const UNIQUES = {
     ["hadnot_crown", "Crown of Unlived Lives", "head", "int", { spell: 1.3, dodge: 5 }], ["hadnot_sword", "Had-I-Known", "onehand", "str", { dmg: 1.2, crit: 1 }]],
   boss_dragon: [
     ["dragon", "Third Conditional Armour", "chest", "hp", { taken: 0.9 }], ["ossifer_shield", "If-Only Bulwark", "shield", "def", { heal: 1 }], ["ossifer_claws", "Wishbone Claws", "bracers", "str", { dmg: 1.08 }],
-    ["ossifer_helm", "Skull of the Would-Be King", "head", "hp", { heal: 2, taken: 0.9 }], ["ossifer_blade", "Dragonbone Regret", "great", "str", { dmg: 1.2, boss: 0.88 }]],
+    ["ossifer_helm", "Skull of the Would-Be King", "head", "hp", { heal: 2, taken: 0.9 }], ["ossifer_blade", "Dragonbone Regret", "great", "str", { dmg: 1.2, xp: 3 }]],
   boss_khufu: [
     ["khufu_legs", "Wrappings of Has-Been", "legs", "hp", { heal: 1 }], ["khufu_staff", "Crook of Three Thousand Years", "staff", "int", { cast: 1.35 }], ["khufu_ring", "Ring of the First Dynasty", "ring", "str", { xp: 3 }],
     ["khufu_mask", "Mask of the Eternal Present", "head", "def", { taken: 0.88, xp: 5 }], ["khufu_mail", "Golden Sarcophagus", "chest", "def", { taken: 0.85, heal: 2 }]],
@@ -107,7 +107,7 @@ export const UNIQUES = {
     ["iron_shoulders", "Chains of Clauses", "shoulders", "def", { taken: 0.92 }], ["iron_shield", "The Relative Wall", "shield", "def", { ward: true }], ["iron_legs", "Legs Which Never Bend", "legs", "def", { taken: 0.94 }],
     ["iron_gauntlets", "Hands of the Grammarian", "bracers", "str", { dmg: 1.12, crit: 1 }], ["iron_helm", "Whose Helm Is This?", "head", "def", { taken: 0.88, ward: true }]],
   boss_faceless: [
-    ["golden", "Blade of the Subjunctive", "great", "str", { boss: 0.9 }], ["queen_boots", "Steps Not Taken", "boots", "agi", { dodge: 4 }], ["queen_ring", "Ring Given by No One", "ring", "luck", { xp: 3 }],
+    ["golden", "Blade of the Subjunctive", "great", "str", { dmg: 1.1 }], ["queen_boots", "Steps Not Taken", "boots", "agi", { dodge: 4 }], ["queen_ring", "Ring Given by No One", "ring", "luck", { xp: 3 }],
     ["queen_veil", "Veil of the Faceless", "head", "agi", { taken: 0.88, dodge: 6 }], ["queen_gown", "Gown of the Forgotten Queen", "chest", "agi", { dodge: 6, spell: 1.2 }]],
   boss_voice: [
     ["staff", "Orator's Staff", "staff", "int", { cast: 1.35 }], ["voice_trinket", "Echo on a Chain", "trinket", "int", { spell: 1.2 }], ["voice_belt", "Belt of Borrowed Quotes", "belt", "luck", { mana: 1.15 }],
@@ -133,7 +133,7 @@ export const UNIQUES = {
     ["garner_crown", "The Empty Chair's Guest", "head", "def", { taken: 0.88, heal: 2 }], ["garner_sickle", "Enough", "onehand", "str", { dmg: 1.2, crit: 1 }]],
   boss_candlemaw: [
     ["maw_belt", "Belt of the Last Anchor", "belt", "def", { taken: 0.92 }], ["maw_boots", "Boots of the Deep End", "boots", "agi", { dodge: 4 }], ["maw_shield", "The Hull It Didn't Finish", "shield", "def", { ward: true }],
-    ["maw_lamp", "A Window in the Dark", "trinket", "int", { cast: 1.3, mana: 1.2 }], ["maw_harpoon", "One Bite Too Many", "great", "str", { dmg: 1.2, boss: 0.9 }]],
+    ["maw_lamp", "A Window in the Dark", "trinket", "int", { cast: 1.3, mana: 1.2 }], ["maw_harpoon", "One Bite Too Many", "great", "str", { dmg: 1.2, heal: 2 }]],
   boss_poorly: [
     ["poorly_ring", "Ring of the Third Relapse", "ring", "hp", {"heal": 1}], ["poorly_belt", "Belt of Loosened Rules", "belt", "def", {"taken": 0.92}],
     ["poorly_cap", "The Patient's Nightcap", "head", "int", {"mana": 1.15}], ["poorly_bell", "What the Doctor Found", "trinket", "hp", {"heal": 3, "spell": 1.2}],

@@ -11,6 +11,7 @@ Lee este índice, la guía de lo que vas a tocar y el registro.
 | [Narrativa](narrativa.md) | historias, misiones, personajes, textos del mundo |
 | [Inglés por nivel](ingles-por-nivel.md) | cualquier texto en inglés, preguntas, correcciones |
 | [Jugabilidad](jugabilidad.md) | misiones, combate, botín, modos de juego |
+| [Cómo se crea una mazmorra](mazmorras.md) | una mazmorra nueva o sus plantas |
 | [Diseño visual](diseno-visual.md) | mapas, enemigos, jefes, objetos, imágenes |
 | [Registro (CON SPOILERS)](registro-SPOILERS.md) | nombres, enemigos o tramas nuevas |
 

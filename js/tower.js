@@ -31,7 +31,7 @@ function enterWing(run, rnd) {
   // Pasan las seis mazmorras antes de repetir, y nunca dos alas iguales seguidas.
   if (!run.wings.length) run.wings = shuffled(Object.keys(DUNGEONS).filter((id) => id !== run.home), rnd);
   const id = run.wings.shift(), d = DUNGEONS[id];
-  Object.assign(run, { home: id, theme: d.theme, topics: d.topics, beasts: shuffled(d.foes, rnd), omen: pick(Object.keys(OMENS).filter((o) => o !== run.omen), rnd) });
+  Object.assign(run, { home: id, theme: d.theme, beasts: shuffled(d.foes, rnd), omen: pick(Object.keys(OMENS).filter((o) => o !== run.omen), rnd) });
   if (OMENS[run.omen].shield) run.shield = true;
 }
 const grown = ({ base, grow, speed }, floor) => base * (1 + grow * (floor - 1) + speed * (floor - 1) ** 2);

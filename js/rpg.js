@@ -1,6 +1,6 @@
 // Reglas del modo aventura (sin DOM): niveles, objetos, mazmorras y combate.
 // Todo el progreso vive en stats.rpg, así que se sincroniza como el resto de estadísticas.
-import { canJudge, pickQuestion, shuffled } from "./quiz.js";
+import { buildBank, canJudge, pickQuestion, shuffled } from "./quiz.js";
 import { starsOf } from "./quests.js";
 import { BASES, KINDS, LOOT, makeItem, PITY, pickBase, RARITY, rarityRank, rollRarity, SLOTS, spellOf, STYLES, styleOf, totals, wornItem, wornItems } from "./items.js";
 import { LEGACY } from "./catalog.js";
@@ -74,6 +74,8 @@ export const heroSheet = (hero, look) => `img/heroes/${hero}-${HERO_LOOKS[look] 
 // ---------------------------------------------------------------- mazmorras
 // Para añadir una mazmorra basta con otra entrada aquí. Cada expedición baraja salas, enemigos y boss.
 //   foes: [nombre, sprite, rasgo?]   finishers: lo que debe llevar la frase del golpe final
+//   Las mazmorras preguntan de todo, al nivel del jugador. topics (y trains) solo si una debe centrarse en unos temas.
+//   finishers: la frase final se sortea entre las de todas las mazmorras.
 export const TRAITS = {
   tough: { name: "Tough", desc: "More health, weaker hits", hp: 1.3, atk: 0.8 },
   fierce: { name: "Fierce", desc: "Hits hard, less health", hp: 0.8, atk: 1.3 },
@@ -86,96 +88,89 @@ export const LENGTHS = {
   medium: { name: "Medium", rooms: "7 or 8 rooms", xp: 1, shards: 0, second: 0.35 },
   long: { name: "Long", rooms: "11 or 12 rooms", xp: 1.6, shards: 3, second: 0.75, twice: true, note: "Two campfires and a richer boss." },
 };
+export const ALL_KINDS = "every kind of English, at your level";
 export const DUNGEONS = {
   crypt: {
     name: "Crypt of the Conditional", level: 1, power: 1, length: "short", theme: "crypt", gate: "gate",
     intro: "Beneath the old library something keeps repeating: “If I had known…”. Nobody has come back to finish the sentence.",
-    trains: "conditionals, wishes and inversion", topics: ["Conditionals", "Mixed conditionals", "Wishes", "Verb to be", "There is / there are"],
     foes: [["If-Goblin", "goblin", "fierce"], ["Remorseful Skeleton", "skelet"], ["Ghoul of Regret", "ghoul", "leech"], ["Impatient Orc", "orc_warrior", "tough"],
       ["Wishbinder", "necromancer", "armoured"], ["Count Unless", "vampire", "leech"], ["Wraith of What-If", "wraith"]],
     bosses: [
       { name: "Lord Hadnot", sprite: "boss_asmodeus", door: "Had I known you were coming…",
-        rage: { topics: ["Inversion", "Mixed conditionals"], text: "“Had you studied harder…” Lord Hadnot flies into a rage and turns to inversion!" },
+        rage: { text: "“Had you only stayed away…” Lord Hadnot flies into a rage!" },
         finishers: ["a third conditional (If I had…, I would have…)", "an inverted conditional (Had I…, …)"] },
       { name: "Ossifer, the Would-Be Dragon", sprite: "boss_dragon", door: "I wish you had stayed outside…",
-        rage: { topics: ["Wishes", "Mixed conditionals"], text: "The bones rattle: “If only you had run!” Ossifer burns with regret!" },
+        rage: { text: "The bones rattle: “If only you had run!” Ossifer burns with regret!" },
         finishers: ["“I wish” or “If only” about the past", "a mixed conditional (If I had…, I would … now)"] },
     ],
   },
   desert: {
     name: "Temple of Hours", level: 1, power: 1, length: "medium", theme: "desert", gate: "gate_desert",
     intro: "In this temple yesterday has not finished and tomorrow has already happened. The guards only respect people who use the right tense.",
-    trains: "narrative, perfect and future tenses", topics: ["Narrative tenses", "Present perfect", "Past perfect", "Future forms", "Used to / would", "Present simple", "Present continuous", "Past simple"],
     foes: [["Unfinished Mummy", "mummy"], ["Guardian of Yesterday", "guardian_mummy", "tough"], ["Clockwork Scarab", "death_scarab", "armoured"], ["Pharaoh's Ant", "pharaoh_ant", "fierce"],
       ["Royal Has-Been", "royal_mummy", "leech"], ["Ushabti of Tomorrow", "ushabti", "armoured"]],
     bosses: [
       { name: "Pharaoh Hasbeen", sprite: "boss_khufu", door: "I have been waiting for three thousand years…",
-        rage: { topics: ["Past perfect", "Narrative tenses", "Present perfect"], text: "“I had ruled for centuries before you were born!” The Pharaoh drags you into the past perfect!" },
+        rage: { text: "“I had ruled for centuries before you were born!” The Pharaoh rises in fury!" },
         finishers: ["the past perfect (had done)", "the present perfect continuous (have been doing)"] },
       { name: "The Hour-Eater", sprite: "boss_hours", door: "By the time you open this door, you will have lost…",
-        rage: { topics: ["Future forms", "Narrative tenses"], text: "The Hour-Eater swallows the present. Only the future is left!" },
+        rage: { text: "The Hour-Eater swallows the present. It moves faster than your eyes!" },
         finishers: ["the future perfect (will have done)", "the future continuous (will be doing)"] },
     ],
   },
   forge: {
     name: "The Word Forge", level: 2, power: 1.05, length: "medium", theme: "forge", gate: "gate_forge",
     intro: "Here sentences are hammered into shape. One loose article, one bent preposition, and the whole blade breaks.",
-    trains: "gerunds, relatives, articles, linkers and word order",
-    topics: ["Gerund vs infinitive", "Relative clauses", "Articles", "Quantifiers", "Comparatives", "Word order", "Linking words", "Common errors", "Participle clauses", "Nouns and plurals"],
     foes: [["Ember of Doing", "fire_elemental", "fierce"], ["Iron Infinitive", "iron_golem", "tough"], ["Salamander Which-Is", "salamander"], ["Molten Quantifier", "molten_gargoyle", "armoured"],
       ["Imp of Wrong Articles", "iron_imp", "fierce"], ["Efreet However", "efreet", "leech"]],
     bosses: [
       { name: "Forgemaster Verboten", sprite: "boss_forge", door: "Remember to knock. I remember knocking…",
-        rage: { topics: ["Gerund vs infinitive", "Common errors", "Word order"], text: "“Stop to breathe or stop breathing. Choose!” The Forgemaster raises his hammer!" },
+        rage: { text: "“No more breathing, then!” The Forgemaster raises his hammer!" },
         finishers: ["a verb followed by -ing (avoid doing, stop doing…)", "“so that” or “in order to”"] },
       { name: "The Iron Grammarian", sprite: "boss_iron", door: "The person whose name is on this door is waiting…",
-        rage: { topics: ["Relative clauses", "Linking words", "Comparatives"], text: "The Iron Grammarian links chain after chain, clause after clause!" },
+        rage: { text: "The Iron Grammarian swings chain after chain!" },
         finishers: ["a relative clause with commas (…, which…)", "“although” or “despite”"] },
     ],
   },
   vault: {
     name: "Hall of the Faceless", level: 4, power: 1.1, length: "short", theme: "vault", gate: "gate_vault",
     intro: "Mistakes were made here, and nobody says by whom. Everything is reported, everything is passive, and no one shows a face.",
-    trains: "passive, reported speech, causative and emphasis", topics: ["Passive", "Reported speech", "Causative", "Cleft sentences", "Subjunctive", "Questions", "Pronouns and possessives", "Ellipsis and substitution"],
     foes: [["Shadow of the Agent", "shadow"], ["Reported Phantom", "phantom", "leech"], ["Flayed Informant", "flayed_ghost", "fierce"], ["Silent Spectre", "silent_spectre", "armoured"],
       ["Wraith of Hearsay", "shadow_wraith", "leech"], ["Shadowed Reaper", "reaper", "fierce"]],
     bosses: [
       { name: "The Faceless Queen", sprite: "boss_faceless", door: "It is said that nobody has ever left…",
-        rage: { topics: ["Passive", "Causative"], text: "“You will be forgotten.” The Faceless Queen hides behind the passive!" },
+        rage: { text: "“You will be forgotten.” The Faceless Queen strikes from the shadows!" },
         finishers: ["a passive form (was done, is being done…)", "“have/get something done”"] },
       { name: "The Second-Hand Voice", sprite: "boss_voice", door: "She told me you would come…",
-        rage: { topics: ["Reported speech", "Cleft sentences", "Subjunctive"], text: "A thousand voices repeat what you said, and none of them gets it right!" },
+        rage: { text: "A thousand voices scream at once, and the hall shakes!" },
         finishers: ["reported speech (she told me that…)", "an emphatic sentence starting with “What…” or “It was…”"] },
     ],
   },
   deep: {
     name: "The Oracle's Depths", level: 6, power: 1.15, length: "long", theme: "deep", gate: "gate_deep",
     intro: "The Oracle never says yes or no. It might, it must, it can't have been. Those who guess without evidence stay below.",
-    trains: "modals, deduction and question tags", topics: ["Modals", "Modals of deduction", "Question tags", "Everyday vocabulary"],
     foes: [["Drowned Maybe", "drowned_soul"], ["Serpent of Must-Not", "guardian_serpent", "fierce"], ["Harpy of Tags", "harpy", "leech"], ["Crystal Certainty", "crystal_guardian", "armoured"],
       ["Tengu of Perhaps", "tengu_conjurer"], ["Ice Devil of Doubt", "ice_devil", "tough"]],
     bosses: [
       { name: "The Sphinx of Must-Have", sprite: "boss_sphinx", door: "You must have taken a wrong turn…",
-        rage: { topics: ["Modals of deduction", "Modals"], text: "“You can't have solved that alone!” The Sphinx asks a darker riddle!" },
+        rage: { text: "“You can't have come this far alone!” The Sphinx shows its claws!" },
         finishers: ["“must have” or “can't have” + participle", "“should have” + participle"] },
       { name: "Almight, the Drowned Oracle", sprite: "boss_might", door: "You might survive this, mightn't you?",
-        rage: { topics: ["Question tags", "Modals of deduction", "Modals"], text: "The water rises. Almight stops being polite, doesn't it?" },
+        rage: { text: "The water rises. Almight stops being polite, doesn't it?" },
         finishers: ["“might have” or “could have” + participle", "a question tag (…, isn't it?)"] },
     ],
   },
   library: {
     name: "The Shifting Library", level: 8, power: 1.2, length: "long", theme: "library", gate: "gate_library",
     intro: "Every book here says the same thing in different words. The Archivist collects readers who cannot tell the difference.",
-    trains: "Use of English: transformations, word formation, collocations and phrasal verbs",
-    topics: ["Key word transformation", "Word formation", "Open cloze", "Collocations", "Phrasal verbs", "Idioms", "Prepositions"],
     foes: [["Crystal Tome", "crystal_tome", "armoured"], ["Earthen Tome", "earthen_tome", "tough"], ["Frostbound Tome", "frostbound_tome", "fierce"], ["Lost Footnote", "phantom"],
       ["Ink Shadow", "shadow", "leech"], ["Silent Librarian", "silent_spectre"]],
     bosses: [
       { name: "Archivist Paraphrase", sprite: "boss_archivist", door: "In other words, turn back…",
-        rage: { topics: ["Key word transformation", "Word formation"], text: "“To put it another way: suffer!” The Archivist rewrites the room!" },
+        rage: { text: "“To put it another way: suffer!” The Archivist rewrites the room!" },
         finishers: ["a linking word such as “whereas”, “unless” or “even though”", "a sentence of at least twelve words with two clauses"] },
       { name: "The Idiom That Should Not Be", sprite: "boss_idiom", door: "Break a leg. Both, if possible…",
-        rage: { topics: ["Collocations", "Phrasal verbs", "Open cloze"], text: "It bites off more than you can chew!" },
+        rage: { text: "It bites off more than you can chew!" },
         finishers: ["a phrasal verb as well as your word", "an idiom or a strong collocation as well as your word"] },
     ],
   },
@@ -206,7 +201,8 @@ const EASY_FINISHERS = {
 };
 /** Lo que entrena una mazmorra a cada nivel. */
 export const trainsAt = (d, exercises, level) => {
-  if (!d.topics || !EASY_FINISHERS[level]) return d.trains;
+  if (!d.topics) return d.trains || ALL_KINDS;
+  if (!EASY_FINISHERS[level]) return d.trains;
   const topics = d.topics.filter((t) => exercises.some((e) => e.topic === t && e.level === level));
   return (topics.length ? topics : d.topics.filter((t) => near(exercises, level).some((e) => e.topic === t))).map((t) => t.toLowerCase()).join(", ") || d.trains;
 };
@@ -227,7 +223,7 @@ export const BOONS = {
   life: { name: "Rune of Life", desc: "+3 health per right answer.", heal: 3 },
   focus: { name: "Rune of Focus", desc: "Critical hits one answer sooner.", crit: 1 },
   voice: { name: "Rune of the Voice", desc: "+40% damage with your own sentences.", cast: 1.4 },
-  insight: { name: "Rune of Insight", desc: "The boss starts with 20% less health.", boss: 0.8 },
+  insight: { name: "Rune of Insight", desc: "+3 XP per right answer.", xp: 3 },
 };
 
 // ---------------------------------------------------------------- estado
@@ -313,7 +309,7 @@ export const spendPoint = (rpg, stat) => keepHealth(rpg, () => { rpg.points[stat
 
 export const heroStats = (rpg) => { const level = levelOf(rpg.xp), t = totals(rpg, level); return { level, ...t, maxHp: t.hp }; };
 /** Suma de equipo, estilo, runas y presagio. MULT multiplican y SUM suman. */
-const MULT = ["dmg", "taken", "cast", "boss", "spell", "mana"], SUM = ["heal", "xp", "crit"];
+const MULT = ["dmg", "taken", "cast", "spell", "mana"], SUM = ["heal", "xp", "crit"];
 export function mods(rpg) {
   const out = { weights: {}, ...Object.fromEntries([...MULT.map((k) => [k, 1]), ...SUM.map((k) => [k, 0])]) }, run = rpg.run;
   const { dmg, cast, mana, crit } = STYLES[styleOf(rpg)];
@@ -393,7 +389,7 @@ export function startRun(rpg, dungeon, env, depth = 1) {
     return rpg.run;
   }
   const { rnd } = env, all = Object.values(DUNGEONS), red = !DUNGEONS[dungeon], d = red ? pick(all, rnd) : DUNGEONS[dungeon];
-  const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics;
+  const boss = pick(d.bosses, rnd), topics = red ? weakTopics(env.topicStats, rnd, topicsNear(env.exercises, env.level)) : d.topics || topicsNear(env.exercises, env.level);
   const steps = layout(red ? all.flatMap((x) => x.foes) : d.foes, red ? { ...boss, rage: { ...boss.rage, topics: topics.slice(0, 3) } } : boss, rnd, depth, dungeonOf(dungeon).length);
   const omen = pick(Object.keys(OMENS), rnd), fresh = freshRun(rpg);
   rpg.run = {
@@ -439,11 +435,11 @@ export function startOuting(rpg, { foes, elite, boss, trial }, { health, ...wher
 /** Pasa a la siguiente sala. */
 export function advance(rpg, env) {
   const run = rpg.run, held = run.guard;
-  if (run.dungeon === "tower") { run.day = env.day; climb(rpg, env.rnd); }
+  if (run.dungeon === "tower") { run.day = env.day; climb(rpg, env.rnd); run.topics = DUNGEONS[run.home].topics || topicsNear(env.exercises, env.level); }
   Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0, clean: true, guard: false });
   const st = stepOf(run);
   if (st.type === "foe") {
-    const hp = Math.round(st.hp * FOE_HP * scale(rpg) * (st.boss || st.guardian ? mods(rpg).boss : 1));
+    const hp = Math.round(st.hp * FOE_HP * scale(rpg));
     run.foe = { hp, max: hp };
     run.guard = !!STYLES[styleOf(rpg)].guard && (!run.floor || newWing(run) || !!held); // en la torre, un bloqueo por ala: con uno por combate no se caería nunca
     nextQuestion(rpg, env);
@@ -479,9 +475,10 @@ function tailored(run, exercises, { mistakes, rnd }) {
   const lanes = [fresh.filter((e) => weak(e) && !old(e)), fresh.filter(old), fresh.filter((e) => !weak(e) && !old(e))], roll = rnd();
   return [lanes[roll < 0.6 ? 0 : roll < 0.8 ? 1 : 2], ...lanes, exercises].find((l) => l.length);
 }
+const VOCAB_SHARE = 0.2;
 export function nextQuestion(rpg, env) {
   const run = rpg.run, { mistakes, words, level, topicStats = {}, rnd } = env, exercises = near(env.exercises, level);
-  const topics = run.foe && enraged(run) ? stepOf(run).rage.topics : run.topics;
+  const topics = (run.foe && enraged(run) && stepOf(run).rage.topics) || run.topics;
   let pool = run.tailored && topics === run.topics ? tailored(run, exercises, env) : exercises.filter((e) => topics.includes(e.topic));
   // Fase del boss con pocas preguntas: cuando se gastan, vuelve a valer toda la mazmorra.
   if (pool.every((e) => run.used.includes(e.id))) pool = exercises.filter((e) => run.topics.includes(e.topic));
@@ -500,7 +497,11 @@ export function nextQuestion(rpg, env) {
     pool = judge.length ? judge : exercises.filter(canJudge);
     weights = { bank: 0, scramble: 0, recall: 0, judge: 1 };
   }
-  run.q = pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap && !run.trap.calm ? null : run.q, weights,
+  // En las mazmorras, una de cada cinco preguntas es de vocabulario de uso diario, siempre de elegir opción.
+  const open = DUNGEONS[run.dungeon === "tower" ? run.home : run.dungeon];
+  const vocab = open && !open.topics && !run.trap && rnd() < VOCAB_SHARE
+    ? mixLevels(exercises.filter((e) => e.topic === "Everyday vocabulary" && e.type === "mc" && !run.used.includes(e.id) && !rpg.recent.includes(e.id)), level, rnd) : [];
+  run.q = vocab.length ? buildBank(vocab[Math.floor(rnd() * vocab.length)], rnd) : pickQuestion({ exercises: pool, mistakes, words, used: run.used, usedWords: run.usedWords, failed: run.failed, last: run.trap && !run.trap.calm ? null : run.q, weights,
     boost: run.trap && !run.trap.calm ? {} : skillWeights(env.skillStats), strengthOf: (e) => strength(topicStats[e.topic]), rnd });
   run.cast = null; run.last = null; run.phase = "ask";
   if (run.q.id && !run.used.includes(run.q.id)) { run.used.push(run.q.id); rpg.recent = [...rpg.recent.filter((id) => id !== run.q.id), run.q.id].slice(-120); }
@@ -630,7 +631,7 @@ export function startCast(rpg, { words, level, rnd }) {
   const due = pool.filter((w) => w.due), word = pick(due.length ? due : pool, rnd);
   run.castWords.push(word.front);
   run.q = null; run.last = null; run.phase = "cast";
-  run.cast = { word, finisher: !!run.finish, needs: run.finish ? pick(EASY_FINISHERS[level] || st.finishers, rnd) : null };
+  run.cast = { word, finisher: !!run.finish, needs: run.finish ? pick(EASY_FINISHERS[level] || (DUNGEONS[run.dungeon] && !DUNGEONS[run.dungeon].topics ? Object.values(DUNGEONS).flatMap((d) => d.bosses.flatMap((b) => b.finishers)) : st.finishers), rnd) : null };
 }
 /** Cambia la frase por un ejercicio escrito difícil: si la IA no responde o no salen ideas. */
 export function castFallback(rpg, { exercises, level, rnd }) {

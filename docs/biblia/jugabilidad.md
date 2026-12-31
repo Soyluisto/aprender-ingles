@@ -26,6 +26,9 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 - Estilo libre: no hay clases fijas.
 - El equipo puesto **se ve en el personaje** en los combates y en la pantalla de equipo.
 - Andando por la mazmorra, el personaje es un dibujo con sus cuatro vistas (frente, espalda y lados). Su raza, sexo y oficio (guerrero, mago o asesino) los elige el jugador; el oficio solo cambia el aspecto, no depende del arma.
+- Las mazmorras preguntan **todo tipo de inglés**, salvo que se diga otra cosa. El vocabulario nuevo es útil para el día a día, sube de nivel con el jugador y se pregunta eligiendo opción.
+- **Nada debilita al jefe final**: ni runas, ni objetos, ni premios que le quiten vida.
+- Las mazmorras tienen las plantas que pida su historia, todas distintas entre sí, con puzles variados (no siempre palancas) y cosas que se mueven según el lugar.
 - Cada mazmorra suelta solo sus objetos; las **épicas y legendarias**, solo jefes concretos con su misma temática.
 - Al menos **300 objetos**.
 - Máximo **4 pociones, 5 pistas y 2 escudos**.
@@ -58,6 +61,7 @@ Pedido por el dueño del juego. Las seis mazmorras se juegan así; la puerta roj
 - El jefe final tiene su propia sala épica y no aparece nada más abrir la puerta. Al vencerle se le ve caído (algo de gore), se sigue avanzando hasta un cofre épico y hay una puerta para salir de la mazmorra.
 - Las mazmorras pueden tener algún puzle o trampa.
 - La niebla sigue la vista del jugador por ángulos, no por casillas.
+- Todo objeto, trampa y monstruo concuerda con el lugar y tiene una razón en su historia (lore) para estar ahí.
 - Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado). Luces, trampas, obstáculos y lo que se rompe tienen que encajar: en una de agua no hay antorchas, barrotes ni pinchos, sino cristales, coral y morenas.
 - El fondo del combate es el de la mazmorra en la que se está.
 - Los personajes se dibujan de cuerpo entero.
