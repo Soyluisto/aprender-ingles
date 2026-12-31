@@ -422,7 +422,11 @@ function enterMap(run) {
   // primero los enemigos, uno por planta, y luego lo demás, para que ninguna quede vacía
   const place = Array.from({ length: depth }, () => []), foes = rooms.filter((i) => run.steps[i].type === "foe"), rest = rooms.filter((i) => run.steps[i].type !== "foe");
   if (depth === 2) { const half = Math.ceil(rooms.length / 2); place[0] = rooms.slice(0, half); place[1] = rooms.slice(half); }
-  else { foes.forEach((i, n) => place[n % depth].push(i)); rest.forEach((i, n) => place[(depth - 1 - (n % depth))].push(i)); }
+  else {
+    const floors = DUNGEON_MAPS[run.dungeon].floors.slice(0, depth), chestFloor = floors.findLastIndex((f) => f.map.join("").includes("C")); // un cofre solo se abre donde hay uno
+    foes.forEach((i, n) => place[n % depth].push(i));
+    rest.forEach((i, n) => place[run.steps[i].type === "chest" ? chestFloor : depth - 1 - (n % depth)].push(i));
+  }
   Object.assign(run, { step: 0, phase: "map", foe: null, q: null, map: { floor: 0, place, floors: place.map(() => null), done: [], pulled: [], barrels: [], since: 0 } });
 }
 /** El héroe ha llegado en el plano a la sala i: empieza su combate, cofre, runa, trampa u hoguera. */

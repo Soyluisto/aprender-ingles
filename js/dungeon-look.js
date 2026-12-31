@@ -46,9 +46,9 @@ export const LOOKS = {
 };
 LOOKS.gaze = {
   ...BASE, glow: "120,170,255", light: true, trap: true, bars: true, barrel: true,
-  extra: ["statue", "altar", "mush-blue", "mush-red", "mush-white", "mush-yellow"],
-  trapName: "Glass eye trap", trapWait: "Decide before the glass eyes flash.", trapDodge: "You look away just in time.", trapHit: "The flash cuts you",
-  trapStep: "A crystal flashes under your feet! Cross when the crystals are dark.", trapAhead: "There are glass eyes in the floor ahead. Cross them yourself, with the arrows, when they are dark.",
+  extra: ["statue", "statue2", "statue3", "altar", "mush-blue", "mush-red", "mush-white", "mush-yellow"],
+  trapName: "Crystal trap", trapWait: "Decide before the crystals flash.", trapDodge: "You look away just in time.", trapHit: "The flash cuts you",
+  trapStep: "A crystal flashes under your feet! Cross when the crystals are dark.", trapAhead: "There are sharp crystals in the floor ahead. Cross them yourself, with the arrows, when they are dark.",
   smash: "Break the pot ›", cracked: "This gnome pot is cracked. You could break it.", broke: "The pot breaks.",
   gate: "iron gate", rest: "Sit by the fire ›", restText: "A small fire of dry mushroom wood.",
 };

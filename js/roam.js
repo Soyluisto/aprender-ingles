@@ -414,7 +414,7 @@ export function createRoam(el, o) {
   const goal = () => (data.goals ? data.goals[solved() && data.puzzle ? 2 : hasRead() ? 1 : 0]
     : map.floor === 0
     ? (map.key ? "Goal: you have the key. Open the door in the north wall." : map.read && gateShut() ? `Goal: the ${look_.gate} closes the ${dun.room} room. Find the levers.` : map.read ? `Goal: find the chest in the ${dun.room} room.` : "Goal: find a way down. Look around first.")
-    : map.floor < CAMP ? (map.read2 ? `Goal: find the stone with ${an(dun.emblem)}.` : "Goal: find the way down.")
+    : map.floor < CAMP ? (hasRead() ? `Goal: find the stone with ${an(dun.emblem)}.` : "Goal: find the way down.")
     : map.floor === CAMP ? "Get ready, then open the great door."
     : map.slain ? (map.looted ? "Goal: leave through the door." : "Goal: take your reward.") : `Goal: face ${story.short.replace(/^The /, "the ")}.`);
   function hud() { o.hud(data.name, goal()); }
@@ -655,7 +655,6 @@ export function createRoam(el, o) {
     if (solved()) return say(p.done);
     if (p.type === "tend") {
       if (done.includes(it.name)) return say(`The ${it.name} mushroom is already shining.`);
-      shown = null;
       if (!p.right.includes(it.name)) { done.length = 0; flash = performance.now(); o.hurt(0.08); say(p.punish); return persist(); }
       done.push(it.name); burst(...it.at.split(",").map((v) => v * T + 16), "#bff0ff", 24);
       if (done.length < p.right.length) { say(`The ${it.name} mushroom begins to shine.`); return persist(); }
@@ -888,6 +887,7 @@ export function createRoam(el, o) {
         nextStep = t + STEP;
         if (data.spikes?.includes(x + "," + y)) { path = []; say(look_.trapAhead); }
         else if (data.puffs?.includes(x + "," + y)) { path = []; say("Puffballs ahead. Cross them yourself, with the arrows, right after they burst."); }
+        else if (watched(x, y) && !watched(hero.x, hero.y)) { path = []; say("Something is watching the next part of the hall. Cross it yourself, with the arrows."); }
         else if (Math.abs(x - hero.x) + Math.abs(y - hero.y) === 1) step(x - hero.x, y - hero.y); else path = [];
       }
     }

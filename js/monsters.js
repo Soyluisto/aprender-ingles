@@ -36,6 +36,13 @@ export const MONSTERS = {
   crystal_tome: { cell: 32, foot: 31, tall: 29, walks: false, floats: true, big: false },
   earthen_tome: { cell: 64, foot: 63, tall: 59, walks: false, floats: true, big: true },
   frostbound_tome: { cell: 30, foot: 28, tall: 26, walks: false, floats: true, big: false },
+  floating_eye: { cell: 28, foot: 25, tall: 23, walks: false, floats: true, big: false },
+  steelbarb_worm: { cell: 30, foot: 26, tall: 23, walks: true, floats: false, big: false },
+  tentacled_monstrosity: { cell: 48, foot: 45, tall: 42, walks: true, floats: false, big: false },
+  unseen_horror: { cell: 48, foot: 35, tall: 33, walks: false, floats: true, big: false },
+  deep_troll: { cell: 54, foot: 51, tall: 43, walks: true, floats: false, big: false },
+  wandering_mushroom: { cell: 46, foot: 44, tall: 42, walks: true, floats: false, big: false },
+  quicksilver_ooze: { cell: 30, foot: 26, tall: 24, walks: false, floats: true, big: false },
 };
 const images = {};
 export const monsterImage = (id) => (images[id] ||= Object.assign(new Image(), { src: `img/monsters/${id}.png` }));
