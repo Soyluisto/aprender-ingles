@@ -191,8 +191,6 @@ export async function defineWords(items, level) {
 }
 /** Ejercicios nuevos ya comprobados: { level, topics, examples, avoid } → [{ topic, level, type, q, options, answer, en, es }] */
 export const makeExercises = async (body) => (await callFn("exercises", body)).exercises || [];
-// Historias: { action: "quest" | "mission", … }
-export const storyAI = (body) => callFn("game", body);
 /** Un turno con un personaje del mundo: { level, npc, scene, goals, met, history, words } → { reply, met, verdict, better, why, why_es } */
 export const npcTalk = (body) => callFn("game", { action: "npc", ...body });
 // body: { action: "reply" | "feedback", scenario, level, words, history: [{role, text}] }

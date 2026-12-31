@@ -108,13 +108,3 @@ export const DECK_A2 = [
   ["meal", "comida", "It was a wonderful meal."], ["to feel like", "apetecer", "I don't feel like going out."], ["busy", "ocupado", "I'm very busy this week."],
   ["to save", "ahorrar, guardar", "We're saving money for a holiday."], ["noisy", "ruidoso", "Our street is too noisy at night."],
 ];
-export const PROMPTS_EASY = [
-  "Write five sentences about your day: what time you get up, what you eat and what you do after work.",
-  "Describe your home. How many rooms are there? What is your favourite place in it?",
-  "Write about your last weekend in five sentences. Use the past.",
-  "Describe a person in your family: age, job, personality and what they like.",
-  "What are you going to do next weekend? Write five sentences.",
-  "Compare your town with a town you visited. Which one is bigger, quieter or cheaper?",
-  "Write a short message to a friend. Invite them to dinner and say where and when.",
-  "Write about a film you like. What is it about, and why do you like it?",
-];

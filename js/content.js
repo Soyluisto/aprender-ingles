@@ -294,17 +294,3 @@ export const BUILTIN_DECKS = {
   ...TOP_DECKS,
 };
 export const deckLevel = (name) => name.match(/[ABC][12]/)?.[0] || "B1";
-
-// Ideas de práctica diaria (para escribir o hablar con tu profesor).
-export const WRITING_PROMPTS = [
-  "Write an email to your manager asking to postpone a deadline. Explain why and propose a new date.",
-  "Describe a problem you solved at work recently: the situation, what you did and the result (STAR method).",
-  "Summarise the last story you read in 5 sentences, using at least 3 new words.",
-  "Write a short LinkedIn post about something you learned this month.",
-  "Give your opinion: should companies allow 100% remote work? Give two arguments for and two against.",
-  "Explain your job to someone who knows nothing about your industry.",
-  "Write a polite complaint to a supplier who delivered late.",
-  "Describe your ideal team and why.",
-  "Prepare a 1-minute self-introduction for a job interview.",
-  "Write about a mistake you made and what you learned from it, using third conditionals.",
-];

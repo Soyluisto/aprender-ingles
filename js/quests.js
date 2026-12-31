@@ -14,7 +14,6 @@ export const MISSIONS = {
   perfect: { n: 2, text: () => "Write 2 perfect sentences of your own", href: "#/mazmorras" },
   foes: { n: 5, text: () => "Defeat 5 enemies", href: "#/mazmorras" },
   boss: { n: 1, text: () => "Defeat a boss", href: "#/mazmorras" },
-  story: { n: 1, text: () => "Finish a story", href: "#/leer" },
   topic: { n: 5, text: (m) => `Get 5 right in ${m.topic}`, href: (m) => `#/practicar?topic=${encodeURIComponent(m.topic)}`, when: (s) => !!weakest(s) },
 };
 const weakest = (stats) => weaknessTable(stats.topics).find((x) => x.n >= 4 && x.rate < 0.85)?.name;
@@ -22,7 +21,8 @@ const weakest = (stats) => weaknessTable(stats.topics).find((x) => x.n >= 4 && x
 /** Las tres misiones de hoy; se sortean la primera vez que se piden cada día. */
 export function dailyMissions(stats, day, rnd = Math.random) {
   const r = stats.rpg;
-  if (r.daily?.day !== day) {
+  // Una misión guardada que ya no existe (se quitó de la app) obliga a sortear otra vez.
+  if (r.daily?.day !== day || r.daily.list.some((m) => !MISSIONS[m.id])) {
     const ids = shuffled(Object.keys(MISSIONS).filter((id) => !MISSIONS[id].when || MISSIONS[id].when(stats)), rnd).slice(0, 3);
     r.daily = { day, list: ids.map((id) => ({ id, got: 0, ...(id === "topic" ? { topic: weakest(stats) } : {}) })) };
   }

@@ -1,6 +1,5 @@
 import * as store from "./store.js";
-import { CATEGORIES, EXERCISES, BUILTIN_DECKS, deckLevel, WRITING_PROMPTS } from "./content.js";
-import { PROMPTS_EASY } from "./bank.js";
+import { CATEGORIES, EXERCISES, BUILTIN_DECKS, deckLevel } from "./content.js";
 import { englishLevel, hasLevel, LEVEL_INFO, levelHint, LEVELS, near, nextLevel, recordStats, setLevel, skillOf, SKILLS, STATUS, topicsNear, weakTopics, weaknessTable } from "./levels.js";
 import { levelPick, renderPlacement } from "./placement.js";
 import { buildScramble, canScramble } from "./quiz.js";
@@ -18,7 +17,6 @@ import { renderArena } from "./arena-view.js";
 import { sprite } from "./scene.js";
 import { EXPLAIN_EN } from "./explain-en.js";
 import { closeWord, installLookup } from "./lookup.js";
-import { renderStories } from "./story.js";
 import { renderWorld } from "./world-view.js";
 
 // ---------------------------------------------------------------- utilidades
@@ -26,7 +24,6 @@ const $app = document.getElementById("app");
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const today = () => new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD local
-const dayIndex = () => Math.floor(Date.now() / 86400000);
 
 // Aviso grande del Sistema: subidas de nivel, rango y misiones. Si hay varios, salen en fila.
 let notices = Promise.resolve();
@@ -97,7 +94,7 @@ function recordAnswer(cat, ok, exerciseId, extraXp = 0, about = {}) {
     store.saveStats(stats);
   };
 }
-/** Avances de las misiones del día: { typed, cards, fix, perfect, foes, boss, story, topic }. */
+/** Avances de las misiones del día: { typed, cards, fix, perfect, foes, boss, topic }. */
 const progress = (events) => reward(track(stats, events, today()));
 function reward(wins) {
   for (const w of wins) {
@@ -267,14 +264,14 @@ function renderLogin() {
 
 const routes = {
   hoy: renderHome, tarjetas: renderCards, practicar: renderPractice, hablar: renderTalk,
-  leer: () => renderStories(adventureCtx), progreso: renderProgress, ajustes: renderSettings,
+  progreso: renderProgress, ajustes: renderSettings,
   lecciones: renderLessons, aventura: () => renderAdventure(adventureCtx), mazmorras: () => renderAdventure(adventureCtx), nivel: () => renderPlacement(adventureCtx), arena: () => renderArena(adventureCtx), mundo: () => renderWorld(adventureCtx),
 };
 function route() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   stopLive(); closeWord();
   const name = (location.hash.replace("#/", "") || "hoy").split("?")[0];
-  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (["mundo", "mazmorras", "arena"].includes(name) ? "aventura" : name)));
+  document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#/" + (["mundo", "mazmorras", "arena"].includes(name) ? "aventura" : name === "lecciones" ? "practicar" : name)));
   if (!(name === "aventura" && location.hash.includes("sala=1"))) music.stop();
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
@@ -315,13 +312,13 @@ const allWords = () => [...cards, ...Object.values(BUILTIN_DECKS).flat().map(([f
 /** Respuestas que valen además de la del ejercicio o la tarjeta, sin gastar IA. */
 const alsoRight = ({ ex, word }) => (ex ? accepted(stats, ex.id) : [...sameMeaning(word, allWords()), ...accepted(stats, cardKey(word))]);
 
-// Lo que el modo aventura y las historias necesitan de la app.
+// Lo que el modo aventura necesita de la app.
 const adventureCtx = {
   app: $app, esc, check, fmtPrompt, recordAnswer, alsoRight, reviewed: (key, input) => reviewed(stats, key, input),
   reviewBox: (box, opts) => reviewBox(box, { stats, save: () => store.saveStats(stats), ask: mode === "cloud" ? store.reviewAnswer : null, ...opts }),
   get typeLabel() { return TYPE_LABEL; },
   getStats: () => stats, save: () => store.saveStats(stats),
-  explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, story: store.storyAI, npc: store.npcTalk,
+  explain, blank, attachMic, stopMic, today, toast, words: gameWords, judge: store.judgeSentence, npc: store.npcTalk,
   reviewWord, addXp, progress, forgeExercises,
   lessonFor: (e) => LESSONS.find((l) => l.topics[0] === e.topic),
 };
@@ -336,9 +333,6 @@ installLookup({
 
 // ---------------------------------------------------------------- HOY
 function renderHome() {
-  const due = dueCards().length;
-  const level = englishLevel(stats), prompts = ["A1", "A2", "B1"].includes(level) ? PROMPTS_EASY : WRITING_PROMPTS, prompt = prompts[dayIndex() % prompts.length];
-  const weak = weaknessTable(stats.topics).filter((x) => x.status === "weak" || x.status === "mid");
   const goal = stats.goal || 20, done = todayCount();
   forgeExercises();
   const missions = dailyMissions(stats, today()), week = Math.min(WEEK.days, weekDays(stats, today()));
@@ -356,25 +350,7 @@ function renderHome() {
       <div class="quest-row"><span>Weekly raid: practise on ${WEEK.days} days</span><b>${week}/${WEEK.days}</b></div>
       <div class="bar"><i style="width:${(week / WEEK.days) * 100}%"></i></div>
     </section>
-    <h2>Choose a portal</h2>
-    <div class="tiles">
-      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Review cards</b><span>${due} due</span></a>
-      ${unseen(stats).length ? `<a class="tile" href="#/practicar?cat=fresh">${sprite("scroll", 64)}<b>Fresh exercises</b><span>${unseen(stats).length} made for your weak spots</span></a>` : ""}
-      ${weak.length ? `<a class="tile warn" href="#/practicar?cat=weak">${sprite("ui_mistakes", 64)}<b>Train my weak spots</b><span>${esc(weak.slice(0, 3).map((x) => x.name).join(", "))}</span></a>` : ""}
-      <a class="tile" href="#/practicar?cat=grammar">${sprite("ui_grammar", 64)}<b>Grammar</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "grammar" && e.level === level), level).slice(0, 3).join(", "))}…</span></a>
-      <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Grammar lessons</b><span>${lessonsHint()}</span></a>
-      <a class="tile" href="#/practicar?cat=uoe">${sprite("ui_uoe", 64)}<b>Use of English</b><span>${esc(topicsNear(EXERCISES.filter((e) => e.cat === "uoe"), level).slice(0, 3).join(", "))}…</span></a>
-      <a class="tile" href="#/practicar?cat=vocab">${sprite("ui_vocab", 64)}<b>Vocabulary</b><span>Type it, multiple choice, pairs</span></a>
-      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
-      <a class="tile" href="#/mundo">${sprite("ui_home", 64)}<b>Vell</b><span>The town, and one mission a day</span></a>
-      <a class="tile" href="#/hablar">${sprite("ui_talk", 64)}<b>Talk to the tutor</b><span>Interview, meeting, small talk…</span></a>
-      <a class="tile" href="#/leer">${sprite("ui_read", 64)}<b>Stories</b><span>Read, choose, survive</span></a>
-    </div>
-    <div class="card">
-      <h3>Writing challenge</h3>
-      <p>${esc(prompt)}</p>
-      <p class="muted">Write it and take it to your next class so your teacher can correct it.</p>
-    </div>`;
+  `;
 }
 
 // ---------------------------------------------------------------- TARJETAS
@@ -505,6 +481,19 @@ function forLevel(list, n) {
 }
 function params() { return Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); }
 
+/** Accesos directos de Train: repaso, lecciones y lo que toca reforzar. */
+function shortcuts() {
+  const fresh = unseen(stats).length;
+  const weak = weaknessTable(stats.topics).filter((x) => x.status === "weak" || x.status === "mid");
+  return `<div class="tiles">
+      <a class="tile" href="#/practicar?cat=vocab&mode=flip&deck=__due">${sprite("ui_cards", 64)}<b>Review cards</b><span>${dueCards().length} due</span></a>
+      <a class="tile" href="#/lecciones">${sprite("ui_lessons", 64)}<b>Grammar lessons</b><span>${lessonsHint()}</span></a>
+      ${fresh ? `<a class="tile" href="#/practicar?cat=fresh">${sprite("scroll", 64)}<b>Fresh exercises</b><span>${fresh} made for your weak spots</span></a>` : ""}
+      ${weak.length ? `<a class="tile warn" href="#/practicar?cat=weak">${sprite("ui_mistakes", 64)}<b>Train my weak spots</b><span>${esc(weak.slice(0, 3).map((x) => x.name).join(", "))}</span></a>` : ""}
+      ${stats.mistakes.length ? `<a class="tile warn" href="#/practicar?cat=mistakes">${sprite("ui_mistakes", 64)}<b>Fix my mistakes</b><span>${stats.mistakes.length} exercises</span></a>` : ""}
+    </div>`;
+}
+
 function renderPractice() {
   const p = params();
   if (p.lesson && lessonById(p.lesson)) {
@@ -530,7 +519,7 @@ function renderPractice() {
       ...decks().map((d) => `<option ${p.deck === d ? "selected" : ""}>${esc(d)}</option>`),
       ...Object.keys(BUILTIN_DECKS).map((d) => `<option ${p.deck === "📚 " + d ? "selected" : ""}>📚 ${esc(d)}</option>`),
     ].join("");
-    $app.innerHTML = `<div class="tabs">${tabs}</div>
+    $app.innerHTML = `${shortcuts()}<div class="tabs">${tabs}</div>
       <div class="card">
         <label>Deck <select id="deck">${options}</select></label>
         <h3>Choose a game</h3>
@@ -555,7 +544,7 @@ function renderPractice() {
 
   const pool = EXERCISES.filter((e) => e.cat === cat);
   const level = englishLevel(stats), count = (l) => pool.filter((e) => e.level === l).length;
-  $app.innerHTML = `<div class="tabs">${tabs}</div>
+  $app.innerHTML = `${shortcuts()}<div class="tabs">${tabs}</div>
     <div class="card">
       <div class="form-grid">
         <label>Level <select id="level">${LEVELS.filter(count).map((l) => `<option value="${l}" ${l === level ? "selected" : ""}>${l} · ${LEVEL_INFO[l].name}${l === level && hasLevel(stats) ? " (your level)" : ""}</option>`).join("")}<option value="">All levels</option></select></label>
@@ -565,8 +554,7 @@ function renderPractice() {
       <label class="inline"><input type="checkbox" id="hard"> Hard mode: no options, type everything</label>
       <button class="btn primary" id="go">Start</button>
       <p class="muted" id="count" role="status"></p>
-    </div>
-    ${cat === "grammar" ? `<div class="card"><h3>Not sure about a topic?</h3><p>Read the explanation before you practise.</p><a class="btn" href="#/lecciones">See grammar lessons</a></div>` : ""}`;
+    </div>`;
   const lvSel = document.getElementById("level"), tpSel = document.getElementById("topic");
   const chosen = () => pool.filter((e) => (!lvSel.value || e.level === lvSel.value) && (!tpSel.value || e.topic === tpSel.value));
   const showCount = () => { document.getElementById("count").textContent = `${chosen().length} exercises available.`; };
@@ -1309,10 +1297,7 @@ function renderProgress() {
       <div class="mastery">${[...new Set([...topicsNear(EXERCISES, englishLevel(stats)), ...Object.keys(stats.topics || {})])].sort((a, b) => (stats.topics?.[b]?.ok || 0) - (stats.topics?.[a]?.ok || 0)).map(masteryRow).join("")}</div></div>
     <div class="card"><h3>Exercises to fix (${mistakes.length})</h3>
       ${mistakes.length ? `<ul>${mistakes.map((e) => `<li><span class="tag">${esc(e.topic)}</span> ${fmtPrompt(e.q)}</li>`).join("")}</ul>
-      <a class="btn primary" href="#/practicar?cat=mistakes">Fix my mistakes</a>` : `<p class="muted">Nothing pending. When you miss an exercise it stays here until you get it right.</p>`}</div>
-    <div class="card"><h3>Stories</h3>
-      <p>${Object.keys(stats.rpg.stories.done).length} chapters and ${stats.rpg.stories.quests || 0} side quests finished.</p>
-      <a class="btn" href="#/leer">Go to Stories</a></div>`;
+      <a class="btn primary" href="#/practicar?cat=mistakes">Fix my mistakes</a>` : `<p class="muted">Nothing pending. When you miss an exercise it stays here until you get it right.</p>`}</div>`;
 }
 
 // ---------------------------------------------------------------- AJUSTES
@@ -1331,7 +1316,7 @@ function renderSettings() {
     <div class="card">
       <h3>English level</h3>
       <div class="row">${levelPick("english", englishLevel(stats))}<button class="btn" id="english-btn">Save</button><a class="btn ghost" href="#/nivel">Take the test</a></div>
-      <p class="muted">It decides which exercises, words and stories you get. Your hunter's level does not change.</p>
+      <p class="muted">It decides which exercises and words you get. Your hunter's level does not change.</p>
     </div>
     <div class="card">
       <h3>Daily goal</h3>
@@ -1349,7 +1334,7 @@ function renderSettings() {
     </div>
     <div class="card">
       <h3>Start the adventure again</h3>
-      <p class="muted">Your hunter goes back to level 1 with starting gear, and loses items, shards, rank, trophies and story progress. Your cards, English level, weak spots and streak stay.</p>
+      <p class="muted">Your hunter goes back to level 1 with starting gear, and loses items, shards, rank and trophies. Your cards, English level, weak spots and streak stay.</p>
       <button class="btn bad" id="restart">Restart my adventure</button>
     </div>`;
   const restart = document.getElementById("restart");
