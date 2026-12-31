@@ -40,9 +40,9 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 **Metas de contenido**
 - 100 enemigos normales, 24 jefes y 20 mazmorras. Por mapa nuevo: 10 enemigos, 2 semijefes y 1 boss.
 
-## Mazmorra libre (en prototipo, aún no está en la app)
+## Mazmorra libre
 
-Pedido por el dueño del juego. Vale para cuando se pase a la app.
+Pedido por el dueño del juego. Las seis mazmorras se juegan así; la puerta roja, el examen, la torre y las misiones del mapa van como antes. El código está en `js/roam.js` (plano), `js/dungeon-maps.js` (plantas y textos) y `js/dungeon-look.js` (aspecto de cada una).
 
 - El personaje se mueve libre por la mazmorra; el combate sigue siendo como el de hoy.
 - Sin opción de huir. Pocos enemigos por piso; si te ven, te persiguen mientras te tengan a la vista.
@@ -57,7 +57,9 @@ Pedido por el dueño del juego. Vale para cuando se pase a la app.
 - El jefe final tiene su propia sala épica y no aparece nada más abrir la puerta. Al vencerle se le ve caído (algo de gore), se sigue avanzando hasta un cofre épico y hay una puerta para salir de la mazmorra.
 - Las mazmorras pueden tener algún puzle o trampa.
 - La niebla sigue la vista del jugador por ángulos, no por casillas.
-- Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado).
+- Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado). Luces, trampas, obstáculos y lo que se rompe tienen que encajar: en una de agua no hay antorchas, barrotes ni pinchos, sino cristales, coral y morenas.
+- El fondo del combate es el de la mazmorra en la que se está.
+- Los personajes se dibujan de cuerpo entero.
 - Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
 
 ## Así está hoy
