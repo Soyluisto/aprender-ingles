@@ -47,12 +47,24 @@ Las demás reglas de juego están en [Jugabilidad, «Mazmorra libre»](jugabilid
 
 ## Qué trae cada mazmorra
 
+**Plantas.** El número es libre: el que pida la historia. Cada una es distinta de las demás en forma, decorado, puzle y peligro. El motor de hoy solo sabe de cuatro (dos de exploración, antecámara y jefe): una mazmorra con otro número necesita adaptar antes `js/roam.js`, `enterMap` en `js/rpg.js` y el comprobador.
+
+**Puzles.** Las palancas son solo un ejemplo. Antes de diseñarlos, pide a un subagente puzles y mecánicas nuevas para ese lugar, parte del [catálogo](#catálogo-de-puzles-y-elementos-que-se-mueven) y no repitas lo de las mazmorras que ya hay. Se puede repetir alguno, pero no siempre los mismos. La solución sale de leer y entender un texto en inglés, y fallar nunca deja al jugador sin salida. Ejemplo: una sala de baldosas que se hunden si no se ha entendido la nota.
+
+**Cosas que se mueven**, según el lugar: ríos de lava en un volcán, marea en una cueva marina, desprendimientos en una mina. Avisan antes, se pueden esquivar y no cierran para siempre la salida.
+
+**Sin ventajas contra el jefe final.** Ninguna runa, objeto, puzle ni premio le quita vida ni lo debilita.
+
 - 6 o 7 enemigos normales con nombre ligado al inglés que se entrena.
 - 2 jefes (cada partida sale uno), cada uno con introducción, puerta, ataque de rabia, dos frases finales y segunda forma.
+- Hoy, además, el motor pide:
+
 - Planta 0: entrada, nota, reja, palancas en orden con su pista, cofre con la llave tras la reja, barriles o su equivalente, un prisionero o personaje que habla y puerta en el muro norte.
 - Planta 1: otra nota, cofre y puerta oculta.
 - Antecámara con sitio de descanso y puerta grande. Sala del jefe.
 - Una trampa del suelo y un botín propio.
+
+Los puzles y peligros que no sean palancas, rejas o trampas de suelo aún no existen en el motor: hay que programarlos, probar que se pueden fallar y repetir, y enseñar el nuevo al comprobador.
 
 ## Ficheros que se tocan
 
@@ -140,3 +152,37 @@ Cada mazmorra tiene tres pistas, `music/<id>-1.m4a` a `-3`, y su línea en `TRAC
 ## En camino
 
 Los tamaños de los monstruos (pequeños, medianos y grandes) y unos jefes más grandes se están definiendo aparte. Antes de dibujarlos, mira si ya hay formato nuevo en [Diseño visual](diseno-visual.md).
+
+## Catálogo de puzles y elementos que se mueven
+
+Ideas para elegir y combinar; se pueden inventar otras. Como mucho, una mecánica principal y un elemento en movimiento por planta.
+
+| Puzle | Cómo se juega | Inglés |
+| --- | --- | --- |
+| Baldosas que se hunden | Una nota dice cuáles pisar; fallar te tira abajo, con escalera de vuelta | preposiciones, negaciones |
+| Estatuas que giran | Una placa dice hacia dónde mira cada una | direcciones |
+| El mentiroso | Varios dicen dónde está la llave y solo uno dice la verdad | modales |
+| La receta | Reunir ingredientes y echarlos en orden | imperativos, cantidades |
+| Campanas | Tocarlas en el orden de una historia | pasado, *before/after* |
+| La balanza | Poner las ofrendas según una nota | comparativos |
+| Braseros | Encender unos y no otros, según un diario | *unless*, *except* |
+| La pared escondida | Unas cartas describen el punto exacto | posiciones, ordinales |
+| Santo y seña | Deducirlo de lo que se oye y se lee | preguntas, cortesía |
+| El disfraz | Vestirse como manda un bando | *must*, *mustn't* |
+| Sepulcros | Empujarlos según los epitafios | *next to*, *between* |
+| Compuertas | Cambiar el nivel del agua según las inscripciones | condicionales |
+| El alma en pena | Devolverle lo que cuenta que perdió | relato en pasado |
+| El ladrón | Encontrarlo por su descripción y sus huellas | oraciones de relativo |
+| Puente de frases | Pisar la losa con la palabra que falta | *phrasal verbs* |
+| El durmiente | Cruzar sin hacer lo que dice el aviso | prohibiciones |
+
+| En movimiento | Dónde |
+| --- | --- |
+| Lenguas de lava, géiseres de vapor | volcán, forja |
+| Marea, corrientes que arrastran, morenas | cuevas marinas, cisternas |
+| Desprendimientos, vagonetas | minas |
+| Hielo que hace resbalar | glaciares |
+| Niebla venenosa | pantanos, alcantarillas |
+| Raíces que cierran y abren pasos | bosques corruptos |
+| Telarañas que retienen un turno | nidos |
+| Péndulos y cuchillas | tumbas, fortalezas |

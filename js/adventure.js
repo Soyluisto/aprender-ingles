@@ -496,7 +496,7 @@ function drawLanding() {
   const { rpg } = ctx.getStats(), { run } = rpg, max = R.heroStats(rpg).maxHp;
   const p = panel(`<h3 class="pix">A landing on the stairs</h3><p>You have ${run.hp} of ${max} health. There is time for one thing before floor ${run.floor + 1}, and the place will change again.</p>
     <div class="slots">${run.choices.map((id) => (id === "rest" ? `<button class="slot" data-pick="rest">${sprite("fire0", 48)}<b>Rest</b><small>Recover half your health.</small></button>`
-      : `<button class="slot" data-pick="${id}"><b>${R.BOONS[id].name}</b><small>${id === "insight" ? "Guardians start with 20% less health." : R.BOONS[id].desc}</small></button>`)).join("")}</div><p class="muted">Runes last until you fall.</p>`);
+      : `<button class="slot" data-pick="${id}"><b>${R.BOONS[id].name}</b><small>${R.BOONS[id].desc}</small></button>`)).join("")}</div><p class="muted">Runes last until you fall.</p>`);
   p.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => {
     if (run.phase !== "landing") return;
     const { hp } = run, id = b.dataset.pick;

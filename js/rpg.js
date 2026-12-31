@@ -227,7 +227,7 @@ export const BOONS = {
   life: { name: "Rune of Life", desc: "+3 health per right answer.", heal: 3 },
   focus: { name: "Rune of Focus", desc: "Critical hits one answer sooner.", crit: 1 },
   voice: { name: "Rune of the Voice", desc: "+40% damage with your own sentences.", cast: 1.4 },
-  insight: { name: "Rune of Insight", desc: "The boss starts with 20% less health.", boss: 0.8 },
+  insight: { name: "Rune of Insight", desc: "+3 XP per right answer.", xp: 3 },
 };
 
 // ---------------------------------------------------------------- estado
@@ -313,7 +313,7 @@ export const spendPoint = (rpg, stat) => keepHealth(rpg, () => { rpg.points[stat
 
 export const heroStats = (rpg) => { const level = levelOf(rpg.xp), t = totals(rpg, level); return { level, ...t, maxHp: t.hp }; };
 /** Suma de equipo, estilo, runas y presagio. MULT multiplican y SUM suman. */
-const MULT = ["dmg", "taken", "cast", "boss", "spell", "mana"], SUM = ["heal", "xp", "crit"];
+const MULT = ["dmg", "taken", "cast", "spell", "mana"], SUM = ["heal", "xp", "crit"];
 export function mods(rpg) {
   const out = { weights: {}, ...Object.fromEntries([...MULT.map((k) => [k, 1]), ...SUM.map((k) => [k, 0])]) }, run = rpg.run;
   const { dmg, cast, mana, crit } = STYLES[styleOf(rpg)];
@@ -443,7 +443,7 @@ export function advance(rpg, env) {
   Object.assign(run, { step: run.step + 1, last: null, foe: null, q: null, cast: null, trap: null, round: 0, finish: false, tries: 0, clean: true, guard: false });
   const st = stepOf(run);
   if (st.type === "foe") {
-    const hp = Math.round(st.hp * FOE_HP * scale(rpg) * (st.boss || st.guardian ? mods(rpg).boss : 1));
+    const hp = Math.round(st.hp * FOE_HP * scale(rpg));
     run.foe = { hp, max: hp };
     run.guard = !!STYLES[styleOf(rpg)].guard && (!run.floor || newWing(run) || !!held); // en la torre, un bloqueo por ala: con uno por combate no se caería nunca
     nextQuestion(rpg, env);

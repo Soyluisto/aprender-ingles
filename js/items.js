@@ -67,7 +67,7 @@ for (const quest in QUEST_GEAR) QUEST_GEAR[quest].forEach(([id, name, kind, main
 
 const PERKS = {
   dmg: (v) => `+${pct(v)}% damage`, spell: (v) => `+${pct(v)}% spell damage`, cast: (v) => `+${pct(v)}% damage with your own sentences`, mana: (v) => `+${pct(v)}% mana`,
-  taken: (v) => `${-pct(v)}% less damage taken`, boss: (v) => `Bosses start with ${-pct(v)}% less health`, heal: (v) => `+${v} health per right answer`, xp: (v) => `+${v} XP per right answer`,
+  taken: (v) => `${-pct(v)}% less damage taken`, heal: (v) => `+${v} health per right answer`, xp: (v) => `+${v} XP per right answer`,
   crit: () => "Critical hits come one answer sooner", dodge: (v) => `+${v}% dodge`, ward: () => "You enter every dungeon with a rune shield",
 };
 const pct = (v) => Math.round((v - 1) * 100);
