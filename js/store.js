@@ -15,15 +15,28 @@ export const defaultStats = () => ({
 
 let sb = null;
 let user = null;
+let google = false;   // ¿está Google activado en Supabase?
+let authError = "";   // error devuelto al volver de Google
 export const isCloud = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 export async function init() {
   if (!isCloud()) return { mode: "local", user: null };
   const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Al volver de Google, un fallo llega en la dirección (?error_description=… o #error_description=…).
+  const back = new URLSearchParams(location.search || location.hash.replace(/^#\/?/, ""));
+  authError = back.get("error_description") || "";
+  if (authError) history.replaceState(null, "", location.pathname);
+  // PKCE: la vuelta trae ?code=…, que no choca con las rutas #/… de la app.
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: "pkce" } });
   const { data } = await sb.auth.getSession();
   user = data.session?.user ?? null;
+  if (!user) await checkGoogle();
   return { mode: "cloud", user };
+}
+
+async function checkGoogle() {
+  google = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(5000) })
+    .then((r) => r.json()).then((s) => !!s.external?.google).catch(() => false);
 }
 
 export async function signIn(email, password) {
@@ -32,7 +45,34 @@ export async function signIn(email, password) {
   user = data.user;
   return user;
 }
-export async function signOut() { if (sb) await sb.auth.signOut(); user = null; }
+export async function signOut() { if (sb) await sb.auth.signOut(); user = null; authError = ""; if (sb) await checkGoogle(); }
+export const hasGoogle = () => google;
+export const loginError = () => authError;
+export async function signInWithGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+  if (error) throw error;
+}
+
+// ---------- Permisos ----------
+// false solo si el servidor dice que no: sin conexión se deja pasar (la base de datos manda igualmente).
+export async function isApproved() {
+  const { data, error } = await sb.rpc("is_allowed");
+  return !!error || data === true;
+}
+export async function isAdmin() {
+  if (!sb) return false;
+  const { data, error } = await sb.rpc("is_admin");
+  return !error && data === true;
+}
+export async function listPeople() {
+  const { data, error } = await sb.rpc("admin_people");
+  if (error) throw error;
+  return data;
+}
+export async function setAccess(person, allow) {
+  const { error } = await sb.rpc("admin_set_access", { person, allow });
+  if (error) throw error;
+}
 export async function changePassword(password) {
   const { error } = await sb.auth.updateUser({ password });
   if (error) throw error;

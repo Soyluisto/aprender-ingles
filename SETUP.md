@@ -14,23 +14,25 @@ Tardarás unos 10 minutos. Todo es gratis.
 2. Copia todo el contenido de [`supabase/schema.sql`](supabase/schema.sql), pégalo y pulsa **Run**.
 3. Debe decir "Success. No rows returned".
 
-## 3. Cierra el registro público (solo entra quien tú autorices)
+## 3. Entrar con Google
 
-1. **Authentication** → **Sign In / Providers** (o **Providers** en algunas versiones).
-2. Desactiva **Allow new users to sign up** y guarda.
-   Así nadie puede crearse una cuenta por su cuenta.
+1. En https://console.cloud.google.com crea un proyecto, configura la pantalla de consentimiento (**Google Auth Platform**, público **External**) y publícala.
+2. **Clients** → **Create client** → **Web application**. En **Authorized redirect URIs** pon `https://<tu-proyecto>.supabase.co/auth/v1/callback`.
+3. Supabase → **Authentication** → **Sign In / Providers** → **Google**: actívalo y pega el Client ID y el Client secret.
+4. En esa misma pantalla deja activados **Allow new users to sign up** y **Confirm email**. Tener cuenta no da acceso: hay que estar aprobado.
+5. **Authentication** → **URL Configuration**: en **Site URL** pon la dirección de la web y añade en **Redirect URLs** todas las direcciones desde las que se abre.
 
-## 4. Crea tu usuario (y el de quien quieras invitar)
+El botón "Continue with Google" aparece solo cuando Google está activado.
 
-1. **Authentication** → **Users** → **Add user** → **Create new user**.
-2. Escribe el email y una contraseña, marca **Auto Confirm User** y pulsa **Create user**.
-3. Autoriza su email en **SQL Editor**:
-   `insert into public.allowed_users(email) values ('su-email@ejemplo.com');`
-   (doble seguridad: sin estar en esta lista no puede leer ni guardar nada).
-4. Cada usuario solo ve sus propias tarjetas.
-5. Para quitarle el acceso a alguien: borra su usuario en esa lista y su email de `allowed_users`.
+## 4. Aprobar a la gente
 
-> También puedes pedirle a Claude que lo haga por ti.
+1. Márcate como administrador (una sola vez) en **SQL Editor**:
+   `update public.allowed_users set is_admin = true where email = 'su-email@ejemplo.com';`
+   (si tu email no está en la lista, insértalo antes).
+2. Quien entre con Google por primera vez verá "Waiting for approval".
+3. En la app, **Settings → People**: **Accept**, **Reject** o **Remove access**.
+
+Cada usuario solo ve sus propias tarjetas.
 
 ## 5. Copia las claves a la app
 
