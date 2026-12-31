@@ -31,7 +31,7 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 `;
 for (const d of Object.values(DUNGEONS)) md += `
 ### ${d.name}
-- Entrena: ${d.trains}
+- Entrena: ${d.trains || "todo tipo de inglés"}
 - Enemigos: ${d.foes.map((f) => f[0]).join(", ")}
 - Jefes: ${d.bosses.map((b) => b.name).join(", ")}
 `;

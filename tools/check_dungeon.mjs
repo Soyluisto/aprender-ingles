@@ -28,7 +28,7 @@ for (const id of ids) {
     for (const [name, sprite] of d.foes) if (!ATLAS[sprite]) bad(`el enemigo ${name} usa el sprite "${sprite}", que no está en el atlas`);
     if (!ATLAS[d.gate]) bad(`falta el sprite de la puerta "${d.gate}" en el atlas`);
     if (!new RegExp(`\\b${d.theme}:`).test(scene)) bad(`el tema "${d.theme}" no está en LIGHT (js/scene.js)`);
-    for (const t of d.topics) if (!EXERCISES.some((e) => e.topic === t)) bad(`no hay ningún ejercicio del tema "${t}"`);
+    for (const t of d.topics || []) if (!EXERCISES.some((e) => e.topic === t)) bad(`no hay ningún ejercicio del tema "${t}"`);
     if (!COMMON_DROPS[id]) bad("no tiene botín común en COMMON_DROPS (js/catalog.js)");
     for (const b of d.bosses) {
       const s = b.sprite, story = m.bosses?.[s];

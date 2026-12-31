@@ -11,7 +11,7 @@ Crea una mazmorra nueva para Dungeon of Tongues.
 Tema: [p. ej. un monasterio helado en la montaña]
 Se abre a nivel: [número]
 Duración: [corta / media / larga]
-Qué inglés entrena: [temas, o "propón tú"]
+Qué inglés entrena: [todo, o solo estos temas: …]
 Algo que quiero que tenga: [puzle, trampa, personaje, o nada]
 
 Sigue docs/biblia/mazmorras.md de principio a fin. Antes de gastar en dibujos, enséñame la propuesta corta del paso 2 y espera mi respuesta. No me desveles jefes, giros ni soluciones. No publiques sin preguntarme.
@@ -22,7 +22,7 @@ Sigue docs/biblia/mazmorras.md de principio a fin. Antes de gastar en dibujos, e
 | Paso | Qué hace | Cuándo está hecho |
 | --- | --- | --- |
 | 1. Leer | Las guías de esta carpeta y el [registro](registro-SPOILERS.md). Mira si `main` ha cambiado desde que se escribió esta guía (`git log -- js/roam.js`). | Sabe qué nombres, enemigos y temas están cogidos. |
-| 2. Proponer | Piensa tres ideas y elige la mejor. Escribe el lore del lugar y por qué está cada objeto, trampa y enemigo (ver «El lugar manda»). Enseña al dueño, sin spoilers: nombre, lugar y su historia en dos líneas, ambiente, qué alumbra, qué trampa, qué se rompe, qué inglés entrena y cuánto costarán los dibujos. | El dueño dice que sí. |
+| 2. Proponer | Piensa tres ideas y elige la mejor. Escribe el lore del lugar y por qué está cada objeto, trampa y enemigo (ver «El lugar manda»). Enseña al dueño, sin spoilers: nombre, lugar y su historia en dos líneas, ambiente, qué alumbra, qué trampa, qué se rompe y cuánto costarán los dibujos. | El dueño dice que sí. |
 | 3. Escribir | Una sola persona escribe todo: ficha, historias de los jefes, notas, puzle y personaje. | Textos en sus versiones de nivel. |
 | 4. Planos | Dos plantas de exploración nuevas; antecámara y sala del jefe copiadas. | El comprobador no protesta de los planos. |
 | 5. Dibujar | Primero el decorado y dos enemigos, mirados dentro del juego; luego el resto. | Todo se ve entero, del mismo estilo y del tema. |
@@ -55,7 +55,7 @@ Las demás reglas de juego están en [Jugabilidad, «Mazmorra libre»](jugabilid
 
 **Sin ventajas contra el jefe final.** Ninguna runa, objeto, puzle ni premio le quita vida ni lo debilita.
 
-- 6 o 7 enemigos normales con nombre ligado al inglés que se entrena.
+- 6 o 7 enemigos normales.
 - 2 jefes (cada partida sale uno), cada uno con introducción, puerta, ataque de rabia, dos frases finales y segunda forma.
 - Hoy, además, el motor pide:
 
@@ -72,7 +72,7 @@ Los puzles y peligros que no sean palancas, rejas o trampas de suelo aún no exi
 
 | Fichero | Qué añadir |
 | --- | --- |
-| `js/rpg.js`, `DUNGEONS` | `name`, `level`, `power`, `length` (`short`, `medium`, `long`), `theme`, `gate`, `intro`, `trains`, `topics` (temas que existan en los ejercicios), `foes` `[nombre, sprite, rasgo?]` y `bosses` |
+| `js/rpg.js`, `DUNGEONS` | `name`, `level`, `power`, `length` (`short`, `medium`, `long`), `theme`, `gate`, `intro`, (`trains` y `topics` solo si se centra en unos temas), `foes` `[nombre, sprite, rasgo?]` y `bosses` |
 | `js/dungeon-maps.js` | `floors` (4), `tint`, `carpet`, `emblem`, `room`, `npc` y `bosses` (la historia de cada jefe, por su sprite) |
 | `js/dungeon-look.js`, `LOOKS` | textos de trampa, barril, reja y descanso, color de la luz, adorno de pared, y qué dibujos propios tiene (`light`, `trap`, `bars`, `barrel`) |
 | `img/dungeon/` | los dibujos de la tabla de abajo |
@@ -87,6 +87,12 @@ Cada pieza de jefe tiene un id que no se repite en todo el juego y su dibujo en 
 Después de tocar catálogo o sprites se rehace el atlas (hace falta Python con Pillow, y node): `python3 tools/build_atlas.py <rltiles>`. Los tiles se bajan de `http://archive.ubuntu.com/ubuntu/pool/universe/c/crawl/crawl_0.28.0.orig.tar.xz` (carpeta `source/rltiles`).
 
 Se puede reutilizar un `theme` y una puerta que ya existan: el fondo del combate sale de `<id>-bg.png`.
+
+## Inglés que se pregunta
+
+Salvo que el dueño diga otra cosa, **una mazmorra pregunta de todo** (gramática, *Use of English* y vocabulario), al nivel del jugador y con sus fallos: no se le pone `topics`. La historia, las notas y los gritos del jefe tampoco dependen de un tema de gramática.
+
+**Vocabulario nuevo**: palabras útiles para el día a día, siempre en preguntas de elegir opción. Una de cada cinco preguntas de la mazmorra es de vocabulario, y sube de nivel con el jugador. Se añaden en `js/bank-vocab.js`; una palabra que no se vaya a usar en la vida diaria no entra.
 
 ## Textos
 

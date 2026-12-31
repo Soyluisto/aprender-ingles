@@ -26,6 +26,7 @@ Los números de «Así está hoy» viven en el código; si no coinciden, manda e
 - Estilo libre: no hay clases fijas.
 - El equipo puesto **se ve en el personaje** en los combates y en la pantalla de equipo.
 - Andando por la mazmorra, el personaje es un dibujo con sus cuatro vistas (frente, espalda y lados). Su raza, sexo y oficio (guerrero, mago o asesino) los elige el jugador; el oficio solo cambia el aspecto, no depende del arma.
+- Las mazmorras preguntan **todo tipo de inglés**, salvo que se diga otra cosa. El vocabulario nuevo es útil para el día a día, sube de nivel con el jugador y se pregunta eligiendo opción.
 - **Nada debilita al jefe final**: ni runas, ni objetos, ni premios que le quiten vida.
 - Las mazmorras tienen las plantas que pida su historia, todas distintas entre sí, con puzles variados (no siempre palancas) y cosas que se mueven según el lugar.
 - Cada mazmorra suelta solo sus objetos; las **épicas y legendarias**, solo jefes concretos con su misma temática.

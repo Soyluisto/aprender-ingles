@@ -31,8 +31,8 @@ const FALSE_OPTION = {
   u23: "do", u24: "puts", u25: "made", u26: "heavily",
 };
 const falseOption = (ex) => ex.bad || FALSE_OPTION[ex.id];
-export const canJudge = (ex) => ex.type === "error" || (!!falseOption(ex) && !!sentenceOf(ex));
-export const canScramble = (ex) => { const n = sentenceOf(ex)?.split(" ").length; return n >= (EASY.includes(ex.level) ? 5 : 7) && n <= 20; };
+export const canJudge = (ex) => !ex.choice && (ex.type === "error" || (!!falseOption(ex) && !!sentenceOf(ex)));
+export const canScramble = (ex) => { if (ex.choice) return false; const n = sentenceOf(ex)?.split(" ").length; return n >= (EASY.includes(ex.level) ? 5 : 7) && n <= 20; };
 const EASY = ["A1", "A2"];
 
 const chunksOf = (sentence) => {

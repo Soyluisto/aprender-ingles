@@ -8,32 +8,32 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 ## Mazmorras
 
 ### Crypt of the Conditional
-- Entrena: conditionals, wishes and inversion
+- Entrena: todo tipo de inglés
 - Enemigos: If-Goblin, Remorseful Skeleton, Ghoul of Regret, Impatient Orc, Wishbinder, Count Unless, Wraith of What-If
 - Jefes: Lord Hadnot, Ossifer, the Would-Be Dragon
 
 ### Temple of Hours
-- Entrena: narrative, perfect and future tenses
+- Entrena: todo tipo de inglés
 - Enemigos: Unfinished Mummy, Guardian of Yesterday, Clockwork Scarab, Pharaoh's Ant, Royal Has-Been, Ushabti of Tomorrow
 - Jefes: Pharaoh Hasbeen, The Hour-Eater
 
 ### The Word Forge
-- Entrena: gerunds, relatives, articles, linkers and word order
+- Entrena: todo tipo de inglés
 - Enemigos: Ember of Doing, Iron Infinitive, Salamander Which-Is, Molten Quantifier, Imp of Wrong Articles, Efreet However
 - Jefes: Forgemaster Verboten, The Iron Grammarian
 
 ### Hall of the Faceless
-- Entrena: passive, reported speech, causative and emphasis
+- Entrena: todo tipo de inglés
 - Enemigos: Shadow of the Agent, Reported Phantom, Flayed Informant, Silent Spectre, Wraith of Hearsay, Shadowed Reaper
 - Jefes: The Faceless Queen, The Second-Hand Voice
 
 ### The Oracle's Depths
-- Entrena: modals, deduction and question tags
+- Entrena: todo tipo de inglés
 - Enemigos: Drowned Maybe, Serpent of Must-Not, Harpy of Tags, Crystal Certainty, Tengu of Perhaps, Ice Devil of Doubt
 - Jefes: The Sphinx of Must-Have, Almight, the Drowned Oracle
 
 ### The Shifting Library
-- Entrena: Use of English: transformations, word formation, collocations and phrasal verbs
+- Entrena: todo tipo de inglés
 - Enemigos: Crystal Tome, Earthen Tome, Frostbound Tome, Lost Footnote, Ink Shadow, Silent Librarian
 - Jefes: Archivist Paraphrase, The Idiom That Should Not Be
 
