@@ -867,7 +867,76 @@ function drawFire(px, py, t) {
     for (let i = 0; i < h + (k === 1 ? 2 : k === 2 ? -1 : 0); i++) { const ww = Math.max(1, Math.round(w * (1 - i / (h + 2)))); r(c, 16 - Math.floor(ww / 2) + ((i + k) % 4 === 0 ? 1 : 0), 22 - i, ww, 1); }
 }
 const EPIC = new Image(); EPIC.src = "data:image/png;base64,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";
+// ---- cave floors: the squares still rule the game, but the picture is one painted piece with rounded, rough edges
+const rock = new WeakMap();
+function paintCave(map) {
+  const w = map[0].length * T, h = map.length * T, out = document.createElement("canvas"); out.width = w; out.height = h;
+  const x = out.getContext("2d"), img2 = x.createImageData(w, h), d = img2.data;
+  const solidAt = (cx, cy) => cy < 0 || cy >= map.length || cx < 0 || cx >= map[0].length || "#TDXLPE".includes(map[cy][cx]);
+  const rand = (a, b) => { let n = Math.imul(a, 374761393) ^ Math.imul(b, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const noise = (a, b, s) => { const i = Math.floor(a / s), j = Math.floor(b / s), u = a / s - i, v = b / s - j, q = u * u * (3 - 2 * u), r = v * v * (3 - 2 * v);
+    return (rand(i, j) * (1 - q) + rand(i + 1, j) * q) * (1 - r) + (rand(i, j + 1) * (1 - q) + rand(i + 1, j + 1) * q) * r; };
+  // how much "rock" there is at a pixel: blended from the four nearest squares, then roughened
+  const stone = (a, b) => { const gx = a / T - .5, gy = b / T - .5, i = Math.floor(gx), j = Math.floor(gy), u = gx - i, v = gy - j;
+    const val = (solidAt(i, j) * (1 - u) + solidAt(i + 1, j) * u) * (1 - v) + (solidAt(i, j + 1) * (1 - u) + solidAt(i + 1, j + 1) * u) * v;
+    return val + (noise(a, b, 13) - .5) * .42 + (noise(a + 99, b + 57, 5) - .5) * .16; };
+  const W2 = w / 2, H2 = h / 2, solidPx = new Uint8Array(W2 * H2);
+  for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) solidPx[j * W2 + i] = stone(i * 2 + 1, j * 2 + 1) > .48;
+  const isRock = (i, j) => i < 0 || j < 0 || i >= W2 || j >= H2 || solidPx[j * W2 + i] === 1;
+  // flagstones of the floor: uneven pebbles instead of a grid
+  const pebble = (a, b) => { const S2 = 15, i = Math.floor(a / S2), j = Math.floor(b / S2); let d1 = 1e9, d2 = 1e9, id = 0;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { const cx = (i + di + rand(i + di, j + dj)) * S2, cy = (j + dj + rand(j + dj + 31, i + di)) * S2, q = Math.hypot(a - cx, b - cy);
+      if (q < d1) { d2 = d1; d1 = q; id = rand(i + di + 7, j + dj + 3); } else if (q < d2) d2 = q; }
+    return [d2 - d1, id]; };
+  const FACE_H = 9; // how tall the rock face is, in half pixels
+  for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) {
+    let c;
+    const a = i * 2, b = j * 2, grain = rand(i, j) * 12 - 6;
+    if (!isRock(i, j)) {
+      const [gap, id] = pebble(a, b), tone = 112 + id * 34;
+      c = gap < 1.6 ? [66, 58, 52] : [tone + grain + 8, tone + grain - 4, tone + grain - 22];
+      let near = 0; for (let k = 1; k <= 5; k++) if (isRock(i, j - k) || isRock(i - k, j) || isRock(i + k, j) || isRock(i, j + k)) { near = 6 - k; break; }
+      c = c.map((v) => v * (1 - near * .085));
+    } else {
+      let below = 0; for (let k = 1; k <= FACE_H; k++) if (!isRock(i, j + k)) { below = k; break; }
+      if (below) { // the face of the rock, seen from the front
+        const vein = noise(a * 2.4, b * .7, 9), tone = 62 + vein * 52 - (below < 3 ? 26 : 0) + (below > FACE_H - 2 ? 34 : 0);
+        c = [tone + grain, tone + grain - 6, tone + grain + 6];
+      } else {
+        const lump = noise(a, b, 9), tone = 24 + lump * 30;
+        c = [tone + grain * .5, tone - 4 + grain * .5, tone + 6 + grain * .5];
+        if (!isRock(i - 2, j) || !isRock(i + 2, j) || !isRock(i, j - 2)) c = [128, 116, 120];
+        else if (!isRock(i - 3, j) || !isRock(i + 3, j) || !isRock(i, j - 3)) c = [16, 13, 20];
+      }
+    }
+    if (L.tint) { const l = c[0] * .3 + c[1] * .55 + c[2] * .15, k = isRock(i, j) ? L.tint.wall : L.tint.floor; c = k.map((v) => Math.min(255, l * v)); }
+    for (const [ox, oy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const o = ((b + oy) * w + a + ox) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
+  }
+  x.putImageData(img2, 0, 0); return out;
+}
+function drawCaveCell(x, y, px, py) {
+  const floor = FLOORS[S.floor], c = at(x, y);
+  if (!rock.has(floor)) rock.set(floor, paintCave(floor.map));
+  g.drawImage(rock.get(floor), x * T, y * T, T, T, px, py, T, T);
+  if (isWall(x, y)) { // things built into the rock
+    if (c === "D") drawDoor(px, py);
+    if (c === "X") drawMoon(px, py);
+    if (c === "L") drawLever(px, py, floor.levers[x + "," + y], S.pulled.includes(floor.levers[x + "," + y]) || !gateShut());
+    if (c === "P") drawPlaque(px, py);
+    return;
+  }
+  const prop = DECOR[x + "," + y], h = hash(x, y);
+  if (c === "." && !prop && h % 19 === 0) drawPuddle(px, py, performance.now());
+  if (prop && prop !== "big") g.drawImage(PROPS[prop], px, py, T, T);
+  if (prop === "cracked") drawCracks(px, py);
+  const off = floor.spikes[x + "," + y];
+  if (off !== undefined) drawSpikes(px, py, spikeState(off, performance.now()));
+  if (c === "B" || c === "G") drawBars(g, px, py);
+  if (c === "N") tile(g, "grave_sign", px, py);
+  if (c === "C") drawChest(px, py);
+}
 function drawCell(x, y, px, py) {
+  if (FLOORS[S.floor].cave) return drawCaveCell(x, y, px, py);
   const c = at(x, y), v = (x * 7 + y * 3) % 4;
   if (isWall(x, y)) {
     if (!isWall(x, y + 1) && y + 1 < MAP.length) {
@@ -1180,6 +1249,11 @@ function setDungeon(name) {
   ({ floors: FLOORS, questions: QUESTIONS, foes: FOES, loot: LOOT, talk: TALK, camp: CAMP, boss: BOSS } = k);
   PROPS.prisoner = k.npc; [FLOOR, FACE, TOP] = k.tiles;
   reset();
+}
+{ // one cave-shaped floor to try, on top of the sea caves
+  const deep = DUNGEONS.deep, first = deep.floors[0];
+  TEXTS.cave = TEXTS.deep;
+  DUNGEONS.cave = { ...deep, menu: "Sample: a rounded cave", floors: [{ ...first, cave: true, map: ["###T############D####", "###..C#......###....#", "#.....##.....###....#", "#.....G.......##....#", "##.#####....####.##.#", "#####T##...#####.T#.#", "##..w#T#...N###.....#", "##........s.###.....#", "#.....##....###...r.#", "##.##..###.####...###", "#########..####..####", "#LLLP#####.#####.#.##", "#....####.....##....#", "#.....###.H.........#", "#............###....#", "#########BBBB########", "#########....########", "#####################"] }, ...deep.floors.slice(1)] };
 }
 $("dungeon").onclick = () => {
   if (S.encounter || stage) return;
