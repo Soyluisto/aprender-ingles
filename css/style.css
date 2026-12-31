@@ -78,6 +78,7 @@ table.cards input { padding: 4px 6px; margin-bottom: 4px; }
 .session { max-width: 680px; margin: auto; }
 .session-head { display: flex; justify-content: space-between; margin: 14px 0 4px; font-weight: 600; }
 .session-head a { text-decoration: none; font-weight: 400; }
+.session-head .mute { background: none; border: 0; padding: 0 4px; font-size: 1.1rem; cursor: pointer; }
 .q .prompt { font-size: 1.2rem; margin: 10px 0 16px; }
 .tag { display: inline-block; font-size: .75rem; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; }
 .gap { color: var(--accent); font-weight: 700; letter-spacing: 1px; }
@@ -186,6 +187,7 @@ table.lesson th { background: var(--accent-soft); }
 .rpg .slot { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font: inherit; font-size: .9rem; color: var(--fg);
   background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px 8px; }
 .rpg button.slot { cursor: pointer; } .rpg button.slot:hover:not(:disabled), .rpg .slot.on { border-color: var(--accent); } .rpg .slot:disabled { opacity: .45; cursor: default; }
+.looks { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
 .rarity { font-size: .75rem; color: var(--muted); } 
 .uncommon { --rar: #6fd08a; } .rare { --rar: #7db7ff; } .epic { --rar: #c39bff; } .legendary { --rar: #ffb23e; } .rarity:not(.common), b.uncommon, b.rare, b.epic, b.legendary { color: var(--rar); }
 .bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }

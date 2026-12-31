@@ -365,11 +365,16 @@ export function createRoam(el, o) {
   const canvas = el.querySelector(".roam-canvas"), mini = el.querySelector(".roam-mini"), msg = el.querySelector(".roam-msg"), act = el.querySelector(".roam-act"), sheet = el.querySelector(".roam-ask"), view = el.querySelector(".roam-view");
   g = canvas.getContext("2d");
   const mg = mini.getContext("2d"), say = (t) => (msg.textContent = t);
-  let path = [], held = null, nextStep = 0, last = 0, flash = 0, encounter = null, data, floor, hero, foes = [], fx = [], blocked, vis = new Set(), seen, alive = true, shown = null, stung = 0, lastTurn = performance.now(), facingLeft = false, onAct = null;
+  let path = [], held = null, nextStep = 0, last = 0, flash = 0, encounter = null, data, floor, hero, foes = [], fx = [], blocked, vis = new Set(), seen, alive = true, shown = null, stung = 0, lastTurn = performance.now(), dir = 0, onAct = null;
 
-  // ---- el muñeco, con todo lo que lleva puesto
-  const doll = document.createElement("canvas"); doll.width = T; doll.height = T;
-  function paintDoll() { const c = doll.getContext("2d"); c.clearRect(0, 0, T, T); for (const l of o.hero()) if (ATLAS[l]) tile(c, l, 0, -((ATLAS[l][2] || 1) - 1) * T); }
+  // ---- el héroe: una hoja con sus cuatro vistas (0 frente, 1 derecha, 2 espalda, 3 izquierda)
+  const skin = image(o.skin);
+
+  function drawHero(x, y, walk) {
+    g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.ellipse(x + T / 2, y + T - 4, 11, 3.5, 0, 0, 7); g.fill();
+    const hop = calm || walk < 0 ? 0 : walk < .5 ? 2 : 1; // los pies van en la fila 62 de la hoja
+    if (skin.complete && skin.naturalWidth) g.drawImage(skin, dir * 64, 0, 64, 64, x + T / 2 - 32, y + T - 3 - 62 - hop, 64, 64);
+  }
 
   function load(n) {
     if (n < 2 && !map.floors[n]) fillFloor(run, n, rnd);
@@ -401,7 +406,7 @@ export function createRoam(el, o) {
   const solid = (x, y) => "#TDXBLPFEY".includes(at(x, y)) || (at(x, y) === "G" && gateShut()) || blocked.has(x + "," + y);
   const foeAt = (x, y) => foes.find((f) => f.x === x && f.y === y);
   const thingAt = (x, y) => floor.things.find((t) => t.x === x && t.y === y && !map.done.includes(t.i));
-  const facingTo = (dx) => { if (dx) facingLeft = dx < 0; };
+  const facingTo = (dx, dy) => { dir = dx > 0 ? 1 : dx < 0 ? 3 : dy < 0 ? 2 : 0; };
 
   /** Lo que ve el héroe: a menos de 4,5 casillas y sin muro por medio. */
   function look() {
@@ -444,7 +449,7 @@ export function createRoam(el, o) {
   function step(dx, dy) {
     if (busy()) return;
     const x = hero.x + dx, y = hero.y + dy, c = at(x, y), foe = foeAt(x, y);
-    facingTo(dx);
+    facingTo(dx, dy);
     if (foe) return attack(foe);
     if (data.barrels?.includes(x + "," + y) && !map.barrels.includes(x + "," + y)) { path = []; return smash(x + "," + y); }
     if (data.prisoner === x + "," + y || (c === "B" && data.prisoner === (x + dx) + "," + (y + dy))) { path = []; return talk(); }
@@ -520,7 +525,7 @@ export function createRoam(el, o) {
     path = []; held = null;
     const name = run.steps[f.i].name;
     if (calm) return fight(f);
-    facingTo(f.x - hero.x);
+    facingTo(f.x - hero.x, f.y - hero.y);
     encounter = { f, name, t0: performance.now(), lunged: false, home: [f.x, f.y] };
     say(`${/^[AEIOU]/.test(name) ? "An" : "A"} ${name} attacks!`);
   }
@@ -814,7 +819,7 @@ export function createRoam(el, o) {
       if (c === "Y") lights.push([px + 16, py + 14]);
     }
     const hx = Math.round(hero.dx * T - cam.x), hy = Math.round(hero.dy * T - cam.y);
-    const things = [[hero.dy + .01, () => figure(g, doll, 0, hx, hy - 3, { walk: walking, t: now, face: facingLeft ? -1 : 1 })]];
+    const things = [[hero.dy + .01, () => drawHero(hx, hy, walking)]];
     for (const [kind, x, y] of data.big) things.push([y, () => drawBig(kind, x, y)]);
     for (const it of floor.things) if (!map.done.includes(it.i) && vis.has(it.x + "," + it.y)) things.push([it.y - .5, () => {
       const px = it.x * T - cam.x, py = it.y * T - cam.y;
@@ -914,7 +919,6 @@ export function createRoam(el, o) {
   addEventListener("keydown", onKey);
 
   const tiles = dun.tint ? [FLOOR.map((c) => tint(c, dun.tint.floor)), FACE.map((c) => tint(c, dun.tint.wall)), tint(TOP, dun.tint.wall)] : [FLOOR, FACE, TOP];
-  paintDoll(); if (!atlas.complete) atlas.addEventListener("load", paintDoll, { once: true });
   load(map.floor);
   say(map.started ? goal() : text(story.intro));
   if (!map.started) { map.started = true; persist(); }

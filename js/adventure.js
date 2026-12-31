@@ -9,11 +9,12 @@ import { englishLevel, hasLevel } from "./levels.js";
 import { scrambleBody } from "./scramble.js";
 import { startOf, typeBody } from "./typebox.js";
 import { bestSlot, diffHtml, dropsHtml, gearHtml, itemBody, wireGear } from "./gearview.js";
-import { bossPic, createScene, heroLayers, sprite } from "./scene.js";
+import { bossPic, createScene, heroLayers, heroPic, sprite } from "./scene.js";
 import { campPicture, createRoam } from "./roam.js";
 import { near } from "./levels.js";
 import { lookImage, lookOf } from "./dungeon-look.js";
 import { DUNGEON_MAPS } from "./dungeon-maps.js";
+import * as music from "./music.js";
 
 const rnd = Math.random;
 const byId = (id) => EXERCISES.find((e) => e.id === id);
@@ -44,7 +45,7 @@ export function heroBanner({ rpg, ...stats }) {
   const { level, into, need } = R.levelInfo(rpg.xp), run = rpg.run;
   const label = !rpg.hero ? "Create your hero" : run ? "Continue the expedition" : hasLevel(stats) ? "Go on an adventure" : "Take the level test";
   return `<a class="rpg window hero-banner" href="#/aventura${rpg.hero && run ? "?sala=1" : ""}">
-    ${rpg.hero ? sprite(heroLayers(rpg), 64) : sprite("ui_sword", 64)}
+    ${rpg.hero ? heroPic(rpg.hero, rpg.look) : sprite("ui_sword", 64)}
     <span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span>
     <span class="grow"><b class="pix">${rpg.hero ? `${R.HEROES[rpg.hero].name} · Level ${level}` : "Your adventure starts here"}</b>
       <span class="meter xp"><i style="width:${(into / need) * 100}%"></i></span><small>${into}/${need} XP. ${R.nextGoal(rpg)}</small></span>
@@ -53,12 +54,18 @@ export function heroBanner({ rpg, ...stats }) {
 
 // ---------------------------------------------------------------- elegir héroe
 function renderHeroPicker() {
-  const rpg = ctx.getStats().rpg, preview = (hero) => sprite(heroLayers({ ...rpg, hero }), 64);
-  $app.innerHTML = `<div class="rpg panel">
+  const rpg = ctx.getStats().rpg;
+  let look = R.HERO_LOOKS[rpg.look] ? rpg.look : "warrior";
+  const draw = () => {
+    $app.innerHTML = `<div class="rpg panel">
     <h2 class="pix">Choose your hero</h2>
-    <p>They all fight the same way: what counts is your English. You can change whenever you like.</p>
-    <div class="heroes">${Object.entries(R.HEROES).map(([id, h]) => `<button class="slot" data-hero="${id}">${preview(id)}<b>${h.name}</b></button>`).join("")}</div></div>`;
-  $app.querySelectorAll("[data-hero]").forEach((b) => (b.onclick = () => { rpg.hero = b.dataset.hero; ctx.save(); renderCamp(); window.scrollTo(0, 0); }));
+    <p>First choose a class, then a hero. It only changes how you look: what counts is your English, and your weapon decides your powers. You can change whenever you like.</p>
+    <div class="looks" role="group" aria-label="Class">${Object.entries(R.HERO_LOOKS).map(([id, name]) => `<button class="btn ${id === look ? "primary" : ""}" data-look="${id}" aria-pressed="${id === look}">${name}</button>`).join("")}</div>
+    <div class="heroes">${Object.entries(R.HEROES).map(([id, h]) => `<button class="slot" data-hero="${id}">${heroPic(id, look)}<b>${h.name}</b></button>`).join("")}</div></div>`;
+    $app.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => { look = b.dataset.look; draw(); $app.querySelector(`[data-look=${look}]`).focus(); }));
+    $app.querySelectorAll("[data-hero]").forEach((b) => (b.onclick = () => { Object.assign(rpg, { hero: b.dataset.hero, look }); ctx.save(); renderCamp(); window.scrollTo(0, 0); }));
+  };
+  draw();
 }
 
 // ---------------------------------------------------------------- campamento
@@ -86,7 +93,7 @@ function renderCamp() {
   const rpg = stats.rpg, h = R.heroStats(rpg), xp = R.levelInfo(rpg.xp);
   $app.innerHTML = `
     <div class="rpg panel hero-card">
-      ${sprite(heroLayers(rpg), 96)}
+      ${heroPic(rpg.hero, rpg.look, 96)}
       <div class="grow">
         <h2 class="pix"><span class="rank" title="Hunter rank">${R.rankOf(rpg)}</span> ${R.HEROES[rpg.hero].name} · Level ${h.level}</h2>
         <span class="meter xp"><i style="width:${(xp.into / xp.need) * 100}%"></i></span>
@@ -152,7 +159,7 @@ const runName = (run) => (run.zone ? placeName(run) : R.dungeonOf(run.dungeon).n
 function renderRun() {
   const { run } = ctx.getStats().rpg;
   $app.innerHTML = `<div class="rpg run">
-    <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(placeName(run))}</span><span id="room"></span></div>
+    <div class="session-head"><a href="${outside(run) ? "#/mundo" : "#/aventura"}">✕ Exit</a><span class="pix">${esc(placeName(run))}</span><span id="room"></span>${run.map ? `<button id="mute" class="mute"></button>` : ""}</div>
     <div class="stage"><canvas id="scene" role="img" aria-label="Dungeon scene"></canvas>
       <img id="camp" src="img/campfire.png" width="256" height="256" alt="Your hero rests by a campfire outside the boss door" hidden>
       <div class="hud foe" id="foe-hud"></div><div class="hud me" id="me-hud"></div></div>
@@ -162,6 +169,12 @@ function renderRun() {
     <div id="roam" class="roam" hidden></div>
     <div id="bag" class="quick"></div><div id="panel" class="panel"></div></div>`;
   scene = createScene(document.getElementById("scene"));
+  const mute = document.getElementById("mute");
+  if (mute) {
+    const paint = (off) => { mute.textContent = off ? "🔇" : "🔊"; mute.setAttribute("aria-label", off ? "Turn the music on" : "Turn the music off"); };
+    paint(music.isMuted());
+    mute.onclick = () => paint(music.toggleMute());
+  }
   drawRoom();
 }
 
@@ -198,6 +211,9 @@ function drawRoom() {
   roam.innerHTML = ""; roam.hidden = !walking; // al vaciarlo, la vista anterior del plano deja de pintarse
   document.querySelector(".run .stage").hidden = walking;
   document.getElementById("goal").hidden = !walking;
+  // solo las mazmorras andadas tienen música; en el combate con el boss cambia
+  if (run.map) music.play(!walking && st.boss && run.phase !== "slain" ? "boss" : run.dungeon);
+  else music.stop();
   if (walking) return drawMap(roam);
   const look = run.map && lookOf(run.dungeon); // en las mazmorras andadas, el fondo y los objetos son los suyos
   scene.set({
@@ -511,7 +527,7 @@ function drawMap(el) {
   createRoam(el, {
     run, rnd, save: ctx.save, leave,
     level: { A1: "a", A2: "a", B1: "a", B2: "b" }[env().level] || "c",
-    hero: () => heroLayers(rpg, run.shield),
+    skin: R.heroSheet(rpg.hero, rpg.look),
     bossSprite: R.secondForm(run) ? `${bossStep.sprite}_2` : bossStep.sprite,
     hud: (place, goal) => { document.getElementById("room").textContent = place; document.getElementById("goal").textContent = goal; },
     room: (i) => { R.enterRoom(rpg, i, env()); ctx.save(); scene.clear(); drawRoom(); window.scrollTo(0, 0); },

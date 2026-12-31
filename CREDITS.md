@@ -34,3 +34,31 @@ Generados con IA en PixelLab (modelo pixen) a partir de descripciones propias. P
 ## Tipografía
 
 [Jersey 15](https://github.com/scfried/soft-type-jersey), licencia SIL Open Font License 1.1 (`fonts/OFL.txt`).
+
+## Música de las mazmorras (`music/`)
+
+De [Dungeons and Riffs](https://www.youtube.com/@DungeonsAndRiffs), usada con su permiso (según Luis, 31-12-2026). No es de licencia libre.
+
+- `music/forge-1.m4a`: Forge Fire Has the Heaviest Groove
+- `music/forge-2.m4a`: The Fire Was Already Burning
+- `music/forge-3.m4a`: The Sword Was Lifted From the Fire
+- `music/deep-1.m4a`: Bridge Over the Lava Chasm
+- `music/deep-2.m4a`: Dragonfire at 188
+- `music/deep-3.m4a`: Hold the Bridge of Ash
+- `music/vault-1.m4a`: Balor Rising over the Bridge
+- `music/vault-2.m4a`: The Dragon Queen Never Negotiates
+- `music/vault-3.m4a`: Archdragon Peak
+- `music/crypt-1.m4a`: Hunt for the Crimson Wyrm
+- `music/crypt-2.m4a`: Ember Gaze in the Deep
+- `music/crypt-3.m4a`: Ashfall Over the Hoard
+- `music/desert-1.m4a`: Scales of Molten Ruin
+- `music/desert-2.m4a`: Cinder Peak Pursuit
+- `music/desert-3.m4a`: March into the Dragon Caldera
+- `music/library-1.m4a`: Dragonfire Breaks the Vanguard
+- `music/library-2.m4a`: Slayer of the Ancient Red
+- `music/library-3.m4a`: Hunt for the Crimson Wyrm (Reprise)
+- `music/boss-1.m4a`: The Fog Gate Opened, Two Were Inside
+- `music/boss-2.m4a`: Corrupted Grandeur of the Final Boss
+- `music/boss-3.m4a`: The Ground Broke Before He Arrived
+- `music/boss-4.m4a`: The Voice That Bends the Weak
+- `music/boss-5.m4a`: The Final Boss Fell, Finally
