@@ -51,6 +51,9 @@ Pedido por el dueño del juego. Vale para cuando se pase a la app.
 - El personaje mira hacia donde camina; en combate, hacia la derecha.
 - Va por turnos: mueve el jugador y luego el enemigo. El enemigo ataca solo en su turno y desde una casilla colindante; si acaba de acercarse, espera. Si el jugador se queda quieto, pierde el turno. Al atacar, un efecto llamativo.
 - En la mazmorra, la acción (hablar, romper) es un enlace dentro del pergamino del mensaje, sin botones grandes y llamativos.
+- Decorado con pocos objetos y grandes, y cadenas en las paredes; nada recargado.
+- Las mazmorras pueden tener algún puzle o trampa.
+- La niebla sigue la vista del jugador por ángulos, no por casillas.
 - Cada mazmorra se ambienta según lo que es (un sótano: barrotes, celdas y decorado).
 - Suelo y pared se tienen que distinguir de un vistazo. Hay mapa de lo explorado.
 
