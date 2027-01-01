@@ -3,7 +3,7 @@
 const list = (name, n) => Array.from({ length: n }, (_, i) => `music/${name}-${i + 1}.m4a`);
 const TRACKS = {
   crypt: list("crypt", 3), deep: list("deep", 3), desert: list("desert", 3),
-  forge: list("forge", 3), library: list("library", 3), vault: list("vault", 3),
+  forge: list("forge", 3), gaze: list("vault", 3), library: list("library", 3), vault: list("vault", 3),
   boss: list("boss", 5),
 };
 const VOLUME = 0.6, KEY = "dot-music-off";

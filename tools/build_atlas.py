@@ -22,6 +22,9 @@ TILES = {
         "nonliving/frostbound_tome", "nonliving/crystal_guardian", "demons/iron_imp", "demons/efreet", "demons/reaper", "demons/ice_devil",
         "demihumanoids/guardian_serpent", "demihumanoids/harpy", "demihumanoids/salamander", "demihumanoids/tengu_conjurer")},
     # los jefes no salen de aquí: cada uno es un PNG de 96x96 en img/bosses
+    "floating_eye": "mon/eyes/floating_eye", "steelbarb_worm": "mon/animals/steelbarb_worm", "tentacled_monstrosity": "mon/aberrations/tentacled_monstrosity",
+    "unseen_horror": "mon/aberrations/unseen_horror", "deep_troll": "mon/humanoids/deep_troll", "wandering_mushroom": "mon/fungi_plants/wandering_mushroom",
+    "quicksilver_ooze": "mon/amorphous/quicksilver_ooze",
     # personajes de las historias
     "npc_guide": "mon/unique/sonja", "npc_clerk": "mon/unique/josephine", "npc_noble": "mon/unique/frederick", "npc_witch": "mon/unique/enchantress",
     "npc_monk": "mon/unique/boris", "npc_scholar": "mon/unique/kirke", "npc_thief": "mon/unique/maurice", "npc_cat": "player/felids/cat4",

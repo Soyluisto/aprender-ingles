@@ -37,6 +37,11 @@ El diseño detallado de tramas nuevas se compara además con las introducciones 
 - Enemigos: Crystal Tome, Earthen Tome, Frostbound Tome, Lost Footnote, Ink Shadow, Silent Librarian
 - Jefes: Archivist Paraphrase, The Idiom That Should Not Be
 
+### The Unblinking Deep
+- Entrena: todo tipo de inglés
+- Enemigos: Eyeling, Tunnel Gnawer, Cave Strangler, Hanging Cloak, Grimlock Hunter, Cap Walker, Silver Ooze
+- Jefes: Vhorrum, the Lidless Collector, Master Odran
+
 ## Mapas
 
 ### The Unfinished Marches (nivel 1, `marches`)

@@ -49,6 +49,7 @@ for (const id of ids) {
       parts.push("t");
       if (id !== "crypt") bad('el objeto grande "t" solo se carga en la cripta (artOf en js/roam.js): usa a, b, n o g');
     }
+    parts.push(...(look.extra || []));
     for (const p of parts) {
       const f = `img/dungeon/${id}-${p}.png`;
       if (!exists(f)) bad(`falta ${f}`);
@@ -62,30 +63,38 @@ for (const id of ids) {
     if (!["chains", "weed", "glyphs", "banner"].includes(look.walls) && !new RegExp(`\\b${look.walls}\\(px`).test(roam)) bad(`el adorno de pared "${look.walls}" no existe en WALLS`);
 
     // ---- planos
-    if (m.floors.length !== 4) bad("tiene que haber 4 plantas: dos de exploración, antecámara y sala del jefe");
+    if (m.floors.length < 4) bad("tiene que haber al menos 4 plantas: las de exploración, antecámara y sala del jefe");
+    const depth = m.floors.length - 2;
     m.floors.forEach((floor, n) => {
       const at = `planta ${n}`, g = floor.map, W = g[0].length, H = g.length;
       if (g.some((r) => r.length !== W)) bad(`${at}: filas de distinto ancho`);
       if (W > 21 || H > 18) bad(`${at}: mide ${W}x${H} y el máximo es 21x18`);
       const where = (chars) => g.flatMap((r, y) => [...r].flatMap((c, x) => (chars.includes(c) ? [[x, y, c]] : [])));
-      const need = [["H", "D", "C", "N", "L", "G", "P"], ["H", "C", "N", "X"], ["H", "F", "D"], ["H", "E", "Y"]][n] || [];
+      const need = n === depth ? ["H", "F", "D"] : n === depth + 1 ? ["H", "E", "Y"]
+        : floor.puzzle ? ["H", "N", "D"] : n === 0 ? ["H", "D", "C", "N", "L", "G", "P"] : ["H", "N", "X"];
       for (const c of need) if (!where(c).length) bad(`${at}: falta la casilla "${c}"`);
       if (where("H").length !== 1) bad(`${at}: tiene que haber una sola entrada H`);
-      if (n >= 2 && where("rswo").length) bad(`${at}: aquí no puede haber enemigos (r, s, w, o)`);
-      if (n < 2 && !where("rswo").length) bad(`${at}: sin puntos para enemigos (r, s, w, o)`);
+      if (n >= depth && where("rswo").length) bad(`${at}: aquí no puede haber enemigos (r, s, w, o)`);
+      if (n < depth && !where("rswo").length) bad(`${at}: sin puntos para enemigos (r, s, w, o)`);
       if (n === 0 && where("D").some(([, y]) => y !== 0)) bad(`${at}: la puerta D va en el muro norte (el texto de la meta lo dice)`);
       const signs = where("L").map(([x, y]) => floor.levers?.[x + "," + y]);
-      if (n === 0) {
+      if (n === 0 && !floor.puzzle) {
         if (signs.some((s) => !s)) bad(`${at}: hay palancas sin nombre en levers`);
         if (!floor.order?.length || !floor.order.every((s) => signs.includes(s))) bad(`${at}: cada palanca de order tiene que estar en levers`);
         for (const k of ["a", "b", "c"]) { if (!floor.plaque?.[k]) bad(`${at}: falta plaque.${k}`); }
       }
-      if (n < 2) for (const k of ["a", "b", "c"]) if (!floor.note?.[k]?.length) bad(`${at}: falta note.${k}`);
+      for (const it of floor.puzzle?.items || []) {
+        const [x, y] = it.at.split(",").map(Number);
+        if (g[y]?.[x] !== ".") bad(`${at}: la pieza del puzle en ${it.at} no está sobre suelo`);
+        if (!floor.puzzle.done || !floor.puzzle.locked) bad(`${at}: al puzle le faltan los textos done y locked`);
+      }
+      if (n < depth) for (const k of ["a", "b", "c"]) if (!floor.note?.[k]?.length) bad(`${at}: falta note.${k}`);
 
       // ¿se llega a todo? Los objetos grandes, barriles rotos aparte, no pueden cortar ningún paso.
       const solid = new Set(), bigCells = new Set();
       for (const [k, x, y] of floor.big) for (let i = 0; i < ("tng".includes(k) ? 2 : 1); i++) bigCells.add(x + i + "," + y);
       if (floor.prisoner) solid.add(floor.prisoner);
+      for (const it of floor.puzzle?.items || []) solid.add(it.at);
       const [hx, hy] = where("H")[0] || [0, 0];
       const flood = (openGate, props) => {
         const seen = new Set([hx + "," + hy]), q = [[hx, hy]];
@@ -103,6 +112,7 @@ for (const id of ids) {
       for (const k of all) if (!free.has(k) && !bigCells.has(k)) bad(`${at}: un objeto grande tapa el paso a la casilla ${k}`);
       // una pieza se usa desde una casilla vecina
       const near = (set, x, y) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([dx, dy]) => set.has(x + dx + "," + (y + dy)));
+      for (const it of floor.puzzle?.items || []) { const [x, y] = it.at.split(",").map(Number); if (!near(free, x, y)) bad(`${at}: no se llega a la pieza del puzle en ${it.at}`); }
       for (const [x, y, c] of where("DCNXLPEF")) {
         if (!(c === "N" || c === "F" ? free.has(x + "," + y) : near(free, x, y))) bad(`${at}: no se llega a "${c}" en ${x},${y}`);
         if (n === 0 && "NLP".includes(c) && !(c === "N" ? closed.has(x + "," + y) : near(closed, x, y))) bad(`${at}: "${c}" en ${x},${y} queda detrás de la reja`);

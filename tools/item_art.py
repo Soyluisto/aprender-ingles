@@ -72,4 +72,15 @@ ART = {
         "dagger": "W/dagger2>dagger_slant|*", "shield": "*|*",
         "great": "W/greatsword2>great_sword_slant2|*", "staff": "T/staff08>staff_large|*",
     },
+    "gaze": {
+        "head": "H/hat1@#8a6a4a>wizard_blue@#8a6a4a|H/helmet5>fhelm_gray3|H/helmet_art3@#8a90a8>helm_plume@#8a90a8|X/urand_hood_assassin@#7a68a8>hood_gray@#7a68a8",
+        "chest": "A/chain_mail1>chainmail|A/leather_armour2@#7a6a8a>leather_jacket@#7a6a8a|A/robe1@#6a7a5a>coat_black@#6a7a5a|A/plate1@#a8c8e8>plate@#a8c8e8",
+        "bracers": "A/glove1@#8a7a5a>glove_brown|A/glove4>gauntlet_blue|A/glove2@#4f6fb0>glove_blue",
+        "boots": "A/boots1@#5a5a6a>middle_gray|A/boots2>middle_brown2|A/boots1@#4f6a7a>middle_green@#4f6a7a",
+        "ring": "R/opal|R/clay|R/randarts/zircon|R/steel",
+        "trinket": "M/pearl|M/silver|M/lapis_lazuli",
+        "onehand": "W/falchion1>falchion|W/scimitar2>scimitar|W/mace1@#9a6fd0>mace@#b08fe0",
+        "dagger": "W/dagger>dagger|W/quickblade1>dagger_slant", "shield": "S/buckler3>buckler_round3|S/kite_shield_dd@#8a6a4a>buckler_round@#8a6a4a",
+        "great": "W/glaive1>glaive|W/war_axe2>war_axe2", "staff": "T/staff04>staff_plain|T/staff02>staff_mage_two",
+    },
 }

@@ -2,7 +2,7 @@
 // El número es su talla en la sala (casilla = 32). Los demás jefes siguen con su PNG de 96x96 en img/bosses.
 const SIZES = {
   boss_asmodeus: 120, boss_dragon: 144, boss_khufu: 120, boss_hours: 144, boss_forge: 128, boss_iron: 140,
-  boss_faceless: 120, boss_voice: 128, boss_sphinx: 140, boss_might: 132, boss_archivist: 120, boss_idiom: 144,
+  boss_faceless: 120, boss_voice: 128, boss_sphinx: 140, boss_might: 132, boss_archivist: 120, boss_idiom: 144, boss_gazer: 140, boss_cutter: 128,
 };
 export const FRAME = 192, FOOT = 190;
 export const bossSize = (name) => (SIZES[name.replace(/_2$/, "")] || 0) + (SIZES[name.replace(/_2$/, "")] && name.endsWith("_2") ? 8 : 0);
