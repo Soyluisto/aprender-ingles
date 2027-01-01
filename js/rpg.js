@@ -176,7 +176,7 @@ export const DUNGEONS = {
     ],
   },
   gaze: {
-    name: "The Unblinking Deep", level: 14, power: 1.3, length: "medium", plan: "delve", theme: "vault", gate: "gate_deep",
+    name: "The Unblinking Deep", level: 6, power: 1.3, length: "medium", plan: "delve", theme: "vault", gate: "gate_deep",
     intro: "Far under the mountains, the gnomes of Glintholm cut gems. One night their lamps went out. Now there are new stone statues on the road, and all of them are looking back.",
     foes: [["Eyeling", "floating_eye", "fierce"], ["Tunnel Gnawer", "steelbarb_worm", "armoured"], ["Cave Strangler", "tentacled_monstrosity", "tough"], ["Hanging Cloak", "unseen_horror"],
       ["Grimlock Hunter", "deep_troll", "fierce"], ["Cap Walker", "wandering_mushroom"], ["Silver Ooze", "quicksilver_ooze", "leech"]],
